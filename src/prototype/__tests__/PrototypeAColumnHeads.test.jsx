@@ -75,10 +75,11 @@ vi.mock("../../audio/AudioEngine", () => ({
 vi.mock("../../components/Visualizer/AudioVisualizer", () => ({ default: () => <div data-testid="mock-visualizer" /> }));
 vi.mock("../../components/Instruments/PianoKeyboard", () => ({ default: () => <div data-testid="piano-stub" /> }));
 vi.mock("../../components/Instruments/Fretboard", () => ({ default: () => <div data-testid="neck-stub" /> }));
-// The sequencer stub shows the base octave it is handed: SequencerPanel exports
-// the MIDI file with it (exportTimelineChords(..., { octaveOffset })).
-vi.mock("../../components/Panels/SequencerPanel", () => ({
-  default: (props) => <div data-testid="sequencer-stub" data-octave={String(props.chordOctaveOffset)} />,
+vi.mock("../../components/Panels/SequencerPanel", () => ({ default: () => <div data-testid="sequencer-stub" /> }));
+// The export stub shows the base octave it is handed: the one "Exporter MIDI"
+// panel writes the chord file with it (VMU-228; exportTimelineChords(..., { octaveOffset })).
+vi.mock("../../components/Panels/ExportMidi", () => ({
+  default: (props) => <div data-testid="export-stub" data-octave={String(props.octaveOffset)} />,
 }));
 
 import React, { Suspense } from "react";
@@ -401,7 +402,7 @@ describe("L1b-1b (f): the Studio — no ▶ in the heads, the shape shown withou
 
   it("the piano's ‹ Octave › is the Studio's base octave: it moves the loop's and the MIDI export's octave, the label names it", async () => {
     await renderApp("?prototype=a");
-    const seq = () => document.querySelector('[data-testid="sequencer-stub"]').getAttribute("data-octave");
+    const seq = () => document.querySelector('[data-testid="export-stub"]').getAttribute("data-octave");
     expect(seq()).toBe("0");
     expect(chordOctaveLabel()).toBe("Do4");
     await press(fn("jouer.octave-piano-suiv"));
@@ -417,7 +418,7 @@ describe("L1b-1b (f): the Studio — no ▶ in the heads, the shape shown withou
     await renderApp("?prototype=a&bench=1");
     await press(document.querySelector('[data-state="studio-oct2"]'));
     await settle();
-    const seq = () => document.querySelector('[data-testid="sequencer-stub"]').getAttribute("data-octave");
+    const seq = () => document.querySelector('[data-testid="export-stub"]').getAttribute("data-octave");
     expect(seq()).toBe("2");
     expect(pianoNotes().length).toBeGreaterThan(0);
     expect(chordOctaveLabel()).toBe("Do6");

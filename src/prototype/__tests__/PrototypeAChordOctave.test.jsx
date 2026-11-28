@@ -69,8 +69,11 @@ vi.mock("../../audio/AudioEngine", () => ({
 vi.mock("../../components/Visualizer/AudioVisualizer", () => ({ default: () => <div data-testid="mock-visualizer" /> }));
 vi.mock("../../components/Instruments/PianoKeyboard", () => ({ default: () => <div data-testid="piano-stub" /> }));
 vi.mock("../../components/Instruments/Fretboard", () => ({ default: () => <div data-testid="neck-stub" /> }));
-vi.mock("../../components/Panels/SequencerPanel", () => ({
-  default: (props) => <div data-testid="sequencer-stub" data-octave={String(props.chordOctaveOffset)} />,
+vi.mock("../../components/Panels/SequencerPanel", () => ({ default: () => <div data-testid="sequencer-stub" /> }));
+// VMU-228: the MIDI export reads the Studio's base octave through the one
+// "Exporter MIDI" panel (its `octaveOffset`), no longer through the sequencer.
+vi.mock("../../components/Panels/ExportMidi", () => ({
+  default: (props) => <div data-testid="export-stub" data-octave={String(props.octaveOffset)} />,
 }));
 
 import React, { Suspense } from "react";
@@ -118,7 +121,7 @@ const fieldLabel = () => {
   const el = field() && field().querySelector(".proto-a__head-label");
   return el ? el.textContent.trim() : null;
 };
-const loopOctave = () => document.querySelector('[data-testid="sequencer-stub"]').getAttribute("data-octave");
+const loopOctave = () => document.querySelector('[data-testid="export-stub"]').getAttribute("data-octave");
 const pianoNotes = () =>
   (document.querySelector('[data-s1="piano"]').getAttribute("data-s1-notes") || "").split(" ").filter(Boolean).map(Number);
 

@@ -130,6 +130,8 @@ function AppDesktop() {
     keyRoot, setKeyRoot,
     activeTracks,
     timeline,
+    // VMU-228: the document each variation plays, for the MIDI export.
+    documentFor, hasVariationB,
     viewRequest,
     requestSequencerView,
     // VMU-227: undo / redo, and the held "hear the original".
@@ -157,6 +159,21 @@ function AppDesktop() {
   const grooveApi = useMemo(
     () => ({ swing, humanize, onSwing: setSwing, onHumanize: setHumanize, onBegin: beginGrooveGesture, onEnd: endGrooveGesture }),
     [swing, humanize, setSwing, setHumanize, beginGrooveGesture, endGrooveGesture],
+  );
+
+  // VMU-228: what the one "Exporter MIDI" panel reads (ExportMidi.jsx): the
+  // document of each variation (the one that plays is `timeline` itself), the
+  // loop's window and the chord octave. Both pages use it (A′ in its transport,
+  // the classic page in its sequencer).
+  const exportMidi = useMemo(
+    () => ({
+      documentFor,
+      hasVariationB,
+      playing: currentTheme === "B" ? "B" : "A",
+      windowMeasures: timeline.lengthMeasures,
+      octaveOffset: chordOctaveOffset,
+    }),
+    [documentFor, hasVariationB, currentTheme, timeline.lengthMeasures, chordOctaveOffset],
   );
 
   // VMU-126: changing the style or the mode clears what the user built on top
@@ -455,6 +472,7 @@ function AppDesktop() {
     appMode,
     displayMode,
     timeline,
+    exportMidi,
     viewRequest,
     activeBrick,
     chordOctaveOffset,
@@ -509,6 +527,7 @@ function AppDesktop() {
     appMode,
     displayMode,
     timeline,
+    exportMidi,
     viewRequest,
     activeBrick,
     chordOctaveOffset,
@@ -742,6 +761,8 @@ function AppDesktop() {
         setDictRoot={setDictRoot}
         setDictType={setDictType}
         timeline={timeline}
+        // VMU-228: the one MIDI export (its button is in the transport).
+        exportMidi={exportMidi}
         // VMU-127: the chord row's edits (useStudioMode).
         editedChords={editedChords}
         editChords={editChords}

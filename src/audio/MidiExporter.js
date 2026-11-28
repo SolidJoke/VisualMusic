@@ -1,7 +1,8 @@
 import { Midi } from "@tonejs/midi";
 import { stepEvents } from "./dispatch";
-import { loopSteps, timelineFromSelection } from "../core/timeline";
+import { STEPS_PER_MEASURE, TIMELINE_LENGTHS, loopSteps, timelineFromSelection } from "../core/timeline";
 import { offsetSeconds } from "../core/groove";
+import { SCALES } from "../core/theory";
 
 // T1 (VMU-137): what each file holds comes from stepEvents (dispatch.js), the
 // same function the playback loop plays. This module used to recompute each
@@ -75,11 +76,63 @@ function getEventTime(step, event, bpm) {
   return Math.max(0, getStepTime(step, bpm) + offsetSeconds(event, bpm));
 }
 
-/** The events of `voice` on every step of the document's window, in step order. */
-function loopEvents(doc, voice, options) {
+/**
+ * EXPORT-7 (VMU-228): a file written with `header` says what the loop is, not
+ * only its notes — the 4/4 measure, the key signature of the tonic the app
+ * shows (major or minor), and its exact length: the clip track's end-of-track
+ * is written at the window's last tick (finishFile, below, says why that takes
+ * a patch of the bytes). A note that sounds past the window (a long chord or
+ * bass note on the last steps) still ends where it ends, and the track's end
+ * follows it: the notes are never cut. `header: false` is the file as it was
+ * before VMU-228.
+ */
+const TIME_SIGNATURE = [4, 4];
+
+/** Names of @tonejs/midi's key signatures by the pitch class of a MAJOR key. */
+const MAJOR_KEY_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+/** The sharps (negative: flats) of each of those keys — the byte a key signature carries. */
+const MAJOR_KEY_SHARPS = [0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5];
+
+/**
+ * The key signature to write for a document's key — the tonic as the app shows
+ * it, and its mode's quality. The app names a tonic and a mode; a MIDI file
+ * knows only major and minor, so a mode with a minor third (Dorian, Phrygian,
+ * Aeolian, Locrian) is written as the minor key on its tonic, the others
+ * (Ionian, Lydian, Mixolydian) as the major key on its tonic. The tonic is
+ * always the app's; the accidentals are those of that major or minor key, not
+ * of the mode's own scale.
+ *
+ * @param {{ rootValue: number, scaleKey?: string }|null|undefined} key
+ * @returns {{ key: string, scale: "major"|"minor" }|null} in @tonejs/midi's
+ *   terms (`key` is the major key of the same signature: A minor is "C", "minor")
+ */
+export function midiKeySignature(key) {
+  if (!key || !Number.isInteger(key.rootValue)) return null;
+  const tonic = ((key.rootValue % 12) + 12) % 12;
+  const intervals = key.scaleKey ? SCALES[key.scaleKey]?.intervals : null;
+  const minor = Array.isArray(intervals) && intervals[0] + intervals[1] === 3;
+  return minor
+    ? { key: MAJOR_KEY_NAMES[(tonic + 3) % 12], scale: "minor" }
+    : { key: MAJOR_KEY_NAMES[tonic], scale: "major" };
+}
+
+/** The length an export writes: `measures` if given, else the document's window. */
+function exportMeasures(doc, measures) {
+  const value = measures ?? doc.lengthMeasures;
+  if (!TIMELINE_LENGTHS.includes(value)) throw new Error(`export length is one of ${TIMELINE_LENGTHS.join(", ")} measures`);
+  return value;
+}
+
+/**
+ * The events of `voice` on every step of an export of `measures` measures, in
+ * step order. A length longer than the document's window plays the window
+ * again, as the loop does; a shorter one is its first measures.
+ */
+function loopEvents(doc, voice, options, measures = doc.lengthMeasures) {
   const all = [];
-  for (let step = 0; step < loopSteps(doc); step++) {
-    stepEvents(doc, step, options).forEach((event) => {
+  const window = loopSteps(doc);
+  for (let step = 0; step < measures * STEPS_PER_MEASURE; step++) {
+    stepEvents(doc, step % window, options).forEach((event) => {
       if (event.voice === voice) all.push({ step, event });
     });
   }
@@ -93,6 +146,64 @@ function newFile(bpm, name) {
   const track = midi.addTrack();
   track.name = name;
   return { midi, track };
+}
+
+/** A MIDI variable-length quantity. */
+function variableLength(value) {
+  const bytes = [value & 0x7f];
+  for (let rest = value >>> 7; rest > 0; rest >>>= 7) bytes.unshift((rest & 0x7f) | 0x80);
+  return bytes;
+}
+
+/** The SMF's track chunks as { start (of the 8-byte chunk header), length (of its data) }. */
+function trackChunks(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const chunks = [];
+  for (let at = 8 + view.getUint32(4); at < bytes.length; at += 8 + chunks.at(-1).length) {
+    chunks.push({ start: at, length: view.getUint32(at + 4) });
+  }
+  return chunks;
+}
+
+/**
+ * The file's bytes with the EXPORT-7 header: the 4/4 measure (written by
+ * @tonejs/midi), then two events the library cannot write correctly, put in
+ * the bytes it produced:
+ *   - the key signature, in the tempo track at tick 0 (the library's own writer
+ *     is wrong — it writes `keyIndex + 7` where its reader takes
+ *     `keySignatureKeys[key + 7]`, so a C major would be written as 14 sharps);
+ *   - the end of the clip's track, delayed to the window's last tick (the
+ *     library always ends a track right after its last event).
+ * Both are read back, in the tests, with the same library.
+ */
+function finishFile({ midi, track }, doc, measures, header) {
+  if (!header) return midi.toArray();
+  midi.header.timeSignatures.push({ ticks: 0, timeSignature: [...TIME_SIGNATURE] });
+  midi.header.update();
+  const bytes = midi.toArray();
+
+  const endTick = measures * TIME_SIGNATURE[0] * midi.header.ppq;
+  const lastTick = track.notes.reduce((last, note) => Math.max(last, note.ticks + note.durationTicks), 0);
+  const [tempoChunk, clipChunk] = trackChunks(bytes);
+  const endOfTrack = [0x00, 0xff, 0x2f, 0x00];
+  const clipEnd = clipChunk.start + 8 + clipChunk.length;
+  if (!endOfTrack.every((byte, i) => bytes[clipEnd - 4 + i] === byte)) throw new Error("export: unexpected end of track");
+
+  const signature = midiKeySignature(doc.key);
+  const sharps = signature ? MAJOR_KEY_SHARPS[MAJOR_KEY_NAMES.indexOf(signature.key)] : 0;
+  const keyEvent = signature ? [0x00, 0xff, 0x59, 0x02, sharps & 0xff, signature.scale === "minor" ? 1 : 0] : [];
+  const delay = variableLength(Math.max(0, endTick - lastTick));
+
+  const out = [];
+  out.push(...bytes.subarray(0, tempoChunk.start + 8), ...keyEvent);
+  out.push(...bytes.subarray(tempoChunk.start + 8, clipEnd - 4), ...delay, 0xff, 0x2f, 0x00);
+  out.push(...bytes.subarray(clipEnd));
+  const result = Uint8Array.from(out);
+  const view = new DataView(result.buffer);
+  view.setUint32(tempoChunk.start + 4, tempoChunk.length + keyEvent.length);
+  const clipStart = clipChunk.start + keyEvent.length;
+  view.setUint32(clipStart + 4, clipChunk.length - 1 + delay.length);
+  return result;
 }
 
 /**
@@ -153,6 +264,17 @@ const KEY_NAMES = {
   us: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
 };
 
+/**
+ * The tonic's name in the interface language (Do-Ré-Mi for fr/pt, letters for
+ * en/zh), "" for a document without a key.
+ * @param {{ rootValue: number }|null|undefined} key
+ * @param {string} [lang]
+ */
+export function tonicName(key, lang = "fr") {
+  const names = lang === "fr" || lang === "pt" ? KEY_NAMES.eu : KEY_NAMES.us;
+  return key && Number.isInteger(key.rootValue) ? names[((key.rootValue % 12) + 12) % 12] : "";
+}
+
 /** One piece of a file name: no character Windows forbids, spaces as "-". Accents stay. */
 function fileNamePart(text) {
   return String(text ?? "")
@@ -182,8 +304,7 @@ function fileNamePart(text) {
  */
 export function midiFileName({ styleName, key, lang = "fr", bpm, variation = "A", part }) {
   const labels = PART_LABELS[lang] || PART_LABELS.fr;
-  const names = lang === "fr" || lang === "pt" ? KEY_NAMES.eu : KEY_NAMES.us;
-  const tonic = key && Number.isInteger(key.rootValue) ? names[((key.rootValue % 12) + 12) % 12] : "";
+  const tonic = tonicName(key, lang);
   const parts = [
     "VMU",
     fileNamePart(styleName) || "Studio",
@@ -200,14 +321,16 @@ export function midiFileName({ styleName, key, lang = "fr", bpm, variation = "A"
  * @param {import("../core/timeline").TimelineDoc} doc
  * @param {number} bpm
  */
-export function exportTimelineDrums(doc, bpm) {
-  const { midi, track } = newFile(bpm, "Drums");
+export function exportTimelineDrums(doc, bpm, { measures, header = false } = {}) {
+  const length = exportMeasures(doc, measures);
+  const file = newFile(bpm, "Drums");
+  const { track } = file;
   // Channel 10 is standard for drums in GM (0-indexed = 9)
   track.channel = 9;
 
   // The event's GM key is the voice playback plays the row with (dispatch.js
   // DRUM_GM_KEY, VMU-128); the row's name refines it (EXPORT-6, above).
-  loopEvents(doc, "drums").forEach(({ step, event }) => {
+  loopEvents(doc, "drums", undefined, length).forEach(({ step, event }) => {
     track.addNote({
       midi: drumExportKey(event.track, event.midi[0]),
       time: getEventTime(step, event, bpm),
@@ -216,7 +339,7 @@ export function exportTimelineDrums(doc, bpm) {
     });
   });
 
-  return midi.toArray();
+  return finishFile(file, doc, length, header);
 }
 
 /**
@@ -224,10 +347,12 @@ export function exportTimelineDrums(doc, bpm) {
  * @param {import("../core/timeline").TimelineDoc} doc
  * @param {number} bpm
  */
-export function exportTimelineBass(doc, bpm) {
-  const { midi, track } = newFile(bpm, "Bass");
+export function exportTimelineBass(doc, bpm, { measures, header = false } = {}) {
+  const length = exportMeasures(doc, measures);
+  const file = newFile(bpm, "Bass");
+  const { track } = file;
 
-  loopEvents(doc, "melody").forEach(({ step, event }) => {
+  loopEvents(doc, "melody", undefined, length).forEach(({ step, event }) => {
     if (!isExportedBassNote(event)) return;
     track.addNote({
       midi: event.midi[0],
@@ -237,7 +362,7 @@ export function exportTimelineBass(doc, bpm) {
     });
   });
 
-  return midi.toArray();
+  return finishFile(file, doc, length, header);
 }
 
 /**
@@ -247,10 +372,12 @@ export function exportTimelineBass(doc, bpm) {
  * @param {number} bpm
  * @param {{ octaveOffset?: number }} [options] the Studio "Octave Base" setting
  */
-export function exportTimelineChords(doc, bpm, { octaveOffset = 0 } = {}) {
-  const { midi, track } = newFile(bpm, "Chords");
+export function exportTimelineChords(doc, bpm, { octaveOffset = 0, measures, header = false } = {}) {
+  const length = exportMeasures(doc, measures);
+  const file = newFile(bpm, "Chords");
+  const { track } = file;
 
-  loopEvents(withExportedChordRow(doc), "chords", { octaveOffset }).forEach(({ step, event }) => {
+  loopEvents(withExportedChordRow(doc), "chords", { octaveOffset }, length).forEach(({ step, event }) => {
     event.midi.forEach((note) => {
       track.addNote({
         midi: note,
@@ -263,7 +390,50 @@ export function exportTimelineChords(doc, bpm, { octaveOffset = 0 } = {}) {
     });
   });
 
-  return midi.toArray();
+  return finishFile(file, doc, length, header);
+}
+
+/**
+ * The order a style's parts are written and listed in.
+ * @type {Array<"drums"|"chords"|"bass">}
+ */
+export const PART_ORDER = ["drums", "chords", "bass"];
+
+/**
+ * VMU-228: the files one gesture exports — one per variation and per part, A
+ * then B, in the order drums, chords, bass — each from the document that
+ * variation plays (the caller builds it by the very path playback uses), at
+ * `measures` measures (the document's window when absent), with the header of
+ * EXPORT-7.
+ *
+ * @param {Object} request
+ * @param {Array<{ variation: "A"|"B", doc: import("../core/timeline").TimelineDoc }>} request.documents
+ * @param {Array<"drums"|"chords"|"bass">} request.parts
+ * @param {number} request.bpm
+ * @param {number} [request.measures]
+ * @param {number} [request.octaveOffset]
+ * @param {string} [request.styleName] the style's name in the interface language
+ * @param {string} [request.lang]
+ * @returns {Array<{ name: string, variation: "A"|"B", part: string, data: Uint8Array }>}
+ */
+export function exportMidiFiles({ documents, parts, bpm, measures, octaveOffset = 0, styleName, lang }) {
+  const writers = {
+    drums: (doc) => exportTimelineDrums(doc, bpm, { measures, header: true }),
+    chords: (doc) => exportTimelineChords(doc, bpm, { octaveOffset, measures, header: true }),
+    bass: (doc) => exportTimelineBass(doc, bpm, { measures, header: true }),
+  };
+  const files = [];
+  documents.forEach(({ variation, doc }) => {
+    PART_ORDER.filter((part) => parts.includes(part)).forEach((part) => {
+      files.push({
+        name: midiFileName({ styleName, key: doc.key, lang, bpm, variation, part }),
+        variation,
+        part,
+        data: writers[part](doc),
+      });
+    });
+  });
+  return files;
 }
 
 // ─── Pre-T3 signatures ───────────────────────────────────────────────

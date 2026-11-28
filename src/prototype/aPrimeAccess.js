@@ -79,6 +79,9 @@ export const A_PRIME_ACCESS = [
   // opens the classic Modal with its warning.
   { fn: "composer.math-ouvrir", where: "transport", opens: "math", needs: "dictionary" },
   { fn: "son.ouvrir", where: "transport", opens: "audio" },
+  // VMU-228: the one MIDI export (it replaces the three buttons of the
+  // sequencers), in the transport. Studio only: the Dictionary has no loop.
+  { fn: "export.midi", where: "transport", needs: "studio" },
   // VMU-185 — the direct selectors: a second row of the transport block (the
   // Assistant drawer holds the same controls and hides the necks). Registry
   // names reused: composer.style, dico.fondamentale, dico.famille,

@@ -6,7 +6,7 @@ import GrooveBar from "../Sequencer/GrooveBar";
 import { swingOffsetSteps } from "../../core/groove";
 import { translations } from "../../i18n/translations";
 import { formatSeed } from "../../core/random";
-import { exportTimelineDrums, exportTimelineChords, exportTimelineBass, midiFileName, triggerMidiDownload } from "../../audio/MidiExporter";
+import ExportMidi from "./ExportMidi";
 import { DRUM_ROLES, MELODIC_ROLES, loopSteps, measurePattern } from "../../core/timeline";
 import { useAppContext } from '../../context/AppContext';
 import { usePlaybackContext } from '../../context/PlaybackContext';
@@ -28,6 +28,13 @@ import { usePlaybackContext } from '../../context/PlaybackContext';
  * useStudioMode's chance state and writers (core/chance.js). The "Chance" mode
  * (touching a cell sets its chance) is the panel's own, not a state of the loop.
  *
+ * `exportMidi` (VMU-228): the one "Exporter MIDI" button of the CLASSIC page,
+ * drawn in the drum machine's header — { documentFor, hasVariationB, playing,
+ * windowMeasures, octaveOffset } (useStudioMode, via AppDesktop). The three
+ * buttons that stood in each sequencer's header are gone: a file per track
+ * and per variation comes from the one panel (ExportMidi.jsx). A′ draws that
+ * same button in its transport instead and leaves this absent.
+ *
  * `groove` (VMU-223, the A′ page; absent = no swing / humanisation controls):
  * { swing, humanize, onSwing, onHumanize, onBegin, onEnd } — useStudioMode's two
  * settings (core/groove.js). Their controls sit in the drum machine's header
@@ -39,11 +46,11 @@ const SequencerPanel = ({
   currentStep,
   currentBpm,
   activeBrick,
-  chordOctaveOffset,
   viewRequest = 0,
   tight = false,
   chance = null,
   groove = null,
+  exportMidi = null,
 }) => {
   const [chanceMode, setChanceMode] = useState(false);
   const sectionGap = tight ? "16px" : "30px";
@@ -72,18 +79,6 @@ const SequencerPanel = ({
   const chordRows = rows.filter((track) => track.role === "chordHits");
   const melodicRows = rows.filter((track) => MELODIC_ROLES.includes(track.role));
   const totalSteps = timeline ? loopSteps(timeline) : 0;
-
-  // VMU-217: one name per file (style, key, tempo, variation, part), in the
-  // interface language, so the three files and both variations do not collide.
-  const fileName = (part) =>
-    midiFileName({
-      styleName: activeBrick?.name?.[lang] || activeBrick?.name?.en,
-      key: timeline?.key,
-      lang,
-      bpm: currentBpm,
-      variation: timeline?.origin?.variation,
-      part,
-    });
 
   return (
     <div
@@ -142,10 +137,15 @@ const SequencerPanel = ({
             onNewVersion={chance.onNewVersion}
           />
         )}
-        <button className="module-control-btn" style={{fontSize:"10px", padding:"2px 6px"}} onClick={() => {
-          const midiData = exportTimelineDrums(timeline, currentBpm);
-          triggerMidiDownload(midiData, fileName("drums"));
-        }}>⬇️ MIDI</button>
+        {exportMidi && (
+          <ExportMidi
+            T={txt?.exportMidi ?? translations.fr.exportMidi}
+            lang={lang}
+            bpm={currentBpm}
+            styleName={activeBrick?.name?.[lang] || activeBrick?.name?.en || ""}
+            {...exportMidi}
+          />
+        )}
       </div>
       <div className="scrollable-instrument">
         <PianoRoll
@@ -160,10 +160,6 @@ const SequencerPanel = ({
 
       <div className="module-header" style={{ marginTop: sectionGap }}>
         <span>🎹 {txt.harmonicSeq || "Harmonic Sequencer"}</span>
-        <button className="module-control-btn" style={{fontSize:"10px", padding:"2px 6px"}} onClick={() => {
-          const midiData = exportTimelineChords(timeline, currentBpm, { octaveOffset: chordOctaveOffset });
-          triggerMidiDownload(midiData, fileName("chords"));
-        }}>⬇️ MIDI</button>
       </div>
       <div className="scrollable-instrument">
         <PianoRoll
@@ -177,10 +173,6 @@ const SequencerPanel = ({
 
       <div className="module-header" style={{ marginTop: sectionGap }}>
         <span>{txt.melodicSeq}</span>
-        <button className="module-control-btn" style={{fontSize:"10px", padding:"2px 6px"}} onClick={() => {
-          const midiData = exportTimelineBass(timeline, currentBpm);
-          triggerMidiDownload(midiData, fileName("bass"));
-        }}>⬇️ MIDI</button>
       </div>
       <div className="scrollable-instrument">
         <PianoRoll
