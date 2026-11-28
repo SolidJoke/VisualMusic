@@ -467,6 +467,7 @@ export default function CompositionPanel({
         value={value}
         onChange={onChange}
         className="retro-slider"
+        style={/** @type {any} */ ({ "--value": `${max > min ? ((value - min) / (max - min)) * 100 : 0}%` })}
       />
     </div>
   );
@@ -654,6 +655,7 @@ export default function CompositionPanel({
                       value={realignmentBoundary}
                       onChange={(e) => setRealignmentBoundary(parseInt(e.target.value, 10))}
                       className="retro-slider"
+                      style={/** @type {any} */ ({ "--value": `${((realignmentBoundary - 8) / 56) * 100}%` })}
                     />
                   </div>
 

@@ -81,6 +81,15 @@
   --assistant-to:         var(--bg);
   --assistant-text:       var(--text-on-select);
   --assistant-border:     #a77bd8;  /* bord : 6,47:1 sur le noir (≥ 3:1, WCAG 1.4.11) */
+  /* VMU-238 : l'accent mauve unique, EN TRAIT seulement (étude VMU-235 § 4.2).
+     Liseré du bouton Lecture, bord de l'onglet actif, partie remplie des glissières.
+     Jamais d'aplat, de dégradé, d'ombre ni de halo ; jamais sur un instrument ni dans
+     une case du séquenceur : il se confond avec --role-extension #b084dc (1,11:1),
+     un débutant y lirait « extension » (garde : AccentLineScope.test.js).
+     Même valeur que --assistant-border : 6,47 / 6,10 / 5,67 / 5,08:1 sur --bg /
+     --surface-1 / --surface-2 / --surface-3 (≥ 3:1, WCAG 1.4.11, bord de contrôle).
+     Pas de --tint-fill : il n'y a pas d'aplat mauve. */
+  --tint-line:            var(--assistant-border);
   /* Instruments */
   --key-white:   #cfcfcf; /* touche blanche (pas #fff : 13 % de lumière en moins) */
   --key-black:   #1a1a1a;
