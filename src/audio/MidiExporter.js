@@ -84,7 +84,9 @@ function getEventTime(step, event, bpm) {
  * a patch of the bytes). A note that sounds past the window (a long chord or
  * bass note on the last steps) still ends where it ends, and the track's end
  * follows it: the notes are never cut. `header: false` is the file as it was
- * before VMU-228.
+ * before VMU-228: ExportGolden.test.js freezes it, and
+ * ExportHeaderEquivalence.test.js proves the notes of a file with the header
+ * are those of one without, for every golden case.
  */
 const TIME_SIGNATURE = [4, 4];
 
@@ -321,7 +323,7 @@ export function midiFileName({ styleName, key, lang = "fr", bpm, variation = "A"
  * @param {import("../core/timeline").TimelineDoc} doc
  * @param {number} bpm
  */
-export function exportTimelineDrums(doc, bpm, { measures, header = false } = {}) {
+export function exportTimelineDrums(doc, bpm, { measures, header = true } = {}) {
   const length = exportMeasures(doc, measures);
   const file = newFile(bpm, "Drums");
   const { track } = file;
@@ -347,7 +349,7 @@ export function exportTimelineDrums(doc, bpm, { measures, header = false } = {})
  * @param {import("../core/timeline").TimelineDoc} doc
  * @param {number} bpm
  */
-export function exportTimelineBass(doc, bpm, { measures, header = false } = {}) {
+export function exportTimelineBass(doc, bpm, { measures, header = true } = {}) {
   const length = exportMeasures(doc, measures);
   const file = newFile(bpm, "Bass");
   const { track } = file;
@@ -372,7 +374,7 @@ export function exportTimelineBass(doc, bpm, { measures, header = false } = {}) 
  * @param {number} bpm
  * @param {{ octaveOffset?: number }} [options] the Studio "Octave Base" setting
  */
-export function exportTimelineChords(doc, bpm, { octaveOffset = 0, measures, header = false } = {}) {
+export function exportTimelineChords(doc, bpm, { octaveOffset = 0, measures, header = true } = {}) {
   const length = exportMeasures(doc, measures);
   const file = newFile(bpm, "Chords");
   const { track } = file;
@@ -440,16 +442,19 @@ export function exportMidiFiles({ documents, parts, bpm, measures, octaveOffset 
 // A style's selection in, the document the Studio builds from it
 // (timelineFromSelection, 4 measures) exported through the functions above.
 
-export function exportDrums(drumTracks, bpm, _genreName) {
-  return exportTimelineDrums(timelineFromSelection({ drums: drumTracks }), bpm);
+// `options` (VMU-228): `{ header: false }` writes the file as it was before the
+// header (ExportGolden.test.js freezes both).
+
+export function exportDrums(drumTracks, bpm, _genreName, options) {
+  return exportTimelineDrums(timelineFromSelection({ drums: drumTracks }), bpm, options);
 }
 
-export function exportBass(melodyTracks, brick, progression, bpm) {
+export function exportBass(melodyTracks, brick, progression, bpm, options) {
   if (!melodyTracks || !brick || !progression) return newFile(bpm, "Bass").midi.toArray();
-  return exportTimelineBass(timelineFromSelection({ brick, melody: melodyTracks, progression }), bpm);
+  return exportTimelineBass(timelineFromSelection({ brick, melody: melodyTracks, progression }), bpm, options);
 }
 
-export function exportChords(brick, progression, rhythm, octaveOffset, bpm, _genreName) {
+export function exportChords(brick, progression, rhythm, octaveOffset, bpm, _genreName, options) {
   if (!progression || progression.length === 0 || !brick) return newFile(bpm, "Chords").midi.toArray();
 
   // VMU-125: callers should pass the rhythm actually played (customRhythm ||
@@ -461,7 +466,7 @@ export function exportChords(brick, progression, rhythm, octaveOffset, bpm, _gen
   const styleRhythm = brick.chordRhythm || [0];
   const style = timelineFromSelection({ brick, progression, rhythm: styleRhythm });
   const played = timelineFromSelection({ brick, progression, rhythm: rhythm || styleRhythm }, { base: style.base });
-  return exportTimelineChords(played, bpm, { octaveOffset });
+  return exportTimelineChords(played, bpm, { ...options, octaveOffset });
 }
 
 export function triggerMidiDownload(midiArrayBuffer, filename) {

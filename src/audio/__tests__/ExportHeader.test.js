@@ -71,7 +71,7 @@ describe.each(Object.keys(EXPORTS))("the %s file, written with its header", (par
 
   it("is the file as before, notes only, when written without the header", () => {
     const doc = buildStudioTimeline({ brickIndex: 0, theme: "A" });
-    const midi = read(EXPORTS[part](doc, BPM));
+    const midi = read(EXPORTS[part](doc, BPM, { header: false }));
     expect(midi.header.timeSignatures).toEqual([]);
     expect(midi.header.keySignatures).toEqual([]);
     expect(Object.keys(midi.tracks[0].controlChanges)).toEqual([]);
