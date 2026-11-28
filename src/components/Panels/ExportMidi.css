@@ -156,3 +156,12 @@
 .export-midi__live-body p {
   margin: 0 0 10px;
 }
+
+/* The app's Modal is translucent glass over the page: fine for a window on a
+   desktop, unreadable when it fills a phone's screen (the page shows through
+   the 14px text). The export panel backs itself with the page's solid colour. */
+.modal-overlay .modal-container.theme-modern:has(.export-midi),
+.modal-overlay .modal-container.theme-modern:has(.export-midi) .modal-mobile-header {
+  background-color: var(--surface-1);
+  backdrop-filter: none;
+}
