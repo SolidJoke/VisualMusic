@@ -14,7 +14,9 @@ import { BRICKS, GOLDEN_BPM, THEMES, SPECIAL_CASES, studioState } from "./golden
  * (`{ header: false }`, frozen by ExportGolden.test.js, byte for byte) are
  * parsed with @tonejs/midi and compared.
  *
- *   - every note: pitch, tick, duration in ticks, force and time — identical;
+ *   - every note: pitch, tick, force and time — identical; its duration too,
+ *     except the 6 notes of Joyful Reggae's last chord that the clip's end cuts
+ *     (EXPECTED_CUT below: the owner's decision, no note sounds past the clip);
  *   - the tempo, the track's name, channel and instrument — identical;
  *   - no controller or pitch bend appears;
  *   - what differs is exactly three things: the time signature (4/4), the key
@@ -34,7 +36,24 @@ const WRITERS = {
   bass: (state, options) => exportBass(state.melody, state.brick, state.progression, GOLDEN_BPM, options),
 };
 
-const noteRows = (midi) => midi.tracks.flatMap((track) => track.notes.map((n) => [n.midi, n.ticks, n.durationTicks, n.velocity, n.time]));
+/** Every note of the file; with `durations` false, without its duration. */
+const noteRows = (midi, durations = true) =>
+  midi.tracks.flatMap((track) => track.notes.map((n) => (durations ? [n.midi, n.ticks, n.durationTicks, n.velocity, n.time] : [n.midi, n.ticks, n.velocity, n.time])));
+
+// The only notes whose duration changes: the last chord of Joyful Reggae (A and B),
+// struck on the last offbeat of measure 4 (tick 7440) and held a beat (480 ticks),
+// which is half a beat past the end of the clip. Cut to 240 ticks, the end of the clip.
+const EXPECTED_CUT = [
+  "8:A Joyful Reggae / chords: note 60 at tick 7440, 480 -> 240 ticks",
+  "8:A Joyful Reggae / chords: note 64 at tick 7440, 480 -> 240 ticks",
+  "8:A Joyful Reggae / chords: note 67 at tick 7440, 480 -> 240 ticks",
+  "8:B Joyful Reggae / chords: note 67 at tick 7440, 480 -> 240 ticks",
+  "8:B Joyful Reggae / chords: note 71 at tick 7440, 480 -> 240 ticks",
+  "8:B Joyful Reggae / chords: note 74 at tick 7440, 480 -> 240 ticks",
+];
+
+/** Every note the clip's end cut, over the whole table. */
+const cut = [];
 
 describe("the notes of every golden case are those of the old export", () => {
   it("covers all 58 cases", () => {
@@ -47,8 +66,20 @@ describe("the notes of every golden case are those of the old export", () => {
       const before = new Midi(WRITERS[part](state, { header: false }));
       const after = new Midi(WRITERS[part](state));
 
-      // identical: every note, to the tick and to the force
-      expect(noteRows(after)).toEqual(noteRows(before));
+      // identical: every note, to the tick and to the force; a duration differs
+      // only by the cut at the clip's end (and then it is exactly that cut)
+      const windowEnd = 4 * 4 * after.header.ppq;
+      expect(after.tracks[0].notes).toHaveLength(before.tracks[0].notes.length);
+      expect(noteRows(after, false)).toEqual(noteRows(before, false));
+      before.tracks[0].notes.forEach((note, i) => {
+        const kept = after.tracks[0].notes[i];
+        if (note.ticks + note.durationTicks <= windowEnd) {
+          expect(kept.durationTicks).toBe(note.durationTicks);
+        } else {
+          cut.push(`${_name} / ${part}: note ${note.midi} at tick ${note.ticks}, ${note.durationTicks} -> ${kept.durationTicks} ticks`);
+          expect(kept.durationTicks).toBe(windowEnd - note.ticks);
+        }
+      });
       expect(after.tracks).toHaveLength(before.tracks.length);
       expect(after.header.tempos).toEqual(before.header.tempos);
       expect(after.header.ppq).toBe(before.header.ppq);
@@ -71,32 +102,27 @@ describe("the notes of every golden case are those of the old export", () => {
       expect(timeline.key.rootValue).toBe(state.brick.rootValue);
       expect(after.header.keySignatures.map(({ key, scale }) => ({ key, scale }))).toEqual(expectedKey ? [expectedKey] : []);
 
-      // the end: the loop's last tick, or — never cutting a note — where the last note ends
-      const windowEnd = 4 * 4 * after.header.ppq;
-      const lastNoteEnd = Math.max(0, ...after.tracks[0].notes.map((n) => n.ticks + n.durationTicks));
-      expect(after.tracks[0].endOfTrackTicks).toBe(Math.max(windowEnd, lastNoteEnd));
+      // the end: the loop's last tick, always
+      expect(after.tracks[0].endOfTrackTicks).toBe(windowEnd);
     });
   });
 });
 
 describe("the end of the clip, over the 58 cases x 3 files", () => {
-  it("is exactly the window's end in 172 of 174 files; the two others hold a chord that rings past it", () => {
-    const exceptions = [];
+  it("is exactly the window's end in all 174 files, and no note sounds past it", () => {
     cases.forEach(([name, build]) => {
       Object.entries(WRITERS).forEach(([part, write]) => {
         const midi = new Midi(write(build()));
         const windowEnd = 4 * 4 * midi.header.ppq;
-        const end = midi.tracks[0].endOfTrackTicks;
-        if (end !== windowEnd) exceptions.push(`${name} / ${part}: ends at ${end}, window at ${windowEnd}`);
+        expect(midi.tracks[0].endOfTrackTicks, `${name} / ${part}`).toBe(windowEnd);
+        midi.tracks[0].notes.forEach((n) => {
+          expect(n.ticks + n.durationTicks, `${name} / ${part} / note ${n.midi}`).toBeLessThanOrEqual(windowEnd);
+        });
       });
     });
-    // Joyful Reggae's last chord is held for two beats beyond the 4th measure.
-    // The notes are never cut (the equivalence above), so its clip is half a
-    // measure longer than the loop: a finding for the owner, kept visible here.
-    expect(exceptions).toEqual([
-      "8:A Joyful Reggae / chords: ends at 7920, window at 7680",
-      "8:B Joyful Reggae / chords: ends at 7920, window at 7680",
-    ]);
-    expect(cases.length * 3 - exceptions.length).toBe(172);
+  });
+
+  it("changes the duration of these notes and no others (decision of the owner: cut the tail at the clip's end)", () => {
+    expect(cut).toEqual(EXPECTED_CUT);
   });
 });

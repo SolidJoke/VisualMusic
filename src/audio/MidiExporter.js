@@ -81,12 +81,12 @@ function getEventTime(step, event, bpm) {
  * only its notes — the 4/4 measure, the key signature of the tonic the app
  * shows (major or minor), and its exact length: the clip track's end-of-track
  * is written at the window's last tick (finishFile, below, says why that takes
- * a patch of the bytes). A note that sounds past the window (a long chord or
- * bass note on the last steps) still ends where it ends, and the track's end
- * follows it: the notes are never cut. `header: false` is the file as it was
- * before VMU-228: ExportGolden.test.js freezes it, and
+ * a patch of the bytes). A note that would sound past the window (a long chord
+ * or bass note on the last steps) is cut at the window's end, in every track:
+ * only its duration changes, so the clip is exactly the loop long.
+ * `header: false` is the file as it was before VMU-228: ExportGolden.test.js freezes it, and
  * ExportHeaderEquivalence.test.js proves the notes of a file with the header
- * are those of one without, for every golden case.
+ * are those of one without, for every golden case, the cut tails excepted.
  */
 const TIME_SIGNATURE = [4, 4];
 
@@ -182,9 +182,15 @@ function finishFile({ midi, track }, doc, measures, header) {
   if (!header) return midi.toArray();
   midi.header.timeSignatures.push({ ticks: 0, timeSignature: [...TIME_SIGNATURE] });
   midi.header.update();
+  const endTick = measures * TIME_SIGNATURE[0] * midi.header.ppq;
+  // The clip ends where the window ends: a note that would sound past it (a chord
+  // held beyond the last measure) is cut there, in every track. Only its duration
+  // changes; a note that ends in the clip is not touched.
+  track.notes.forEach((note) => {
+    if (note.ticks + note.durationTicks > endTick) note.durationTicks = Math.max(0, endTick - note.ticks);
+  });
   const bytes = midi.toArray();
 
-  const endTick = measures * TIME_SIGNATURE[0] * midi.header.ppq;
   const lastTick = track.notes.reduce((last, note) => Math.max(last, note.ticks + note.durationTicks), 0);
   const [tempoChunk, clipChunk] = trackChunks(bytes);
   const endOfTrack = [0x00, 0xff, 0x2f, 0x00];
