@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import MasterMeter from "./MasterMeter";
 import "./PrototypeA.css";
 import "./aPrimeType.css";
 import PianoKeyboard from "../components/Instruments/PianoKeyboard";
@@ -1126,6 +1127,11 @@ export default function PrototypeA({
                     {Number(masterVolume)} {T.db}
                   </output>
                 </label>
+                {/* VMU-239: the master level, a side tap on the output. */}
+                <MasterMeter
+                  isPlaying={isPlaying}
+                  labels={{ label: T.meterLabel, ok: T.meterOk, hot: T.meterHot, clip: T.meterClip, silent: T.meterSilent, db: T.db }}
+                />
                 <div className="proto-a__spacer" />
                 {/* VMU-213 (part 2): "Math & Rythmes" is always there in the
                     Studio (the dock under the sequencer), so its transport

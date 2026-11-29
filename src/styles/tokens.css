@@ -51,6 +51,10 @@
   --color-warning:  #ffc266;
   --color-success:  #6fdc8c;
   --color-info:     var(--text-secondary);
+  /* VMU-239 : le vumètre du volume général (segments allumés ; éteint = --surface-3) */
+  --meter-ok:       var(--color-success);
+  --meter-hot:      var(--color-warning);
+  --meter-clip:     var(--color-error);
   /* Pistes du séquenceur = valeurs réellement rendues aujourd'hui (PianoRoll.css:193-230), passées en jetons */
   --seq-kick:   #f79009;
   --seq-snare:  #2e90fa;
