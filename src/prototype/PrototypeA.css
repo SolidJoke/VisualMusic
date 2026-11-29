@@ -117,7 +117,7 @@
 .proto-a .proto-a__tab.is-active {
   background: var(--surface-3);
   color: var(--text-on-select);
-  border-color: var(--select);
+  border-color: var(--tint-line);
 }
 
 /* C-106 (Step 3b, part 2): below 2560px the header is compact. The mode tabs
@@ -248,7 +248,7 @@
   font-size: var(--fs-emph);
   font-weight: 600;
   background: var(--surface-3);
-  border-color: var(--select);
+  border-color: var(--tint-line);
 }
 
 .proto-a .proto-a__btn--square {
@@ -340,13 +340,11 @@
 
 /* VMU-194 (Gabriel, 2026-10-29): the master volume, visible in Chromium and
    Gecko. A 8px track in --surface-3, edged in --border-strong; the part left of
-   the thumb filled with the Assistant's gradient; a 24px round thumb in the
-   Assistant's light text / border. Chromium paints the fill through --value
-   (set inline by PrototypeA.jsx, 0% at -40 dB, 100% at 0 dB); Gecko has
-   ::-moz-range-progress for exactly that. The gradient runs black -> mauve
-   (--assistant-to -> --assistant-from), i.e. the mauve end sits next to the
-   thumb: on a short fill (low volume) the fill still ends on a visible colour
-   instead of fading into the track under the thumb. */
+   the thumb filled flat in --tint-line (VMU-238: the one accent, a line, 5,08:1
+   on the track); a 24px round thumb in the Assistant's light text / border.
+   Chromium paints the fill through --value (set inline by PrototypeA.jsx, 0% at
+   -40 dB, 100% at 0 dB) with a hard stop, not a gradient; Gecko has
+   ::-moz-range-progress for exactly that. */
 .proto-a .proto-a__volume-slider::-webkit-slider-runnable-track {
   width: 100%;
   height: 8px;
@@ -354,8 +352,7 @@
   border: 1px solid var(--border-strong);
   background: linear-gradient(
     to right,
-    var(--assistant-to) 0,
-    var(--assistant-from) var(--value, 0%),
+    var(--tint-line) var(--value, 0%),
     var(--surface-3) var(--value, 0%)
   );
 }
@@ -371,7 +368,7 @@
 .proto-a .proto-a__volume-slider::-moz-range-progress {
   height: 8px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--assistant-to), var(--assistant-from));
+  background: var(--tint-line);
 }
 
 .proto-a .proto-a__volume-slider::-webkit-slider-thumb {
@@ -824,7 +821,8 @@
 .proto-a__recipes .retro-slider::-webkit-slider-runnable-track {
   box-sizing: border-box;
   height: 10px;
-  background: var(--surface-3);
+  /* VMU-238: the filled part, flat, in the accent line (--value set inline). */
+  background: linear-gradient(to right, var(--tint-line) var(--value, 0%), var(--surface-3) var(--value, 0%));
   border: 1px solid var(--border-strong);
   border-radius: 5px;
 }
@@ -847,6 +845,11 @@
   border: 3px solid var(--select);
   cursor: pointer;
   box-shadow: none;
+}
+.proto-a__recipes .retro-slider::-moz-range-progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--tint-line);
 }
 .proto-a__recipes .retro-slider::-moz-range-thumb {
   box-sizing: border-box;

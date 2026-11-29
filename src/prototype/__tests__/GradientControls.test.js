@@ -146,26 +146,20 @@ describe("VMU-194: A′'s volume slider, visible and filled in Chromium and Geck
     }
   });
 
-  it("fills the left of the thumb with the Assistant gradient, in both engines", () => {
-    // Chromium: the track's background, limited to --value (the filled %).
+  it("fills the left of the thumb flat in --tint-line (VMU-238), in both engines", () => {
+    // Chromium: the track's background, limited to --value (the filled %), a hard
+    // stop between --tint-line and the track: no Assistant gradient any more.
     const webkit = sliderRules("::-webkit-slider-runnable-track");
     expect(
-      webkit.some(
-        (r) =>
-          /var\(--value\b/.test(r.body) &&
-          /var\(--assistant-from\b/.test(r.body) &&
-          /var\(--assistant-to\b/.test(r.body)
-      ),
-      "Chromium: --value + the gradient on the track"
+      webkit.some((r) => /var\(--value/.test(r.body) && /var\(--tint-line/.test(r.body)),
+      "Chromium: --value + --tint-line on the track"
     ).toBe(true);
     // Gecko: its own progress element, which only covers the filled part.
     const progress = sliderRules("::-moz-range-progress");
     expect(progress.length, "::-moz-range-progress").toBeGreaterThan(0);
     expect(
-      progress.some(
-        (r) => /linear-gradient\([^;]*var\(--assistant-from\b/.test(r.body) && /var\(--assistant-to\b/.test(r.body)
-      ),
-      "Gecko: the Assistant gradient on ::-moz-range-progress"
+      progress.some((r) => /background:\s*var\(--tint-line\)/.test(r.body) && !/gradient/.test(r.body)),
+      "Gecko: flat --tint-line on ::-moz-range-progress"
     ).toBe(true);
   });
 
