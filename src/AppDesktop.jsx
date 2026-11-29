@@ -122,6 +122,8 @@ function AppDesktop() {
     chance: chanceSettings, chanceDropped, chanceActive, cycleCellChance, setTrackDensity, newChanceVersion, isHearingOriginal,
     // VMU-223: the swing and the humanisation (core/groove.js).
     swing, setSwing, humanize, setHumanize, beginGrooveGesture, endGrooveGesture,
+    // VMU-222: Varier, Décaler, Doubler, Figer.
+    vary: varySettings, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary, beginGesture, endGesture,
     // VMU-219: `styleBrick` is the style itself (its identity is what the
     // "style changed" effect below watches); `activeBrick` is that style in
     // the loop's effective key, which every reader below uses.
@@ -159,6 +161,27 @@ function AppDesktop() {
   const grooveApi = useMemo(
     () => ({ swing, humanize, onSwing: setSwing, onHumanize: setHumanize, onBegin: beginGrooveGesture, onEnd: endGrooveGesture }),
     [swing, humanize, setSwing, setHumanize, beginGrooveGesture, endGrooveGesture],
+  );
+
+  // VMU-222: the loop tools the sequencer shows and writes. Varier is an "edit":
+  // while the original is held the document is the style's own and carries no
+  // mark (variedSteps is empty then).
+  const varyApi = useMemo(
+    () => ({
+      amount: varySettings.amount,
+      track: varySettings.track,
+      tracks: varyTracks,
+      steps: variedSteps,
+      onAmount: setVaryAmount,
+      onToggle: toggleVary,
+      onTrack: setVaryTrack,
+      onShift: shiftTrack,
+      onDouble: doubleTrack,
+      onFreeze: freezeVary,
+      onBegin: beginGesture,
+      onEnd: endGesture,
+    }),
+    [varySettings, varyTracks, variedSteps, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary, beginGesture, endGesture],
   );
 
   // VMU-228: what the one "Exporter MIDI" panel reads (ExportMidi.jsx): the
@@ -768,6 +791,7 @@ function AppDesktop() {
         editChords={editChords}
         chance={chanceApi}
         groove={grooveApi}
+        vary={varyApi}
         viewRequest={viewRequest}
         onSendView={requestSequencerView}
         currentStep={currentStep}

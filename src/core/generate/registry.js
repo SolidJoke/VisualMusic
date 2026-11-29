@@ -5,8 +5,19 @@
  *
  *   1. progression  the edited chords, laid in the style's tonic;
  *   2. chance       thins the hits (never the chords);
- *   3. transpose    moves the chords and the key to the chosen tonic;
- *   4. groove       rides on the finished document.
+ *   3. vary         VMU-222: unrolls the loop and varies its later cycles;
+ *   4. transpose    moves the chords and the key to the chosen tonic;
+ *   5. groove       rides on the finished document.
+ *
+ * Why vary sits there. AFTER the chance: the chance defines the loop as the
+ * user sees it (a thinned hit is gone), and the variation is derived from that
+ * finished loop; before it, the chance would draw again on each copy and the
+ * two randomnesses would fight over the same cells. BEFORE the transpose:
+ * Figer writes the cells in the style's own tonic (what the overrides are), so
+ * the key must still be downstream of what is frozen — and the key moves
+ * chords, which vary never reads. BEFORE the groove: the groove's swing and
+ * humanisation are laid on the cells that finally play, each cycle with its
+ * own timing, and a cell added by vary must be swung like any other.
  *
  * A new generator is added HERE, at its place, and nowhere else:
  * hooks/useStudioMode.js reads this list for the played document, the marks,
@@ -25,7 +36,7 @@
  *
  * @module core/generate/registry
  */
-import { chanceGenerator, grooveGenerator, progressionGenerator, transposeGenerator } from "./generators";
+import { chanceGenerator, grooveGenerator, progressionGenerator, transposeGenerator, varyGenerator } from "./generators";
 
 /** @type {ReadonlyArray<import("./contract").Generator>} */
-export const GENERATORS = Object.freeze([progressionGenerator, chanceGenerator, transposeGenerator, grooveGenerator]);
+export const GENERATORS = Object.freeze([progressionGenerator, chanceGenerator, varyGenerator, transposeGenerator, grooveGenerator]);

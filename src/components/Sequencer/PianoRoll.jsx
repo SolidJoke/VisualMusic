@@ -2,6 +2,7 @@ import React from 'react';
 import './PianoRoll.css';
 import './Chance.css';
 import './Groove.css';
+import './Vary.css';
 import { sequencerViewSize } from '../../core/loopWindow';
 import { chanceAt, densityOf } from '../../core/chance';
 
@@ -23,14 +24,20 @@ import { chanceAt, densityOf } from '../../core/chance';
  *   draw removed in this version (`dropped`, trackId -> steps; drawn dashed),
  *   whether touching a cell sets its chance (`mode`), and the densities, in
  *   this roll's bar. The chord row has no chance.
+ * - vary: (VMU-222, the Studio's A-prime page only; absent = nothing changes)
+ *   { T, steps } — the cells Varier changed in this version (`steps`, trackId
+ *   -> absolute steps, core/vary.js). Each is drawn with a dotted ring and a
+ *   corner flag (never a colour alone) and says so in its tooltip: "added" (a
+ *   lit cell) or "removed" (an empty one); the roll's bar carries the legend.
  * - groove: (VMU-223, the Studio's A′ page only; absent = nothing changes)
  *   { swingShift, note } — `swingShift`, in steps (core/groove.js
  *   swingOffsetSteps): the odd cells are drawn that much to the right, the way
  *   they sound; `note`: the short text the roll's bar shows ("Balancé 66 % ·
  *   Humanisation 40 %"), empty when nothing is set.
  */
-export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = -1, viewRequest = 0, chance = null, groove = null }) {
+export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = -1, viewRequest = 0, chance = null, groove = null, vary = null }) {
     const swingShift = groove?.swingShift || 0;
+    const variedCount = vary ? tracks.reduce((n, t) => n + (t ? (vary.steps?.[t.id]?.length ?? 0) : 0), 0) : 0;
     const chanceTracks = chance ? tracks.filter((t) => t && t.role !== 'chordHits') : [];
     const [isZoomed, setIsZoomed] = React.useState(false);
     const [pageSize, setPageSize] = React.useState(16); // 16, 32, or 64 steps visible
@@ -108,6 +115,14 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                 {/* VMU-223: what the groove does to this roll. */}
                 {groove?.note ? <span className="groove-badge" data-groove="badge">{groove.note}</span> : null}
 
+                {/* VMU-222: the legend of the marked cells. */}
+                {variedCount > 0 ? (
+                    <span className="vary-badge" data-vary="legend">
+                        <span className="vary-badge__sample" aria-hidden="true" />
+                        {vary.T.legend}
+                    </span>
+                ) : null}
+
                 {/* VMU-221: the density of each track of this roll (0-100 %). */}
                 {chanceTracks.map((track) => {
                     const value = densityOf(chance.settings, track.id);
@@ -146,6 +161,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                 const lane = track.name.toLowerCase() === 'clap' ? 'snare' : track.name.toLowerCase();
                 // VMU-221: this row's chances and removed hits (none for the chord row).
                 const withChance = Boolean(chance) && track.role !== 'chordHits';
+                const variedSteps = vary ? new Set(vary.steps?.[track.id] ?? []) : null;
                 const droppedSteps = withChance ? new Set(chance.dropped?.[track.id] ?? []) : null;
 
                 return (
@@ -161,6 +177,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                 const isCurrent = currentStep === stepIndex;
                                 const pitchLabel = cell?.pitch || null;
                                 const isDropped = Boolean(droppedSteps && droppedSteps.has(stepIndex));
+                                const isVaried = Boolean(variedSteps && variedSteps.has(stepIndex));
                                 const level = withChance && (isActive || isDropped) ? chanceAt(chance.settings, track.id, stepIndex) : 100;
                                 const touchable = withChance && chance.mode && (isActive || isDropped);
                                 // VMU-223: an odd step sounds late with the swing; a hit on it is drawn late
@@ -176,6 +193,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                     isDropped ? `step--dropped ${colorClass}` : '',
                                     level < 100 ? `step--chance step--chance-${level}` : '',
                                     touchable ? 'step--touch' : '',
+                                    isVaried ? 'step--varied' : '',
                                     isCurrent ? 'step--current' : '',
                                     isSwung ? 'step--swung' : '',
                                     stepIndex % 4 === 0 ? 'step--beat' : '',
@@ -195,9 +213,10 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                             transform: `${isSwung ? 'translateX(calc(var(--swing-shift, 0) * (100% + 4px))) ' : ''}${isActive && !isLowVel ? 'scale(1.05)' : 'scale(1)'}`,
                                             zIndex: isActive ? 2 : 1
                                         }}
-                                        title={isActive ? buildTooltip(track.name, stepIndex, isLowVel, pitchLabel, level) : isDropped ? `${track.name} — Step ${stepIndex + 1} | ${chance.T.cellRemoved}` : ''}
+                                        title={isVaried ? `${track.name} — Step ${stepIndex + 1} | ${isActive ? vary.T.cellAdded : vary.T.cellRemoved}` : isActive ? buildTooltip(track.name, stepIndex, isLowVel, pitchLabel, level) : isDropped ? `${track.name} — Step ${stepIndex + 1} | ${chance.T.cellRemoved}` : ''}
                                         data-chance-level={level < 100 ? level : undefined}
                                         data-dropped={isDropped ? '' : undefined}
+                                        data-varied={isVaried ? (isActive ? 'added' : 'removed') : undefined}
                                         {...(touchable
                                             ? {
                                                 role: 'button',

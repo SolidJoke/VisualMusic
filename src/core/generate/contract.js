@@ -41,10 +41,11 @@
  * The chain (runGenerators) applies the registry in its order, each stage on
  * the previous one's document, and merges the marks into one list.
  *
- * FREEZING ("Figer", VMU-222 — prepared, NOT implemented). Today a generator's
+ * FREEZING ("Figer", VMU-222 — implemented by the vary generator and
+ * generate/studio.js freezeGenerator). A generator's
  * output exists only while its settings do: change the seed and the chance
- * draws again. Freezing will turn that output into cells the user edits by
- * hand. The contract it will add, optional on each generator:
+ * draws again. Freezing turns that output into cells the user edits by
+ * hand. The contract it adds, optional on each generator:
  *
  *   materialize(doc, settings, context) -> { overrides, settings }
  *
@@ -55,9 +56,11 @@
  * Studio applies both in one batch — one step of the history, undone
  * together — so the loop sounds the same before and after, and the result is
  * now editable cell by cell. A generator without `materialize` cannot be
- * frozen (a "play" generator such as the key never needs to be). The rule a
- * test will hold: run(input) before === run(input with the patch, neutral
- * settings) after, byte for byte at the export.
+ * frozen (a "play" generator such as the key never needs to be). The stage's
+ * input is the document of the chain UP TO that generator (`context.source`
+ * is the chain's source); an upstream generator's `afterFreeze` says what its
+ * settings become, as its effect is now in the cells. The rule the tests hold: the hits of run(input) before ===
+ * the hits of run(input with the patch, neutral settings) after.
  *
  * @module core/generate/contract
  */
@@ -93,6 +96,11 @@
  * @property {(settings: any) => boolean} isActive
  * @property {(settings: any) => any} [forNewStyle]
  * @property {(doc: TimelineDoc, settings: any, context: GeneratorContext) => GeneratorResult} apply
+ * @property {(doc: TimelineDoc, settings: any, context: GeneratorContext & { source?: TimelineDoc }) => { overrides: any, settings: any }} [materialize]
+ *   Figer (VMU-222). `context.source` is the chain's source document.
+ * @property {(settings: any) => any} [afterFreeze] the settings this generator
+ *   keeps once a LATER generator froze the loop (its effect is in the frozen
+ *   cells now); the SAME object when nothing changes
  */
 
 /** No mark (a constant: a stable identity for the readers). */
@@ -114,6 +122,9 @@ export function defineGenerator(generator) {
   if (!Array.isArray(generator.reads)) fail("needs the list of context keys it reads");
   for (const fn of ["initial", "isActive", "apply"]) {
     if (typeof generator[fn] !== "function") fail(`needs ${fn}()`);
+  }
+  for (const fn of ["materialize", "afterFreeze"]) {
+    if (generator[fn] !== undefined && typeof generator[fn] !== "function") fail(`${fn} must be a function`);
   }
   if (generator.forNewStyle !== undefined && typeof generator.forNewStyle !== "function") fail("forNewStyle must be a function");
   return Object.freeze(generator);
