@@ -728,22 +728,29 @@
   box-shadow: var(--focus-ring);
 }
 
-/* VMU-193 (Gabriel, 2026-10-29): the Assistant's gradient, at the owner's
-   request, on the small step buttons only — the tempo's − / + and every ‹ / ›
-   head arrow (column heads, the Studio's "Octave des accords"). The ▶ play
-   button and the other .proto-a__btn keep their flat look. A disabled arrow
-   stays muted with no gradient, so the end of a range remains legible; the
-   existing :focus-visible ring is untouched. */
+/* VMU-241 (Gabriel, 2026-11-29, « Oui, en aplat »): the step buttons — the
+   tempo's − / + and every ‹ / › head arrow (column heads, the Studio's
+   "Octave des accords") — are flat: --surface-2, a 1 px --tint-line border
+   like the ▶ button (VMU-238). VMU-193's mauve gradient is gone; only the
+   Assistant button keeps one (F1). Hover steps up one surface (--surface-3);
+   pressed turns the border white (--select, >= 3:1 against the --tint-line
+   neighbours). A disabled arrow stays muted so the end of a range reads. */
 .proto-a .proto-a__tempo .proto-a__btn--square,
 .proto-a .proto-a__head-btn.proto-a__head-arrow {
-  background: linear-gradient(90deg, var(--assistant-from), var(--assistant-to));
-  color: var(--assistant-text);
-  border-color: var(--assistant-border);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  border-color: var(--tint-line);
 }
 
 .proto-a .proto-a__tempo .proto-a__btn--square:hover:not(:disabled),
 .proto-a .proto-a__head-btn.proto-a__head-arrow:hover:not(:disabled) {
-  background: linear-gradient(90deg, var(--assistant-from-hover), var(--assistant-to));
+  background: var(--surface-3);
+}
+
+.proto-a .proto-a__tempo .proto-a__btn--square:active:not(:disabled),
+.proto-a .proto-a__head-btn.proto-a__head-arrow:active:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--select);
 }
 
 .proto-a .proto-a__tempo .proto-a__btn--square:disabled,
@@ -753,26 +760,21 @@
   border-color: var(--border-subtle);
 }
 
-/* VMU-197 (Gabriel, 2026-10-29): while the transport plays, the ▶ / ■ button
-   wears the Assistant's gradient and slides it slowly (one turn per 3 s).
-   Only background-position moves — no size change, no blinking. The gradient
-   runs `to -> from -> to` over 200% of the button, so its two ends are the
-   same colour: shifting the image by exactly its own width (200% in
-   background-position units) puts an identical copy under the button, first
-   frame = last frame, and the loop has no seam. At rest the .proto-a__btn
-   --primary look is untouched; with prefers-reduced-motion the gradient stays
-   but the movement stops. */
+/* VMU-197 -> VMU-241: while the transport plays, the ▶ / ■ button's border
+   slowly breathes between --tint-line and white (3 s). Flat: no gradient, and
+   only border-color moves — no size change, no blinking. The first and last
+   frames are the same, so the loop has no seam. With prefers-reduced-motion
+   the border stays white (static "playing" marker, 15:1 on the surface). */
 .proto-a .proto-a__btn--primary.is-playing {
-  background: linear-gradient(90deg, var(--assistant-to), var(--assistant-from), var(--assistant-to));
-  background-size: 200% 100%;
-  color: var(--assistant-text);
-  border-color: var(--assistant-border);
-  animation: proto-a-playing 3s linear infinite;
+  background: var(--surface-3);
+  color: var(--text-on-select);
+  border-color: var(--select);
+  animation: proto-a-playing 3s ease-in-out infinite;
 }
 
 @keyframes proto-a-playing {
-  from { background-position: 0% 0; }
-  to { background-position: 200% 0; }
+  0%, 100% { border-color: var(--select); }
+  50% { border-color: var(--tint-line); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1390,9 +1392,9 @@
 }
 
 .proto-a .proto-a__rail-tab.is-active {
-  color: var(--assistant-text);
-  background: linear-gradient(90deg, var(--assistant-from), var(--assistant-to));
-  border-color: var(--assistant-border);
+  color: var(--text-on-select);
+  background: var(--surface-3);
+  border-color: var(--tint-line);
 }
 
 .proto-a .proto-a__rail-tab:focus-visible {
@@ -1407,8 +1409,8 @@
 }
 
 /* The threads. The button is the whole 12px lane (the secondary target); the
-   visible thread is a 4px line centred inside it, 8px and the Assistant's
-   gradient for the chosen position. A "grand écart" (span 5) thread is dotted;
+   visible thread is a 4px line centred inside it, 8px and flat --tint-line
+   for the chosen position. A "grand écart" (span 5) thread is dotted;
    a shift position's thread is two buttons with the arrow between them. */
 .proto-a .proto-a__rail-thread {
   position: absolute;
@@ -1432,7 +1434,7 @@
 }
 
 .proto-a .proto-a__rail-thread.is-active::before {
-  background: linear-gradient(180deg, var(--assistant-from), var(--assistant-to));
+  background: var(--tint-line);
 }
 
 .proto-a .proto-a__rail-thread.is-grand-ecart::before {
@@ -1440,7 +1442,7 @@
 }
 
 .proto-a .proto-a__rail-thread.is-grand-ecart.is-active::before {
-  background: repeating-linear-gradient(180deg, var(--assistant-from) 0 4px, transparent 4px 8px);
+  background: repeating-linear-gradient(180deg, var(--tint-line) 0 4px, transparent 4px 8px);
 }
 
 .proto-a .proto-a__rail-thread:focus-visible {

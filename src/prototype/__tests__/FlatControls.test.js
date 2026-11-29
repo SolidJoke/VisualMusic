@@ -1,8 +1,10 @@
 /**
- * VMU-193 / VMU-194 (Gabriel, 2026-10-29) — the Assistant's mauve -> black
- * gradient reaches A′'s step buttons (the tempo's − / + and every ‹ / › head
- * arrow), and the master volume slider is visible and filled with that same
- * gradient in Chromium AND Gecko.
+ * VMU-241 (Gabriel, 2026-11-29, « Oui, en aplat ») — renamed from
+ * GradientControls.test.js (VMU-193/194/197), which required the opposite.
+ * A′'s controls are flat: no gradient, a 1 px --tint-line border on the
+ * primary ones, and the Assistant's --assistant-from / --assistant-to survive
+ * only on the Assistant button itself (spec F1, VMU-183/184).
+ * The slider and Gecko-parity assertions of VMU-194 are kept.
  *
  * jsdom resolves neither custom properties nor pseudo-elements, so, like
  * AssistantButtonTokens.test.js, this is a static scan of the stylesheets:
@@ -15,8 +17,10 @@ import path from "node:path";
 
 const SRC = path.resolve("src");
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
-const protoCss = strip(fs.readFileSync(path.join(SRC, "prototype", "PrototypeA.css"), "utf8"));
-const appCss = strip(fs.readFileSync(path.join(SRC, "App.css"), "utf8"));
+const stripped = (rel) => strip(fs.readFileSync(path.join(SRC, rel), "utf8"));
+const protoCss = stripped("prototype/PrototypeA.css");
+const appCss = stripped("App.css");
+const panelCss = stripped("components/Intelligence/CompositionPanel.css");
 
 /** Every `selector { body }` whose selector contains `needle`, with its
  *  position in the file (`index`) so cascade tests can compare source order. */
@@ -28,105 +32,144 @@ function rulesWith(css, needle) {
   return out;
 }
 
-/** Number of class selectors and pseudo-classes in one complex selector.
- *  That is enough to rank the selectors involved here: both are made of
- *  classes only (no id, no element selector), so the count is the (0,b,0)
- *  part of the specificity that decides between them. Comments are gone. */
+/** Number of class selectors and pseudo-classes in one complex selector:
+ *  the (0,b,0) part of the specificity of these class-only selectors. */
 function classSpecificity(selector) {
   return (selector.match(/\.[\w-]+|:(?!:)[\w-]+/g) || []).length;
 }
 
-const isState = (r) => /:hover|:disabled|:focus/.test(r.selector);
-const GRADIENT = /linear-gradient\(/;
+const isState = (r) => /:hover|:disabled|:focus|:active/.test(r.selector);
 const LITERAL_COLOUR = /#[0-9a-fA-F]{3,8}\b|rgba?\(/;
 
-/** The Assistant's rest appearance, expected on the new targets. */
-function expectAssistantLook(rule, what) {
-  expect(rule, `a rest rule for ${what}`).toBeDefined();
-  expect(rule.body, what).toMatch(/linear-gradient\([^;]*var\(--assistant-from\b[^;]*var\(--assistant-to\b/);
-  expect(rule.body, what).toMatch(/color:\s*var\(--assistant-text\b/);
-  expect(rule.body, what).toMatch(/border-color:\s*var\(--assistant-border\b/);
-}
+const noAssistantGradient = (body, what) => {
+  expect(body, what).not.toMatch(/gradient/);
+  expect(body, what).not.toMatch(/--assistant-(from|to)/);
+};
 
-describe("VMU-193: the Assistant's gradient on A′'s step buttons", () => {
+describe("VMU-241: A′'s step buttons are flat, with a --tint-line border", () => {
   const tempo = rulesWith(protoCss, ".proto-a__tempo .proto-a__btn--square");
   const arrows = rulesWith(protoCss, ".proto-a__head-arrow");
+  const sbtn = rulesWith(panelCss, ".sbtn");
   const TARGETS = [
     ["the tempo's − / +", tempo],
     ["the ‹ / › head arrows", arrows],
+    ["the chord-octave − / + (.sbtn)", sbtn],
   ];
+  const rest = (list) => list.find((r) => !isState(r));
 
-  it("the tempo's − / + take the Assistant's rest look", () => {
-    expectAssistantLook(tempo.find((r) => !isState(r)), "the tempo's − / +");
+  it("no gradient and no --assistant-from/to in these controls' rules, whatever the state", () => {
+    for (const [what, list] of TARGETS) {
+      expect(list.length, what).toBeGreaterThan(0);
+      for (const r of list) noAssistantGradient(r.body, `${what}: ${r.selector}`);
+    }
   });
 
-  it("every ‹ / › head arrow takes the Assistant's rest look", () => {
-    expectAssistantLook(arrows.find((r) => !isState(r)), "the ‹ / › head arrows");
+  it("rest: a neutral surface, a --tint-line border, primary text", () => {
+    for (const [what, list] of TARGETS) {
+      const r = rest(list);
+      expect(r, `a rest rule for ${what}`).toBeDefined();
+      expect(r.body, what).toMatch(/background:\s*var\(--surface-[23]\)/);
+      expect(r.body, what).toMatch(/border(-color)?:[^;]*var\(--tint-line\)/);
+      expect(r.body, what).toMatch(/color:\s*var\(--text-primary\)/);
+    }
   });
 
-  it("the arrows' rest gradient wins the cascade over .proto-a__head-btn", () => {
-    // Every arrow carries BOTH classes `proto-a__head-btn proto-a__head-arrow`
-    // (see PrototypeA.jsx). A rule for `.proto-a .proto-a__head-arrow` and the
-    // existing `.proto-a .proto-a__head-btn { background: var(--bg) }` therefore
-    // have the SAME specificity (0,2,0): whichever comes later in the file
-    // paints. If the gradient rule sits earlier, the arrows are flat at rest —
-    // the regression this test guards. So the gradient's arrow selector must
-    // either be strictly more specific, or tie on specificity and come later.
-    const gradientRule = rulesWith(protoCss, ".proto-a__head-arrow").find(
-      (r) => !isState(r) && GRADIENT.test(r.body)
-    );
-    expect(gradientRule, "the arrows' rest gradient rule").toBeDefined();
-
-    // The rule may group several selectors; take the part that targets the
-    // arrow, since that is the one matching the element.
-    const arrowSelector = gradientRule.selector
-      .split(",")
-      .map((s) => s.trim())
-      .find((s) => s.includes(".proto-a__head-arrow"));
-    expect(arrowSelector, "an arrow selector in the gradient rule").toBeDefined();
-
-    // The flat rule the arrows must beat: the head-btn rule with no state
-    // and no Assistant gradient (the fixed arrow rule also names
-    // .proto-a__head-btn, so it must be excluded here).
+  it("the arrows' rest rule wins the cascade over .proto-a__head-btn", () => {
+    // Every arrow carries BOTH classes `proto-a__head-btn proto-a__head-arrow`:
+    // same specificity as `.proto-a .proto-a__head-btn`, so the later rule
+    // paints. The arrow rule must be more specific, or tie and come later.
+    const arrowRule = rest(arrows);
+    const arrowSelector = arrowRule.selector.split(",").map((s) => s.trim()).find((s) => s.includes(".proto-a__head-arrow"));
     const baseRule = rulesWith(protoCss, ".proto-a__head-btn").find(
-      (r) => !r.selector.includes(":") && !GRADIENT.test(r.body)
+      (r) => !r.selector.includes(":") && !r.selector.includes(".proto-a__head-arrow")
     );
-    expect(baseRule, "the flat .proto-a__head-btn background rule").toBeDefined();
-
-    const gradientSpecificity = classSpecificity(arrowSelector);
-    const baseSpecificity = classSpecificity(baseRule.selector);
-
-    expect(
-      gradientSpecificity > baseSpecificity ||
-        (gradientSpecificity === baseSpecificity && gradientRule.index > baseRule.index),
-      `"${arrowSelector}" (specificity ${gradientSpecificity}, index ${gradientRule.index}) must beat ` +
-        `"${baseRule.selector}" (specificity ${baseSpecificity}, index ${baseRule.index})`
-    ).toBe(true);
+    expect(baseRule, "the .proto-a__head-btn base rule").toBeDefined();
+    const g = classSpecificity(arrowSelector);
+    const b = classSpecificity(baseRule.selector);
+    expect(g > b || (g === b && arrowRule.index > baseRule.index)).toBe(true);
   });
 
-  it("both take the lighter hover gradient, when not disabled", () => {
+  it("hover steps up to --surface-3 (never on a disabled button)", () => {
     for (const [what, list] of TARGETS) {
       const hover = list.filter((r) => r.selector.includes(":hover"));
       expect(hover.length, `${what}: a hover rule`).toBeGreaterThan(0);
-      expect(hover.some((r) => /var\(--assistant-from-hover\b/.test(r.body)), what).toBe(true);
+      expect(hover.some((r) => /background:\s*var\(--surface-3\)/.test(r.body)), what).toBe(true);
       expect(hover.every((r) => r.selector.includes(":disabled")), `${what}: hover skips disabled`).toBe(true);
     }
   });
 
-  it("a disabled step button keeps its muted look: no gradient", () => {
+  it("pressed turns the border white (--select) on --surface-3", () => {
     for (const [what, list] of TARGETS) {
-      // A disabled rule proper — not the hover rule's :not(:disabled) guard.
-      const disabled = list.filter((r) => /:disabled/.test(r.selector) && !/:hover|:focus/.test(r.selector));
-      expect(disabled.length, `${what}: a :disabled rule`).toBeGreaterThan(0);
-      for (const r of disabled) expect(r.body, `${what}: ${r.selector}`).not.toMatch(GRADIENT);
+      const pressed = list.filter((r) => r.selector.includes(":active"));
+      expect(pressed.length, `${what}: an :active rule`).toBeGreaterThan(0);
+      expect(
+        pressed.some((r) => /border-color:\s*var\(--select\)/.test(r.body) && /var\(--surface-3\)/.test(r.body)),
+        what
+      ).toBe(true);
     }
   });
 
-  it("leaves the ▶ play button alone: no gradient rule for .proto-a__head-play", () => {
-    for (const r of rulesWith(protoCss, ".proto-a__head-play")) {
-      expect(r.body, r.selector).not.toMatch(GRADIENT);
-      expect(r.body, r.selector).not.toMatch(/--assistant-/);
+  it("a disabled step button keeps its muted look", () => {
+    for (const [what, list] of TARGETS) {
+      const disabled = list.filter((r) => /:disabled/.test(r.selector) && !/:hover|:focus|:active/.test(r.selector));
+      expect(disabled.length, `${what}: a :disabled rule`).toBeGreaterThan(0);
+      for (const r of disabled) expect(r.body, `${what}: ${r.selector}`).toMatch(/border-color:\s*var\(--border-subtle\)/);
     }
+  });
+
+  it("the ▶ play button's head variant has no gradient rule", () => {
+    for (const r of rulesWith(protoCss, ".proto-a__head-play")) noAssistantGradient(r.body, r.selector);
+  });
+});
+
+describe("VMU-241: the position rail is flat", () => {
+  it("the active rail tab: --surface-3, a --tint-line border, no gradient", () => {
+    const r = rulesWith(protoCss, ".proto-a__rail-tab.is-active").find((x) => !x.selector.includes(":"));
+    expect(r, "the active tab rule").toBeDefined();
+    noAssistantGradient(r.body, r.selector);
+    expect(r.body).toMatch(/background:\s*var\(--surface-3\)/);
+    expect(r.body).toMatch(/border-color:\s*var\(--tint-line\)/);
+  });
+
+  it("the active thread is flat --tint-line; the grand-écart one a hard-stop dash pattern in --tint-line", () => {
+    const active = rulesWith(protoCss, ".proto-a__rail-thread.is-active::before").find((x) => !x.selector.includes("grand-ecart"));
+    expect(active.body).toMatch(/background:\s*var\(--tint-line\)/);
+    noAssistantGradient(active.body, active.selector);
+    const dashed = rulesWith(protoCss, ".proto-a__rail-thread.is-grand-ecart.is-active::before")[0];
+    expect(dashed.body).toMatch(/repeating-linear-gradient\(180deg, var\(--tint-line\) 0 4px, transparent 4px 8px\)/);
+    expect(dashed.body).not.toMatch(/--assistant-/);
+  });
+});
+
+describe("VMU-241: only the Assistant button references the gradient tokens", () => {
+  const files = [];
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const f = path.join(d, e.name);
+      if (e.isDirectory()) walk(f);
+      else if (f.endsWith(".css")) files.push(f);
+    }
+  })(SRC);
+
+  it("outside .proto-a__assistant (rest, hover, pressed), no CSS rule under src/ uses var(--assistant-from|to)", () => {
+    expect(files.length).toBeGreaterThan(5);
+    const offenders = [];
+    for (const f of files) {
+      const css = strip(fs.readFileSync(f, "utf8"));
+      for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+        if (!/var\(--assistant-(from|to)/.test(m[2])) continue;
+        const sels = m[1].split(",").map((s) => s.trim());
+        if (!sels.every((s) => /\.proto-a__assistant(:hover|\.is-active)?$/.test(s))) {
+          offenders.push(`${path.relative(SRC, f)}: ${m[1].trim()}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("the Assistant button itself keeps its gradient (out of scope here)", () => {
+    const r = rulesWith(protoCss, ".proto-a__assistant").find((x) => !x.selector.includes(":") && !x.selector.includes(".is-"));
+    expect(r.body).toMatch(/linear-gradient\([^;]*var\(--assistant-from\b[^;]*var\(--assistant-to\b/);
   });
 });
 
@@ -210,7 +253,7 @@ function blockBody(css, header) {
   return null;
 }
 
-describe("VMU-197: the ▶ / ■ play button slides the Assistant's gradient while playing", () => {
+describe("VMU-241 (was VMU-197): the ▶ / ■ play button, playing, flat", () => {
   const playingRule = rulesWith(protoCss, ".proto-a__btn--primary.is-playing")[0];
   const keyframes = blockBody(protoCss, "@keyframes\\s+proto-a-playing");
   const reduced = rulesWith(
@@ -218,42 +261,42 @@ describe("VMU-197: the ▶ / ■ play button slides the Assistant's gradient whi
     ".proto-a__btn--primary.is-playing"
   );
 
-  it("wears the Assistant gradient and animates it with proto-a-playing", () => {
+  it("is flat: --surface-3, a white (--select) border, no gradient", () => {
     expect(playingRule, "the .is-playing rule").toBeDefined();
-    expect(playingRule.body, "a linear-gradient").toMatch(GRADIENT);
-    expect(playingRule.body).toMatch(/var\(--assistant-from\b/);
-    expect(playingRule.body).toMatch(/var\(--assistant-to\b/);
+    noAssistantGradient(playingRule.body, ".is-playing");
+    expect(playingRule.body).toMatch(/background:\s*var\(--surface-3\)/);
+    expect(playingRule.body).toMatch(/border-color:\s*var\(--select\)/);
     expect(playingRule.body, "the animation names the keyframes").toMatch(/animation:\s*proto-a-playing\b/);
-    expect(playingRule.body).toMatch(/background-size:\s*200%\s+100%/);
   });
 
-  it("has a @keyframes proto-a-playing that only changes background-position", () => {
+  it("has a @keyframes proto-a-playing that only changes border-color", () => {
     expect(keyframes, "@keyframes proto-a-playing").not.toBeNull();
+    expect(keyframes).not.toMatch(/gradient/);
     const props = [...keyframes.matchAll(/([-\w]+)\s*:/g)].map((m) => m[1]);
     expect(props.length, "the keyframes' declarations").toBeGreaterThan(0);
-    expect(new Set(props), "nothing but background-position moves").toEqual(new Set(["background-position"]));
+    expect(new Set(props), "nothing but border-color moves").toEqual(new Set(["border-color"]));
   });
 
-  it("keeps the gradient but stops the animation under prefers-reduced-motion", () => {
+  it("stops the animation under prefers-reduced-motion, the border staying white", () => {
     expect(reduced.length, "a reduced-motion rule for .is-playing").toBeGreaterThan(0);
     for (const r of reduced) expect(r.body, r.selector).toMatch(/animation:\s*none\b/);
   });
 
   it("uses tokens only in these rules", () => {
-    expect(playingRule, "the .is-playing rule").toBeDefined();
     expect(playingRule.body).not.toMatch(LITERAL_COLOUR);
-    expect(keyframes).not.toBeNull();
     expect(keyframes).not.toMatch(LITERAL_COLOUR);
     for (const r of reduced) expect(r.body, r.selector).not.toMatch(LITERAL_COLOUR);
   });
 });
 
-describe("VMU-193/194: the added rules use tokens only", () => {
-  it("has no literal colour in the rules added to PrototypeA.css", () => {
+describe("VMU-241: the flat rules use tokens only", () => {
+  it("has no literal colour in the rules of the flat controls", () => {
     const added = [
       ...rulesWith(protoCss, ".proto-a__tempo .proto-a__btn--square"),
       ...rulesWith(protoCss, ".proto-a__head-arrow"),
       ...rulesWith(protoCss, ".proto-a__volume-slider"),
+      ...rulesWith(protoCss, ".proto-a__rail-tab"),
+      ...rulesWith(panelCss, ".sbtn"),
     ];
     expect(added.length).toBeGreaterThan(0);
     for (const r of added) expect(r.body, r.selector).not.toMatch(LITERAL_COLOUR);
