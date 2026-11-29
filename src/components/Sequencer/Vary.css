@@ -112,6 +112,12 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  /* Its own group: a flat chip, set apart from the label before and the one
+     after (VMU-242; it used to run into « Densité · Kick »). */
+  margin-inline: 12px;
+  padding: 2px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--a-prime-fs, 14px);
@@ -150,6 +156,16 @@
     width: 100%;
     margin-top: 0;
     box-sizing: border-box;
+  }
+
+  /* VMU-242: the header wraps here, so the bars' negative block margins (made
+     to keep the one-line header at 48px) would pull the next line over them:
+     the « ? » of the groove bar and the « ≈ » stacked on top of each other. */
+  .module-header--chance .groove-bar,
+  .module-header--chance .chance-bar,
+  .module-header--chance .vary-bar,
+  .module-header--chance .groove-bar__field {
+    margin-block: 0;
   }
 
   .vary-bar__open {
