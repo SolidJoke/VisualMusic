@@ -9,6 +9,7 @@ import {
   chordNotes,
   chordVariants,
   decodeChord,
+  degreeLabel,
   isInKey,
   keyChords,
   motionWeight,
@@ -16,7 +17,7 @@ import {
   strengthenCadence,
   withinSemitoneOfScale,
 } from "../progressionPropose";
-import { generateChordsFromNNS, getScaleNotes, resolveNnsToChordType, CHORDS } from "../theory";
+import { generateChordsFromNNS, getScaleNotes, resolveNnsToChordType, toRoman, CHORDS } from "../theory";
 
 const C_MAJOR = { rootValue: 0, scaleKey: "scale_major" };
 const A_MINOR = { rootValue: 9, scaleKey: "scale_minor" };
@@ -117,6 +118,24 @@ describe("F10 proposeProgression", () => {
         expect(decoded).toEqual({ interval: chord.interval, type: chord.type });
       }
     }
+  });
+
+  it("borrowed degrees are spelled with flats: ♭VII and ♭VI in C major, never #6 / #5", () => {
+    expect(degreeLabel(C_MAJOR, 10, "chord_major")).toBe("b7");
+    expect(degreeLabel(C_MAJOR, 8, "chord_major")).toBe("b6");
+    expect(degreeLabel(C_MAJOR, 3, "chord_major")).toBe("b3");
+    expect(toRoman("b7")).toBe("bVII");
+    expect(toRoman("b6")).toBe("bVI");
+    const labels = new Set(keyChords(C_MAJOR, { borrow: true }).map((c) => c.nns));
+    expect(labels.has("b7")).toBe(true);
+    expect(labels.has("b6")).toBe(true);
+    for (const seed of SEEDS) {
+      for (const chord of proposeProgression({ key: C_MAJOR, length: 8, seed, borrow: true })) expect(chord.nns.startsWith("#")).toBe(false);
+    }
+    for (const c of keyChords(C_MAJOR, { borrow: true })) {
+      for (const v of chordVariants(c.nns, C_MAJOR, { borrow: true })) expect(v.nns.startsWith("#")).toBe(false);
+    }
+    expect(strengthenCadence([{ nns: "1", durationSteps: 16 }, { nns: "4", durationSteps: 16 }], C_MAJOR, "minorFour")[1].nns).toBe("4-");
   });
 
   it("weights follow the rule: fourth/fifth > third > second > tritone", () => {

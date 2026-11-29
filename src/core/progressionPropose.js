@@ -116,10 +116,10 @@ export function degreeLabel(key, interval, type) {
   const labels = [];
   const index = own.indexOf(mod12(interval));
   if (index >= 0 && index < 7) labels.push(`${index + 1}`);
-  for (let d = 0; d < 7; d++) {
-    if (mod12(MAJOR[d] - 1) === mod12(interval)) labels.push(`b${d + 1}`);
-    if (mod12(MAJOR[d] + 1) === mod12(interval)) labels.push(`#${d + 1}`);
-  }
+  // The mode's own degree first, then flats, then sharps: a borrowed chord
+  // reads ♭VII / ♭VI, as a beginner learns it, never ♯VI / ♯V.
+  for (let d = 0; d < 7; d++) if (mod12(MAJOR[d] - 1) === mod12(interval)) labels.push(`b${d + 1}`);
+  for (let d = 0; d < 7; d++) if (mod12(MAJOR[d] + 1) === mod12(interval)) labels.push(`#${d + 1}`);
   for (const degree of labels) {
     const nns = `${degree}${mark}`;
     const decoded = decodeChord(key, nns);
