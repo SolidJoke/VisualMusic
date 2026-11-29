@@ -40,6 +40,7 @@ import { useMediaQuery } from "./hooks/useMediaQuery";
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import AppHeader, { HeaderActions } from './components/Layout/AppHeader';
 import { IS_PROTOTYPE_A } from "./layout";
+import { isArrangementActive } from "./core/sections";
 
 // S1 prototype (VMU-135): layout A′ with vertical instruments. Since VMU-188 it
 // is the page on a desktop; src/layout.js decides which page is shown (the one
@@ -138,7 +139,9 @@ function AppDesktop() {
     requestSequencerView,
     // VMU-227: undo / redo, and the held "hear the original".
     undo, redo, canUndo, canRedo, consumeRestoredStyle,
-    setListenOriginal, listenOriginal
+    setListenOriginal, listenOriginal,
+    // VMU-220: sections A-D, their chain, and the chain the transport plays.
+    arrangement, sections, chain, chainFor
   } = useStudioMode();
 
   // VMU-221: what the sequencer shows and writes of the chances. While the
@@ -191,12 +194,14 @@ function AppDesktop() {
   const exportMidi = useMemo(
     () => ({
       documentFor,
+      // VMU-220: with sections chained, each file holds the whole chain.
+      chainFor,
       hasVariationB,
       playing: currentTheme === "B" ? "B" : "A",
       windowMeasures: timeline.lengthMeasures,
       octaveOffset: chordOctaveOffset,
     }),
-    [documentFor, hasVariationB, currentTheme, timeline.lengthMeasures, chordOctaveOffset],
+    [documentFor, chainFor, hasVariationB, currentTheme, timeline.lengthMeasures, chordOctaveOffset],
   );
 
   // VMU-126: changing the style or the mode clears what the user built on top
@@ -205,7 +210,7 @@ function AppDesktop() {
   // stay for the page's own programmatic changes (A' scenarios, URL states).
   // The edits are the four overrides of useStudioMode; the clicked chord and
   // the notes are a selection, not an edit, and clear without a question.
-  const hasEdits = Boolean(customProgression || customRhythm || customDrums || suggestedBassTrack || customChords || chanceActive);
+  const hasEdits = Boolean(customProgression || customRhythm || customDrums || suggestedBassTrack || customChords || chanceActive || isArrangementActive(arrangement));
   const [pendingChange, setPendingChange] = useState(null); // { kind: "style" | "mode", value }
 
   const requestBrickIndex = useCallback((next) => {
@@ -287,7 +292,8 @@ function AppDesktop() {
     currentStep,
     togglePlayback,
     handleBpmChange,
-    currentPlayingChord
+    currentPlayingChord,
+    chainPosition
   } = useSequencer({
     appMode,
     activeBrick,
@@ -297,6 +303,8 @@ function AppDesktop() {
     chordOctaveOffset,
     playbackInstrument,
     selectedRootStringGuitar,
+    // VMU-220: the Studio plays the chain of sections (null: the one loop).
+    chain: appMode === "studio" ? chain : null,
   });
 
   // --- Music Engine (Harmonics & Fingering) ---
@@ -789,6 +797,10 @@ function AppDesktop() {
         // VMU-127: the chord row's edits (useStudioMode).
         editedChords={editedChords}
         editChords={editChords}
+        // VMU-220: the section row and the chain row, and where the chain plays.
+        sections={sections}
+        chain={chain}
+        chainPosition={chainPosition}
         chance={chanceApi}
         groove={grooveApi}
         vary={varyApi}

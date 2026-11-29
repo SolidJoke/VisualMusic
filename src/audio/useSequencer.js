@@ -21,6 +21,7 @@ import { playStepEvents } from "./playStep";
 import { describeChord, loopSteps, timelineFromSelection } from "../core/timeline";
 import { guitarGripCells } from "../core/guitarGrip";
 import { TUNINGS } from "../core/tunings";
+import { segmentAt } from "../core/sections";
 import {
   playMusic,
   stopMusic,
@@ -69,6 +70,10 @@ const NOTHING = /** @type {any[]} */ (Object.freeze([]));
  * @param {number|null} [options.selectedRootStringGuitar] the Studio's chosen
  *   guitar root string; read only when `playbackInstrument` is "guitar", so the
  *   loop's grip is the same position the neck draws.
+ * @param {import("../core/sections").ChainPlan|null} [options.chain] VMU-220:
+ *   the chain of sections to play instead of `timeline` alone — its windows in
+ *   order (core/sections.js expandChain), each over its own document. Null or
+ *   absent: the one loop, exactly as before.
  */
 export function useSequencer({
   appMode,
@@ -82,7 +87,8 @@ export function useSequencer({
   setCurrentlyPlayingNotes,
   chordOctaveOffset = 0,
   playbackInstrument = "piano",
-  selectedRootStringGuitar = null
+  selectedRootStringGuitar = null,
+  chain = null
 }) {
   const [isAudioReady, setIsAudioReady] = useState(false);
   // T2 (VMU-025, decision 4): whether the music plays and the tempo are the
@@ -101,6 +107,9 @@ export function useSequencer({
   // playback instead of the last clicked chord. Same shape as clickedChord
   // ({ rootNote: { value }, nns, ... }) plus absolutePitches. Null at rest.
   const [currentPlayingChord, setCurrentPlayingChord] = useState(null);
+  // VMU-220: where the chain is — which entry, section and repetition plays —
+  // published once per window, with the step. Null at rest and without a chain.
+  const [chainPosition, setChainPosition] = useState(/** @type {null|{ index: number, entry: number, section: string, repetition: number, repeats: number }} */ (null));
   
   // VMU-171: one mixer setting per mode. The Studio and the Dictionary each
   // keep their own levels; `instrumentVolumes` is the active mode's, which is
@@ -130,6 +139,9 @@ export function useSequencer({
   );
 
   const timelineRef = useRef(timeline || selectionTimeline);
+  const chainRef = useRef(chain);
+  // VMU-220: the window of the chain last published (setChainPosition).
+  const lastSegmentRef = useRef(/** @type {number|null} */ (null));
   const rootRef = useRef(currentRootValue);
   const appModeRef = useRef(appMode);
   const brickRef = useRef(activeBrick);
@@ -158,6 +170,7 @@ export function useSequencer({
   const setCurrentlyPlayingNotesRef = useRef(setCurrentlyPlayingNotes);
 
   timelineRef.current = timeline || selectionTimeline;
+  chainRef.current = chain;
   rootRef.current = currentRootValue;
   appModeRef.current = appMode;
   brickRef.current = activeBrick;
@@ -215,14 +228,29 @@ export function useSequencer({
     // the same moment the sound does (core/groove.js, read off the document
     // the loop plays, like the events), so the cell lights when its hit
     // sounds. No groove: `shownAt` is `time`, as it always was.
-    const doc = timelineRef.current;
+    // VMU-220: with a chain, the counter runs over the whole chain and the
+    // window that covers it says which document plays, at which of its steps
+    // (core/sections.js segmentAt). Without one, the document and the step
+    // are the loop's, as they always were.
+    const plan = chainRef.current;
+    const at = plan ? segmentAt(plan, stepCounterRef.current) : null;
+    const doc = at ? at.segment.doc : timelineRef.current;
+    const localStep = at ? at.localStep : stepCounterRef.current;
     const bpm = getTransportState().bpm;
-    const shownAt = time + stepOffsetSeconds(grooveOfDoc(doc), stepCounterRef.current, bpm);
+    const shownAt = time + stepOffsetSeconds(grooveOfDoc(doc), localStep, bpm);
     // The step is captured, not read from the ref when the Draw fires: the
     // swing delays the light, and by then (lookAhead 0.1 s) the loop may
     // already have moved the counter on to the next step.
-    const litStep = stepCounterRef.current;
+    const litStep = localStep;
     Tone.Draw.schedule(() => setCurrentStep(litStep), shownAt);
+    const segmentIndex = at ? at.segment.index : null;
+    if (segmentIndex !== lastSegmentRef.current) {
+      lastSegmentRef.current = segmentIndex;
+      const position = at
+        ? { index: at.segment.index, entry: at.segment.entry, section: at.segment.section, repetition: at.segment.repetition, repeats: at.segment.repeats }
+        : null;
+      Tone.Draw.schedule(() => setChainPosition(position), shownAt);
+    }
 
     try {
       if (appModeRef.current === "dictionary") {
@@ -231,7 +259,7 @@ export function useSequencer({
       }
 
       const octaveOffset = octaveRef.current;
-      const stepCounter = stepCounterRef.current;
+      const stepCounter = localStep;
 
       // --- The chord of the moment (VMU-129) ---
       // The same chord stepEvents plays below (dispatch.js resolveChordAt,
@@ -240,7 +268,9 @@ export function useSequencer({
       // instead of the last clicked one. Shown the way the app shows a
       // chord (describeChord), with the pitches the chord row plays.
       const playing = resolveChordAt(doc, stepCounter, octaveOffset);
-      const playingIndex = playing ? playing.index : null;
+      // A chain's windows each count their chords from 0: the window is part
+      // of which chord this is.
+      const playingIndex = playing ? (at ? `${at.segment.index}:${playing.index}` : playing.index) : null;
       if (playingIndex !== lastPublishedChordIndexRef.current) {
         lastPublishedChordIndexRef.current = playingIndex;
         const forDisplay = playing
@@ -294,7 +324,9 @@ export function useSequencer({
       console.error("Error in useSequencer repeat loop:", err);
     } finally {
       // The document's window: 64 steps at 4 measures, 128 at 8.
-      stepCounterRef.current = (stepCounterRef.current + 1) % loopSteps(timelineRef.current);
+      // VMU-220: a chain's whole length (the sum of its windows).
+      const total = chainRef.current && chainRef.current.totalSteps > 0 ? chainRef.current.totalSteps : loopSteps(timelineRef.current);
+      stepCounterRef.current = (stepCounterRef.current + 1) % total;
     }
   };
 
@@ -352,6 +384,8 @@ export function useSequencer({
       setCurrentStep(-1);
       stepCounterRef.current = 0;
       lastPublishedChordIndexRef.current = null;
+      lastSegmentRef.current = null;
+      setChainPosition(null);
       // At rest, useMusicEngine falls back to clickedChord on its own
       // (isPlaying is false) — this reset is hygiene, not a behavior gate.
       setCurrentPlayingChord(null);
@@ -367,6 +401,7 @@ export function useSequencer({
     } else {
       stepCounterRef.current = 0;
       lastPublishedChordIndexRef.current = null;
+      lastSegmentRef.current = null;
       // transportOwner.playMusic (VMU-163-fix2, decisions 1+2) resets the
       // transport to tick 0, then — synchronously, before it (re)starts —
       // registers this loop's own repeat with an explicit start of `0`, so
@@ -413,6 +448,7 @@ export function useSequencer({
     togglePlayback,
     handleBpmChange,
     isPianoReady,
-    currentPlayingChord
+    currentPlayingChord,
+    chainPosition
   };
 }
