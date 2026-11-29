@@ -338,6 +338,42 @@
   cursor: pointer;
 }
 
+/* VMU-239: the master level meter, inside the volume row (flat, no shadow, no
+   gradient). 20 segments of 2 dB; the row's 48px height is untouched. */
+.proto-a__meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 24px;
+  flex-wrap: wrap;
+}
+
+.proto-a__meter-bar {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  align-items: stretch;
+}
+
+.proto-a__meter-seg {
+  width: 6px;
+  background: var(--surface-3);
+}
+
+.proto-a__meter-seg--ok.is-lit { background: var(--meter-ok); }
+.proto-a__meter-seg--hot.is-lit { background: var(--meter-hot); }
+.proto-a__meter-seg--clip.is-lit { background: var(--meter-clip); }
+
+.proto-a__meter-words {
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.proto-a__meter-words .is-on {
+  color: var(--text-primary);
+}
+
 /* VMU-194 (Gabriel, 2026-10-29): the master volume, visible in Chromium and
    Gecko. A 8px track in --surface-3, edged in --border-strong; the part left of
    the thumb filled flat in --tint-line (VMU-238: the one accent, a line, 5,08:1
