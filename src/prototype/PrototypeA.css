@@ -1891,6 +1891,67 @@
   color: var(--select);
 }
 
+/* VMU-127 lot 2 (F10/F11): "Proposer" and "Emprunts" next to the length; a
+   variant or a stronger arrival is a ▶ (hear it first) beside its chip; the
+   "Annuler" reminder opens over what follows, like the choice. Flat: tokens
+   only, no gradient. */
+.proto-a__chords-propose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.proto-a .proto-a__chords-propose .proto-a__segment {
+  height: var(--hit-min);
+  padding: 0 14px;
+}
+
+.proto-a__chord-offer {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.proto-a .proto-a__chord-offer > .proto-a__btn--square {
+  align-self: center;
+}
+
+.proto-a__chords-reminder {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.proto-a__chord-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.proto-a__chord-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  color: var(--text-primary);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-body);
+}
+
+/* A half-measure chord: a narrower chip, as its box is half as wide. */
+.proto-a__chord-chip.is-half {
+  padding: 0 6px;
+  font-size: var(--fs-label);
+}
+
 /* ─── VMU-236 v2 (Gabriel, 2026-11-27): "plus de padding entre les lignes" ────
    Rows further apart. The room is paid for by emptiness, never by a target
    (>= 48px) or a text (14px): the piano rolls' vertical padding 16 -> 12px,

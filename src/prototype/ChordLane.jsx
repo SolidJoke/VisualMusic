@@ -1,5 +1,5 @@
 // @ts-check
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import KeyChordsRow from "./KeyChordsRow";
 import { keyChordPills } from "../core/keyChoice";
 import { chordsInWindow, describeChord, loopSteps, STEPS_PER_MEASURE, TIMELINE_LENGTHS, MAX_STEPS } from "../core/timeline";
@@ -16,6 +16,14 @@ import {
   setChordDuration,
   totalSteps,
 } from "../core/progressionEdit";
+import { cadenceKinds, chordVariants, proposeProgression, strengthenCadence } from "../core/progressionPropose";
+import { newSeed } from "../core/random";
+
+/** How long the "undo" reminder stays after a proposal, a variant or a stronger arrival (F10). */
+export const UNDO_REMINDER_MS = 5000;
+
+/** @param {any[]|null|undefined} a @param {any[]|null|undefined} b */
+const sameList = (a, b) => Boolean(a && b) && JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * VMU-127 (lot 1) — the chord row at the head of the Studio's timeline: the
@@ -45,7 +53,16 @@ import {
  * with about 6px to spare, and the row's one line is all it may add (the A′
  * sequencer's spacing is tightened by as much, SequencerPanel `tight`).
  *
- * Parity registry: composer.progression (the row and its choice) and
+ * VMU-127 (lot 2, F10/F11 of the design study): "Proposer" next to the length
+ * draws a whole progression (core/progressionPropose.js, a new seed each
+ * press), "Emprunts" lets chords from outside the key in (off by default);
+ * the choice of a chord gains a "Variante" line (relative, mediant), and the
+ * choice of the LAST chord a "Renforcer l'arrivée" line (2-4 chips). Each has
+ * a ▶ to hear it first; each applies through `editChords` (one step of the
+ * history) and leaves an "Annuler" reminder for 5 s, no modal.
+ *
+ * Parity registry: composer.progression (the row and its choice),
+ * composer.progression-proposer (Proposer and Emprunts) and
  * composer.progression-longueur (the length); the controls of the choice exist
  * only once a chord is touched and are not registered one by one, as the pills
  * of composer.accords-tonalite are not.
@@ -62,11 +79,27 @@ import {
  * @param {(chord: any, index: number) => void} [props.onHear] plays and shows a
  *   chord (the page's handleChordClick)
  * @param {number} [props.measuresPerLine] measures a page: 4, or 2 on a phone
+ * @param {() => void} [props.onUndo] undoes the Studio's last edit (VMU-227 history)
  */
-export default function ChordLane({ T, timeline, currentStep, isPlaying, editedChords, editChords, notation, onHear, measuresPerLine = 4 }) {
+export default function ChordLane({ T, timeline, currentStep, isPlaying, editedChords, editChords, notation, onHear, onUndo, measuresPerLine = 4 }) {
   const [selected, setSelected] = useState(/** @type {number|null} */ (null));
   const [helpOpen, setHelpOpen] = useState(false);
   const [page, setPage] = useState(0);
+  // F10: chords from outside the key in the proposals and the variants. Off by
+  // default — a proposed default, not yet confirmed by Gabriel.
+  const [borrow, setBorrow] = useState(false);
+  // The last proposal / variant / stronger arrival, while its reminder shows.
+  const [applied, setApplied] = useState(/** @type {{ list: any[], message: string }|null} */ (null));
+  const previewTimers = useRef(/** @type {ReturnType<typeof setTimeout>[]} */ ([]));
+  useEffect(() => {
+    if (!applied) return undefined;
+    const timer = setTimeout(() => setApplied(null), UNDO_REMINDER_MS);
+    return () => clearTimeout(timer);
+  }, [applied]);
+  useEffect(() => {
+    const timers = previewTimers;
+    return () => timers.current.forEach(clearTimeout);
+  }, []);
   const pageSteps = Math.min(timeline?.lengthMeasures ?? 4, measuresPerLine) * STEPS_PER_MEASURE;
   const pageCount = timeline ? Math.ceil(loopSteps(timeline) / pageSteps) : 1;
   if (!timeline || !timeline.key) return null;
@@ -106,6 +139,53 @@ export default function ChordLane({ T, timeline, currentStep, isPlaying, editedC
     const [chord] = generateChordsFromNNS(key.rootValue, key.scaleKey, [nns]);
     if (chord) onHear(chord, 0);
   };
+  // ▶: the chords one after the other, as a short phrase.
+  const hearSequence = (/** @type {string[]} */ nnsList) => {
+    previewTimers.current.forEach(clearTimeout);
+    previewTimers.current = nnsList.map((nns, i) => setTimeout(() => hear(nns), i * 650));
+  };
+  const chordName = (/** @type {string} */ nns) => {
+    const [chord] = generateChordsFromNNS(key.rootValue, key.scaleKey, [nns]);
+    return chord ? (notation === "us" ? chord.chordNameUS : chord.chordNameEU) : nns;
+  };
+  // One gesture of F10/F11: the new list, one step of the history, the reminder.
+  const applyList = (/** @type {any[]} */ next, /** @type {string} */ message) => {
+    if (!next || sameList(next, list)) return;
+    editChords(() => next);
+    setSelected(null);
+    setApplied({ list: next, message });
+  };
+  const reminder = applied && sameList(editedChords, applied.list) ? applied : null;
+  const lastIndex = list.length - 1;
+  const cadences =
+    choice === lastIndex
+      ? cadenceKinds(list, key).map((kind) => {
+          const next = strengthenCadence(list, key, kind);
+          let from = 0;
+          while (from < list.length && sameList([next[from]], [list[from]])) from++;
+          const changed = next.slice(from);
+          // What the chip names: the new chords (secondary: the one added before the last).
+          const added = kind === "secondary" ? [next[next.length - 2]] : changed;
+          return {
+            kind,
+            next,
+            label: T.cadence[kind].label.replace("{target}", chordName(list[lastIndex].nns)),
+            why: T.cadence[kind].why,
+            names: added.map((c) => chordName(c.nns)),
+            // Heard as it will play: the changed chords, then the arrival (the loop's first chord).
+            phrase: [...changed.map((c) => c.nns), list[0].nns],
+          };
+        })
+      : [];
+  const variants =
+    choice !== null
+      ? chordVariants(list[choice].nns, key, { borrow }).map((v) => ({
+          ...v,
+          name: chordName(v.nns),
+          roman: toRoman(v.nns),
+          why: v.kind === "mediant" ? T.variantWhy.mediant : v.type === "chord_minor" ? T.variantWhy.relativeFromMajor : T.variantWhy.relativeFromMinor,
+        }))
+      : [];
   const durationLabel = (/** @type {number} */ steps) => (steps >= STEPS_PER_MEASURE ? T.chordDurationWhole : T.chordDurationHalf);
 
   return (
@@ -160,6 +240,7 @@ export default function ChordLane({ T, timeline, currentStep, isPlaying, editedC
                 aria-pressed={choice === index}
                 aria-label={`${T.chordPickerTitle.replace("{n}", String(index + 1))} : ${nameOf(shown)}, ${durationLabel(span.endStep - span.startStep)}`}
                 onClick={() => {
+                  setApplied(null);
                   setSelected(choice === index ? null : index);
                   if (choice !== index && onHear) onHear(shown, index);
                 }}
@@ -199,6 +280,29 @@ export default function ChordLane({ T, timeline, currentStep, isPlaying, editedC
             ))}
           </div>
         )}
+        <div className="proto-a__chords-propose" role="group" aria-label={T.proposeGroup} data-fn="composer.progression-proposer">
+          <button
+            type="button"
+            className="proto-a__btn"
+            data-testid="chord-propose"
+            title={T.proposeHint}
+            onClick={() => applyList(proposeProgression({ key, length: chordsLen, seed: newSeed(), borrow }), T.proposeDone)}
+          >
+            {T.proposeButton}
+          </button>
+          <div className="proto-a__segments">
+            <button
+              type="button"
+              className={`proto-a__segment ${borrow ? "is-active" : ""}`}
+              aria-pressed={borrow}
+              data-testid="chord-borrow"
+              title={T.borrowHint}
+              onClick={() => setBorrow((b) => !b)}
+            >
+              {T.borrowToggle}
+            </button>
+          </div>
+        </div>
         <div className="proto-a__chords-length" role="group" aria-label={T.chordLengthGroup} title={T.chordLengthHelp} data-fn="composer.progression-longueur">
           <span className="proto-a__muted">{T.chordLengthGroup}</span>
           <div className="proto-a__segments">
@@ -234,6 +338,33 @@ export default function ChordLane({ T, timeline, currentStep, isPlaying, editedC
         </div>
       )}
 
+      {reminder && choice === null && !helpOpen && (
+        <div className="proto-a__chords-pop proto-a__chords-reminder" role="status" data-testid="chord-undo-reminder">
+          <span className="proto-a__muted">{reminder.message}</span>
+          <div className="proto-a__chord-chips">
+            {reminder.list.map((chord, i) => (
+              <span key={i} className={`proto-a__chord-chip ${chord.durationSteps < STEPS_PER_MEASURE ? "is-half" : ""}`}>
+                {chordName(chord.nns)}
+              </span>
+            ))}
+          </div>
+          <div className="proto-a__spacer" />
+          {onUndo && (
+            <button
+              type="button"
+              className="proto-a__btn"
+              data-testid="chord-undo"
+              onClick={() => {
+                onUndo();
+                setApplied(null);
+              }}
+            >
+              {T.undoAction}
+            </button>
+          )}
+        </div>
+      )}
+
       {choice !== null && (
         <ChordChoice
           T={T}
@@ -264,6 +395,15 @@ export default function ChordLane({ T, timeline, currentStep, isPlaying, editedC
           }}
           onDuration={(steps) => editChords((l) => setChordDuration(l, choice, steps))}
           onClose={() => setSelected(null)}
+          variants={variants}
+          onHearOne={hear}
+          onVariant={(nns) => {
+            applyList(replaceChord(list, choice, nns), T.variantDone);
+            hear(nns);
+          }}
+          cadences={cadences}
+          onHearSequence={hearSequence}
+          onCadence={(next) => applyList(next, T.cadenceDone)}
         />
       )}
     </section>
@@ -309,8 +449,15 @@ function reasonText(T, reason) {
  * @param {() => void} props.onRemove
  * @param {(steps: number) => void} props.onDuration
  * @param {() => void} props.onClose
+ * @param {{ nns: string, kind: string, name: string, roman: string, why: string }[]} props.variants F10's relative and mediant
+ * @param {(nns: string) => void} props.onHearOne
+ * @param {(nns: string) => void} props.onVariant
+ * @param {{ kind: string, next: any[], label: string, why: string, names: string[], phrase: string[] }[]} props.cadences
+ *   F11's kinds that apply (the last chord only)
+ * @param {(nnsList: string[]) => void} props.onHearSequence
+ * @param {(next: any[]) => void} props.onCadence
  */
-function ChordChoice({ T, index, list, name, roman, nns, pills, phrases, notation, fits, keyRoot, scaleKey, onReplace, onInsertAfter, onRemove, onDuration, onClose }) {
+function ChordChoice({ T, index, list, name, roman, nns, pills, phrases, notation, fits, keyRoot, scaleKey, onReplace, onInsertAfter, onRemove, onDuration, onClose, variants, onHearOne, onVariant, cadences, onHearSequence, onCadence }) {
   const current = list[index];
   const half = STEPS_PER_MEASURE / 2;
   const suggestions = getNextChordSuggestions(nns)
@@ -382,6 +529,44 @@ function ChordChoice({ T, index, list, name, roman, nns, pills, phrases, notatio
           </div>
         </div>
       </div>
+      {variants.length > 0 && (
+        <div className="proto-a__chord-suggestions" role="group" aria-label={T.variantLabel} data-testid="chord-variants">
+          <span className="proto-a__muted">{T.variantLabel}</span>
+          {variants.map((v) => (
+            <div key={v.nns} className="proto-a__chord-offer" data-variant={v.nns} data-variant-kind={v.kind}>
+              <button type="button" className="proto-a__btn proto-a__btn--square" aria-label={T.previewAria.replace("{name}", v.name)} title={T.previewAria.replace("{name}", v.name)} onClick={() => onHearOne(v.nns)}>
+                ▶
+              </button>
+              <button type="button" className="proto-a__btn proto-a__chord-suggestion" aria-label={`${T.variantReplace} : ${v.name} (${v.roman}), ${v.why}`} onClick={() => onVariant(v.nns)}>
+                <span className="proto-a__chord-name">
+                  {v.name} <span className="proto-a__chord-roman">{v.roman}</span>
+                </span>
+                <span className="proto-a__chord-why">{v.why}</span>
+                <span className="proto-a__chord-place">{T.variantReplace}</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      {cadences.length > 0 && (
+        <div className="proto-a__chord-suggestions" role="group" aria-label={T.cadenceLabel} data-testid="chord-cadences">
+          <span className="proto-a__muted">{T.cadenceLabel}</span>
+          {cadences.map((c) => (
+            <div key={c.kind} className="proto-a__chord-offer" data-cadence={c.kind}>
+              <button type="button" className="proto-a__btn proto-a__btn--square" aria-label={T.previewAria.replace("{name}", c.label)} title={T.previewAria.replace("{name}", c.label)} onClick={() => onHearSequence(c.phrase)}>
+                ▶
+              </button>
+              <button type="button" className="proto-a__btn proto-a__chord-suggestion" aria-label={`${c.label} : ${c.names.join(" | ")}, ${c.why}`} onClick={() => onCadence(c.next)}>
+                <span className="proto-a__chord-name">
+                  {c.label} <span className="proto-a__chord-roman">{c.names.join(" | ")}</span>
+                </span>
+                <span className="proto-a__chord-why">{c.why}</span>
+                <span className="proto-a__chord-place">{T.cadenceApply}</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       {suggestions.length > 0 && (
         <div className="proto-a__chord-suggestions" role="group" aria-label={T.chordSuggestionsLabel} data-fn="composer.progression-suggestions">
           <span className="proto-a__muted">{T.chordSuggestionsLabel}</span>

@@ -107,6 +107,8 @@ export const A_PRIME_ACCESS = [
   { fn: "composer.progression", where: "centre", needs: "studio" },
   { fn: "composer.progression-aide", where: "centre", needs: "studio" },
   { fn: "composer.progression-longueur", where: "centre", needs: "studio" },
+  // VMU-127 lot 2 (F10): "Proposer" and its "Emprunts" toggle, next to the length.
+  { fn: "composer.progression-proposer", where: "centre", needs: "studio" },
   { fn: "nav.legende", where: "centre" },
   // VMU-213 (part 2): the recipes column, right of the sequencers, Studio only.
   { fn: "composer.recettes", where: "centre", needs: "studio" },

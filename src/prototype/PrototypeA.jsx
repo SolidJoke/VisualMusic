@@ -910,6 +910,7 @@ export default function PrototypeA({
           editChords={editChords}
           notation={notation}
           onHear={handleChordClick}
+          onUndo={undo}
           measuresPerLine={IS_PHONE ? 2 : 4}
         />
       )}
