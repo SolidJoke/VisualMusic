@@ -6,7 +6,21 @@ import { loadPersisted, brickIndexOf } from "../utils/persistedState";
 import { loopLengthForCycle, maxCycleLength } from "../core/loopWindow";
 import { createHistory, record, undo as undoHistory, redo as redoHistory, canUndo as historyCanUndo, canRedo as historyCanRedo } from "../core/history";
 import { effectiveRoot, keyedBrick as keyedBrickOf } from "../core/keyChoice";
-import { progressionFromDoc } from "../core/progressionEdit";
+import { chordsLength, progressionFromDoc } from "../core/progressionEdit";
+import { proposeProgression } from "../core/progressionPropose";
+import {
+  addChainEntry,
+  addSection,
+  cycleRepeats,
+  expandChain,
+  initialArrangement,
+  isArrangementActive,
+  moveChainEntry,
+  removeChainEntry,
+  removeSection,
+  sectionChords,
+  selectSection,
+} from "../core/sections";
 import { sameState } from "../core/history";
 import { cycleChance, isNeutral, setDensity, withSeed } from "../core/chance";
 import { newSeed } from "../core/random";
@@ -64,13 +78,22 @@ export function useStudioMode() {
   // (core/progressionEdit.js), null when neither is edited.
   /** @type {import("../core/progressionEdit").CustomChords|null} */
   const customChords = generators.progression;
+
+  // VMU-220 — sections A to D and their chain (core/sections.js). The ACTIVE
+  // section's chords are `generators.progression` (above), so everything that
+  // edits or plays one loop is unchanged; the arrangement holds the others'.
+  // In the history's snapshot, beside the generators.
+  const [arrangement, setArrangement] = useState(initialArrangement);
   // A Quick Start replaces the progression of both variations: it is the new
   // starting point of an edit, so it drops the edits made on the old one. The
   // page's own resets (a style change) go through it too.
+  // VMU-220: the sections' chords are edits of the old progression too: the
+  // arrangement goes back to one section A, played once (same batch, one step).
   const setCustomProgressionAndDropEdits = useCallback(
     (progression) => {
       setCustomProgression(progression);
       updateGenerator("progression", () => null);
+      setArrangement((a) => (isArrangementActive(a) ? initialArrangement() : a));
     },
     [updateGenerator],
   );
@@ -144,8 +167,9 @@ export function useStudioMode() {
       customProgression,
       suggestedBassTrack,
       generators,
+      arrangement,
     }),
-    [currentBrickIndex, currentTheme, customDrums, customRhythm, customProgression, suggestedBassTrack, generators],
+    [currentBrickIndex, currentTheme, customDrums, customRhythm, customProgression, suggestedBassTrack, generators, arrangement],
   );
   // The history is state (what the buttons show); the ref beside it is what
   // the handlers read, written where the state is (never during a render).
@@ -187,6 +211,9 @@ export function useStudioMode() {
       // (the edited chords and the chances go; the seed, the key and the
       // groove stay).
       setGenerators((s) => settingsForNewStyle(s));
+      // VMU-220: the sections are edits of the old style's chords, like the
+      // edited progression: one section A, played once.
+      setArrangement((a) => (isArrangementActive(a) ? initialArrangement() : a));
     }
     setBrickIndexRaw(next);
   }, []);
@@ -209,6 +236,7 @@ export function useStudioMode() {
     setCustomProgression(target.customProgression);
     setSuggestedBassTrack(target.suggestedBassTrack);
     setGenerators(target.generators);
+    setArrangement(target.arrangement);
     // What was clicked was voiced in the loop of before.
     setClickedChord(null);
     setCurrentAbsoluteNotes([]);
@@ -235,7 +263,8 @@ export function useStudioMode() {
   // the same key and groove. Not a state of the loop (no history step): a
   // hand held on a button. VMU-234: offered on THE one "has edits" rule.
   const [listenOriginal, setListenOriginal] = useState(false);
-  const hasEdits = hasModifications(overrides, generators);
+  // VMU-220: more than one section, or a chain other than « A ×1 », is an edit.
+  const hasEdits = hasModifications(overrides, generators) || isArrangementActive(arrangement);
   const isHearingOriginal = listenOriginal && hasEdits;
 
   // VMU-127: the edited progression of the variation that plays, if any.
@@ -386,7 +415,81 @@ export function useStudioMode() {
     [source],
   );
 
+  // VMU-220 — the chain, expanded into the windows it plays (core/sections.js
+  // expandChain): each section's document goes through the very chain of
+  // generators the one loop goes through, with that section's chords as the
+  // progression's settings. The active section under the variation that plays
+  // IS `timeline` (same object): displayed = played = exported.
+  const sectionDocument = useCallback(
+    (/** @type {string} */ id, /** @type {"A"|"B"} */ variation) => {
+      if (id === arrangement.active) return documentFor(variation);
+      const theme = variation;
+      const start =
+        theme === variationOf(currentTheme)
+          ? source
+          : buildStudioTimeline({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
+      const settings = { ...generators, progression: sectionChords(arrangement, generators.progression, id) };
+      return playedDocument(start, settings, { theme, styleRoot, cycleSteps }).doc;
+    },
+    [arrangement, documentFor, currentTheme, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps],
+  );
+  /** The chain a variation plays, null when it is the one loop (one section, once). */
+  const chainFor = useCallback(
+    (/** @type {"A"|"B"} */ variation) =>
+      isArrangementActive(arrangement) ? expandChain(arrangement, (id) => sectionDocument(id, variation)) : null,
+    [arrangement, sectionDocument],
+  );
+  // What the transport plays. Held to hear the original: the style alone, one
+  // loop (the sections are edits).
+  const chain = useMemo(
+    () => (isHearingOriginal ? null : chainFor(variationOf(currentTheme))),
+    [isHearingOriginal, chainFor, currentTheme],
+  );
+
+  /**
+   * One gesture on the sections: `operation(arrangement, progression)` returns
+   * both (core/sections.js); they are set in ONE batch — one history step. A
+   * refused gesture (the same arrangement back) changes nothing.
+   */
+  const arrangeSections = useCallback(
+    (/** @type {(a: import("../core/sections").Arrangement, p: any) => { arrangement: import("../core/sections").Arrangement, progression: any }} */ operation) => {
+      const result = operation(arrangement, generators.progression);
+      if (result.arrangement === arrangement) return;
+      setArrangement(result.arrangement);
+      updateGenerator("progression", () => result.progression);
+    },
+    [arrangement, generators.progression, updateGenerator],
+  );
+  /** A gesture on the chain only (order, repeats): the progression stays. */
+  const arrangeChain = useCallback(
+    (/** @type {(a: import("../core/sections").Arrangement) => import("../core/sections").Arrangement} */ operation) =>
+      setArrangement((a) => operation(a)),
+    [],
+  );
+  const sectionApi = useMemo(() => {
+    const variation = variationOf(currentTheme);
+    // A new section starts from a proposal (core/progressionPropose.js, a new
+    // seed each press) of the active section's length, so it sounds different
+    // at once; "Dupliquer" copies the active one instead.
+    const proposeNew = () => {
+      const length = editedChords ? chordsLength(editedChords) : source.lengthMeasures;
+      return { [variation]: proposeProgression({ key: source.key, length, seed: newSeed() }) };
+    };
+    return {
+      arrangement,
+      select: (/** @type {string} */ id) => arrangeSections((a, p) => selectSection(a, p, id)),
+      add: () => arrangeSections((a, p) => addSection(a, p, proposeNew())),
+      duplicate: () => arrangeSections((a, p) => addSection(a, p, p)),
+      remove: (/** @type {string} */ id) => arrangeSections((a, p) => removeSection(a, p, id)),
+      addToChain: (/** @type {string} */ id) => arrangeChain((a) => addChainEntry(a, id)),
+      removeFromChain: (/** @type {number} */ index) => arrangeChain((a) => removeChainEntry(a, index)),
+      moveInChain: (/** @type {number} */ index, /** @type {number} */ delta) => arrangeChain((a) => moveChainEntry(a, index, delta)),
+      cycleRepeats: (/** @type {number} */ index) => arrangeChain((a) => cycleRepeats(a, index)),
+    };
+  }, [arrangement, arrangeSections, arrangeChain, currentTheme, editedChords, source]);
+
   return {
+    arrangement, sections: sectionApi, chain, chainFor,
     vary, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary,
     currentBrickIndex, setCurrentBrickIndex,
     displayMode, setDisplayMode,

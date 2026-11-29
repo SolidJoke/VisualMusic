@@ -32,6 +32,7 @@ import TryBar from "./TryBar";
 import MathDock from "./MathDock";
 import PhoneDrawer from "./PhoneDrawer";
 import ChordLane from "./ChordLane";
+import SectionRow from "./SectionRow";
 
 /**
  * S1 prototype — layout A′ at 3840px (VMU-135 / 035, VMU-155).
@@ -208,6 +209,11 @@ export default function PrototypeA({
   // editing entry point (useStudioMode). Absent (the unit tests): no chord row.
   editedChords = null,
   editChords,
+  // VMU-220: sections A-D and their chain (useStudioMode), the chain the
+  // transport plays and where it is (useSequencer). Absent: no section row.
+  sections = null,
+  chain = null,
+  chainPosition = null,
   currentStep,
   activeBrick,
   chordOctaveOffset,
@@ -896,16 +902,31 @@ export default function PrototypeA({
   // The sequencer, rendered once: it sits alone in the Dictionary's centre
   // column, and inside the Studio's layout grid (with the dock under it and
   // the recipes column to its right).
+  // VMU-220: the chord row and the grids show the section being edited; while
+  // the chain plays ANOTHER section, they do not follow the playhead (its step
+  // is that section's), and the section row rings what plays instead.
+  const showsPlaying = !chainPosition || !sections || chainPosition.section === sections.arrangement.active;
+  const shownStep = showsPlaying ? currentStep : -1;
   const sequencer = (
     <section className="proto-a__sequencer" data-s1="sequencer" data-fn="composer.grilles">
+      {appMode === "studio" && editChords && sections && (
+        <SectionRow
+          T={T}
+          sections={sections}
+          chain={chain}
+          timeline={timeline}
+          chainPosition={chainPosition}
+          isPlaying={isPlaying}
+        />
+      )}
       {/* VMU-127: the progression, chord by chord, at the head of the
           timeline (Studio only): what plays, editable (ChordLane.jsx). */}
       {appMode === "studio" && editChords && (
         <ChordLane
           T={T}
           timeline={timeline}
-          currentStep={currentStep}
-          isPlaying={isPlaying}
+          currentStep={shownStep}
+          isPlaying={isPlaying && showsPlaying}
           editedChords={editedChords}
           editChords={editChords}
           notation={notation}
@@ -916,7 +937,7 @@ export default function PrototypeA({
       )}
       <SequencerPanel
         timeline={timeline}
-        currentStep={currentStep}
+        currentStep={shownStep}
         currentBpm={currentBpm}
         activeBrick={activeBrick}
         viewRequest={viewRequest}

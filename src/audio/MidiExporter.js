@@ -126,19 +126,49 @@ function exportMeasures(doc, measures) {
 }
 
 /**
- * The events of `voice` on every step of an export of `measures` measures, in
- * step order. A length longer than the document's window plays the window
- * again, as the loop does; a shorter one is its first measures.
+ * The windows an export writes, end to end: `{ doc, startStep, steps }`.
+ * Without a chain, the one document over `measures` measures; with one
+ * (VMU-220, core/sections.js expandChain), every window of the chain, each
+ * over its own document — the windows the playback loop walks.
+ *
+ * @param {import("../core/timeline").TimelineDoc} doc
+ * @param {number} measures
+ * @param {import("../core/sections").ChainPlan|null|undefined} chain
+ * @returns {Array<{ doc: import("../core/timeline").TimelineDoc, startStep: number, steps: number }>}
  */
-function loopEvents(doc, voice, options, measures = doc.lengthMeasures) {
+function exportWindows(doc, measures, chain) {
+  if (chain && chain.segments.length > 0) return chain.segments.map(({ doc: own, startStep, steps }) => ({ doc: own, startStep, steps }));
+  return [{ doc, startStep: 0, steps: measures * STEPS_PER_MEASURE }];
+}
+
+/**
+ * The events of `voice` on every step of the windows, in step order. A window
+ * longer than its document's loop plays the loop again, as playback does; a
+ * shorter one is its first measures. `prepare` adapts each window's document
+ * (the chord file's EXPORT-5).
+ */
+function loopEvents(windows, voice, options, prepare = (d) => d) {
   const all = [];
-  const window = loopSteps(doc);
-  for (let step = 0; step < measures * STEPS_PER_MEASURE; step++) {
-    stepEvents(doc, step % window, options).forEach((event) => {
-      if (event.voice === voice) all.push({ step, event });
-    });
-  }
+  windows.forEach(({ doc: own, startStep, steps }) => {
+    const doc = prepare(own);
+    const window = loopSteps(doc);
+    for (let local = 0; local < steps; local++) {
+      stepEvents(doc, local % window, options).forEach((event) => {
+        if (event.voice === voice) all.push({ step: startStep + local, event });
+      });
+    }
+  });
   return all;
+}
+
+/**
+ * The length a file has, in measures: the chain's whole length when there is
+ * one (VMU-220: the sum of its sections × their repeats), else
+ * `exportMeasures`'s.
+ */
+function fileMeasures(doc, measures, chain) {
+  if (chain && chain.segments.length > 0) return chain.totalSteps / STEPS_PER_MEASURE;
+  return exportMeasures(doc, measures);
 }
 
 /** A file at `bpm` with one empty track named `name`, and that track. */
@@ -329,8 +359,8 @@ export function midiFileName({ styleName, key, lang = "fr", bpm, variation = "A"
  * @param {import("../core/timeline").TimelineDoc} doc
  * @param {number} bpm
  */
-export function exportTimelineDrums(doc, bpm, { measures, header = true } = {}) {
-  const length = exportMeasures(doc, measures);
+export function exportTimelineDrums(doc, bpm, { measures, header = true, chain = null } = {}) {
+  const length = fileMeasures(doc, measures, chain);
   const file = newFile(bpm, "Drums");
   const { track } = file;
   // Channel 10 is standard for drums in GM (0-indexed = 9)
@@ -338,7 +368,7 @@ export function exportTimelineDrums(doc, bpm, { measures, header = true } = {}) 
 
   // The event's GM key is the voice playback plays the row with (dispatch.js
   // DRUM_GM_KEY, VMU-128); the row's name refines it (EXPORT-6, above).
-  loopEvents(doc, "drums", undefined, length).forEach(({ step, event }) => {
+  loopEvents(exportWindows(doc, length, chain), "drums", undefined).forEach(({ step, event }) => {
     track.addNote({
       midi: drumExportKey(event.track, event.midi[0]),
       time: getEventTime(step, event, bpm),
@@ -355,12 +385,12 @@ export function exportTimelineDrums(doc, bpm, { measures, header = true } = {}) 
  * @param {import("../core/timeline").TimelineDoc} doc
  * @param {number} bpm
  */
-export function exportTimelineBass(doc, bpm, { measures, header = true } = {}) {
-  const length = exportMeasures(doc, measures);
+export function exportTimelineBass(doc, bpm, { measures, header = true, chain = null } = {}) {
+  const length = fileMeasures(doc, measures, chain);
   const file = newFile(bpm, "Bass");
   const { track } = file;
 
-  loopEvents(doc, "melody", undefined, length).forEach(({ step, event }) => {
+  loopEvents(exportWindows(doc, length, chain), "melody", undefined).forEach(({ step, event }) => {
     if (!isExportedBassNote(event)) return;
     track.addNote({
       midi: event.midi[0],
@@ -380,12 +410,12 @@ export function exportTimelineBass(doc, bpm, { measures, header = true } = {}) {
  * @param {number} bpm
  * @param {{ octaveOffset?: number }} [options] the Studio "Octave Base" setting
  */
-export function exportTimelineChords(doc, bpm, { octaveOffset = 0, measures, header = true } = {}) {
-  const length = exportMeasures(doc, measures);
+export function exportTimelineChords(doc, bpm, { octaveOffset = 0, measures, header = true, chain = null } = {}) {
+  const length = fileMeasures(doc, measures, chain);
   const file = newFile(bpm, "Chords");
   const { track } = file;
 
-  loopEvents(withExportedChordRow(doc), "chords", { octaveOffset }, length).forEach(({ step, event }) => {
+  loopEvents(exportWindows(doc, length, chain), "chords", { octaveOffset }, withExportedChordRow).forEach(({ step, event }) => {
     event.midi.forEach((note) => {
       track.addNote({
         midi: note,
@@ -415,7 +445,9 @@ export const PART_ORDER = ["drums", "chords", "bass"];
  * EXPORT-7.
  *
  * @param {Object} request
- * @param {Array<{ variation: "A"|"B", doc: import("../core/timeline").TimelineDoc }>} request.documents
+ * @param {Array<{ variation: "A"|"B", doc: import("../core/timeline").TimelineDoc, chain?: import("../core/sections").ChainPlan|null }>} request.documents
+ *   VMU-220: with a `chain`, the file holds the whole chain (and `measures` is
+ *   not read): every section, every repeat, end to end.
  * @param {Array<"drums"|"chords"|"bass">} request.parts
  * @param {number} request.bpm
  * @param {number} [request.measures]
@@ -426,18 +458,18 @@ export const PART_ORDER = ["drums", "chords", "bass"];
  */
 export function exportMidiFiles({ documents, parts, bpm, measures, octaveOffset = 0, styleName, lang }) {
   const writers = {
-    drums: (doc) => exportTimelineDrums(doc, bpm, { measures, header: true }),
-    chords: (doc) => exportTimelineChords(doc, bpm, { octaveOffset, measures, header: true }),
-    bass: (doc) => exportTimelineBass(doc, bpm, { measures, header: true }),
+    drums: (doc, chain) => exportTimelineDrums(doc, bpm, { measures, header: true, chain }),
+    chords: (doc, chain) => exportTimelineChords(doc, bpm, { octaveOffset, measures, header: true, chain }),
+    bass: (doc, chain) => exportTimelineBass(doc, bpm, { measures, header: true, chain }),
   };
   const files = [];
-  documents.forEach(({ variation, doc }) => {
+  documents.forEach(({ variation, doc, chain = null }) => {
     PART_ORDER.filter((part) => parts.includes(part)).forEach((part) => {
       files.push({
         name: midiFileName({ styleName, key: doc.key, lang, bpm, variation, part }),
         variation,
         part,
-        data: writers[part](doc),
+        data: writers[part](doc, chain),
       });
     });
   });

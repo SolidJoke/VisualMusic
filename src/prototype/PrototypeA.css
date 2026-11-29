@@ -1976,3 +1976,93 @@
   margin-top: var(--module-gap) !important; /* the header's inline sectionGap */
 }
 .proto-a__legend .legend-container { margin-bottom: 8px !important; } /* the inline 20px */
+
+/* VMU-220 — sections A to D and their chain, one row above the chord row.
+   The same frame as the chord row (.proto-a__chords), the page's segments and
+   buttons; where the line is too narrow (the compact page, the phone) the
+   chain wraps under the sections. The section and the entry that play wear the
+   selection colour as a ring (no fill, no shadow outside): flat, tokens only. */
+.proto-a__sections {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+
+.proto-a__sections-group,
+.proto-a__chain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.proto-a__chain {
+  flex: 1 1 auto;
+}
+
+.proto-a__sections-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.proto-a .proto-a__sections .proto-a__segment {
+  height: var(--hit-min);
+  min-width: var(--hit-min);
+  padding: 0 14px;
+}
+
+.proto-a .proto-a__sections .proto-a__segment:disabled,
+.proto-a .proto-a__sections .proto-a__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.proto-a .proto-a__sections .proto-a__segment.is-playing,
+.proto-a .proto-a__chain-entry.is-playing {
+  box-shadow: inset 0 0 0 3px var(--select);
+}
+
+.proto-a__chain-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proto-a .proto-a__chain-entry {
+  min-height: var(--hit-min);
+  min-width: calc(var(--hit-min) * 1.5);
+  padding: 0 12px;
+  background: var(--bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.proto-a .proto-a__chain-entry.is-active {
+  border-color: var(--select);
+  background: var(--surface-3);
+  color: var(--text-on-select);
+}
+
+/* The section row's height is paid for by emptiness, as VMU-127 and VMU-236
+   did (never a target, never a text): the rolls' scroll boxes keep 4px above
+   and 12px below instead of 15 and 25 (App.css) — 72px over the three rolls,
+   for the row's 66. At 3840 x 2020 / 2045 the Studio still fits its window. */
+:root:has(.proto-a__sections) .scrollable-instrument {
+  padding-top: 4px;
+  padding-bottom: 12px;
+}

@@ -2,7 +2,7 @@
 import React, { useId, useMemo, useRef, useState } from "react";
 import Modal from "../Common/Modal";
 import { PART_ORDER, exportMidiFiles, midiFileName, tonicName, triggerMidiDownload } from "../../audio/MidiExporter";
-import { TIMELINE_LENGTHS } from "../../core/timeline";
+import { STEPS_PER_MEASURE, TIMELINE_LENGTHS } from "../../core/timeline";
 import "./ExportMidi.css";
 
 /** The gap between two downloads of one export, so a browser sees one gesture's work. */
@@ -40,6 +40,10 @@ export const DOWNLOAD_GAP_MS = 350;
  * @param {number} props.windowMeasures the loop's window, in measures
  * @param {number} [props.octaveOffset] the Studio "Octave Base" (the chord file)
  * @param {(variation: "A"|"B") => import("../../core/timeline").TimelineDoc} props.documentFor
+ * @param {(variation: "A"|"B") => import("../../core/sections").ChainPlan|null} [props.chainFor]
+ *   VMU-220: the chain of sections a variation plays, null for the one loop.
+ *   With a chain, every file holds the whole chain (its length is the chain's,
+ *   the length choice is that one only).
  * @param {string} [props.className] the opening button's class (the page's own)
  * @param {boolean} [props.compactLabel] a shorter opening button (phone)
  * @param {(buffer: Uint8Array, name: string) => void} [props.download] (tests)
@@ -90,6 +94,7 @@ export default function ExportMidi({
   windowMeasures,
   octaveOffset = 0,
   documentFor,
+  chainFor,
   className = "export-midi__open",
   download = triggerMidiDownload,
 }) {
@@ -109,7 +114,17 @@ export default function ExportMidi({
   );
   const chosenParts = PART_ORDER.filter((part) => parts[part]);
   const fileCount = chosenParts.length * variations.length;
-  const measures = length === "window" ? windowMeasures : length;
+  // VMU-220: the chain that plays, when the sections are chained.
+  const playingChain = useMemo(() => {
+    if (!open || !chainFor) return null;
+    try {
+      return chainFor(playing);
+    } catch {
+      return null;
+    }
+  }, [open, chainFor, playing]);
+  const chainMeasures = playingChain ? playingChain.totalSteps / STEPS_PER_MEASURE : null;
+  const measures = chainMeasures ?? (length === "window" ? windowMeasures : length);
 
   // The key is the loop's: the same under both variations (the chain moves both).
   const key = useMemo(() => {
@@ -135,10 +150,10 @@ export default function ExportMidi({
     setStatus("");
     try {
       const files = exportMidiFiles({
-        documents: variations.map((variation) => ({ variation, doc: documentFor(variation) })),
+        documents: variations.map((variation) => ({ variation, doc: documentFor(variation), chain: chainFor ? chainFor(variation) : null })),
         parts: chosenParts,
         bpm,
-        measures: length === "window" ? undefined : length,
+        measures: length === "window" || playingChain ? undefined : length,
         octaveOffset,
         styleName,
         lang,
@@ -161,10 +176,12 @@ export default function ExportMidi({
     { id: "B", label: T.varB, enabled: hasVariationB },
     { id: "both", label: T.varBoth, enabled: hasVariationB },
   ];
-  const lengthOptions = [
-    { id: "window", label: fill(T.lengthWindow, { n: measureText(T, windowMeasures) }) },
-    ...TIMELINE_LENGTHS.map((n) => ({ id: n, label: measureText(T, n) })),
-  ];
+  const lengthOptions = playingChain
+    ? [{ id: "window", label: fill(T.lengthChain, { n: measureText(T, /** @type {number} */ (chainMeasures)) }) }]
+    : [
+        { id: "window", label: fill(T.lengthWindow, { n: measureText(T, windowMeasures) }) },
+        ...TIMELINE_LENGTHS.map((n) => ({ id: n, label: measureText(T, n) })),
+      ];
   const summary = fill(T.summary, { style: styleName, key: tonicName(key, lang), bpm: Math.round(bpm) });
 
   return (
@@ -235,13 +252,14 @@ export default function ExportMidi({
                 <input
                   type="radio"
                   name={`${uid}-length`}
-                  checked={length === option.id}
+                  checked={playingChain ? true : length === option.id}
                   data-export-length={option.id}
                   onChange={() => setLength(/** @type {"window"|number} */ (option.id))}
                 />
                 <span>{option.label}</span>
               </label>
             ))}
+            {playingChain && <p className="export-midi__note" data-export-midi="chain-note">{T.chainNote}</p>}
           </fieldset>
 
           <div className="export-midi__names" data-export-midi="names">
