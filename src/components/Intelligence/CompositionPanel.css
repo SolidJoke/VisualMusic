@@ -882,15 +882,15 @@
   color: var(--text-primary);
 }
 
-/* − / + : 44 × 44, Assistant gradient. */
+/* − / + : 44 × 44, flat (VMU-241): --surface-2, 1 px --tint-line border. */
 .sbtn {
   width: var(--hit-min);
   height: var(--hit-min);
   padding: 0;
   border-radius: var(--radius-md);
-  border: 1px solid var(--assistant-border);
-  background: linear-gradient(90deg, var(--assistant-from), var(--assistant-to));
-  color: var(--assistant-text);
+  border: 1px solid var(--tint-line);
+  background: var(--surface-2);
+  color: var(--text-primary);
   font-size: var(--fs-emph);
   cursor: pointer;
   display: inline-flex;
@@ -898,7 +898,11 @@
   justify-content: center;
 }
 .sbtn:hover:not(:disabled) {
-  background: linear-gradient(90deg, var(--assistant-from-hover), var(--assistant-to));
+  background: var(--surface-3);
+}
+.sbtn:active:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--select);
 }
 .sbtn:disabled {
   background: var(--bg);
