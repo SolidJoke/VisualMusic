@@ -1,0 +1,298 @@
+// @ts-check
+import React, { useId, useMemo, useRef, useState } from "react";
+import Modal from "../Common/Modal";
+import { PART_ORDER, exportMidiFiles, midiFileName, tonicName, triggerMidiDownload } from "../../audio/MidiExporter";
+import { TIMELINE_LENGTHS } from "../../core/timeline";
+import "./ExportMidi.css";
+
+/** The gap between two downloads of one export, so a browser sees one gesture's work. */
+export const DOWNLOAD_GAP_MS = 350;
+
+/**
+ * VMU-228 — "Exporter MIDI": ONE button, one small panel, every file.
+ *
+ * The panel picks the tracks (all ticked), the variation (the one that plays,
+ * A, B, or both) and the length (the loop's window, or 1 / 2 / 4 / 8 measures).
+ * One file goes out per track and per variation, named by `midiFileName`, each
+ * with its measure, key and exact length (MidiExporter.js EXPORT-7). The panel
+ * is the Modal the app already uses: a window on a desktop, the whole screen
+ * on a phone (Modal.css). It replaces the three buttons of the sequencers.
+ *
+ * What is exported is the document the loop plays (golden rule: what you see =
+ * what you hear = what you export): `documentFor(variation)` hands the
+ * document of a variation, built by the path playback uses
+ * (hooks/useStudioMode.js); the exporter only writes it.
+ *
+ * Several downloads in a row: a browser may ask to allow them, which the panel
+ * and the help say; the files are spaced by DOWNLOAD_GAP_MS so it sees them as
+ * one gesture's work.
+ *
+ * @typedef {"drums"|"chords"|"bass"} Part
+ * @typedef {"playing"|"A"|"B"|"both"} VariationChoice
+ *
+ * @param {Object} props
+ * @param {any} props.T the labels (translations `exportMidi`)
+ * @param {string} props.lang the interface language
+ * @param {number} props.bpm the tempo the files carry
+ * @param {string} props.styleName the style's name, in the interface language
+ * @param {"A"|"B"} props.playing the variation that plays
+ * @param {boolean} props.hasVariationB whether the style has a B
+ * @param {number} props.windowMeasures the loop's window, in measures
+ * @param {number} [props.octaveOffset] the Studio "Octave Base" (the chord file)
+ * @param {(variation: "A"|"B") => import("../../core/timeline").TimelineDoc} props.documentFor
+ * @param {string} [props.className] the opening button's class (the page's own)
+ * @param {boolean} [props.compactLabel] a shorter opening button (phone)
+ * @param {(buffer: Uint8Array, name: string) => void} [props.download] (tests)
+ */
+
+/** @param {string} template @param {Record<string, string|number>} values */
+function fill(template, values) {
+  return String(template).replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
+}
+
+/** @param {any} T @param {number} n */
+function measureText(T, n) {
+  return fill(n === 1 ? T.measureOne : T.measureMany, { n });
+}
+
+/** A "?" that opens a one-sentence explanation in place. */
+function Explain({ id, label, text }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="export-midi__help-btn"
+        aria-expanded={open}
+        aria-controls={id}
+        aria-label={label}
+        title={label}
+        onClick={() => setOpen((o) => !o)}
+      >
+        ?
+      </button>
+      {open && (
+        <p className="export-midi__explain" id={id}>
+          {text}
+        </p>
+      )}
+    </>
+  );
+}
+
+export default function ExportMidi({
+  T,
+  lang,
+  bpm,
+  styleName,
+  playing,
+  hasVariationB,
+  windowMeasures,
+  octaveOffset = 0,
+  documentFor,
+  className = "export-midi__open",
+  download = triggerMidiDownload,
+}) {
+  const uid = useId();
+  const [open, setOpen] = useState(false);
+  const [parts, setParts] = useState(/** @type {Record<Part, boolean>} */ ({ drums: true, chords: true, bass: true }));
+  const [choice, setChoice] = useState(/** @type {VariationChoice} */ ("playing"));
+  const [length, setLength] = useState(/** @type {"window"|number} */ ("window"));
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [status, setStatus] = useState("");
+  const busy = useRef(false);
+
+  // A style without a B: "B" and "A and B" have nothing to bring.
+  const effectiveChoice = !hasVariationB && (choice === "B" || choice === "both") ? "playing" : choice;
+  const variations = /** @type {Array<"A"|"B">} */ (
+    effectiveChoice === "both" ? ["A", "B"] : effectiveChoice === "playing" ? [playing] : [effectiveChoice]
+  );
+  const chosenParts = PART_ORDER.filter((part) => parts[part]);
+  const fileCount = chosenParts.length * variations.length;
+  const measures = length === "window" ? windowMeasures : length;
+
+  // The key is the loop's: the same under both variations (the chain moves both).
+  const key = useMemo(() => {
+    if (!open) return null;
+    try {
+      return documentFor(playing).key;
+    } catch {
+      return null; // the export itself says so (status "failed"); the page keeps standing
+    }
+  }, [open, documentFor, playing]);
+  const names = useMemo(
+    () =>
+      variations.flatMap((variation) =>
+        chosenParts.map((part) => midiFileName({ styleName, key, lang, bpm, variation, part })),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [variations.join(), chosenParts.join(), styleName, key, lang, bpm],
+  );
+
+  const exportNow = async () => {
+    if (busy.current || fileCount === 0) return;
+    busy.current = true;
+    setStatus("");
+    try {
+      const files = exportMidiFiles({
+        documents: variations.map((variation) => ({ variation, doc: documentFor(variation) })),
+        parts: chosenParts,
+        bpm,
+        measures: length === "window" ? undefined : length,
+        octaveOffset,
+        styleName,
+        lang,
+      });
+      for (let i = 0; i < files.length; i++) {
+        if (i > 0) await new Promise((resolve) => setTimeout(resolve, DOWNLOAD_GAP_MS));
+        download(files[i].data, files[i].name);
+      }
+      setStatus(files.length === 1 ? T.doneOne : fill(T.doneMany, { n: files.length }));
+    } catch {
+      setStatus(T.failed);
+    } finally {
+      busy.current = false;
+    }
+  };
+
+  const variationOptions = [
+    { id: "playing", label: fill(T.varPlaying, { v: playing }), enabled: true },
+    { id: "A", label: T.varA, enabled: true },
+    { id: "B", label: T.varB, enabled: hasVariationB },
+    { id: "both", label: T.varBoth, enabled: hasVariationB },
+  ];
+  const lengthOptions = [
+    { id: "window", label: fill(T.lengthWindow, { n: measureText(T, windowMeasures) }) },
+    ...TIMELINE_LENGTHS.map((n) => ({ id: n, label: measureText(T, n) })),
+  ];
+  const summary = fill(T.summary, { style: styleName, key: tonicName(key, lang), bpm: Math.round(bpm) });
+
+  return (
+    <>
+      <button
+        type="button"
+        className={className}
+        title={T.openHint}
+        aria-haspopup="dialog"
+        data-fn="export.midi"
+        onClick={() => {
+          setStatus("");
+          setOpen(true);
+        }}
+      >
+        ⬇ {T.open}
+      </button>
+      <Modal isOpen={open} onClose={() => setOpen(false)} title={T.title} columns={false}>
+        <div className="export-midi" data-export-midi="panel">
+          <p className="export-midi__summary">{summary} · {measureText(T, measures)}</p>
+
+          <fieldset className="export-midi__group" data-export-midi="tracks">
+            <legend>
+              {T.tracksLegend}
+              <Explain id={`${uid}-tracks`} label={`${T.helpButton} : ${T.tracksLegend}`} text={T.tracksHelp} />
+            </legend>
+            {PART_ORDER.map((part) => (
+              <label key={part} className="export-midi__choice">
+                <input
+                  type="checkbox"
+                  checked={parts[part]}
+                  data-export-part={part}
+                  onChange={(e) => setParts((p) => ({ ...p, [part]: e.target.checked }))}
+                />
+                <span>{T.parts[part]}</span>
+              </label>
+            ))}
+          </fieldset>
+
+          <fieldset className="export-midi__group" data-export-midi="variation">
+            <legend>
+              {T.variationLegend}
+              <Explain id={`${uid}-variation`} label={`${T.helpButton} : ${T.variationLegend}`} text={T.variationHelp} />
+            </legend>
+            {variationOptions.map((option) => (
+              <label key={option.id} className={`export-midi__choice${option.enabled ? "" : " is-disabled"}`}>
+                <input
+                  type="radio"
+                  name={`${uid}-variation`}
+                  checked={effectiveChoice === option.id}
+                  disabled={!option.enabled}
+                  data-export-variation={option.id}
+                  onChange={() => setChoice(/** @type {VariationChoice} */ (option.id))}
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+            {!hasVariationB && <p className="export-midi__note">{T.noVariationB}</p>}
+          </fieldset>
+
+          <fieldset className="export-midi__group" data-export-midi="length">
+            <legend>
+              {T.lengthLegend}
+              <Explain id={`${uid}-length`} label={`${T.helpButton} : ${T.lengthLegend}`} text={T.lengthHelp} />
+            </legend>
+            {lengthOptions.map((option) => (
+              <label key={option.id} className="export-midi__choice">
+                <input
+                  type="radio"
+                  name={`${uid}-length`}
+                  checked={length === option.id}
+                  data-export-length={option.id}
+                  onChange={() => setLength(/** @type {"window"|number} */ (option.id))}
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </fieldset>
+
+          <div className="export-midi__names" data-export-midi="names">
+            <strong>{T.namesTitle}</strong>
+            <ul>
+              {names.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+            <p className="export-midi__note">{T.multiHint}</p>
+          </div>
+
+          <div className="export-midi__actions">
+            <button
+              type="button"
+              className="export-midi__go"
+              disabled={fileCount === 0}
+              data-export-midi="go"
+              onClick={exportNow}
+            >
+              {fileCount === 0 ? T.exportNone : fileCount === 1 ? T.exportOne : fill(T.exportMany, { n: fileCount })}
+            </button>
+            <p className="export-midi__status" role="status" aria-live="polite" data-export-midi="status">{status}</p>
+          </div>
+
+          <div className="export-midi__live">
+            <button
+              type="button"
+              className="export-midi__help-toggle"
+              aria-expanded={helpOpen}
+              aria-controls={`${uid}-live`}
+              data-export-midi="help-toggle"
+              onClick={() => setHelpOpen((o) => !o)}
+            >
+              {helpOpen ? "▾" : "▸"} {T.helpToggle}
+            </button>
+            {helpOpen && (
+              <div className="export-midi__live-body" id={`${uid}-live`} data-export-midi="help">
+                <h3>{T.helpTitle}</h3>
+                <p>{fill(T.helpWhat, { bpm: Math.round(bpm) })}</p>
+                <p>{T.helpHow}</p>
+                <p>{fill(T.helpTempo, { bpm: Math.round(bpm) })}</p>
+                <p>{T.helpAB}</p>
+                <p>{T.helpDrums}</p>
+                <p>{T.helpKey}</p>
+                <p>{T.helpBrowser}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </Modal>
+    </>
+  );
+}

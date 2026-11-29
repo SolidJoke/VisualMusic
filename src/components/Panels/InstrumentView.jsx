@@ -27,9 +27,9 @@ const InstrumentView = memo(function InstrumentView() {
     toggleSection = () => {},
     appMode,
     timeline,
+    exportMidi = null,
     viewRequest,
     activeBrick,
-    chordOctaveOffset,
     dictType,
     currentRootValue,
     showFingering,
@@ -105,8 +105,8 @@ const InstrumentView = memo(function InstrumentView() {
             currentStep={currentStep}
             currentBpm={currentBpm}
             activeBrick={activeBrick}
-            chordOctaveOffset={chordOctaveOffset}
             viewRequest={viewRequest}
+            exportMidi={exportMidi}
           />
         </FoldSection>
       )}

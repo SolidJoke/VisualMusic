@@ -4,6 +4,7 @@ import "./aPrimeType.css";
 import PianoKeyboard from "../components/Instruments/PianoKeyboard";
 import Fretboard from "../components/Instruments/Fretboard";
 import SequencerPanel from "../components/Panels/SequencerPanel";
+import ExportMidi from "../components/Panels/ExportMidi";
 import TheoryLegend from "../components/Panels/TheoryLegend";
 import AudioVisualizer from "../components/Visualizer/AudioVisualizer";
 import { HeaderActions } from "../components/Layout/AppHeader";
@@ -259,6 +260,9 @@ export default function PrototypeA({
   chance = null,
   // VMU-223: the swing and the humanisation (useStudioMode); absent = no controls.
   groove = null,
+  // VMU-228: what the one "Exporter MIDI" panel reads (AppDesktop's exportMidi);
+  // absent (the unit tests): no export button.
+  exportMidi = null,
 }) {
   // Every label of the page (VMU-182). The French table stands in when the
   // caller hands no translations (the unit tests render with txt={}).
@@ -911,7 +915,6 @@ export default function PrototypeA({
         currentStep={currentStep}
         currentBpm={currentBpm}
         activeBrick={activeBrick}
-        chordOctaveOffset={chordOctaveOffset}
         viewRequest={viewRequest}
         // VMU-127: with the chord row above it, its spacing gives the row's height back.
         tight={appMode === "studio" && Boolean(editChords)}
@@ -1142,6 +1145,21 @@ export default function PrototypeA({
                 <button type="button" className="proto-a__btn" data-fn="son.ouvrir" onClick={onOpenAudio}>
                   {T.instrumentsAudio}
                 </button>
+                {/* VMU-228: the ONE MIDI export, with the transport (tempo,
+                    key and style are read here too). It replaces the three
+                    buttons of the sequencers: tracks, variation and length
+                    are chosen in its panel. Studio only: the Dictionary has
+                    no loop to export. */}
+                {!isDictionary && exportMidi && (
+                  <ExportMidi
+                    T={TX.exportMidi ?? translations.fr.exportMidi}
+                    lang={lang}
+                    bpm={currentBpm}
+                    styleName={activeBrick?.name?.[lang] || activeBrick?.name?.en || ""}
+                    className="proto-a__btn"
+                    {...exportMidi}
+                  />
+                )}
                 {/* VMU-185: a second row of this same block - the Studio's style,
                     the Dictionary's family, root note and type - so that they
                     change without opening the Assistant drawer (which hides the

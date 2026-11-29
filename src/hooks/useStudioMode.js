@@ -301,6 +301,26 @@ export function useStudioMode() {
   const timeline = played.doc;
   const chanceDropped = played.dropped;
 
+  // VMU-228 — the document a variation plays, for the MIDI export: the
+  // variation that plays IS `timeline` (what the page shows and the loop
+  // plays); the other one goes through the very same chain — the style's other
+  // variation, the same overrides, window and generators — and nowhere else.
+  // `hasVariationB`: a style without a B plays the same under both, so there is
+  // nothing to export as B.
+  const documentFor = useCallback(
+    (variation) => {
+      const theme = variationOf(variation);
+      const playing = theme === variationOf(currentTheme);
+      if (playing && !isHearingOriginal) return timeline;
+      const start = playing
+        ? source
+        : buildStudioTimeline({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
+      return playedDocument(start, generators, { theme, styleRoot, cycleSteps }, { cache: editedCache }).doc;
+    },
+    [currentTheme, isHearingOriginal, timeline, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps, editedCache],
+  );
+  const hasVariationB = Boolean(activeBrick.drumTracksVariation || activeBrick.melodyTracksVariation || activeBrick.nnsProgressionVariation);
+
   // VMU-127 — one editing gesture: `operation` (a progressionEdit.js
   // operation, partially applied) maps the edited list of the variation that
   // plays to the next one. A first gesture starts from what plays (the
@@ -345,6 +365,7 @@ export function useStudioMode() {
     keyedBrick,
     activeTracks,
     timeline,
+    documentFor, hasVariationB,
     viewRequest,
     requestSequencerView,
     undo, redo, canUndo, canRedo, consumeRestoredStyle,

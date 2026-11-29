@@ -1,0 +1,167 @@
+/* VMU-228 — the "Exporter MIDI" button and its panel.
+   Every target is --hit-min (44px; 48px at 3840 and wider), text 14px at least,
+   colours are the page's tokens only. The panel itself is the app's Modal
+   (a window on a desktop, the whole screen under 768px). */
+
+.export-midi__open {
+  min-height: var(--hit-min);
+  padding: 0 16px;
+  background: var(--bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.export-midi {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.export-midi__summary {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.export-midi__group {
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.export-midi__group legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.export-midi__choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--hit-min);
+  cursor: pointer;
+}
+
+.export-midi__choice.is-disabled {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.export-midi__choice input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+.export-midi__help-btn {
+  flex: none;
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.export-midi__explain,
+.export-midi__note {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-weight: 400;
+}
+
+.export-midi__note {
+  color: var(--text-secondary);
+}
+
+.export-midi__names ul {
+  margin: 6px 0;
+  padding-left: 20px;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.export-midi__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.export-midi__go {
+  min-height: var(--hit-min);
+  padding: 0 24px;
+  background: var(--surface-3);
+  color: var(--text-primary);
+  border: 1px solid var(--select);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.export-midi__go:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.export-midi__status {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.export-midi__help-toggle {
+  min-height: var(--hit-min);
+  padding: 0 12px;
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.export-midi__live-body {
+  margin-top: 8px;
+  padding: 4px 12px 8px;
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+}
+
+.export-midi__live-body h3 {
+  margin: 8px 0;
+  font-size: 15px;
+}
+
+.export-midi__live-body p {
+  margin: 0 0 10px;
+}
+
+/* The app's Modal is translucent glass over the page: fine for a window on a
+   desktop, unreadable when it fills a phone's screen (the page shows through
+   the 14px text). The export panel backs itself with the page's solid colour. */
+.modal-overlay .modal-container.theme-modern:has(.export-midi),
+.modal-overlay .modal-container.theme-modern:has(.export-midi) .modal-mobile-header {
+  background-color: var(--surface-1);
+  backdrop-filter: none;
+}

@@ -222,7 +222,10 @@ describe("the Studio's document exports the same files as the pre-T3 signatures"
         it(`${index}:${theme} ${brick.name.en}${withOverrides ? " + overrides" : ""}`, () => {
           const doc = buildStudioTimeline({ brickIndex: index, theme, overrides: withOverrides || {} });
           const selection = studioSelection(brick, theme, withOverrides || {});
-          same(exportTimelineDrums(doc, 120), exportDrums(selection.drums, 120, "x"));
+          // The pre-T3 drum entry builds its document from the rows alone, so it has no key
+          // to write (VMU-228): the drum files are compared without the header, the chord and
+          // bass files, whose entries receive the style, with it.
+          same(exportTimelineDrums(doc, 120, { header: false }), exportDrums(selection.drums, 120, "x", { header: false }));
           same(exportTimelineChords(doc, 120, { octaveOffset: 1 }), exportChords(brick, selection.progression, selection.rhythm, 1, 120, "x"));
           same(exportTimelineBass(doc, 120), exportBass(selection.melody, brick, selection.progression, 120));
         });

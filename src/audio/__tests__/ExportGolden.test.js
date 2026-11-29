@@ -30,13 +30,13 @@ function sha256(arrayLike) {
 }
 
 /** The three files SequencerPanel.jsx would export for this state, fingerprinted. */
-function fingerprints(state) {
+function fingerprints(state, options) {
   return {
-    drums: sha256(exportDrums(state.drums, GOLDEN_BPM, "Genre")),
+    drums: sha256(exportDrums(state.drums, GOLDEN_BPM, "Genre", options)),
     chords: sha256(
-      exportChords(state.brick, state.progression, state.rhythm, state.octaveOffset, GOLDEN_BPM, "Genre"),
+      exportChords(state.brick, state.progression, state.rhythm, state.octaveOffset, GOLDEN_BPM, "Genre", options),
     ),
-    bass: sha256(exportBass(state.melody, state.brick, state.progression, GOLDEN_BPM)),
+    bass: sha256(exportBass(state.melody, state.brick, state.progression, GOLDEN_BPM, options)),
   };
 }
 
@@ -79,7 +79,7 @@ function allCases() {
 //   4:A Jazz Turnaround (ii-V-I): drums, chords
 //   4:B Jazz Turnaround (ii-V-I): drums, chords
 // Why each moved is in the commit message and the pull request of VMU-226 lot 1.
-const GOLDEN = {
+const GOLDEN_WITHOUT_HEADER = {
   "0:A Modern Pop (4 Chords)": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
     "9549754b781fb6fc49f369c7de22d512febbc49ce118cffa07c3d96852566aaa",
@@ -372,11 +372,310 @@ const GOLDEN = {
   ],
 };
 
+// VMU-228 (export to Live in one gesture) put the 4/4 measure, the key signature and the
+// clip's end-of-track in every file. The bytes of ALL 58 cases x 3 files moved - and only the
+// header and the end of the track: ExportHeaderEquivalence.test.js proves, for each case, that
+// the notes (pitch, tick, duration, force) are those of the table above, which is the file as
+// it was before and which `{ header: false }` still writes, byte for byte.
+const GOLDEN = {
+  "0:A Modern Pop (4 Chords)": [
+    "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
+    "b066f2419931bd8a227cc3ee2bba57222f97c9d7c4dac8cd4b511168b639eb44",
+    "aeff8b6e7d95a5e839f15e4a9e37f3afb8a5cfcf5bcb4feeb20b7a051b203393",
+  ],
+  "0:B Modern Pop (4 Chords)": [
+    "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
+    "b066f2419931bd8a227cc3ee2bba57222f97c9d7c4dac8cd4b511168b639eb44",
+    "aeff8b6e7d95a5e839f15e4a9e37f3afb8a5cfcf5bcb4feeb20b7a051b203393",
+  ],
+  "1:A Rock / Blues (Basic)": [
+    "65f391d48f7ef07915b19d041b4adcc7fd69382ca6095d7975c1aeee1f477d9c",
+    "fe04500163d817fbd6cd78fd8168d2ebdfa7a73ae0a583657f73be4fdeefd49c",
+    "25f6e526f14390fac02c123e604dd5c86a52336a043c19d4f9e44bf31c8323c4",
+  ],
+  "1:B Rock / Blues (Basic)": [
+    "65f391d48f7ef07915b19d041b4adcc7fd69382ca6095d7975c1aeee1f477d9c",
+    "fe04500163d817fbd6cd78fd8168d2ebdfa7a73ae0a583657f73be4fdeefd49c",
+    "25f6e526f14390fac02c123e604dd5c86a52336a043c19d4f9e44bf31c8323c4",
+  ],
+  "2:A Doo-Wop Ballad (50s)": [
+    "a7592a5691b5985d978ca6983e8999b0f5a51030f5f1d1b249f768ba642ca02d",
+    "7408c0ac88dc8860750cbf5e3a54a30339ff89b078c882c46b47bcaea6474098",
+    "c3772ea27acdcf1894eeb6edb2100efb306f2fcb88a6e5703bbd8d471eaa52ba",
+  ],
+  "2:B Doo-Wop Ballad (50s)": [
+    "a7592a5691b5985d978ca6983e8999b0f5a51030f5f1d1b249f768ba642ca02d",
+    "7408c0ac88dc8860750cbf5e3a54a30339ff89b078c882c46b47bcaea6474098",
+    "c3772ea27acdcf1894eeb6edb2100efb306f2fcb88a6e5703bbd8d471eaa52ba",
+  ],
+  "3:A Funk/Disco Loop": [
+    "69b11313d7d4aa1d5d491b94833cf72c212da9cd42985ef75cbb450de80dc171",
+    "d9585be24a1c642ad7f86226c106ec99694f5784c120b28a8ce0b65d9daa1ef8",
+    "34065f10c86693dc6dd6fe4c43455ecb4f0080fceb9aef98c46cc5085cfe91a6",
+  ],
+  "3:B Funk/Disco Loop": [
+    "69b11313d7d4aa1d5d491b94833cf72c212da9cd42985ef75cbb450de80dc171",
+    "d9585be24a1c642ad7f86226c106ec99694f5784c120b28a8ce0b65d9daa1ef8",
+    "34065f10c86693dc6dd6fe4c43455ecb4f0080fceb9aef98c46cc5085cfe91a6",
+  ],
+  "4:A Jazz Turnaround (ii-V-I)": [
+    "4d8f43a2dcfb90f3836b00c8be586c30a2a3299d8c0572c88e55b868f6fdd9ba",
+    "0cd112793c10f8795de7fbce8493d78a215f251b813f8594b89c2ca6edb4e0d3",
+    "73be112bec256f9ba0ab8c6ac9233f4496809af43ff0bdcd38390a9321496060",
+  ],
+  "4:B Jazz Turnaround (ii-V-I)": [
+    "4d8f43a2dcfb90f3836b00c8be586c30a2a3299d8c0572c88e55b868f6fdd9ba",
+    "0cd112793c10f8795de7fbce8493d78a215f251b813f8594b89c2ca6edb4e0d3",
+    "73be112bec256f9ba0ab8c6ac9233f4496809af43ff0bdcd38390a9321496060",
+  ],
+  "5:A Euphoric Techno": [
+    "13feeab0705ff867d8931e1bb34d0597fdf9af094cf44a5bd687e39bd071ce9b",
+    "a7ddcc35caa7249bf9f54ab715d6a506b15aeebf32157b8ef8597b280e7bd7c8",
+    "981c4c60fc2f61920c32ac7504e22fe25879b3ea9210eaad6c1b94540017a126",
+  ],
+  "5:B Euphoric Techno": [
+    "e0d8ecf28aa92a02b4537c7d112bffc68727f78e4cc2b5e651b82d61d78cbc59",
+    "7b031ecb4f306183f00f70b8dcf81d75c487a13f8fb07684b56ec7a1e7fd51f5",
+    "f1aa5823ddf4b8ed1dc004c203d56d869edfbdf7028b7f26322373d7dafa07f2",
+  ],
+  "6:A Nostalgic Psytrance": [
+    "5a9f364918b84bf2709c833dadbe0895e04ac22d4732cf513c42a53cb38c2ae0",
+    "7578c5d93ab4e928580e065fbedec3f7b393e0a870f829ceab39c7d338f962ec",
+    "e56ce1a6466bd4d72d46c93698260e0668d5adb2a3bc6364c1ff59d0afcd061c",
+  ],
+  "6:B Nostalgic Psytrance": [
+    "13feeab0705ff867d8931e1bb34d0597fdf9af094cf44a5bd687e39bd071ce9b",
+    "694a79911e059b06384c6a29cf2787a8b9df21c7ff826c62cdee933cfe1bfe3c",
+    "dd4c42640c78b4eb3f8e51d32f73644805ac40557851bc5b931b8db5a8236451",
+  ],
+  "7:A Epic Metal": [
+    "27c7e6689deeb6fd44d52e78c1740e4fe2578bab9aafe55c33b0f4f4ab149752",
+    "625a77aba721fb0956f2425b594352696e3b6153b391425935dc61dccdfed7bd",
+    "4f09a289eaf2ec753fc2f2d6190c2c0e3f59696ba8ad7110385603f10c18e8f3",
+  ],
+  "7:B Epic Metal": [
+    "6b5e24318d43c743cd2040717fe9869794f553775fc977a77f20be8cedc396b5",
+    "d786ba3c30c2be1a73a34060028c270c4e0c85a62a907a6fc7bcb8f549444e03",
+    "54981ed148d6e581ef69ad5dd1d5f45b0591d881d024ecc3005fc3e589cdcb82",
+  ],
+  "8:A Joyful Reggae": [
+    "fb283eff76c6921d677814a1316bab35c41c397fffd362e32b255831e6990841",
+    "f99a27e4b0e04a270e2aacb424ed40a9fab52bd5a957f95448c2572c58c85130",
+    "e9b51ff3f38ccc9e5fcdf2a65e07a229745daeae2c788e2a6842df29a907e940",
+  ],
+  "8:B Joyful Reggae": [
+    "64a30864c038bb5022dc02013606b2281323441286749c881e2346ed36803187",
+    "dbf9e0de97a9d9235575225d75672974f9070a957bee61e69f5b101acceb2479",
+    "10868676d7ac848f8c4f2e3466e620840442fae5be51b7bd4498f5eb6171131c",
+  ],
+  "9:A Berlin School Ambient": [
+    "f5e3e35aac29ceee08e8b2024ca624b3a9201865c4ea12e8002386ce595b99ed",
+    "a716d33bdd889223badec33e21a0a89b74479d8bd2fc01f13e552378f3de43c5",
+    "b46cd2c6285b6b198db74de71157d217bae6510c0ae0fd81e0e233ebf56d3255",
+  ],
+  "9:B Berlin School Ambient": [
+    "603b8747256339912e670d4f3d134c348ce3a7a407d19f7a9514de3a0898b196",
+    "dc445f9671edaa93f1201b1993c691b9935628b5bb2cedd1cd98d053b53768a5",
+    "35b34de2e74c4ecdbe76dd3bb6bff2645a1f6a4077b5a3596e749b47fc24b7f8",
+  ],
+  "10:A Oldschool Boom Bap": [
+    "c0a8384c077dbe07ca9afcc955762d7d07ec2267e20c9fd6fc4548e435c1a091",
+    "ac7b780d2cb7f4bfd1cb09eaa7ff9298b6f09aeb35b3acbf479ebd300f778eab",
+    "6006027a24739ec1a1abfc01a4dac9779590b9be1d7483280a64dd16229805d7",
+  ],
+  "10:B Oldschool Boom Bap": [
+    "ef1dcf62e1aeb1c9bc4382bbf3ec6b88e5be63a509f969d849009ab033a1ae0a",
+    "d6a0c214004e736172b279b7abcacfe2c055c85622e4fa1edee5b3a36aa087e4",
+    "11985a68c12ea7dbe22e60b9b5858418872aa03418449d54baf187e35d813506",
+  ],
+  "11:A Modern Trap": [
+    "b2a50ac1123de5c5abfec595452bb214707e90b8b68cdabc29e1681d1e239525",
+    "0f27a5bf03afd22005d0897702db8929c2f8f05cd05b93c8c9d670c5c964efa7",
+    "1a0781df5994d2c9a1bf50e8e85f8610bee53468496942ddf7df1e79fde53619",
+  ],
+  "11:B Modern Trap": [
+    "7a80b82516c51dde4ba6598b8c7b8eb72eb87fbf5f177495edb273ef2332095b",
+    "ae744ae9e427e1e31747faae289489fa98539936389d5e005253edcdf7ea3f44",
+    "174ba95eea1d5527adbb00d7b55dac5d38f3f3402793f3794c180a1de0fe327a",
+  ],
+  "12:A Groovy Funk": [
+    "cd0ed2570b8852512a3695f6066ca12353536552c770eec062cd1063e4c52208",
+    "5ac818a6447a4475c4a198d4ab4ca3b45b5562d9275ec50cbf88b7d6ee1dece1",
+    "2fcb430e90b113e468f83ff3b9069586af793c8b2d7993b3618154bbfbba109e",
+  ],
+  "12:B Groovy Funk": [
+    "e62d27d10f1547c492e030b5bbc5081aca075850faabb5fe01cc8f55977dd237",
+    "18f41608728883da340dd0e0795d4b8c2205d34e7d72ddf16f0de0802787a543",
+    "e2a63b87f94035d11c3a1c07dc586434b751388a9a16ae23721ffebbb8b201a6",
+  ],
+  "13:A 60s Rock": [
+    "1c85fa1493bc177e680e3b81f94ff021a1bffec3ade93e8561b8189f4c8f8023",
+    "ffa986f219cf3ead793fd448d37e96eb5795d30d149e073a2e50145d6a4d167a",
+    "f67cbe2b512a16bdf385f991cf72ccde8168a432e747e5c725b4c0212198a4ac",
+  ],
+  "13:B 60s Rock": [
+    "742096daee8096a91f8435264ae56dd7eca55c437a6b187837df7e19890416a2",
+    "ed736eca125d43f1c3daf75eaf8adbda38cdac840484e2c984cc6822ad7a50ca",
+    "5289486f0d82a2a61bdd3f67d82558d5acae8f422a8a5dc85d84e1c313d0c228",
+  ],
+  "14:A Progressive Rock": [
+    "da9f355a5965d552e0d672c26a34dec17cce4e426cefbf113ac7cda7a3ed0b7e",
+    "0a2e207e5e0e29d315b1aa4c5e6dfc21c1f1b9d9bb04b31b2feb3b8f72e9311f",
+    "cf0022db9bceded839170e3398012dd95c82a11cc88c06867bb41f4ec29ba64b",
+  ],
+  "14:B Progressive Rock": [
+    "8dfd9bde281239f913800f514c1ea485e50706f8992ff34d0569c988f3628701",
+    "bab3bbfc14f33bcfdf2d9bc65b69c0152b0f2238772e8cb56db7fd0ffd81871c",
+    "ca3917f041c5ba26dea58c1bbc09e79627d8406ac398ded218093271e1f6f7f3",
+  ],
+  "15:A House": [
+    "e0d8ecf28aa92a02b4537c7d112bffc68727f78e4cc2b5e651b82d61d78cbc59",
+    "b8254f1d5a1e2930af43b19bcbb830c96f14df2b196fdd70184d8b1b113b072f",
+    "60d8a0f3d6e207b6f6f06c573071f5b677780534605684c532292d3900d8e25c",
+  ],
+  "15:B House": [
+    "5d5d97a1547bf5a6eca8afefc238a196f9958a1799a7a0edcd82f72cdc2449e9",
+    "ba30fdb930763cdeb106ae1a8289ca494a5d483b16154022a2a9a671a2254c25",
+    "f561369291c9a7a0ed61f18e78dceb9f6490a5b721dbe88a929e9215cc57c75c",
+  ],
+  "16:A Groove Metal": [
+    "59be1f046d81ef19a53f9857641bce3f1e9653f8801d1b181f6215f709a945a0",
+    "71faa0e3ce0b785bd63659e07d161df913cb483b76b1618583e5bd579bf4e3a4",
+    "fad5a9d87ba102f4a3ac6d22e9f0a1c95b9acbad0fb5d99fdd9270c04673080c",
+  ],
+  "16:B Groove Metal": [
+    "08d850cfac7b4bcf7edb1b941c117d61beae7722a370cffb12165c31e9762b6e",
+    "9fe0abf7b989f89ccf51860ea521b91df83f284e90b93d888cee0ccc66ecf509",
+    "324e09899784f131054b8ea244217a3f0fb8fd1fe5ccdab0185dc9d38ad86be9",
+  ],
+  "17:A Middle Eastern": [
+    "584007b3ac723696e854260ec46469376c436b15742bb0a090e26ac9e0923acd",
+    "f4b7e93e3df20d01a66eb04e9206a938d4424965c8130d4c4b37de0fbe7dc4c9",
+    "86eed38ee45754c81006d864fb7145cfa7ffde4cb3bfa5df43e200c866e13aa9",
+  ],
+  "17:B Middle Eastern": [
+    "921c6b632f7d9716a71b64f496a5c1c501e9ce79c480579bce63cb827cbbd638",
+    "478cbe5828080982ee73b0e6a050c37d4e84b9b3f8b70d95945977644463bb24",
+    "86d3eef2fa1201f95399ace07b094ccf97c52554c5ce55c0dd72a04fcbfb2bad",
+  ],
+  "18:A Modern Pop (Ballad)": [
+    "1e754e094ba1b5e1fabca72c919540e068b7d456e033c77182a9b18e3a8e00ee",
+    "7c06dbb61e126401addb5ec60b3b81e906ffc3b126fc397919b82aad2f56537f",
+    "798420783e862b42db7aa40b122012345a3facd40e6b721ab6f7c1315cb704c0",
+  ],
+  "18:B Modern Pop (Ballad)": [
+    "0b4b28023dc0f2acf878a080356548a8fa26433e4da4e3d8f9d1d8aca8bdd8e6",
+    "b066f2419931bd8a227cc3ee2bba57222f97c9d7c4dac8cd4b511168b639eb44",
+    "aeff8b6e7d95a5e839f15e4a9e37f3afb8a5cfcf5bcb4feeb20b7a051b203393",
+  ],
+  "19:A Disco Funk": [
+    "80f40110b66101160916ad01736ad1b05162e6e9b2baa19b98fcb56a17c7f312",
+    "44bf6faa6872d95724a0d69d55d4e67493f431c8af3c999f4905ad3a2ee5de2d",
+    "65853326fc1bc4182fbe7c07d2f356f3eb29f3849de0b17a53a7b3952d8b1527",
+  ],
+  "19:B Disco Funk": [
+    "eb8079aa0c6b32a531c8b96b31f39f886e1b96aea01556df875d43b64fc63221",
+    "02ce47bdf5352ec8acc7f5776f4c76d14d354fed67eee911abc61163d1a71377",
+    "6121da1a27132b117620b244f2991cf8a79bbc9d45a5e9baa0e90acedcde6b12",
+  ],
+  "20:A Classic Rock": [
+    "1f60549ad8804c8b0d4687de78e12f60d292c4530e558cd12af9a4de2c80e169",
+    "61a75d61f47294cfb91489b35ed1df734a72c32f7c5349d7f9e98efc758f7ab0",
+    "f3e5945b7403b33135d1f5001bc9f82e08212c58481415da368f62f8601721a4",
+  ],
+  "20:B Classic Rock": [
+    "742096daee8096a91f8435264ae56dd7eca55c437a6b187837df7e19890416a2",
+    "ed736eca125d43f1c3daf75eaf8adbda38cdac840484e2c984cc6822ad7a50ca",
+    "5289486f0d82a2a61bdd3f67d82558d5acae8f422a8a5dc85d84e1c313d0c228",
+  ],
+  "21:A Bossa Nova": [
+    "7a962c995a91f96a8bea1585bbbb69b9ee8d3491a1a3b17645564006046ad9fe",
+    "03b7a6566c1583af6ffc8e3e04084c14a2b8f5eeaae8f4015b55d5a722f4c6e4",
+    "ab7ce268369baf7b61a0cb9d001cc713e3aae9e6127d519b5c0d549f20e01b44",
+  ],
+  "21:B Bossa Nova": [
+    "d17a839b9048fbc1ac89a148a5e028f774a87542b496e987f225c4bfabe5eedf",
+    "c19e21201c2abf9e7a14437ca14c0a8353266ce999e6e59277a7a6db20041ee1",
+    "123842651f47524126710589608c398568581c24ae8f8275204cfc2513600237",
+  ],
+  "22:A Jazz Standard (Swing)": [
+    "cf2871175110f7df3a6089dfd97c60b582e271da6bcaaae313905728e975750d",
+    "42f0eb9551de51e75f7f222d3894758e50f97f3b507685abdb71f4da7a2e6486",
+    "ee0a6dc897a69f575b0c6ae353a8be115e0c61598b26b253d43411503092a0e3",
+  ],
+  "22:B Jazz Standard (Swing)": [
+    "6ee8bbd83665f9f1c915da72fcbb26efdd8e36e27837b50d3b5ba2bf92bddedf",
+    "66a90f45d91845bcc6ba0bd83a3a12ec949a40d821431e3bec063e16a03fd487",
+    "96629080e398accbfce06357e2db2a9e2bcd7cfe899a3c8341b7acdf956fe932",
+  ],
+  "23:A Liquid Drum & Bass": [
+    "59cec32b07275c71a22b4ec3b98d6e2b223129f0ddfe51dbc164c4148719322b",
+    "694a79911e059b06384c6a29cf2787a8b9df21c7ff826c62cdee933cfe1bfe3c",
+    "cc7d9c459114d1dbda54da7d8e1772675de1fb5c08c6aed2b9c21085fb5c5344",
+  ],
+  "23:B Liquid Drum & Bass": [
+    "aa973d267d0d838fd78e85757128332024f8010361321589603b8c08fb46eb47",
+    "b0edbaf630197c2be5170242c1b461c4b04e4e34513cb332b09c524024e7e327",
+    "a69ab6dcc10957cf3a80200a665af00430c8c5dafebc69bf91c52a87f644c63e",
+  ],
+  "24:A Jungle / Breakbeat": [
+    "1370ba1e767e88af1e87ee43d2252a618baed1a58fd6ac0a585510c78e9e76eb",
+    "b9be7f21a4bc0b8a86ac643fe3d079b23d060466a54421af48e7ac9646865a48",
+    "c6fea4602636582e0e3f94db2ae4bef160f2fd4535fbc3577be98ad4d6cb9a3c",
+  ],
+  "24:B Jungle / Breakbeat": [
+    "c9de39a8368630bf43d903625eeed49b79b188cf7c231697867cee24843b1561",
+    "6e29eb51f101102c0f1d8379c44f6212bf51c89d66a9905c98d3772819f2579d",
+    "e1ea783a553e6ce0bc8856d1ef59325590deb7d1ee44d7f76e489c486cd43f4b",
+  ],
+  "25:A Afrobeat": [
+    "c193560549bb8f121f8393259e82306bf46b0123891142853cad512cf589b0f5",
+    "8a957480a73e6080eeefd6b461a12c6b24eab1ac3e78ddb7068bcb4eb9eec2f2",
+    "a116ed47c54c5324a06699e855cfa78f3e07920c53c20c093b9d0c44a569ce03",
+  ],
+  "25:B Afrobeat": [
+    "ff18beef4af3e4d16fb6457ade8dc67c527dc6b1933a9bca5df866a440438714",
+    "3cf9ece6d42ed66efc89c6c606618906ef4681910a589514fbc36113d48fb974",
+    "8c0da9f352fa8f262c1f06a01d72033b56983a3d66d4b830ec7b7bba76c549a6",
+  ],
+  "26:A R&B / Neo-Soul": [
+    "45f0feebf4a0d90f7e607c6b5c605e3905e38abd297cf4e0eb5a42569869657e",
+    "025819e016e9d47de39af35555ac0ec90509d48d6546a4a82927d2612a80f40f",
+    "697b6a3801936e72fea13b4eaf9f916e0f6b1e601f6bdb6207dc8814da602bad",
+  ],
+  "26:B R&B / Neo-Soul": [
+    "ab30ea44f838e18f09b01115e2dfc1a88bda6881f1a33080d593bb588a68e6a6",
+    "be03d3fed76afb0faa6f13b93598847f5a4d830ff03b5f944783b9d58ca96b56",
+    "663356b2f4df58cc7f4a16a52f520b0bece6ab95d747b06108391fd121d27b96",
+  ],
+  "rhythm-absolute-0-6-10": [
+    "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
+    "1835974f5ba3c4b2a798f6ff60e50343ce9bc81bab05210a5f4da7aa3d5c76f6",
+    "aeff8b6e7d95a5e839f15e4a9e37f3afb8a5cfcf5bcb4feeb20b7a051b203393",
+  ],
+  "octave-plus-1": [
+    "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
+    "a064db11e8de9fa59e4a6209412628e74b6c2b3697a8aeb76480766032a0fa08",
+    "aeff8b6e7d95a5e839f15e4a9e37f3afb8a5cfcf5bcb4feeb20b7a051b203393",
+  ],
+  "progression-jazz_251_maj": [
+    "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
+    "21e166d96f061e057ae3bab2ea49e0301f632fa5055500649ff9f78f7face32d",
+    "fcf765c95b750f6ecc65f3290b5d4076db7fbe02983688baf8be4e010f39e536",
+  ],
+  "non-bass-melodic-track": [
+    "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
+    "b066f2419931bd8a227cc3ee2bba57222f97c9d7c4dac8cd4b511168b639eb44",
+    "aeff8b6e7d95a5e839f15e4a9e37f3afb8a5cfcf5bcb4feeb20b7a051b203393",
+  ],
+};
+
 describe("MIDI export golden — T1 changes no exported byte", () => {
   it("covers every style in both themes, plus the particular cases", () => {
     expect(BRICKS).toHaveLength(27);
     expect(allCases()).toHaveLength(27 * 2 + Object.keys(SPECIAL_CASES).length);
     expect(Object.keys(GOLDEN).sort()).toEqual(allCases().map(([name]) => name).sort());
+    expect(Object.keys(GOLDEN_WITHOUT_HEADER).sort()).toEqual(allCases().map(([name]) => name).sort());
   });
 
   // Positive control: a fingerprint of an empty file would also be "stable".
@@ -390,8 +689,14 @@ describe("MIDI export golden — T1 changes no exported byte", () => {
     expect(count(exportBass(state.melody, state.brick, state.progression, GOLDEN_BPM))).toBeGreaterThan(0);
   });
 
-  it.each(allCases())("%s", (name, build) => {
+  it.each(allCases())("%s, as written now (4/4, key, exact length)", (name, build) => {
     const { drums, chords, bass } = fingerprints(build());
     expect([drums, chords, bass]).toEqual(GOLDEN[name]);
+  });
+
+  // The file as it was before VMU-228: not one byte moved.
+  it.each(allCases())("%s, without the header: the frozen file", (name, build) => {
+    const { drums, chords, bass } = fingerprints(build(), { header: false });
+    expect([drums, chords, bass]).toEqual(GOLDEN_WITHOUT_HEADER[name]);
   });
 });
