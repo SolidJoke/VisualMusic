@@ -261,6 +261,8 @@ export default function PrototypeA({
   chance = null,
   // VMU-223: the swing and the humanisation (useStudioMode); absent = no controls.
   groove = null,
+  // VMU-222: Varier, Décaler, Doubler, Figer (useStudioMode); absent = no tools.
+  vary = null,
   // VMU-228: what the one "Exporter MIDI" panel reads (AppDesktop's exportMidi);
   // absent (the unit tests): no export button.
   exportMidi = null,
@@ -921,6 +923,7 @@ export default function PrototypeA({
         tight={appMode === "studio" && Boolean(editChords)}
         chance={appMode === "studio" ? chance : null}
         groove={appMode === "studio" ? groove : null}
+        vary={appMode === "studio" ? vary : null}
       />
     </section>
   );

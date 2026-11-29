@@ -13,6 +13,7 @@ import { applyChance, emptyChance, isNeutral } from "../chance";
 import { effectiveRoot, transposeTimeline } from "../keyChoice";
 import { grooveOf, HUMANIZE_DEFAULT, SWING_DEFAULT } from "../groove";
 import { newSeed } from "../random";
+import { applyVary, emptyVary, isVaryActive, materializeVary } from "../vary";
 
 /** The variation a theme plays: "B", or "A" for anything else. */
 export function variationOf(theme) {
@@ -52,7 +53,29 @@ export const chanceGenerator = defineGenerator({
   // The chances and densities are keyed by the style's tracks: they do not
   // carry over. The seed does (the version stays the version).
   forNewStyle: (chance) => (isNeutral(chance) ? chance : emptyChance(chance.seed)),
+  // VMU-222: once a later generator froze the loop, the thinning is in the
+  // cells it froze: the chances and densities are reset, the seed stays.
+  afterFreeze: (chance) => (isNeutral(chance) ? chance : emptyChance(chance.seed)),
   apply: (doc, chance) => applyChance(doc, chance),
+});
+
+/**
+ * VMU-222 — Varier: from one cycle of the loop to the next, a few cells change
+ * (`{ amount, track }`, core/vary.js). An "edit" (it changes which notes play,
+ * like the chance: "hear the original" leaves it out and it counts in "has
+ * edits"), with a `materialize` — Figer. Applied after the chance, before the
+ * key; the changed cells are the grid's `modified` marks.
+ */
+export const varyGenerator = defineGenerator({
+  id: "vary",
+  kind: "edit",
+  reads: ["seed"],
+  initial: () => emptyVary(),
+  isActive: (vary) => isVaryActive(vary),
+  // The track is one of the old style's: it does not carry over; the amount does.
+  forNewStyle: (vary) => (vary.track === null ? vary : { ...vary, track: null }),
+  apply: (doc, vary, { seed }) => applyVary(doc, vary, seed),
+  materialize: (doc, vary, context) => materializeVary(doc, vary, context),
 });
 
 /**

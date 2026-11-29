@@ -10,10 +10,12 @@ import { progressionFromDoc } from "../core/progressionEdit";
 import { sameState } from "../core/history";
 import { cycleChance, isNeutral, setDensity, withSeed } from "../core/chance";
 import { newSeed } from "../core/random";
+import { clampAmount, doublePattern, isVaryActive, isVaryTrack, rotatePattern, tracksPatch, VARY_DEFAULT } from "../core/vary";
 import { clampHumanize, clampSwing } from "../core/groove";
 import { variationOf } from "../core/generate/generators";
 import {
   createStageCache,
+  freezeGenerator,
   hasModifications,
   initialGeneratorSettings,
   playedDocument,
@@ -300,6 +302,8 @@ export function useStudioMode() {
   );
   const timeline = played.doc;
   const chanceDropped = played.dropped;
+  // VMU-222: the cells Varier changed (track id -> absolute steps), for the grid.
+  const variedSteps = played.modified;
 
   // VMU-228 — the document a variation plays, for the MIDI export: the
   // variation that plays IS `timeline` (what the page shows and the loop
@@ -339,7 +343,51 @@ export function useStudioMode() {
     [currentTheme, customChords, source, updateGenerator],
   );
 
+  // VMU-222 — Varier, Décaler, Doubler, Figer. Varier is a generator (its
+  // settings are in `generators.vary`); the three others write overrides, the
+  // cells the user edits, in ONE batch with the settings they change, so each
+  // is one step of the history.
+  /** @type {import("../core/vary").VarySettings} */
+  const vary = generators.vary;
+  const setVaryAmount = useCallback(
+    (/** @type {number} */ value) => updateGenerator("vary", (v) => (clampAmount(value) === v.amount ? v : { ...v, amount: clampAmount(value) })),
+    [updateGenerator],
+  );
+  /** Switches Varier on at its low default, or off. */
+  const toggleVary = useCallback(
+    () => updateGenerator("vary", (v) => ({ ...v, amount: isVaryActive(v) ? 0 : VARY_DEFAULT })),
+    [updateGenerator],
+  );
+  const setVaryTrack = useCallback(
+    (/** @type {string|null} */ id) => updateGenerator("vary", (v) => (v.track === id ? v : { ...v, track: id })),
+    [updateGenerator],
+  );
+  const applyOverridePatch = useCallback((/** @type {import("../core/vary").OverridePatch} */ patch) => {
+    if (patch.customDrums) setCustomDrums((previous) => ({ ...(previous || {}), ...patch.customDrums }));
+    if (patch.suggestedBassTrack) setSuggestedBassTrack(patch.suggestedBassTrack);
+    if (patch.customRhythm) setCustomRhythm(patch.customRhythm);
+  }, []);
+  const shiftTrack = useCallback(
+    (/** @type {number} */ steps) => applyOverridePatch(tracksPatch(source, vary.track, (pattern) => rotatePattern(pattern, steps))),
+    [applyOverridePatch, source, vary.track],
+  );
+  const doubleTrack = useCallback(
+    () => applyOverridePatch(tracksPatch(source, vary.track, doublePattern)),
+    [applyOverridePatch, source, vary.track],
+  );
+  const freezeVary = useCallback(() => {
+    const frozen = freezeGenerator(source, generators, "vary", { theme: currentTheme, styleRoot, cycleSteps });
+    if (!frozen) return;
+    applyOverridePatch(frozen.overrides);
+    setGenerators(frozen.settings);
+  }, [applyOverridePatch, source, generators, currentTheme, styleRoot, cycleSteps]);
+  const varyTracks = useMemo(
+    () => source.tracks.filter(isVaryTrack).map((track) => ({ id: track.id, name: track.name })),
+    [source],
+  );
+
   return {
+    vary, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary,
     currentBrickIndex, setCurrentBrickIndex,
     displayMode, setDisplayMode,
     clickedChord, setClickedChord,

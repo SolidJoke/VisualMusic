@@ -83,6 +83,36 @@ export function hasModifications(overrides, settings, registry = GENERATORS) {
 }
 
 /**
+ * FIGER (VMU-222): freezes what a generator plays into real cells. Runs the
+ * chain up to (not including) the generator, hands that document to its
+ * `materialize`, and returns the override patch plus the next settings — the
+ * generator's neutral ones, and each upstream generator's `afterFreeze` (the
+ * chance's thinning is in the frozen cells now). The caller applies both in
+ * ONE batch: one step of the history. Null when the generator cannot be frozen.
+ *
+ * @param {import("../timeline").TimelineDoc} source the style with its overrides
+ * @param {Object<string, any>} settings
+ * @param {string} id the generator to freeze
+ * @param {{ theme: string, styleRoot: number, cycleSteps: number }} where
+ * @param {ReadonlyArray<import("./contract").Generator>} [registry]
+ * @returns {{ overrides: any, settings: Object<string, any> } | null}
+ */
+export function freezeGenerator(source, settings, id, { theme, styleRoot, cycleSteps }, registry = GENERATORS) {
+  const index = registry.findIndex((generator) => generator.id === id);
+  const generator = registry[index];
+  if (!generator?.materialize) return null;
+  const upstream = registry.slice(0, index);
+  const context = { theme, styleRoot, cycleSteps, seed: studioSeed(settings) };
+  const { doc: input } = runGenerators(source, settings, context, { registry: upstream });
+  const frozen = generator.materialize(input, settings[id], { ...context, source });
+  let next = updateGeneratorSettings(settings, id, () => frozen.settings);
+  for (const earlier of upstream) {
+    if (earlier.afterFreeze) next = updateGeneratorSettings(next, earlier.id, earlier.afterFreeze);
+  }
+  return { overrides: frozen.overrides, settings: next };
+}
+
+/**
  * The Studio's seed. It lives in the chance's settings (VMU-221, where it was
  * born; the grid shows it there) and the humanisation draws from it too.
  *

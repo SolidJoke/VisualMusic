@@ -16,14 +16,20 @@ import { cycleChance, emptyChance, isNeutral, setDensity } from "../../chance";
 import { driftCopy } from "../../phasingDrift";
 import { hasModifications, playedDocument } from "../studio";
 import { oldPlayed, oldVariationOf } from "./oldStudioChain";
-import { GENERATORS } from "../registry";
+import { GENERATORS as ALL_GENERATORS } from "../registry";
+import { emptyVary } from "../../vary";
+
+// VMU-222: Varier joined the registry after this reference was written. The
+// reference knows the four of before; Varier, off, must leave them as they
+// are (its own tests are vary.test.js and registry.order.test.js).
+const GENERATORS = Object.freeze(ALL_GENERATORS.filter((g) => g.id !== "vary"));
 import { defineGenerator } from "../contract";
 
 // ─── the new path: what useStudioMode now does ───────────────────────
 
 /** useStudioMode's wiring after VMU-234, as one function. */
 function newPlayed({ brickIndex, theme, overrides, customChords, chance, keyChoice, swing, humanize, listenOriginal }, registry = GENERATORS) {
-  const settings = { progression: customChords, chance, transpose: keyChoice, groove: { swing, humanize } };
+  const settings = { progression: customChords, chance, transpose: keyChoice, groove: { swing, humanize }, vary: emptyVary() };
   const hasEdits = hasModifications(overrides, settings, registry);
   const isHearingOriginal = listenOriginal && hasEdits;
   const cycleSteps = maxCycleLength(overrides);

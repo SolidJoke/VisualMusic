@@ -3,6 +3,7 @@ import PianoRoll from "../Sequencer/PianoRoll";
 import DAWHelper from "../Sequencer/DAWHelper";
 import ChanceBar from "../Sequencer/ChanceBar";
 import GrooveBar from "../Sequencer/GrooveBar";
+import VaryBar from "../Sequencer/VaryBar";
 import { swingOffsetSteps } from "../../core/groove";
 import { translations } from "../../i18n/translations";
 import { formatSeed } from "../../core/random";
@@ -40,6 +41,12 @@ import { usePlaybackContext } from '../../context/PlaybackContext';
  * settings (core/groove.js). Their controls sit in the drum machine's header
  * (so on the phone they are in the drawer with the sequencer); each roll shows
  * the swing by drawing its odd cells late, and says what is set in its bar.
+ *
+ * `vary` (VMU-222, the A-prime page; absent = no loop tools): { amount, track,
+ * tracks, steps, onAmount, onToggle, onTrack, onShift, onDouble, onFreeze,
+ * onBegin, onEnd } — useStudioMode's Varier, Décaler, Doubler and Figer. The
+ * tools are one button in the drum machine's header; `steps` (trackId ->
+ * absolute steps) are the cells Varier changed, marked in the rolls.
  */
 const SequencerPanel = ({
   timeline,
@@ -50,6 +57,7 @@ const SequencerPanel = ({
   tight = false,
   chance = null,
   groove = null,
+  vary = null,
   exportMidi = null,
 }) => {
   const [chanceMode, setChanceMode] = useState(false);
@@ -61,6 +69,10 @@ const SequencerPanel = ({
   const rollChance = chance
     ? { T: C, settings: chance.settings, dropped: chance.dropped, mode: chanceMode, onCycle: chance.onCycle, onDensity: chance.onDensity }
     : null;
+
+  // VMU-222: what each roll marks of Varier.
+  const V = txt?.vary ?? translations.fr.vary;
+  const rollVary = vary ? { T: V, steps: vary.steps } : null;
 
   // VMU-223: what each roll shows of the groove.
   const G = txt?.groove ?? translations.fr.groove;
@@ -114,7 +126,7 @@ const SequencerPanel = ({
         </div>
       </div>
 
-      <div className={`module-header${chance || groove ? " module-header--chance" : ""}`}>
+      <div className={`module-header${chance || groove || vary ? " module-header--chance" : ""}`}>
         <span>{txt.drumMachine}</span>
         {groove && (
           <GrooveBar
@@ -127,13 +139,29 @@ const SequencerPanel = ({
             onEnd={groove.onEnd}
           />
         )}
+        {vary && (
+          <VaryBar
+            T={V}
+            amount={vary.amount}
+            track={vary.track}
+            tracks={vary.tracks}
+            onAmount={vary.onAmount}
+            onToggle={vary.onToggle}
+            onTrack={vary.onTrack}
+            onShift={vary.onShift}
+            onDouble={vary.onDouble}
+            onFreeze={vary.onFreeze}
+            onBegin={vary.onBegin}
+            onEnd={vary.onEnd}
+          />
+        )}
         {chance && (
           <ChanceBar
             T={C}
             mode={chanceMode}
             onMode={setChanceMode}
             seed={formatSeed(chance.settings.seed)}
-            canVary={chance.active || (groove?.humanize ?? 0) > 0}
+            canVary={chance.active || (groove?.humanize ?? 0) > 0 || (vary?.amount ?? 0) > 0}
             onNewVersion={chance.onNewVersion}
           />
         )}
@@ -155,6 +183,7 @@ const SequencerPanel = ({
           viewRequest={viewRequest}
           chance={rollChance}
           groove={rollGroove}
+          vary={rollVary}
         />
       </div>
 
@@ -182,6 +211,7 @@ const SequencerPanel = ({
           viewRequest={viewRequest}
           chance={rollChance}
           groove={rollGroove}
+          vary={rollVary}
         />
       </div>
       {/* The DAW helper still describes each row one measure at a time: the
