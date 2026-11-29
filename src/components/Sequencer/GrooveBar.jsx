@@ -1,5 +1,6 @@
 // @ts-check
 import React, { useState } from "react";
+import RotaryKnob from "./RotaryKnob";
 import "./Groove.css";
 
 /**
@@ -8,6 +9,9 @@ import "./Groove.css";
  * "?" (a click away, for a beginner). Both are settings of the whole Studio
  * (core/groove.js); the grid shows them (PianoRoll.jsx) and the export writes
  * them.
+ *
+ * VMU-240: each slider has a rotary knob beside it (RotaryKnob.jsx), a display
+ * of the same value; hidden on a phone.
  *
  * Every target is --hit-min high (44px, 48px at 3840). A drag is ONE step of
  * the undo history: `onBegin` / `onEnd` bracket the gesture (pointer, keyboard
@@ -37,6 +41,10 @@ export default function GrooveBar({ T, swing, humanize, onSwing, onHumanize, onB
     <div className="groove-bar" role="group" aria-label={T.group} data-groove="bar">
       <label className="groove-bar__field" title={T.swingHint} data-groove="swing">
         <span className="groove-bar__name">{T.swing}</span>
+        <RotaryKnob
+          value={swing} min={50} max={75} step={1} title={T.knobHint} dataId="swing"
+          onChange={onSwing} onBegin={onBegin} onEnd={onEnd}
+        />
         <input
           type="range"
           min="50"
@@ -55,6 +63,10 @@ export default function GrooveBar({ T, swing, humanize, onSwing, onHumanize, onB
       </label>
       <label className="groove-bar__field" title={T.humanizeHint} data-groove="humanize">
         <span className="groove-bar__name">{T.humanize}</span>
+        <RotaryKnob
+          value={humanize} min={0} max={100} step={5} title={T.knobHint} dataId="humanize"
+          onChange={onHumanize} onBegin={onBegin} onEnd={onEnd}
+        />
         <input
           type="range"
           min="0"

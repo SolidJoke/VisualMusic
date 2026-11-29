@@ -113,3 +113,67 @@
     margin-top: 0;
   }
 }
+
+/* ─── VMU-240: the rotary knob, a display beside each slider ─────────
+   64px at 3840 and wider, --hit-comfort (48px) below. It takes no extra
+   height: the negative margin cuts its layout box to the field's line. */
+.rotary-knob {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: inline-flex;
+  width: var(--hit-comfort);
+  height: var(--hit-comfort);
+  margin-block: calc((var(--hit-min) - var(--hit-comfort)) / 2);
+  border-radius: 50%;
+  cursor: default;
+}
+
+@media (min-width: 3840px) {
+  .rotary-knob {
+    width: 64px;
+    height: 64px;
+    margin-block: calc((var(--hit-min) - 64px) / 2);
+  }
+}
+
+.rotary-knob__svg {
+  width: 100%;
+  height: 100%;
+}
+
+.rotary-knob__track,
+.rotary-knob__arc {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: butt;
+}
+
+.rotary-knob__track {
+  stroke: var(--surface-3);
+}
+
+.rotary-knob__arc {
+  stroke: var(--tint-line);
+}
+
+.rotary-knob__face {
+  fill: var(--surface-2);
+}
+
+.rotary-knob__tick {
+  stroke: var(--text-primary);
+  stroke-width: 3;
+  stroke-linecap: butt;
+}
+
+.rotary-knob:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 767px) {
+  .rotary-knob {
+    display: none;
+  }
+}
