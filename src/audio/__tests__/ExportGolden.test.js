@@ -377,6 +377,9 @@ const GOLDEN_WITHOUT_HEADER = {
 // header and the end of the track: ExportHeaderEquivalence.test.js proves, for each case, that
 // the notes (pitch, tick, duration, force) are those of the table above, which is the file as
 // it was before and which `{ header: false }` still writes, byte for byte.
+// The clip's end then cut the one tail that rang past it (owner's decision, same ticket):
+// the chord file of 8:A and 8:B Joyful Reggae - its last chord, 480 -> 240 ticks. Those
+// two fingerprints are the only ones that moved for that reason.
 const GOLDEN = {
   "0:A Modern Pop (4 Chords)": [
     "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
@@ -460,12 +463,12 @@ const GOLDEN = {
   ],
   "8:A Joyful Reggae": [
     "fb283eff76c6921d677814a1316bab35c41c397fffd362e32b255831e6990841",
-    "f99a27e4b0e04a270e2aacb424ed40a9fab52bd5a957f95448c2572c58c85130",
+    "0cfc72a3362ee35d0426f0b455bb79454334ede2a6986c254c1975e9e9d146e7",
     "e9b51ff3f38ccc9e5fcdf2a65e07a229745daeae2c788e2a6842df29a907e940",
   ],
   "8:B Joyful Reggae": [
     "64a30864c038bb5022dc02013606b2281323441286749c881e2346ed36803187",
-    "dbf9e0de97a9d9235575225d75672974f9070a957bee61e69f5b101acceb2479",
+    "f7cbef4fc274234ad4b461b0c0f26c177d645e6715c8e958c0d6a8b0255e170e",
     "10868676d7ac848f8c4f2e3466e620840442fae5be51b7bd4498f5eb6171131c",
   ],
   "9:A Berlin School Ambient": [
