@@ -48,6 +48,11 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # Blocking on a fr/en key gap only; pt/zh gaps are listed in the log
+      # (VMU-246). `npm test` runs the same rule, this step shows the report.
+      - name: Translations (i18n:check)
+        run: npm run i18n:check
+
       - name: Tests
         run: npm test
 
