@@ -1,4 +1,3 @@
-// @ts-check
 import { describe, it, expect, vi } from "vitest";
 import { BRICKS } from "../../core/bricks";
 import { drumExportKey } from "../MidiExporter";

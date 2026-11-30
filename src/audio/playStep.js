@@ -27,6 +27,10 @@ import { extraDrumVoice } from "./trackMapping";
  * @property {any} hatSynth
  * @property {any} bassSynth
  * @property {Function} playDictionaryNote
+ * @property {(voice: string, duration: number, time: number, velocity: number) => boolean} [extraDrum]
+ *   VMU-230: plays a rim, clap, open hat, crash, ride or tom on its own voice
+ *   (drumVoices.js); false = not available, the row plays on its coarse synth.
+ *   Absent in the audio harness, which measures the three base synths.
  */
 
 /**
