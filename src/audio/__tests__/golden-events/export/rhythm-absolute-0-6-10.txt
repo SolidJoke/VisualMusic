@@ -1,0 +1,116 @@
+# drums
+tempo 0:120
+timeSignature 0:4/4
+key -
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+drums  Drums  0  C2(36)  101  120
+drums  Drums  0  F#2(42)  101  120
+drums  Drums  240  F#2(42)  101  120
+drums  Drums  480  D2(38)  101  120
+drums  Drums  480  F#2(42)  101  120
+drums  Drums  720  F#2(42)  101  120
+drums  Drums  960  C2(36)  101  120
+drums  Drums  960  F#2(42)  101  120
+drums  Drums  1200  F#2(42)  101  120
+drums  Drums  1440  D2(38)  101  120
+drums  Drums  1440  F#2(42)  101  120
+drums  Drums  1680  F#2(42)  101  120
+drums  Drums  1920  C2(36)  101  120
+drums  Drums  1920  F#2(42)  101  120
+drums  Drums  2160  F#2(42)  101  120
+drums  Drums  2400  D2(38)  101  120
+drums  Drums  2400  F#2(42)  101  120
+drums  Drums  2640  F#2(42)  101  120
+drums  Drums  2880  C2(36)  101  120
+drums  Drums  2880  F#2(42)  101  120
+drums  Drums  3120  F#2(42)  101  120
+drums  Drums  3360  D2(38)  101  120
+drums  Drums  3360  F#2(42)  101  120
+drums  Drums  3600  F#2(42)  101  120
+drums  Drums  3840  C2(36)  101  120
+drums  Drums  3840  F#2(42)  101  120
+drums  Drums  4080  F#2(42)  101  120
+drums  Drums  4320  D2(38)  101  120
+drums  Drums  4320  F#2(42)  101  120
+drums  Drums  4560  F#2(42)  101  120
+drums  Drums  4800  C2(36)  101  120
+drums  Drums  4800  F#2(42)  101  120
+drums  Drums  5040  F#2(42)  101  120
+drums  Drums  5280  D2(38)  101  120
+drums  Drums  5280  F#2(42)  101  120
+drums  Drums  5520  F#2(42)  101  120
+drums  Drums  5760  C2(36)  101  120
+drums  Drums  5760  F#2(42)  101  120
+drums  Drums  6000  F#2(42)  101  120
+drums  Drums  6240  D2(38)  101  120
+drums  Drums  6240  F#2(42)  101  120
+drums  Drums  6480  F#2(42)  101  120
+drums  Drums  6720  C2(36)  101  120
+drums  Drums  6720  F#2(42)  101  120
+drums  Drums  6960  F#2(42)  101  120
+drums  Drums  7200  D2(38)  101  120
+drums  Drums  7200  F#2(42)  101  120
+drums  Drums  7440  F#2(42)  101  120
+
+# chords
+tempo 0:120
+timeSignature 0:4/4
+key 0:C major
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+chords  Chords  0  C4(60)  101  120
+chords  Chords  0  E4(64)  101  120
+chords  Chords  0  G4(67)  101  120
+chords  Chords  720  C4(60)  101  120
+chords  Chords  720  E4(64)  101  120
+chords  Chords  720  G4(67)  101  120
+chords  Chords  1200  C4(60)  101  120
+chords  Chords  1200  E4(64)  101  120
+chords  Chords  1200  G4(67)  101  120
+chords  Chords  1920  G4(67)  101  120
+chords  Chords  1920  B4(71)  101  120
+chords  Chords  1920  D5(74)  101  120
+chords  Chords  2640  G4(67)  101  120
+chords  Chords  2640  B4(71)  101  120
+chords  Chords  2640  D5(74)  101  120
+chords  Chords  3120  G4(67)  101  120
+chords  Chords  3120  B4(71)  101  120
+chords  Chords  3120  D5(74)  101  120
+chords  Chords  3840  A4(69)  101  120
+chords  Chords  3840  C5(72)  101  120
+chords  Chords  3840  E5(76)  101  120
+chords  Chords  4560  A4(69)  101  120
+chords  Chords  4560  C5(72)  101  120
+chords  Chords  4560  E5(76)  101  120
+chords  Chords  5040  A4(69)  101  120
+chords  Chords  5040  C5(72)  101  120
+chords  Chords  5040  E5(76)  101  120
+chords  Chords  5760  F4(65)  101  120
+chords  Chords  5760  A4(69)  101  120
+chords  Chords  5760  C5(72)  101  120
+chords  Chords  6480  F4(65)  101  120
+chords  Chords  6480  A4(69)  101  120
+chords  Chords  6480  C5(72)  101  120
+chords  Chords  6960  F4(65)  101  120
+chords  Chords  6960  A4(69)  101  120
+chords  Chords  6960  C5(72)  101  120
+
+# bass
+tempo 0:120
+timeSignature 0:4/4
+key 0:C major
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+bass  Bass  0  C2(36)  114  120
+bass  Bass  960  C2(36)  114  120
+bass  Bass  1680  C2(36)  114  120
+bass  Bass  1920  G2(43)  114  120
+bass  Bass  2880  G2(43)  114  120
+bass  Bass  3600  G2(43)  114  120
+bass  Bass  3840  A2(45)  114  120
+bass  Bass  4800  A2(45)  114  120
+bass  Bass  5520  A2(45)  114  120
+bass  Bass  5760  F2(41)  114  120
+bass  Bass  6720  F2(41)  114  120
+bass  Bass  7440  F2(41)  114  120

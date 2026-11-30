@@ -1,0 +1,116 @@
+# drums
+tempo 0:120
+timeSignature 0:4/4
+key -
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+drums  Drums  0  C2(36)  101  120
+drums  Drums  240  F#2(42)  101  120
+drums  Drums  720  F#2(42)  101  120
+drums  Drums  840  D2(38)  101  120
+drums  Drums  960  C2(36)  101  120
+drums  Drums  1200  F#2(42)  101  120
+drums  Drums  1560  D2(38)  101  120
+drums  Drums  1680  F#2(42)  101  120
+drums  Drums  1920  C2(36)  101  120
+drums  Drums  2160  F#2(42)  101  120
+drums  Drums  2640  F#2(42)  101  120
+drums  Drums  2760  D2(38)  101  120
+drums  Drums  2880  C2(36)  101  120
+drums  Drums  3120  F#2(42)  101  120
+drums  Drums  3480  D2(38)  101  120
+drums  Drums  3600  F#2(42)  101  120
+drums  Drums  3840  C2(36)  101  120
+drums  Drums  4080  F#2(42)  101  120
+drums  Drums  4560  F#2(42)  101  120
+drums  Drums  4680  D2(38)  101  120
+drums  Drums  4800  C2(36)  101  120
+drums  Drums  5040  F#2(42)  101  120
+drums  Drums  5400  D2(38)  101  120
+drums  Drums  5520  F#2(42)  101  120
+drums  Drums  5760  C2(36)  101  120
+drums  Drums  6000  F#2(42)  101  120
+drums  Drums  6480  F#2(42)  101  120
+drums  Drums  6600  D2(38)  101  120
+drums  Drums  6720  C2(36)  101  120
+drums  Drums  6960  F#2(42)  101  120
+drums  Drums  7320  D2(38)  101  120
+drums  Drums  7440  F#2(42)  101  120
+
+# chords
+tempo 0:120
+timeSignature 0:4/4
+key 0:Db minor
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+chords  Chords  0  A#4(70)  101  480
+chords  Chords  0  C#5(73)  101  480
+chords  Chords  0  F5(77)  101  480
+chords  Chords  480  A#4(70)  101  480
+chords  Chords  480  C#5(73)  101  480
+chords  Chords  480  F5(77)  101  480
+chords  Chords  960  A#4(70)  101  480
+chords  Chords  960  C#5(73)  101  480
+chords  Chords  960  F5(77)  101  480
+chords  Chords  1440  A#4(70)  101  480
+chords  Chords  1440  C#5(73)  101  480
+chords  Chords  1440  F5(77)  101  480
+chords  Chords  1920  D#4(63)  101  480
+chords  Chords  1920  F#4(66)  101  480
+chords  Chords  1920  A#4(70)  101  480
+chords  Chords  2400  D#4(63)  101  480
+chords  Chords  2400  F#4(66)  101  480
+chords  Chords  2400  A#4(70)  101  480
+chords  Chords  2880  D#4(63)  101  480
+chords  Chords  2880  F#4(66)  101  480
+chords  Chords  2880  A#4(70)  101  480
+chords  Chords  3360  D#4(63)  101  480
+chords  Chords  3360  F#4(66)  101  480
+chords  Chords  3360  A#4(70)  101  480
+chords  Chords  3840  G#4(68)  101  480
+chords  Chords  3840  C5(72)  101  480
+chords  Chords  3840  D#5(75)  101  480
+chords  Chords  4320  G#4(68)  101  480
+chords  Chords  4320  C5(72)  101  480
+chords  Chords  4320  D#5(75)  101  480
+chords  Chords  4800  G#4(68)  101  480
+chords  Chords  4800  C5(72)  101  480
+chords  Chords  4800  D#5(75)  101  480
+chords  Chords  5280  G#4(68)  101  480
+chords  Chords  5280  C5(72)  101  480
+chords  Chords  5280  D#5(75)  101  480
+chords  Chords  5760  A#4(70)  101  480
+chords  Chords  5760  C#5(73)  101  480
+chords  Chords  5760  F5(77)  101  480
+chords  Chords  6240  A#4(70)  101  480
+chords  Chords  6240  C#5(73)  101  480
+chords  Chords  6240  F5(77)  101  480
+chords  Chords  6720  A#4(70)  101  480
+chords  Chords  6720  C#5(73)  101  480
+chords  Chords  6720  F5(77)  101  480
+chords  Chords  7200  A#4(70)  101  480
+chords  Chords  7200  C#5(73)  101  480
+chords  Chords  7200  F5(77)  101  480
+
+# bass
+tempo 0:120
+timeSignature 0:4/4
+key 0:Db minor
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+bass  Bass  0  A#2(46)  114  120
+bass  Bass  840  A#2(46)  114  120
+bass  Bass  1200  A#2(46)  114  120
+bass  Bass  1560  A#2(46)  114  120
+bass  Bass  1920  D#2(39)  114  120
+bass  Bass  2760  D#2(39)  114  120
+bass  Bass  3120  D#2(39)  114  120
+bass  Bass  3480  D#2(39)  114  120
+bass  Bass  3840  G#2(44)  114  120
+bass  Bass  4680  G#2(44)  114  120
+bass  Bass  5040  G#2(44)  114  120
+bass  Bass  5400  G#2(44)  114  120
+bass  Bass  5760  A#2(46)  114  120
+bass  Bass  6600  A#2(46)  114  120
+bass  Bass  6960  A#2(46)  114  120
+bass  Bass  7320  A#2(46)  114  120
