@@ -165,3 +165,55 @@
   background-color: var(--surface-1);
   backdrop-filter: none;
 }
+
+/* VMU-252 — drums combined or track by track, and the rows to write. Flat:
+   strokes only, the accent is a stroke (--select), titles in normal case. */
+.export-midi__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 4px 34px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border-strong);
+}
+
+.export-midi__rows-title {
+  color: var(--text-secondary);
+}
+
+.export-midi__modes,
+.export-midi__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.export-midi__mode,
+.export-midi__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--hit-min);
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.export-midi__mode:has(input:checked),
+.export-midi__chip:has(input:checked) {
+  border-color: var(--select);
+}
+
+.export-midi__mode input,
+.export-midi__chip input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.export-midi__chip small {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}

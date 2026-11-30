@@ -462,6 +462,11 @@ export default {
     helpDrums: "Each drum sound has its own note, following the General MIDI standard (the usual way to lay out drum sounds): kick = 36, snare = 38, closed hi-hat = 42.",
     helpKey: "The key is written as major or minor on the same tonic: a mode such as Dorian is written as minor, Mixolydian as major.",
     helpBrowser: "If only one file arrives, your browser blocked the others: allow multiple downloads for this site, then export again.",
+    drumModeLegend: "Drums: combined or track by track",
+    drumCombined: "Combined drums",
+    drumByTrack: "Track by track",
+    drumRowsLegend: "Drum sounds to export (MIDI note)",
+    melodyRowsLegend: "Melody, one file per track",
   },
   // VMU-223: the swing and the humanisation (SequencerPanel, GrooveBar).
   vary: {

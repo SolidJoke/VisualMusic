@@ -401,6 +401,11 @@ export default {
     helpDrums: "每种鼓声都有自己的音符，遵循 General MIDI 标准（摆放鼓声的通用方式）：底鼓 = 36，军鼓 = 38，闭合踩镲 = 42。",
     helpKey: "调会写成同一主音上的大调或小调：多利亚这样的调式写成小调，混合利底亚写成大调。",
     helpBrowser: "如果只收到一个文件，说明浏览器拦截了其余的：请允许此网站进行多个下载，然后重新导出。",
+    drumModeLegend: "鼓：合并或逐轨",
+    drumCombined: "合并鼓轨",
+    drumByTrack: "逐轨导出",
+    drumRowsLegend: "要导出的鼓音色（MIDI 音符）",
+    melodyRowsLegend: "旋律，每轨一个文件",
   },
   // VMU-223: the swing and the humanisation (SequencerPanel, GrooveBar).
   vary: {
