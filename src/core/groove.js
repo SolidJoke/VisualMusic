@@ -138,10 +138,14 @@ function streamFor(seed, trackId) {
  * What the groove does to the hit of `trackId` on absolute `step`.
  *
  * @param {Groove | null | undefined} groove
- * @param {{ trackId: string, step: number, velocity: number }} hit
+ * Kick and bass keep their grid: their time jitter is always 0 (VMU-251), but
+ * their velocity still moves. The stream is read in every case, so the draws
+ * of the other rows do not shift.
+ *
+ * @param {{ trackId: string, step: number, velocity: number, role?: string }} hit
  * @returns {HitGroove}
  */
-export function eventGroove(groove, { trackId, step, velocity }) {
+export function eventGroove(groove, { trackId, step, velocity, role }) {
   if (!groove) return { offsetSteps: 0, jitterMs: 0, velocity, velocityScale: 1 };
   const offsetSteps = swingOffsetSteps(step, groove.swing);
   const h = clampHumanize(groove.humanize) / 100;
@@ -150,7 +154,8 @@ export function eventGroove(groove, { trackId, step, velocity }) {
   const stream = streamFor(groove.seed, trackId);
   const slot = (Math.trunc(step) % MAX_STEPS) * 2;
   const rawMs = h * HUMANIZE_MAX_MS * (2 * stream[slot] - 1);
-  const jitterMs = step === 0 ? Math.max(0, rawMs) : rawMs;
+  const locked = role === "kick" || role === "bass";
+  const jitterMs = locked ? 0 : step === 0 ? Math.max(0, rawMs) : rawMs;
   const velocityScale = 1 + h * HUMANIZE_MAX_VELOCITY * (2 * stream[slot + 1] - 1);
   return {
     offsetSteps,

@@ -168,3 +168,33 @@ describe("the step's own moment (what the grid lights)", () => {
     expect(stepOffsetSeconds({ swing: 66, humanize: 100, seed: 1 }, 3, 120)).toBeCloseTo(0.32 * 0.125, 12);
   });
 });
+
+describe("kick and bass stay on the grid under humanisation (VMU-251)", () => {
+  const full = { swing: 50, humanize: 100, seed: 12345 };
+
+  it("kick and bass keep their timing under humanisation; their force still moves", () => {
+    let moved = false;
+    for (const role of ["kick", "bass"]) {
+      for (let step = 0; step < 128; step++) {
+        const locked = eventGroove(full, { trackId: "t-1", step, velocity: 0.8, role });
+        const free = eventGroove(full, { trackId: "t-1", step, velocity: 0.8 });
+        expect(locked.jitterMs).toBe(0);
+        expect(locked.velocity).toBe(free.velocity);
+        expect(locked.velocityScale).toBe(free.velocityScale);
+        if (locked.velocity !== 0.8) moved = true;
+      }
+    }
+    expect(moved).toBe(true);
+  });
+
+  it("snare, hat, chords and melody still jitter", () => {
+    for (const role of ["snare", "hat", "chordHits", "melody"]) {
+      let maxMs = 0;
+      for (let step = 1; step < 128; step++) {
+        const e = eventGroove(full, { trackId: "t-2", step, velocity: 0.8, role });
+        maxMs = Math.max(maxMs, Math.abs(e.jitterMs));
+      }
+      expect(maxMs).toBeGreaterThan(0);
+    }
+  });
+});

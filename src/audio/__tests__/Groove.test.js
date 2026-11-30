@@ -201,3 +201,12 @@ describe("chords", () => {
     expect(calls[1][4]).toBeLessThanOrEqual(1);
   });
 });
+
+describe("the kick and the bass stay on the grid at 100 % humanisation (VMU-251)", () => {
+  it("the exported kick notes of a humanised document sit exactly on the grid ticks", () => {
+    const doc = withGroove(baseDoc(), 50, 100);
+    const kicks = notesOf(exportTimelineDrums(doc, BPM)).filter((n) => n.midi === 36);
+    expect(kicks.length).toBeGreaterThan(0);
+    kicks.forEach((n) => expect(n.ticks % TICKS_PER_STEP).toBe(0));
+  });
+});
