@@ -52,18 +52,6 @@ const BPM_RANGE = [60, 200];
 const STYLES = BRICKS;
 
 /**
- * A defect this net found on its first run, left in place on purpose: Epic
- * Metal writes the bass pitch "b2" (the phrygian flat second), which
- * theory.js's PITCH_MAP does not list, so `getBassNote` falls back to the
- * root and those notes sound as the root. Fixing it takes a "b2" entry in
- * PITCH_MAP (theory.js, out of VMU-226 lot 1's reach) or other pitches in
- * Epic Metal (a style this lot does not touch, whose goldens must not move).
- * The exemption is this style and this pitch only, and the test at the bottom
- * fails the day PITCH_MAP learns "b2", so the exemption cannot outlive the bug.
- */
-const KNOWN_PITCH_GAPS = [{ style: "Epic Metal", pitch: "b2" }];
-
-/**
  * Everything wrong with one style, as readable sentences. Empty: valid.
  * Pure on its argument, so the tests below can run it on a deliberately broken
  * copy (the net's own positive control).
@@ -158,8 +146,7 @@ export function styleProblems(brick) {
       });
       Object.entries(track.pitchSteps ?? {}).forEach(([step, pitch]) => {
         if (!steps.includes(Number(step))) problems.push(`${where}: pitch on step ${step}, which does not play`);
-        const known = KNOWN_PITCH_GAPS.some((gap) => gap.style === brick.name?.en && gap.pitch === pitch);
-        if (!(pitch in PITCH_MAP) && !known) problems.push(`${where}: pitch "${pitch}" is not one the bass engine knows`);
+        if (!(pitch in PITCH_MAP)) problems.push(`${where}: pitch "${pitch}" is not one the bass engine knows`);
       });
     });
   });
@@ -209,18 +196,6 @@ describe("VMU-226 E8 — the styles' data", () => {
       );
       expect(seen.get(key), `${b.name.en} plays the same drums as ${seen.get(key)}`).toBeUndefined();
       seen.set(key, b.name.en);
-    });
-  });
-});
-
-describe("VMU-226 E8 — known defects the net tolerates", () => {
-  KNOWN_PITCH_GAPS.forEach(({ style, pitch }) => {
-    it(`still has ${style} writing "${pitch}", which PITCH_MAP does not list (remove the exemption when this fails)`, () => {
-      const brick = STYLES.find((b) => b.name.en === style);
-      const used = [...brick.melodyTracks, ...(brick.melodyTracksVariation ?? [])].some((t) =>
-        Object.values(t.pitchSteps ?? {}).includes(pitch),
-      );
-      expect(used && !(pitch in PITCH_MAP)).toBe(true);
     });
   });
 });
