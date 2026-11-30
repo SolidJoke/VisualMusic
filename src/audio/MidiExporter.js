@@ -2,6 +2,7 @@ import { Midi } from "@tonejs/midi";
 import { stepEvents } from "./dispatch";
 import { STEPS_PER_MEASURE, TIMELINE_LENGTHS, loopSteps, timelineFromSelection } from "../core/timeline";
 import { offsetSeconds } from "../core/groove";
+import { drumGmKey } from "./trackMapping";
 import { SCALES } from "../core/theory";
 
 // T1 (VMU-137): what each file holds comes from stepEvents (dispatch.js), the
@@ -246,46 +247,22 @@ function finishFile({ midi, track }, doc, measures, header) {
 
 /**
  * EXPORT-6 (VMU-217): the GM percussion key of a drum row, read from the row's
- * **name** — the export only. Playback sorts every drum row into three voices
- * (trackMapping.js: kick, snare group, hi-hat group) because the Studio has
- * three drum synths; a DAW's drum rack has one pad per GM key, so the file
- * keeps what each row is called. Rim therefore sounds as a snare in the app
- * and as a side stick in Live; the playback mapping is unchanged.
+ * **name**. VMU-230: the table lives in trackMapping.js (DRUM_CLASSES) and
+ * playback reads the same one to pick its voice, so what is heard and what is
+ * written cannot name a row differently.
  *
  * First match wins, so the specific names come before the general ones. A
  * name this table does not know keeps `fallback`, the key of the voice
  * playback plays it with (dispatch.js DRUM_GM_KEY) — the pre-VMU-217 export.
  * Names present in bricks.json today: Kick, Snare, Hat, Rim, Clap, Crash. The rest
  * are kept for the styles to come, on the usual GM drum-kit keys.
- */
-const GM_DRUM_KEYS = [
-  [/\b(kick|bass ?drum)\b/, 36],
-  [/\b(rim|rimshot|side ?stick)\b/, 37],
-  [/\bsnare\b/, 38],
-  [/\bclaps?\b/, 39],
-  [/\b(open|ouvert|aberto)\b.*\bhi-?hat\b|\bhi-?hat\b.*\bopen\b|\bopen\b.*\bhat\b|\bhat\b.*\bopen\b/, 46],
-  [/\bpedal\b/, 44],
-  [/\b(hi-?hat|hat|charleston)\b/, 42],
-  [/\b(floor|low)\b.*\btom\b|\btom\b.*\b(floor|low)\b/, 41],
-  [/\b(high|hi)\b.*\btom\b|\btom\b.*\b(high|hi)\b/, 48],
-  [/\btom(-?tom)?s?\b/, 45],
-  [/\bcrash\b/, 49],
-  [/\bride\b/, 51],
-  [/\bsplash\b/, 55],
-  [/\bcowbell\b/, 56],
-  [/\btambourine\b/, 54],
-  [/\bshaker\b/, 70],
-];
-
-/**
+ *
  * @param {string} trackName the drum row's name ("Kick", "Rim", "Crash", ...)
  * @param {number} fallback GM key to keep for a name the table does not know
  * @returns {number} GM percussion key (channel 10)
  */
 export function drumExportKey(trackName, fallback) {
-  const name = String(trackName || "").toLowerCase();
-  const hit = GM_DRUM_KEYS.find(([pattern]) => pattern.test(name));
-  return hit ? hit[1] : fallback;
+  return drumGmKey(trackName, fallback);
 }
 
 /** What each file is called in a file name, by interface language. */

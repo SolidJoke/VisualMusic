@@ -42,3 +42,94 @@ export function classifyDrumTrack(trackName) {
 export function classifyMelodicTrack(trackName) {
   return (trackName || "").toLowerCase().includes("bass") ? "bass" : "melody";
 }
+
+/**
+ * VMU-230 — the one table that names what a drum row IS, read by playback
+ * (playStep.js: which voice sounds) and by the MIDI export (MidiExporter.js
+ * drumExportKey: which GM key is written). Before it, the export had this
+ * table and playback sorted every row into kick / snare / hi-hat, so a "Rim",
+ * a "Clap" or a "Crash" was exported right and heard wrong. First match
+ * wins, so the specific names come before the general ones.
+ *
+ * `[pattern, class, GM percussion key (channel 10)]`. A name no pattern knows
+ * has no class: playback keeps the coarse voice (`classifyDrumTrack`), the
+ * export keeps the key of that voice.
+ */
+const DRUM_CLASSES = [
+  [/\b(kick|bass ?drum)\b/, "kick", 36],
+  [/\b(rim|rimshot|side ?stick)\b/, "rim", 37],
+  [/\bsnare\b/, "snare", 38],
+  [/\bclaps?\b/, "clap", 39],
+  [/\b(open|ouvert|aberto)\b.*\bhi-?hat\b|\bhi-?hat\b.*\bopen\b|\bopen\b.*\bhat\b|\bhat\b.*\bopen\b/, "openHat", 46],
+  [/\bpedal\b/, "pedalHat", 44],
+  [/\b(hi-?hat|hat|charleston)\b/, "hat", 42],
+  [/\b(floor|low)\b.*\btom\b|\btom\b.*\b(floor|low)\b/, "tomLow", 41],
+  [/\b(high|hi)\b.*\btom\b|\btom\b.*\b(high|hi)\b/, "tomHigh", 48],
+  [/\btom(-?tom)?s?\b/, "tomMid", 45],
+  [/\bcrash\b/, "crash", 49],
+  [/\bride\b/, "ride", 51],
+  [/\bsplash\b/, "splash", 55],
+  [/\bcowbell\b/, "cowbell", 56],
+  [/\btambourine\b/, "tambourine", 54],
+  [/\bshaker\b/, "shaker", 70],
+];
+
+/**
+ * @typedef {"kick"|"rim"|"snare"|"clap"|"openHat"|"pedalHat"|"hat"|"tomLow"|"tomHigh"|"tomMid"|"crash"|"ride"|"splash"|"cowbell"|"tambourine"|"shaker"} DrumClass
+ */
+
+function drumHit(trackName) {
+  const name = String(trackName || "").toLowerCase();
+  return DRUM_CLASSES.find(([pattern]) => pattern.test(name));
+}
+
+/**
+ * The fine class of a drum row by name, or null when the name is unknown.
+ * @param {string} trackName
+ * @returns {DrumClass | null}
+ */
+export function drumClass(trackName) {
+  const hit = drumHit(trackName);
+  return hit ? /** @type {DrumClass} */ (hit[1]) : null;
+}
+
+/**
+ * The GM percussion key of a drum row, `fallback` for an unknown name.
+ * @param {string} trackName
+ * @param {number} fallback
+ * @returns {number}
+ */
+export function drumGmKey(trackName, fallback) {
+  const hit = drumHit(trackName);
+  return hit ? /** @type {number} */ (hit[2]) : fallback;
+}
+
+/**
+ * The extra synthesized voice playback plays a class with, for the classes
+ * the three Studio drum synths (kick, snare, hat) do not cover. Absent = the
+ * class sounds on its coarse synth, as before (pedal hat, cowbell, tambourine
+ * and shaker have no voice of their own yet; no style uses them).
+ * @type {Partial<Record<DrumClass, string>>}
+ */
+export const EXTRA_DRUM_VOICE = {
+  rim: "rim",
+  clap: "clap",
+  openHat: "openHat",
+  crash: "crash",
+  splash: "crash",
+  ride: "ride",
+  tomLow: "tomLow",
+  tomMid: "tomMid",
+  tomHigh: "tomHigh",
+};
+
+/**
+ * The extra voice a drum row's name asks for, or null when the coarse synth
+ * (kick / snare / hat) plays it.
+ * @param {string} trackName
+ * @returns {string | null}
+ */
+export function extraDrumVoice(trackName) {
+  const cls = drumClass(trackName);
+  return (cls && EXTRA_DRUM_VOICE[cls]) || null;
+}
