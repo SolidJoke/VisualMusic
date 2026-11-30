@@ -130,7 +130,7 @@ export default function ExportMidi({
   const melodyOn = rows.melody.filter((row) => !rowsOff[`melody:${row.name}`]);
   const allDrums = drumsOn.length === rows.drums.length;
   // [part, row] of each file of one variation, in the order exportMidiFiles writes them.
-  const fileSpecs = /** @type {Array<[string, string|undefined]>} */ ([]);
+  const fileSpecs = /** @type {Array<["drums"|"chords"|"bass"|"melody", string|undefined]>} */ ([]);
   if (parts.drums && drumsOn.length > 0) {
     if (drumMode === "tracks") drumsOn.forEach((row) => fileSpecs.push(["drums", row.name]));
     else fileSpecs.push(["drums", undefined]);
