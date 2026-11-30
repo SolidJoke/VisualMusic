@@ -208,7 +208,7 @@ export function grooveOfDoc(doc) {
  */
 function withGroove(groove, track, step, event) {
   if (!groove) return event;
-  const hit = eventGroove(groove, { trackId: track.id, step, velocity: event.velocity });
+  const hit = eventGroove(groove, { trackId: track.id, step, velocity: event.velocity, role: track.role });
   return {
     ...event,
     velocity: hit.velocity,
