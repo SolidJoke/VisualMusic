@@ -846,6 +846,7 @@ export const getAbsoluteChordSuggestions = (rootValue, dictType) => {
 
 export const PITCH_MAP = {
   'R': 0,
+  'b2': 1,
   '2': 2,
   'b3': 3,
   '3': 4,
