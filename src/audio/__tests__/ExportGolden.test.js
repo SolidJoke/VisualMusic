@@ -3,6 +3,7 @@ import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 import { Midi } from "@tonejs/midi";
 import { exportDrums, exportChords, exportBass } from "../MidiExporter";
+import { midiFilesToText, caseFileName } from "./goldenText";
 import { BRICKS, GOLDEN_BPM, THEMES, SPECIAL_CASES, studioState } from "./goldenCases";
 
 /**
@@ -695,6 +696,21 @@ describe("MIDI export golden — T1 changes no exported byte", () => {
   it.each(allCases())("%s, as written now (4/4, key, exact length)", (name, build) => {
     const { drums, chords, bass } = fingerprints(build());
     expect([drums, chords, bass]).toEqual(GOLDEN[name]);
+  });
+
+  // VMU-247: the same three files as text, one snapshot per case. The hash
+  // above is the lock; this says which notes moved when it does. `vitest -u`
+  // rewrites the text.
+  it.each(allCases())("%s, readable events", async (name, build) => {
+    const state = build();
+    const text = midiFilesToText({
+      drums: new Midi(exportDrums(state.drums, GOLDEN_BPM, "Genre")),
+      chords: new Midi(
+        exportChords(state.brick, state.progression, state.rhythm, state.octaveOffset, GOLDEN_BPM, "Genre"),
+      ),
+      bass: new Midi(exportBass(state.melody, state.brick, state.progression, GOLDEN_BPM)),
+    });
+    await expect(text).toMatchFileSnapshot(`./golden-events/export/${caseFileName(name)}`);
   });
 
   // The file as it was before VMU-228: not one byte moved.

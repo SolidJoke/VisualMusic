@@ -1,0 +1,132 @@
+# drums
+tempo 0:120
+timeSignature 0:4/4
+key -
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+drums  Drums  0  C2(36)  101  120
+drums  Drums  0  F#2(42)  101  120
+drums  Drums  240  F#2(42)  38  120
+drums  Drums  480  D2(38)  101  120
+drums  Drums  480  F#2(42)  101  120
+drums  Drums  720  F#2(42)  38  120
+drums  Drums  960  F#2(42)  101  120
+drums  Drums  1080  C2(36)  101  120
+drums  Drums  1200  F#2(42)  38  120
+drums  Drums  1440  D2(38)  101  120
+drums  Drums  1440  F#2(42)  101  120
+drums  Drums  1680  F#2(42)  38  120
+drums  Drums  1920  C2(36)  101  120
+drums  Drums  1920  F#2(42)  101  120
+drums  Drums  2160  F#2(42)  38  120
+drums  Drums  2400  D2(38)  101  120
+drums  Drums  2400  F#2(42)  101  120
+drums  Drums  2640  F#2(42)  38  120
+drums  Drums  2880  F#2(42)  101  120
+drums  Drums  3000  C2(36)  101  120
+drums  Drums  3120  F#2(42)  38  120
+drums  Drums  3360  D2(38)  101  120
+drums  Drums  3360  F#2(42)  101  120
+drums  Drums  3600  F#2(42)  38  120
+drums  Drums  3840  C2(36)  101  120
+drums  Drums  3840  F#2(42)  101  120
+drums  Drums  4080  F#2(42)  38  120
+drums  Drums  4320  D2(38)  101  120
+drums  Drums  4320  F#2(42)  101  120
+drums  Drums  4560  F#2(42)  38  120
+drums  Drums  4800  F#2(42)  101  120
+drums  Drums  4920  C2(36)  101  120
+drums  Drums  5040  F#2(42)  38  120
+drums  Drums  5280  D2(38)  101  120
+drums  Drums  5280  F#2(42)  101  120
+drums  Drums  5520  F#2(42)  38  120
+drums  Drums  5760  C2(36)  101  120
+drums  Drums  5760  F#2(42)  101  120
+drums  Drums  6000  F#2(42)  38  120
+drums  Drums  6240  D2(38)  101  120
+drums  Drums  6240  F#2(42)  101  120
+drums  Drums  6480  F#2(42)  38  120
+drums  Drums  6720  F#2(42)  101  120
+drums  Drums  6840  C2(36)  101  120
+drums  Drums  6960  F#2(42)  38  120
+drums  Drums  7200  D2(38)  101  120
+drums  Drums  7200  F#2(42)  101  120
+drums  Drums  7440  F#2(42)  38  120
+
+# chords
+tempo 0:120
+timeSignature 0:4/4
+key 0:E minor
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+chords  Chords  0  C#4(61)  101  480
+chords  Chords  0  E4(64)  101  480
+chords  Chords  0  G#4(68)  101  480
+chords  Chords  480  C#4(61)  101  480
+chords  Chords  480  E4(64)  101  480
+chords  Chords  480  G#4(68)  101  480
+chords  Chords  960  C#4(61)  101  480
+chords  Chords  960  E4(64)  101  480
+chords  Chords  960  G#4(68)  101  480
+chords  Chords  1440  C#4(61)  101  480
+chords  Chords  1440  E4(64)  101  480
+chords  Chords  1440  G#4(68)  101  480
+chords  Chords  1920  F#4(66)  101  480
+chords  Chords  1920  A4(69)  101  480
+chords  Chords  1920  C#5(73)  101  480
+chords  Chords  2400  F#4(66)  101  480
+chords  Chords  2400  A4(69)  101  480
+chords  Chords  2400  C#5(73)  101  480
+chords  Chords  2880  F#4(66)  101  480
+chords  Chords  2880  A4(69)  101  480
+chords  Chords  2880  C#5(73)  101  480
+chords  Chords  3360  F#4(66)  101  480
+chords  Chords  3360  A4(69)  101  480
+chords  Chords  3360  C#5(73)  101  480
+chords  Chords  3840  G#4(68)  101  480
+chords  Chords  3840  B4(71)  101  480
+chords  Chords  3840  D#5(75)  101  480
+chords  Chords  4320  G#4(68)  101  480
+chords  Chords  4320  B4(71)  101  480
+chords  Chords  4320  D#5(75)  101  480
+chords  Chords  4800  G#4(68)  101  480
+chords  Chords  4800  B4(71)  101  480
+chords  Chords  4800  D#5(75)  101  480
+chords  Chords  5280  G#4(68)  101  480
+chords  Chords  5280  B4(71)  101  480
+chords  Chords  5280  D#5(75)  101  480
+chords  Chords  5760  C#4(61)  101  480
+chords  Chords  5760  E4(64)  101  480
+chords  Chords  5760  G#4(68)  101  480
+chords  Chords  6240  C#4(61)  101  480
+chords  Chords  6240  E4(64)  101  480
+chords  Chords  6240  G#4(68)  101  480
+chords  Chords  6720  C#4(61)  101  480
+chords  Chords  6720  E4(64)  101  480
+chords  Chords  6720  G#4(68)  101  480
+chords  Chords  7200  C#4(61)  101  480
+chords  Chords  7200  E4(64)  101  480
+chords  Chords  7200  G#4(68)  101  480
+
+# bass
+tempo 0:120
+timeSignature 0:4/4
+key 0:E minor
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+bass  Bass  0  C#2(37)  114  120
+bass  Bass  360  C#2(37)  114  120
+bass  Bass  960  C#2(37)  114  120
+bass  Bass  1080  C#2(37)  114  120
+bass  Bass  1920  F#2(42)  114  120
+bass  Bass  2280  F#2(42)  114  120
+bass  Bass  2880  F#2(42)  114  120
+bass  Bass  3000  F#2(42)  114  120
+bass  Bass  3840  G#2(44)  114  120
+bass  Bass  4200  G#2(44)  114  120
+bass  Bass  4800  G#2(44)  114  120
+bass  Bass  4920  G#2(44)  114  120
+bass  Bass  5760  C#2(37)  114  120
+bass  Bass  6120  C#2(37)  114  120
+bass  Bass  6720  C#2(37)  114  120
+bass  Bass  6840  C#2(37)  114  120

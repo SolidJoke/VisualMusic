@@ -1,6 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { createHash } from "node:crypto";
+import { journalToText, caseFileName } from "./goldenText";
 import { BRICKS, THEMES, SPECIAL_CASES, studioState } from "./goldenCases";
 
 /**
@@ -123,6 +124,7 @@ async function playbackJournal(state) {
   });
   expect(rec.repeat).toBeTypeOf("function");
   rec.log = [];
+  const steps = [];
 
   let published = result.current.currentPlayingChord;
   for (let step = 0; step < LOOP_STEPS; step++) {
@@ -133,10 +135,16 @@ async function playbackJournal(state) {
       published = result.current.currentPlayingChord;
       rec.log.push({ call: "currentPlayingChord", args: [published] });
     }
+    while (steps.length < rec.log.length) steps.push(step);
   }
   unmount();
+  stepsOf.set(rec.log, steps);
   return rec.log;
 }
+
+// VMU-247: the loop step each journal entry was recorded in (a side array, so
+// the journal and its fingerprint are untouched).
+const stepsOf = new WeakMap();
 
 function fingerprint(journal) {
   return createHash("sha256").update(JSON.stringify(journal)).digest("hex");
@@ -240,6 +248,14 @@ describe("Playback golden — T1 changes no synth call", () => {
     const calls = new Set(journal.map((e) => e.call));
     ["kickSynth", "snareSynth", "hatSynth", "bassSynth", "playDictionaryNote", "setCurrentlyPlayingNotes", "currentPlayingChord"].forEach(
       (call) => expect(calls).toContain(call),
+    );
+  });
+
+  // VMU-247: the journal as text, one snapshot per case (see goldenText.js).
+  it.each(allCases())("%s, readable journal", async (name, build) => {
+    const journal = await playbackJournal(build());
+    await expect(journalToText(journal, stepsOf.get(journal))).toMatchFileSnapshot(
+      `./golden-events/playback/${caseFileName(name)}`,
     );
   });
 

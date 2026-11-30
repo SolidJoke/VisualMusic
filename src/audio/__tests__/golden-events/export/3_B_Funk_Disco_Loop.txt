@@ -1,0 +1,172 @@
+# drums
+tempo 0:120
+timeSignature 0:4/4
+key -
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+drums  Drums  0  C2(36)  101  120
+drums  Drums  240  F#2(42)  101  120
+drums  Drums  360  C2(36)  101  120
+drums  Drums  480  D2(38)  101  120
+drums  Drums  720  F#2(42)  101  120
+drums  Drums  960  C2(36)  101  120
+drums  Drums  1200  F#2(42)  101  120
+drums  Drums  1320  C2(36)  101  120
+drums  Drums  1440  D2(38)  101  120
+drums  Drums  1680  F#2(42)  101  120
+drums  Drums  1920  C2(36)  101  120
+drums  Drums  2160  F#2(42)  101  120
+drums  Drums  2280  C2(36)  101  120
+drums  Drums  2400  D2(38)  101  120
+drums  Drums  2640  F#2(42)  101  120
+drums  Drums  2880  C2(36)  101  120
+drums  Drums  3120  F#2(42)  101  120
+drums  Drums  3240  C2(36)  101  120
+drums  Drums  3360  D2(38)  101  120
+drums  Drums  3600  F#2(42)  101  120
+drums  Drums  3840  C2(36)  101  120
+drums  Drums  4080  F#2(42)  101  120
+drums  Drums  4200  C2(36)  101  120
+drums  Drums  4320  D2(38)  101  120
+drums  Drums  4560  F#2(42)  101  120
+drums  Drums  4800  C2(36)  101  120
+drums  Drums  5040  F#2(42)  101  120
+drums  Drums  5160  C2(36)  101  120
+drums  Drums  5280  D2(38)  101  120
+drums  Drums  5520  F#2(42)  101  120
+drums  Drums  5760  C2(36)  101  120
+drums  Drums  6000  F#2(42)  101  120
+drums  Drums  6120  C2(36)  101  120
+drums  Drums  6240  D2(38)  101  120
+drums  Drums  6480  F#2(42)  101  120
+drums  Drums  6720  C2(36)  101  120
+drums  Drums  6960  F#2(42)  101  120
+drums  Drums  7080  C2(36)  101  120
+drums  Drums  7200  D2(38)  101  120
+drums  Drums  7440  F#2(42)  101  120
+
+# chords
+tempo 0:120
+timeSignature 0:4/4
+key 0:G minor
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+chords  Chords  0  E4(64)  101  120
+chords  Chords  0  G4(67)  101  120
+chords  Chords  0  B4(71)  101  120
+chords  Chords  240  E4(64)  101  120
+chords  Chords  240  G4(67)  101  120
+chords  Chords  240  B4(71)  101  120
+chords  Chords  480  E4(64)  101  120
+chords  Chords  480  G4(67)  101  120
+chords  Chords  480  B4(71)  101  120
+chords  Chords  720  E4(64)  101  120
+chords  Chords  720  G4(67)  101  120
+chords  Chords  720  B4(71)  101  120
+chords  Chords  960  E4(64)  101  120
+chords  Chords  960  G4(67)  101  120
+chords  Chords  960  B4(71)  101  120
+chords  Chords  1200  E4(64)  101  120
+chords  Chords  1200  G4(67)  101  120
+chords  Chords  1200  B4(71)  101  120
+chords  Chords  1440  E4(64)  101  120
+chords  Chords  1440  G4(67)  101  120
+chords  Chords  1440  B4(71)  101  120
+chords  Chords  1680  E4(64)  101  120
+chords  Chords  1680  G4(67)  101  120
+chords  Chords  1680  B4(71)  101  120
+chords  Chords  1920  A4(69)  101  120
+chords  Chords  1920  C#5(73)  101  120
+chords  Chords  1920  E5(76)  101  120
+chords  Chords  2160  A4(69)  101  120
+chords  Chords  2160  C#5(73)  101  120
+chords  Chords  2160  E5(76)  101  120
+chords  Chords  2400  A4(69)  101  120
+chords  Chords  2400  C#5(73)  101  120
+chords  Chords  2400  E5(76)  101  120
+chords  Chords  2640  A4(69)  101  120
+chords  Chords  2640  C#5(73)  101  120
+chords  Chords  2640  E5(76)  101  120
+chords  Chords  2880  A4(69)  101  120
+chords  Chords  2880  C#5(73)  101  120
+chords  Chords  2880  E5(76)  101  120
+chords  Chords  3120  A4(69)  101  120
+chords  Chords  3120  C#5(73)  101  120
+chords  Chords  3120  E5(76)  101  120
+chords  Chords  3360  A4(69)  101  120
+chords  Chords  3360  C#5(73)  101  120
+chords  Chords  3360  E5(76)  101  120
+chords  Chords  3600  A4(69)  101  120
+chords  Chords  3600  C#5(73)  101  120
+chords  Chords  3600  E5(76)  101  120
+chords  Chords  3840  E4(64)  101  120
+chords  Chords  3840  G4(67)  101  120
+chords  Chords  3840  B4(71)  101  120
+chords  Chords  4080  E4(64)  101  120
+chords  Chords  4080  G4(67)  101  120
+chords  Chords  4080  B4(71)  101  120
+chords  Chords  4320  E4(64)  101  120
+chords  Chords  4320  G4(67)  101  120
+chords  Chords  4320  B4(71)  101  120
+chords  Chords  4560  E4(64)  101  120
+chords  Chords  4560  G4(67)  101  120
+chords  Chords  4560  B4(71)  101  120
+chords  Chords  4800  E4(64)  101  120
+chords  Chords  4800  G4(67)  101  120
+chords  Chords  4800  B4(71)  101  120
+chords  Chords  5040  E4(64)  101  120
+chords  Chords  5040  G4(67)  101  120
+chords  Chords  5040  B4(71)  101  120
+chords  Chords  5280  E4(64)  101  120
+chords  Chords  5280  G4(67)  101  120
+chords  Chords  5280  B4(71)  101  120
+chords  Chords  5520  E4(64)  101  120
+chords  Chords  5520  G4(67)  101  120
+chords  Chords  5520  B4(71)  101  120
+chords  Chords  5760  A4(69)  101  120
+chords  Chords  5760  C#5(73)  101  120
+chords  Chords  5760  E5(76)  101  120
+chords  Chords  6000  A4(69)  101  120
+chords  Chords  6000  C#5(73)  101  120
+chords  Chords  6000  E5(76)  101  120
+chords  Chords  6240  A4(69)  101  120
+chords  Chords  6240  C#5(73)  101  120
+chords  Chords  6240  E5(76)  101  120
+chords  Chords  6480  A4(69)  101  120
+chords  Chords  6480  C#5(73)  101  120
+chords  Chords  6480  E5(76)  101  120
+chords  Chords  6720  A4(69)  101  120
+chords  Chords  6720  C#5(73)  101  120
+chords  Chords  6720  E5(76)  101  120
+chords  Chords  6960  A4(69)  101  120
+chords  Chords  6960  C#5(73)  101  120
+chords  Chords  6960  E5(76)  101  120
+chords  Chords  7200  A4(69)  101  120
+chords  Chords  7200  C#5(73)  101  120
+chords  Chords  7200  E5(76)  101  120
+chords  Chords  7440  A4(69)  101  120
+chords  Chords  7440  C#5(73)  101  120
+chords  Chords  7440  E5(76)  101  120
+
+# bass
+tempo 0:120
+timeSignature 0:4/4
+key 0:G minor
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+bass  Bass  0  E2(40)  114  120
+bass  Bass  360  E2(40)  114  120
+bass  Bass  960  E2(40)  114  120
+bass  Bass  1320  D3(50)  114  120
+bass  Bass  1920  A2(45)  114  120
+bass  Bass  2280  A2(45)  114  120
+bass  Bass  2880  A2(45)  114  120
+bass  Bass  3240  G3(55)  114  120
+bass  Bass  3840  E2(40)  114  120
+bass  Bass  4200  E2(40)  114  120
+bass  Bass  4800  E2(40)  114  120
+bass  Bass  5160  D3(50)  114  120
+bass  Bass  5760  A2(45)  114  120
+bass  Bass  6120  A2(45)  114  120
+bass  Bass  6720  A2(45)  114  120
+bass  Bass  7080  G3(55)  114  120

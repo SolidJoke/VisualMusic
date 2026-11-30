@@ -1,0 +1,100 @@
+# drums
+tempo 0:120
+timeSignature 0:4/4
+key -
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+
+# chords
+tempo 0:120
+timeSignature 0:4/4
+key 0:F major
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+chords  Chords  0  F4(65)  101  480
+chords  Chords  0  A4(69)  101  480
+chords  Chords  0  C5(72)  101  480
+chords  Chords  480  F4(65)  101  480
+chords  Chords  480  A4(69)  101  480
+chords  Chords  480  C5(72)  101  480
+chords  Chords  960  F4(65)  101  480
+chords  Chords  960  A4(69)  101  480
+chords  Chords  960  C5(72)  101  480
+chords  Chords  1440  F4(65)  101  480
+chords  Chords  1440  A4(69)  101  480
+chords  Chords  1440  C5(72)  101  480
+chords  Chords  1920  F4(65)  101  480
+chords  Chords  1920  A4(69)  101  480
+chords  Chords  1920  C5(72)  101  480
+chords  Chords  2400  F4(65)  101  480
+chords  Chords  2400  A4(69)  101  480
+chords  Chords  2400  C5(72)  101  480
+chords  Chords  2880  F4(65)  101  480
+chords  Chords  2880  A4(69)  101  480
+chords  Chords  2880  C5(72)  101  480
+chords  Chords  3360  F4(65)  101  480
+chords  Chords  3360  A4(69)  101  480
+chords  Chords  3360  C5(72)  101  480
+chords  Chords  3840  B4(71)  101  480
+chords  Chords  3840  D#5(75)  101  480
+chords  Chords  3840  F#5(78)  101  480
+chords  Chords  4320  B4(71)  101  480
+chords  Chords  4320  D#5(75)  101  480
+chords  Chords  4320  F#5(78)  101  480
+chords  Chords  4800  B4(71)  101  480
+chords  Chords  4800  D#5(75)  101  480
+chords  Chords  4800  F#5(78)  101  480
+chords  Chords  5280  B4(71)  101  480
+chords  Chords  5280  D#5(75)  101  480
+chords  Chords  5280  F#5(78)  101  480
+chords  Chords  5760  F4(65)  101  480
+chords  Chords  5760  A4(69)  101  480
+chords  Chords  5760  C5(72)  101  480
+chords  Chords  6240  F4(65)  101  480
+chords  Chords  6240  A4(69)  101  480
+chords  Chords  6240  C5(72)  101  480
+chords  Chords  6720  F4(65)  101  480
+chords  Chords  6720  A4(69)  101  480
+chords  Chords  6720  C5(72)  101  480
+chords  Chords  7200  F4(65)  101  480
+chords  Chords  7200  A4(69)  101  480
+chords  Chords  7200  C5(72)  101  480
+
+# bass
+tempo 0:120
+timeSignature 0:4/4
+key 0:F major
+endOfTrack 7680
+file  track  tick  note  vel  durTicks
+bass  Bass  0  F2(41)  114  120
+bass  Bass  120  F2(41)  114  120
+bass  Bass  240  F2(41)  114  120
+bass  Bass  360  F2(41)  114  120
+bass  Bass  480  F2(41)  114  120
+bass  Bass  600  F2(41)  114  120
+bass  Bass  720  F2(41)  114  120
+bass  Bass  840  F2(41)  114  120
+bass  Bass  1920  F2(41)  114  120
+bass  Bass  2040  F2(41)  114  120
+bass  Bass  2160  F2(41)  114  120
+bass  Bass  2280  F2(41)  114  120
+bass  Bass  2400  F2(41)  114  120
+bass  Bass  2520  F2(41)  114  120
+bass  Bass  2640  F2(41)  114  120
+bass  Bass  2760  F2(41)  114  120
+bass  Bass  3840  B2(47)  114  120
+bass  Bass  3960  B2(47)  114  120
+bass  Bass  4080  B2(47)  114  120
+bass  Bass  4200  B2(47)  114  120
+bass  Bass  4320  B2(47)  114  120
+bass  Bass  4440  B2(47)  114  120
+bass  Bass  4560  B2(47)  114  120
+bass  Bass  4680  B2(47)  114  120
+bass  Bass  5760  F2(41)  114  120
+bass  Bass  5880  F2(41)  114  120
+bass  Bass  6000  F2(41)  114  120
+bass  Bass  6120  F2(41)  114  120
+bass  Bass  6240  F2(41)  114  120
+bass  Bass  6360  F2(41)  114  120
+bass  Bass  6480  F2(41)  114  120
+bass  Bass  6600  F2(41)  114  120
