@@ -16,6 +16,7 @@
  * @module audio/playStep
  */
 import { midiToNoteName } from "../core/theory";
+import { extraDrumVoice } from "./trackMapping";
 
 /**
  * The AudioEngine exports a step is played on.
@@ -92,6 +93,9 @@ export function playStepEvents(synths, events, time, options = {}) {
     // did not touch (velocityScale absent) keeps the call it always made.
     const chordForce = event.velocityScale === undefined ? [] : [event.velocity];
     if (event.voice === "drums") {
+      // VMU-230: the row's name picks the voice, by the table the export reads.
+      const extra = synths.extraDrum && extraDrumVoice(event.track);
+      if (extra && synths.extraDrum(extra, event.durationSteps, at, event.velocity)) return;
       if (event.instrument === "kick") synths.kickSynth.triggerAttackRelease("C1", duration, at, event.velocity);
       else if (event.instrument === "snare") synths.snareSynth.triggerAttackRelease(duration, at, event.velocity);
       else synths.hatSynth.triggerAttackRelease(duration, at, event.velocity);

@@ -18,6 +18,7 @@ import { DEFAULT_MIXER_LEVELS } from "./InstrumentPresets";
 import { grooveOfDoc, resolveChordAt, stepEvents } from "./dispatch";
 import { offsetSeconds, stepOffsetSeconds } from "../core/groove";
 import { playStepEvents } from "./playStep";
+import { playExtraDrum } from "./drumVoices";
 import { describeChord, loopSteps, timelineFromSelection } from "../core/timeline";
 import { guitarGripCells } from "../core/guitarGrip";
 import { TUNINGS } from "../core/tunings";
@@ -32,7 +33,7 @@ import {
 } from "./transportOwner";
 
 /** The synths the Studio loop plays a step on (playStep.js). */
-const STUDIO_SYNTHS = { kickSynth, snareSynth, hatSynth, bassSynth, playDictionaryNote };
+const STUDIO_SYNTHS = { kickSynth, snareSynth, hatSynth, bassSynth, playDictionaryNote, extraDrum: playExtraDrum };
 
 /** Defaults of the pre-T3 selection options: nothing selected (frozen: shared by every call). */
 const NOTHING = /** @type {any[]} */ (Object.freeze([]));
