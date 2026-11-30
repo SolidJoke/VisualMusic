@@ -401,6 +401,11 @@ export default {
     helpDrums: "Cada som de bateria tem a sua própria nota, segundo a norma General MIDI (a forma habitual de arrumar os sons de bateria): bombo = 36, caixa = 38, pratos fechados = 42.",
     helpKey: "A tonalidade é escrita como maior ou menor sobre a mesma tónica: um modo como o dórico é escrito em menor, o mixolídio em maior.",
     helpBrowser: "Se só chega um ficheiro, o teu navegador bloqueou os outros: permite várias transferências para este site e exporta de novo.",
+    drumModeLegend: "Bateria: combinada ou faixa a faixa",
+    drumCombined: "Bateria combinada",
+    drumByTrack: "Faixa a faixa",
+    drumRowsLegend: "Sons de bateria a exportar (nota MIDI)",
+    melodyRowsLegend: "Melodia, um arquivo por faixa",
   },
   // VMU-223: the swing and the humanisation (SequencerPanel, GrooveBar).
   vary: {

@@ -470,6 +470,11 @@ export default {
     helpDrums: "Chaque son de batterie a sa propre note, selon le standard General MIDI (la façon habituelle de ranger les sons de batterie) : grosse caisse = 36, caisse claire = 38, charleston fermé = 42.",
     helpKey: "La tonalité est écrite comme majeure ou mineure sur la même tonique : un mode comme le dorien est écrit en mineur, le mixolydien en majeur.",
     helpBrowser: "Si un seul fichier arrive, ton navigateur a bloqué les suivants : autorise les téléchargements multiples pour ce site, puis exporte de nouveau.",
+    drumModeLegend: "Batterie : combinée ou piste par piste",
+    drumCombined: "Batterie combinée",
+    drumByTrack: "Piste par piste",
+    drumRowsLegend: "Sons de batterie à exporter (note MIDI)",
+    melodyRowsLegend: "Mélodie, un fichier par piste",
   },
   // VMU-223: the swing and the humanisation (SequencerPanel, GrooveBar).
   vary: {

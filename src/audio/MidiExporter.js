@@ -217,6 +217,10 @@ function finishFile({ midi, track }, doc, measures, header) {
   // The clip ends where the window ends: a note that would sound past it (a chord
   // held beyond the last measure) is cut there, in every track. Only its duration
   // changes; a note that ends in the clip is not touched.
+  // A note that STARTS at or after the end (a swing or humanisation offset on the
+  // last step) is dropped: it would sit outside the clip, and every file of one
+  // export must end on the same tick (VMU-252).
+  for (let i = track.notes.length - 1; i >= 0; i--) if (track.notes[i].ticks >= endTick) track.notes.splice(i, 1);
   track.notes.forEach((note) => {
     if (note.ticks + note.durationTicks > endTick) note.durationTicks = Math.max(0, endTick - note.ticks);
   });
@@ -267,10 +271,10 @@ export function drumExportKey(trackName, fallback) {
 
 /** What each file is called in a file name, by interface language. */
 const PART_LABELS = {
-  fr: { drums: "Batterie", chords: "Accords", bass: "Basse" },
-  en: { drums: "Drums", chords: "Chords", bass: "Bass" },
-  pt: { drums: "Bateria", chords: "Acordes", bass: "Baixo" },
-  zh: { drums: "鼓", chords: "和弦", bass: "贝斯" },
+  fr: { drums: "Batterie", chords: "Accords", bass: "Basse", melody: "Mélodie" },
+  en: { drums: "Drums", chords: "Chords", bass: "Bass", melody: "Melody" },
+  pt: { drums: "Bateria", chords: "Acordes", bass: "Baixo", melody: "Melodia" },
+  zh: { drums: "鼓", chords: "和弦", bass: "贝斯", melody: "旋律" },
 };
 
 /** Note names of the 12 pitch classes: Do-Ré-Mi for fr/pt, letters for en/zh (the app's NOTES). */
@@ -314,10 +318,12 @@ function fileNamePart(text) {
  * @param {"fr"|"en"|"pt"|"zh"|string} [file.lang]
  * @param {number} file.bpm
  * @param {"A"|"B"|string} [file.variation] the displayed variation
- * @param {"drums"|"chords"|"bass"} file.part
+ * @param {"drums"|"chords"|"bass"|"melody"} file.part
+ * @param {string} [file.row] VMU-252: one row of the part ("Kick", "Snare"...),
+ *   written after the part: `..._Batterie-Kick.mid`. Absent: the whole part.
  * @returns {string}
  */
-export function midiFileName({ styleName, key, lang = "fr", bpm, variation = "A", part }) {
+export function midiFileName({ styleName, key, lang = "fr", bpm, variation = "A", part, row }) {
   const labels = PART_LABELS[lang] || PART_LABELS.fr;
   const tonic = tonicName(key, lang);
   const parts = [
@@ -326,17 +332,19 @@ export function midiFileName({ styleName, key, lang = "fr", bpm, variation = "A"
     fileNamePart(tonic),
     `${Math.round(bpm)}bpm`,
     variation === "B" ? "B" : "A",
-    fileNamePart(labels[part] || part),
+    fileNamePart([labels[part] || part, fileNamePart(row)].filter(Boolean).join("-")),
   ].filter(Boolean);
   return `${parts.join("_")}.mid`;
 }
 
 /**
- * The drum file of a timeline document: every drum row, over its window.
+ * The drum file of a timeline document: every drum row (or only `rows`, by
+ * name - VMU-252), over its window. Each row keeps its own GM key, so a file
+ * with a single row is that row of the combined file, note for note.
  * @param {import("../core/timeline").TimelineDoc} doc
  * @param {number} bpm
  */
-export function exportTimelineDrums(doc, bpm, { measures, header = true, chain = null } = {}) {
+export function exportTimelineDrums(doc, bpm, { measures, header = true, chain = null, rows = null } = {}) {
   const length = fileMeasures(doc, measures, chain);
   const file = newFile(bpm, "Drums");
   const { track } = file;
@@ -346,6 +354,7 @@ export function exportTimelineDrums(doc, bpm, { measures, header = true, chain =
   // The event's GM key is the voice playback plays the row with (dispatch.js
   // DRUM_GM_KEY, VMU-128); the row's name refines it (EXPORT-6, above).
   loopEvents(exportWindows(doc, length, chain), "drums", undefined).forEach(({ step, event }) => {
+    if (rows && !rows.includes(event.track)) return; // VMU-252: only the chosen rows
     track.addNote({
       midi: drumExportKey(event.track, event.midi[0]),
       time: getEventTime(step, event, bpm),
@@ -409,6 +418,55 @@ export function exportTimelineChords(doc, bpm, { octaveOffset = 0, measures, hea
 }
 
 /**
+ * VMU-252: the melodic rows that are not the bass line (role "melody"). The
+ * bass file leaves them out (EXPORT-3); each one is a file of its own, with the
+ * notes playback plays it with (the tonic: those events are tonic fallbacks).
+ * @param {import("../core/timeline").TimelineDoc} doc
+ * @param {number} bpm
+ * @param {{ rows?: string[]|null }} [options] row names; null = every melody row
+ */
+export function exportTimelineMelody(doc, bpm, { measures, header = true, chain = null, rows = null } = {}) {
+  const length = fileMeasures(doc, measures, chain);
+  const file = newFile(bpm, "Melody");
+  const { track } = file;
+
+  loopEvents(exportWindows(doc, length, chain), "melody", undefined).forEach(({ step, event }) => {
+    if (event.role !== "melody" || (rows && !rows.includes(event.track))) return;
+    track.addNote({
+      midi: event.midi[0],
+      time: getEventTime(step, event, bpm),
+      duration: event.durationSteps * getStepDuration(bpm),
+      velocity: event.velocity,
+    });
+  });
+
+  return finishFile(file, doc, length, header);
+}
+
+/** The GM key of the voice playback plays a row of each coarse role with (dispatch.js DRUM_GM_KEY). */
+const DRUM_FALLBACK_KEY = { kick: 36, snare: 38, hat: 42 };
+
+/**
+ * VMU-252: the rows of a document an export can write one by one - its drum
+ * rows (with the GM key each is written on) and its melody rows, in row order,
+ * one entry per name.
+ * @param {import("../core/timeline").TimelineDoc} doc
+ * @returns {{ drums: Array<{ name: string, key: number }>, melody: Array<{ name: string }> }}
+ */
+export function exportRows(doc) {
+  const drums = [];
+  const melody = [];
+  doc.tracks.forEach((track) => {
+    if (track.role === "kick" || track.role === "snare" || track.role === "hat") {
+      if (!drums.some((row) => row.name === track.name)) drums.push({ name: track.name, key: drumExportKey(track.name, DRUM_FALLBACK_KEY[track.role]) });
+    } else if (track.role === "melody" && !melody.some((row) => row.name === track.name)) {
+      melody.push({ name: track.name });
+    }
+  });
+  return { drums, melody };
+}
+
+/**
  * The order a style's parts are written and listed in.
  * @type {Array<"drums"|"chords"|"bass">}
  */
@@ -425,7 +483,12 @@ export const PART_ORDER = ["drums", "chords", "bass"];
  * @param {Array<{ variation: "A"|"B", doc: import("../core/timeline").TimelineDoc, chain?: import("../core/sections").ChainPlan|null }>} request.documents
  *   VMU-220: with a `chain`, the file holds the whole chain (and `measures` is
  *   not read): every section, every repeat, end to end.
- * @param {Array<"drums"|"chords"|"bass">} request.parts
+ * @param {Array<"drums"|"chords"|"bass"|"melody">} request.parts
+ * @param {"combined"|"tracks"} [request.drumMode] VMU-252: "combined" (one drum
+ *   file, each row on its GM key - the default, today's file) or "tracks" (one
+ *   file per drum row, each on its own GM key)
+ * @param {string[]|null} [request.drumRows] the drum rows (by name) to write; null = all
+ * @param {string[]|null} [request.melodyRows] the melody rows (by name), one file each; null = all
  * @param {number} request.bpm
  * @param {number} [request.measures]
  * @param {number} [request.octaveOffset]
@@ -433,22 +496,39 @@ export const PART_ORDER = ["drums", "chords", "bass"];
  * @param {string} [request.lang]
  * @returns {Array<{ name: string, variation: "A"|"B", part: string, data: Uint8Array }>}
  */
-export function exportMidiFiles({ documents, parts, bpm, measures, octaveOffset = 0, styleName, lang }) {
+export function exportMidiFiles({ documents, parts, bpm, measures, octaveOffset = 0, styleName, lang, drumMode = "combined", drumRows = null, melodyRows = null }) {
   const writers = {
-    drums: (doc, chain) => exportTimelineDrums(doc, bpm, { measures, header: true, chain }),
+    drums: (doc, chain, rows) => exportTimelineDrums(doc, bpm, { measures, header: true, chain, rows }),
     chords: (doc, chain) => exportTimelineChords(doc, bpm, { octaveOffset, measures, header: true, chain }),
     bass: (doc, chain) => exportTimelineBass(doc, bpm, { measures, header: true, chain }),
+    melody: (doc, chain, rows) => exportTimelineMelody(doc, bpm, { measures, header: true, chain, rows }),
   };
   const files = [];
   documents.forEach(({ variation, doc, chain = null }) => {
-    PART_ORDER.filter((part) => parts.includes(part)).forEach((part) => {
+    const add = (part, row, rows) =>
       files.push({
-        name: midiFileName({ styleName, key: doc.key, lang, bpm, variation, part }),
+        name: midiFileName({ styleName, key: doc.key, lang, bpm, variation, part, row }),
         variation,
         part,
-        data: writers[part](doc, chain),
+        ...(row ? { row } : {}),
+        data: writers[part](doc, chain, rows),
       });
-    });
+    const available = exportRows(doc);
+    const chosen = (list, wanted) => list.filter((row) => !wanted || wanted.includes(row.name)).map((row) => row.name);
+    [...PART_ORDER, "melody"]
+      .filter((part) => parts.includes(part))
+      .forEach((part) => {
+        if (part === "drums") {
+          const rows = chosen(available.drums, drumRows);
+          if (drumMode === "tracks") rows.forEach((row) => add("drums", row, [row]));
+          else if (!drumRows) add("drums", null, null);
+          else if (rows.length > 0) add("drums", null, rows);
+        } else if (part === "melody") {
+          chosen(available.melody, melodyRows).forEach((row) => add("melody", row, [row]));
+        } else {
+          add(part, null, null);
+        }
+      });
   });
   return files;
 }

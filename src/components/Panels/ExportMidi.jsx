@@ -1,7 +1,7 @@
 // @ts-check
 import React, { useId, useMemo, useRef, useState } from "react";
 import Modal from "../Common/Modal";
-import { PART_ORDER, exportMidiFiles, midiFileName, tonicName, triggerMidiDownload } from "../../audio/MidiExporter";
+import { PART_ORDER, exportMidiFiles, exportRows, midiFileName, tonicName, triggerMidiDownload } from "../../audio/MidiExporter";
 import { STEPS_PER_MEASURE, TIMELINE_LENGTHS } from "../../core/timeline";
 import "./ExportMidi.css";
 
@@ -103,6 +103,11 @@ export default function ExportMidi({
   const [parts, setParts] = useState(/** @type {Record<Part, boolean>} */ ({ drums: true, chords: true, bass: true }));
   const [choice, setChoice] = useState(/** @type {VariationChoice} */ ("playing"));
   const [length, setLength] = useState(/** @type {"window"|number} */ ("window"));
+  // VMU-252: the drums go out combined (one file, each row on its GM key) or
+  // track by track; rows can be left out. `rowsOff` holds the unticked ones
+  // ("drums:Kick"), so the default — nothing off — is every row, as before.
+  const [drumMode, setDrumMode] = useState(/** @type {"combined"|"tracks"} */ ("combined"));
+  const [rowsOff, setRowsOff] = useState(/** @type {Record<string, boolean>} */ ({}));
   const [helpOpen, setHelpOpen] = useState(false);
   const [status, setStatus] = useState("");
   const busy = useRef(false);
@@ -112,8 +117,29 @@ export default function ExportMidi({
   const variations = /** @type {Array<"A"|"B">} */ (
     effectiveChoice === "both" ? ["A", "B"] : effectiveChoice === "playing" ? [playing] : [effectiveChoice]
   );
-  const chosenParts = PART_ORDER.filter((part) => parts[part]);
-  const fileCount = chosenParts.length * variations.length;
+  // The rows of the loop that plays (a variation B with other rows is filtered by name).
+  const rows = useMemo(() => {
+    if (!open) return { drums: [], melody: [] };
+    try {
+      return exportRows(documentFor(playing));
+    } catch {
+      return { drums: [], melody: [] };
+    }
+  }, [open, documentFor, playing]);
+  const drumsOn = rows.drums.filter((row) => !rowsOff[`drums:${row.name}`]);
+  const melodyOn = rows.melody.filter((row) => !rowsOff[`melody:${row.name}`]);
+  const allDrums = drumsOn.length === rows.drums.length;
+  // [part, row] of each file of one variation, in the order exportMidiFiles writes them.
+  const fileSpecs = /** @type {Array<["drums"|"chords"|"bass"|"melody", string|undefined]>} */ ([]);
+  if (parts.drums && drumsOn.length > 0) {
+    if (drumMode === "tracks") drumsOn.forEach((row) => fileSpecs.push(["drums", row.name]));
+    else fileSpecs.push(["drums", undefined]);
+  }
+  if (parts.chords) fileSpecs.push(["chords", undefined]);
+  if (parts.bass) fileSpecs.push(["bass", undefined]);
+  melodyOn.forEach((row) => fileSpecs.push(["melody", row.name]));
+  const chosenParts = /** @type {Array<Part|"melody">} */ ([...PART_ORDER.filter((part) => parts[part] && (part !== "drums" || drumsOn.length > 0)), ...(melodyOn.length > 0 ? ["melody"] : [])]);
+  const fileCount = fileSpecs.length * variations.length;
   // VMU-220: the chain that plays, when the sections are chained.
   const playingChain = useMemo(() => {
     if (!open || !chainFor) return null;
@@ -138,10 +164,10 @@ export default function ExportMidi({
   const names = useMemo(
     () =>
       variations.flatMap((variation) =>
-        chosenParts.map((part) => midiFileName({ styleName, key, lang, bpm, variation, part })),
+        fileSpecs.map(([part, row]) => midiFileName({ styleName, key, lang, bpm, variation, part, row })),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [variations.join(), chosenParts.join(), styleName, key, lang, bpm],
+    [variations.join(), fileSpecs.join("|"), styleName, key, lang, bpm],
   );
 
   const exportNow = async () => {
@@ -152,6 +178,9 @@ export default function ExportMidi({
       const files = exportMidiFiles({
         documents: variations.map((variation) => ({ variation, doc: documentFor(variation), chain: chainFor ? chainFor(variation) : null })),
         parts: chosenParts,
+        drumMode,
+        drumRows: allDrums ? null : drumsOn.map((row) => row.name),
+        melodyRows: melodyOn.map((row) => row.name),
         bpm,
         measures: length === "window" || playingChain ? undefined : length,
         octaveOffset,
@@ -209,7 +238,8 @@ export default function ExportMidi({
               <Explain id={`${uid}-tracks`} label={`${T.helpButton} : ${T.tracksLegend}`} text={T.tracksHelp} />
             </legend>
             {PART_ORDER.map((part) => (
-              <label key={part} className="export-midi__choice">
+              <React.Fragment key={part}>
+              <label className="export-midi__choice">
                 <input
                   type="checkbox"
                   checked={parts[part]}
@@ -218,7 +248,61 @@ export default function ExportMidi({
                 />
                 <span>{T.parts[part]}</span>
               </label>
+              {part === "drums" && (
+                <>
+                {parts.drums && rows.drums.length > 1 && (
+                  <div className="export-midi__rows" data-export-midi="drum-rows">
+                    <div role="radiogroup" aria-label={T.drumModeLegend} className="export-midi__modes">
+                      {["combined", "tracks"].map((mode) => (
+                        <label key={mode} className="export-midi__mode">
+                          <input
+                            type="radio"
+                            name={`${uid}-drum-mode`}
+                            checked={drumMode === mode}
+                            data-export-drum-mode={mode}
+                            onChange={() => setDrumMode(/** @type {"combined"|"tracks"} */ (mode))}
+                          />
+                          <span>{mode === "combined" ? T.drumCombined : T.drumByTrack}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <div className="export-midi__chips" aria-label={T.drumRowsLegend}>
+                      {rows.drums.map((row) => (
+                        <label key={row.name} className="export-midi__chip">
+                          <input
+                            type="checkbox"
+                            checked={!rowsOff[`drums:${row.name}`]}
+                            data-export-row={`drums:${row.name}`}
+                            onChange={(e) => setRowsOff((o) => ({ ...o, [`drums:${row.name}`]: !e.target.checked }))}
+                          />
+                          <span>{row.name} <small>{row.key}</small></span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                </>
+              )}
+              </React.Fragment>
             ))}
+            {rows.melody.length > 0 && (
+              <div className="export-midi__rows" data-export-midi="melody-rows">
+                <span className="export-midi__rows-title">{T.melodyRowsLegend}</span>
+                <div className="export-midi__chips">
+                  {rows.melody.map((row) => (
+                    <label key={row.name} className="export-midi__chip">
+                      <input
+                        type="checkbox"
+                        checked={!rowsOff[`melody:${row.name}`]}
+                        data-export-row={`melody:${row.name}`}
+                        onChange={(e) => setRowsOff((o) => ({ ...o, [`melody:${row.name}`]: !e.target.checked }))}
+                      />
+                      <span>{row.name}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
           </fieldset>
 
           <fieldset className="export-midi__group" data-export-midi="variation">

@@ -250,3 +250,31 @@ describe("the sequencers' own MIDI buttons", () => {
     expect(buttons[0].closest(".module-header")).not.toBeNull();
   });
 });
+
+describe("VMU-252 — drums combined or track by track", () => {
+  const richB = BRICKS.findIndex((b) => (b.drumTracksVariation || []).length >= 4);
+  const mode = (id) => panel().querySelector(`[data-export-drum-mode="${id}"]`);
+  const row = (id) => panel().querySelector(`[data-export-row="drums:${id}"]`);
+
+  it("by default one combined drum file, every row ticked: nothing changed", () => {
+    setup({ brickIndex: richB, playing: "B" });
+    open();
+    expect(mode("combined").checked).toBe(true);
+    expect(names().filter((n) => n.includes("Batterie"))).toHaveLength(1);
+    expect(names()).toHaveLength(3);
+  });
+
+  it("'Piste par piste' lists one file per row, and the ticked rows are the files written", async () => {
+    const { download } = setup({ brickIndex: richB, playing: "B" });
+    open();
+    fireEvent.click(mode("tracks"));
+    expect(names().filter((n) => n.includes("_Batterie-"))).toHaveLength(4);
+    fireEvent.click(row("Hat"));
+    fireEvent.click(row("Rim"));
+    expect(names().filter((n) => n.includes("_Batterie-")).map((n) => n.split("_Batterie-")[1])).toEqual(["Kick.mid", "Snare.mid"]);
+    fireEvent.click(goButton());
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(4), { timeout: 4000 });
+    const drumCalls = download.mock.calls.filter((c) => c[1].includes("_Batterie-"));
+    expect(drumCalls.map((c) => [...new Set(read(c).tracks[0].notes.map((n) => n.midi))])).toEqual([[36], [38]]);
+  });
+});
