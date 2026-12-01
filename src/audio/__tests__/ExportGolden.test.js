@@ -80,6 +80,12 @@ function allCases() {
 //   4:A Jazz Turnaround (ii-V-I): drums, chords
 //   4:B Jazz Turnaround (ii-V-I): drums, chords
 // Why each moved is in the commit message and the pull request of VMU-226 lot 1.
+// VMU-248 (bass leading tone per style): the bass file of three cases moved, and nothing else.
+// Styles 5 and 6 are electronic and now carry leadingTone:false, so their bass no longer leads
+// into the next chord on step 15. Drums and chords are unchanged in every case.
+//   5:A Euphoric Techno: bass, without the header (was 3f7ad9fd, now 8cab2068)
+//   6:A Nostalgic Psytrance: bass, without the header (was a30342c6, now 863c064a)
+//   6:B Nostalgic Psytrance: bass, without the header (was 82d2f695, now e4e5be30)
 const GOLDEN_WITHOUT_HEADER = {
   "0:A Modern Pop (4 Chords)": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
@@ -134,7 +140,7 @@ const GOLDEN_WITHOUT_HEADER = {
   "5:A Euphoric Techno": [
     "034b6b75f9d595439327d0d152e398213f00acffae339f7ff3ae44370141ae84",
     "d166d5473b235f19b3ce22a381a2ff5cdbb4d1b138ab81d0a8f9d30abe9241ea",
-    "3f7ad9fd6491261c4c2420096cdcb9f13bd23738452a0a601427af18115ae48b",
+    "8cab20688a9b2fc5a3738fc115ce1e0eb311330bd4874dd2d959ef75f949844b",
   ],
   "5:B Euphoric Techno": [
     "0628bafec7f8e52576648fff0a2b602315fc7de5b341ae2f47e31c84efcaf8ed",
@@ -144,12 +150,12 @@ const GOLDEN_WITHOUT_HEADER = {
   "6:A Nostalgic Psytrance": [
     "caac6d9fc5e6f6c9318f5657a4565d1c19f7f1c3ec925e26e3446cbd310989cc",
     "e49528f7b42c633a81eb0e990a7e842d19d8ba0cf145bce7f5937f26f90ae351",
-    "a30342c6917c13eb345f602f0a9c7041195f1f0a179e5720360afe8c45e21aa6",
+    "863c064a26911788c58130397060ae6dcf2ad493b7979d49be265d9a2f50be6a",
   ],
   "6:B Nostalgic Psytrance": [
     "034b6b75f9d595439327d0d152e398213f00acffae339f7ff3ae44370141ae84",
     "14c109bce2c6904277349e7716d4ea27e13d70c4c5e525f6176d0dc0ed745588",
-    "82d2f695ed5ded192c8acf96f4db96cbf47271c4c8d1be5ea0c11c534630f3c4",
+    "e4e5be3083b4c9b0b80b7c33b0180d62f89ff3f8020f7441d0466a87ebebb4ac",
   ],
   "7:A Epic Metal": [
     "8ca8c83643dc1616671000ece822ef4b0881a1d6bbc906b0ec83d60c6a591583",
@@ -381,6 +387,10 @@ const GOLDEN_WITHOUT_HEADER = {
 // The clip's end then cut the one tail that rang past it (owner's decision, same ticket):
 // the chord file of 8:A and 8:B Joyful Reggae - its last chord, 480 -> 240 ticks. Those
 // two fingerprints are the only ones that moved for that reason.
+// VMU-248 (bass leading tone per style): the bass file of three cases moved, and nothing else.
+//   5:A Euphoric Techno: bass (was 981c4c60, now bb88b562)
+//   6:A Nostalgic Psytrance: bass (was e56ce1a6, now fb80378b)
+//   6:B Nostalgic Psytrance: bass (was dd4c4264, now bcdc7819)
 const GOLDEN = {
   "0:A Modern Pop (4 Chords)": [
     "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
@@ -435,7 +445,7 @@ const GOLDEN = {
   "5:A Euphoric Techno": [
     "13feeab0705ff867d8931e1bb34d0597fdf9af094cf44a5bd687e39bd071ce9b",
     "a7ddcc35caa7249bf9f54ab715d6a506b15aeebf32157b8ef8597b280e7bd7c8",
-    "981c4c60fc2f61920c32ac7504e22fe25879b3ea9210eaad6c1b94540017a126",
+    "bb88b5625db8bc6baab238d0460b745b5c3c93b606951bcc74ff6fec8c01582a",
   ],
   "5:B Euphoric Techno": [
     "e0d8ecf28aa92a02b4537c7d112bffc68727f78e4cc2b5e651b82d61d78cbc59",
@@ -445,12 +455,12 @@ const GOLDEN = {
   "6:A Nostalgic Psytrance": [
     "5a9f364918b84bf2709c833dadbe0895e04ac22d4732cf513c42a53cb38c2ae0",
     "7578c5d93ab4e928580e065fbedec3f7b393e0a870f829ceab39c7d338f962ec",
-    "e56ce1a6466bd4d72d46c93698260e0668d5adb2a3bc6364c1ff59d0afcd061c",
+    "fb80378bf9a835dafc2ab8d2d8731d526cb6f7ad2d654dc6a4f6d70260996a20",
   ],
   "6:B Nostalgic Psytrance": [
     "13feeab0705ff867d8931e1bb34d0597fdf9af094cf44a5bd687e39bd071ce9b",
     "694a79911e059b06384c6a29cf2787a8b9df21c7ff826c62cdee933cfe1bfe3c",
-    "dd4c42640c78b4eb3f8e51d32f73644805ac40557851bc5b931b8db5a8236451",
+    "bcdc781931f311ad5051a7f6c046069e18775d1fc9d682a73cd2d0b3284d4999",
   ],
   "7:A Epic Metal": [
     "27c7e6689deeb6fd44d52e78c1740e4fe2578bab9aafe55c33b0f4f4ab149752",

@@ -68,6 +68,12 @@ describe("VMU-219 (b): transposing the loop", () => {
     expect(doc.key.rootValue, "the source document is not mutated").toBe(D);
   });
 
+  it("VMU-248: a key change keeps the style's leadingTone:false", () => {
+    const electronic = buildStudioTimeline({ brickIndex: 5 });
+    expect(electronic.key.leadingTone).toBe(false);
+    expect(transposeTimeline(electronic, 3).key.leadingTone).toBe(false);
+  });
+
   it("wraps below the tonic range: a shift of -4 is a shift of +8", () => {
     expect(transposeTimeline(doc, -4).key.rootValue).toBe((D + 8) % 12);
   });

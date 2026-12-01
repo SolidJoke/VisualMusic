@@ -296,3 +296,35 @@ describe("VMU-214 — a bass cell naming a note with its octave plays that note"
     expect(bassAt(withBassPitch(0, "??"), 0)).toEqual([36]);
   });
 });
+
+describe("VMU-248 — the bass leading tone is switchable per style and per track", () => {
+  beforeAll(async () => {
+    ({ stepEvents } = await import("../dispatch"));
+  });
+
+  // Two chords, C then G: the chord changes at the end of measure 1 (step 15).
+  const TWO_CHORDS = ["1", "5"];
+  const bassAt = (doc, step) => stepEvents(doc, step, { rootValue: 0 }).find((e) => e.track === "Bass")?.midi;
+  const withBassAt15 = (brickIndex, { trackFlag } = {}) => {
+    let doc = buildStudioTimeline({ brickIndex, overrides: { customProgression: TWO_CHORDS } });
+    const bass = doc.tracks.find((t) => t.role === "bass");
+    doc = setCell(doc, bass.id, 15, { vel: "normal", pitch: "R" });
+    if (trackFlag !== undefined) {
+      doc = { ...doc, tracks: doc.tracks.map((t) => (t.id === bass.id ? { ...t, leadingTone: trackFlag } : t)) };
+    }
+    return doc;
+  };
+
+  it("a style with leadingTone:false plays the written pitch on the chord's last step", () => {
+    // Style 5 (Euphoric Techno, electronic): C2 = 36, not the leading tone F#2 = 42.
+    expect(bassAt(withBassAt15(5), 15)).toEqual([36]);
+    // Control: style 0 (Modern Pop) leads into the G chord: F#2 = 42.
+    expect(bassAt(withBassAt15(0), 15)).toEqual([42]);
+  });
+
+  it("a track with leadingTone:false keeps its pitch even in a style that leads", () => {
+    expect(bassAt(withBassAt15(0, { trackFlag: false }), 15)).toEqual([36]);
+    // A track that says nothing still leads.
+    expect(bassAt(withBassAt15(0, { trackFlag: true }), 15)).toEqual([42]);
+  });
+});

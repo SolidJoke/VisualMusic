@@ -115,6 +115,9 @@ const CHORD_TRACK_ID = "chords";
  * @typedef {Object} TimelineKey
  * @property {number} rootValue tonic pitch class, 0-11
  * @property {string} scaleKey a SCALES key of theory.js ("scale_major", ...)
+ * @property {false} [leadingTone] VMU-248: present only when the style turns
+ *   the bass leading tone off; absent means on (every style but the electronic
+ *   and metal ones).
  */
 
 /**
@@ -300,7 +303,9 @@ export function timelineFromSelection(selection, options = {}) {
   checkLength(lengthMeasures);
 
   /** @type {TimelineKey|null} */
-  const key = brick ? { rootValue: brick.rootValue, scaleKey: brick.scaleKey } : null;
+  const key = brick
+    ? { rootValue: brick.rootValue, scaleKey: brick.scaleKey, ...(brick.leadingTone === false ? { leadingTone: false } : {}) }
+    : null;
   const chords = chordsFromProgression(key, progression);
   /** @type {TimelineTrack[]} */
   const tracks = [

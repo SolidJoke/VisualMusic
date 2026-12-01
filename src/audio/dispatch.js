@@ -138,6 +138,20 @@ function chordsChange(doc) {
   return doc.chords.some((chord) => chord.rootPc !== first.rootPc || chord.type !== first.type);
 }
 
+/**
+ * VMU-248: whether a bass row leads into the next chord on the last step of
+ * a chord. Off when the style turns it off (`key.leadingTone: false`, set by
+ * `timelineFromSelection` from `bricks.json`), or when the row does
+ * (`track.leadingTone: false`, which generated lines carry — VMU-244).
+ *
+ * @param {import("../core/timeline").TimelineDoc} doc
+ * @param {import("../core/timeline").TimelineTrack} track
+ * @returns {boolean}
+ */
+export function leadsIntoNextChord(doc, track) {
+  return doc.key?.leadingTone !== false && /** @type {{ leadingTone?: boolean }} */ (track).leadingTone !== false;
+}
+
 /** Matches a note name with its octave: A-G, an optional "#" or "b", octave digits. */
 const NOTE_NAME_RE = /^[A-G](?:#|b)?\d+$/;
 
@@ -173,10 +187,10 @@ function noteNameToMidiOrNull(pitch) {
  *
  * @returns {number} MIDI
  */
-function bassNote(doc, cell, step, span, octave) {
+function bassNote(doc, track, cell, step, span, octave) {
   const named = noteNameToMidiOrNull(cell.pitch);
   if (named !== null) return named;
-  if (step === span.endStep - 1 && chordsChange(doc)) {
+  if (step === span.endStep - 1 && leadsIntoNextChord(doc, track) && chordsChange(doc)) {
     const next = doc.chords[span.index + 1] || doc.chords[0];
     return getLeadingTone(next.rootPc, octave).midi;
   }
@@ -280,7 +294,7 @@ export function stepEvents(doc, step, options = {}) {
     const tonicFallback = !(isBass && span);
     const note = tonicFallback
       ? realizeNote(Number(rootValue) % 12, octave)
-      : bassNote(doc, cell, step, span, octave);
+      : bassNote(doc, track, cell, step, span, octave);
     events.push(withGroove(groove, track, step, {
       voice: "melody",
       instrument: "bass",

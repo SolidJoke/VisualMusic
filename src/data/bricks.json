@@ -503,6 +503,7 @@
       "zh": "欢快 Techno"
     },
     "_group": "electronic",
+    "leadingTone": false,
     "bpm": 130,
     "scaleKey": "scale_major",
     "rootValue": 0,
@@ -649,6 +650,7 @@
       "zh": "怀旧 Psytrance"
     },
     "_group": "electronic",
+    "leadingTone": false,
     "bpm": 140,
     "scaleKey": "scale_dorian",
     "rootValue": 2,
@@ -807,6 +809,7 @@
       "zh": "史诗金属"
     },
     "_group": "rock",
+    "leadingTone": false,
     "bpm": 180,
     "scaleKey": "scale_phrygian",
     "rootValue": 4,
@@ -1122,6 +1125,7 @@
       "zh": "柏林学派氛围音乐"
     },
     "_group": "electronic",
+    "leadingTone": false,
     "bpm": 110,
     "scaleKey": "scale_lydian",
     "rootValue": 5,
@@ -1984,6 +1988,7 @@
       "zh": "浩室音乐"
     },
     "_group": "electronic",
+    "leadingTone": false,
     "bpm": 124,
     "scaleKey": "scale_minor",
     "rootValue": 6,
@@ -2123,6 +2128,7 @@
       "zh": "激流/律动金属"
     },
     "_group": "rock",
+    "leadingTone": false,
     "bpm": 160,
     "scaleKey": "scale_locrian",
     "rootValue": 4,
@@ -3174,6 +3180,7 @@
       "zh": "流畅 Drum & Bass"
     },
     "_group": "electronic",
+    "leadingTone": false,
     "bpm": 174,
     "scaleKey": "scale_minor",
     "rootValue": 2,
@@ -3321,6 +3328,7 @@
       "zh": "丛林/碎拍"
     },
     "_group": "electronic",
+    "leadingTone": false,
     "bpm": 165,
     "scaleKey": "scale_minor",
     "rootValue": 10,
