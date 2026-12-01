@@ -2066,3 +2066,26 @@
   padding-top: 4px;
   padding-bottom: 12px;
 }
+
+/* VMU-250: the dots of a section that mutes tracks, in the lane colours. Flat. */
+.proto-a__mute-mark {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.proto-a__mute-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  border: 1px solid var(--bg);
+}
+.proto-a__mute-dot--kick { background: var(--seq-kick); }
+.proto-a__mute-dot--snare, .proto-a__mute-dot--clap { background: var(--seq-snare); }
+.proto-a__mute-dot--hat { background: var(--seq-hat); }
+.proto-a__mute-dot--chords { background: var(--seq-chords); }
+.proto-a__mute-dot--bass { background: var(--seq-bass); }
+.proto-a__mute-dot--rim { background: var(--seq-rim); }
+.proto-a__mute-dot--crash { background: var(--seq-crash); }

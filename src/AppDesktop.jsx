@@ -132,7 +132,7 @@ function AppDesktop() {
     keyedBrick: activeBrick,
     keyRoot, setKeyRoot,
     activeTracks,
-    timeline,
+    timeline, playTimeline,
     // VMU-228: the document each variation plays, for the MIDI export.
     documentFor, hasVariationB,
     viewRequest,
@@ -297,7 +297,8 @@ function AppDesktop() {
   } = useSequencer({
     appMode,
     activeBrick,
-    timeline,
+    // VMU-250: the loop plays the active section without its muted tracks.
+    timeline: appMode === "studio" ? playTimeline : timeline,
     currentRootValue: clickedChord ? clickedChord.rootNote.value : activeBrick.rootValue,
     setCurrentlyPlayingNotes,
     chordOctaveOffset,

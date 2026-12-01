@@ -48,7 +48,7 @@ export const MAX_CHAIN = 8;
 
 /**
  * @typedef {import("./progressionEdit").CustomChords|null} SectionChords
- * @typedef {{ id: string, chords: SectionChords }} Section
+ * @typedef {{ id: string, chords: SectionChords, muted?: string[] }} Section
  * @typedef {{ section: string, repeats: number }} ChainEntry
  * @typedef {{ sections: Section[], chain: ChainEntry[], active: string }} Arrangement
  */
@@ -67,6 +67,93 @@ export function initialArrangement() {
 export function isArrangementActive(arrangement) {
   if (!arrangement) return false;
   return arrangement.sections.length > 1 || arrangement.chain.length > 1 || arrangement.chain[0]?.repeats !== 1;
+}
+
+/** The one empty mask: a stable identity for memos. @type {string[]} */
+const NO_TRACKS = [];
+
+/**
+ * The track ids section `id` mutes (VMU-250). Absent = none: a section that
+ * never muted anything has no `muted` key, so an unmasked arrangement is the
+ * very shape it had before.
+ *
+ * @param {Arrangement} arrangement
+ * @param {string} id
+ * @returns {string[]}
+ */
+export function mutedTracks(arrangement, id) {
+  return arrangement.sections?.find((section) => section.id === id)?.muted ?? NO_TRACKS;
+}
+
+/** The section with its mask replaced (an empty mask drops the key). @param {Section} section @param {string[]} muted @returns {Section} */
+function withMask(section, muted) {
+  const { muted: _old, ...rest } = section;
+  return muted.length > 0 ? { ...rest, muted } : rest;
+}
+
+/**
+ * Track `trackId` muted in section `sectionId`, or heard again if it was.
+ * Returns the very same arrangement for an unknown section or an empty id.
+ *
+ * @param {Arrangement} arrangement
+ * @param {string} sectionId
+ * @param {string} trackId
+ * @returns {Arrangement}
+ */
+export function toggleMute(arrangement, sectionId, trackId) {
+  if (typeof trackId !== "string" || trackId === "" || !hasSection(arrangement, sectionId)) return arrangement;
+  return {
+    ...arrangement,
+    sections: arrangement.sections.map((section) => {
+      if (section.id !== sectionId) return section;
+      const muted = section.muted ?? [];
+      return withMask(section, muted.includes(trackId) ? muted.filter((id) => id !== trackId) : [...muted, trackId]);
+    }),
+  };
+}
+
+/**
+ * Solo for section `sectionId`: every other track of `trackIds` muted and
+ * `trackId` heard; again on the same track, the mask is cleared. Solo is
+ * local to the section (a solo never reaches the others). Tracks the section
+ * already muted that are not in `trackIds` are left as they are.
+ *
+ * @param {Arrangement} arrangement
+ * @param {string} sectionId
+ * @param {string} trackId the track to hear alone
+ * @param {string[]} trackIds every track of the section's document
+ * @returns {Arrangement}
+ */
+export function soloTrack(arrangement, sectionId, trackId, trackIds) {
+  if (!hasSection(arrangement, sectionId) || !trackIds.includes(trackId)) return arrangement;
+  const others = trackIds.filter((id) => id !== trackId);
+  const current = mutedTracks(arrangement, sectionId);
+  const isSolo = !current.includes(trackId) && others.every((id) => current.includes(id));
+  const kept = current.filter((id) => !trackIds.includes(id));
+  const next = isSolo ? kept : [...kept, ...others];
+  if (next.length === current.length && next.every((id) => current.includes(id))) return arrangement;
+  return { ...arrangement, sections: arrangement.sections.map((section) => (section.id === sectionId ? withMask(section, next) : section)) };
+}
+
+/**
+ * The document with the tracks `ids` silenced (VMU-250): every track keeps its
+ * place and id (the per-row export and the lanes still list it), its cells
+ * are all empty, and it carries `muted: true` so an export does not bring the
+ * style's own row back in its place. No id of the document: the very same
+ * document comes back.
+ *
+ * @param {import("./timeline").TimelineDoc} doc
+ * @param {string[]|null|undefined} ids
+ * @returns {import("./timeline").TimelineDoc}
+ */
+export function withMutedTracks(doc, ids) {
+  if (!ids || ids.length === 0 || !doc.tracks.some((track) => ids.includes(track.id))) return doc;
+  return {
+    ...doc,
+    tracks: doc.tracks.map((track) =>
+      ids.includes(track.id) ? { ...track, steps: track.steps.map(() => null), muted: true } : track,
+    ),
+  };
 }
 
 /** @param {Arrangement} arrangement @param {string} id */
@@ -261,7 +348,9 @@ export function cycleRepeats(arrangement, index) {
  * The chain expanded into the windows it plays, in order: each entry's
  * section, as many times as it repeats, end to end. `docFor(id)` hands a
  * section's document (asked once per section); each window lasts that
- * document's own `loopSteps`, so sections of different lengths chain.
+ * document's own `loopSteps`, so sections of different lengths chain. A
+ * section's muted tracks (VMU-250) are silenced in its document here, so
+ * playback and every export read the same windows.
  *
  * @param {Arrangement} arrangement
  * @param {(id: string) => import("./timeline").TimelineDoc} docFor
@@ -271,7 +360,7 @@ export function expandChain(arrangement, docFor) {
   /** @type {Map<string, import("./timeline").TimelineDoc>} */
   const docs = new Map();
   const doc = (/** @type {string} */ id) => {
-    if (!docs.has(id)) docs.set(id, docFor(id));
+    if (!docs.has(id)) docs.set(id, withMutedTracks(docFor(id), mutedTracks(arrangement, id)));
     return /** @type {import("./timeline").TimelineDoc} */ (docs.get(id));
   };
   /** @type {ChainSegment[]} */

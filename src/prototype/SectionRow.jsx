@@ -45,6 +45,9 @@ export default function SectionRow({ T, sections, chain, timeline, chainPosition
   const pick = picked !== null && picked < entries.length ? picked : null;
   const totalSteps = chain ? chain.totalSteps : loopSteps(timeline);
   const totalMeasures = totalSteps / STEPS_PER_MEASURE;
+  const trackNames = new Map((timeline.tracks ?? []).map((track) => [track.id, track.name]));
+  const nameOf = (/** @type {string} */ id) => trackNames.get(id) ?? id;
+  const laneOf = (/** @type {string} */ id) => String(nameOf(id)).toLowerCase().replace(/[^a-z]/g, "");
 
   return (
     <div className="proto-a__sections" data-testid="section-row">
@@ -63,6 +66,21 @@ export default function SectionRow({ T, sections, chain, timeline, chainPosition
               onClick={() => sections.select(section.id)}
             >
               {section.id}
+              {/* VMU-250: a small mark when the section mutes tracks, and which ones. */}
+              {section.muted?.length > 0 && (
+                <span
+                  className="proto-a__mute-mark"
+                  data-testid={`section-mutes-${section.id}`}
+                  data-muted={section.muted.join(",")}
+                  role="img"
+                  aria-label={fill(T.sectionMutes, { s: section.id, tracks: section.muted.map(nameOf).join(", ") })}
+                  title={fill(T.sectionMutes, { s: section.id, tracks: section.muted.map(nameOf).join(", ") })}
+                >
+                  {section.muted.map((id) => (
+                    <i key={id} className={`proto-a__mute-dot proto-a__mute-dot--${laneOf(id)}`} />
+                  ))}
+                </span>
+              )}
             </button>
           ))}
         </div>

@@ -336,3 +336,35 @@
         display: none !important;
     }
 }
+
+/* VMU-250: mute / solo in a row's header. Flat: a stroke, no shadow, no gradient. */
+.track-name { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-right: 4px; }
+.track-name__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.track-mute { display: inline-flex; gap: 2px; flex: none; }
+.track-mute__btn {
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md, 4px);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+.track-mute__btn.is-on {
+    border-color: var(--select);
+    color: var(--text-primary);
+    background: var(--surface-3);
+}
+.track-mute__btn:focus-visible { outline: 2px solid var(--select); outline-offset: 1px; }
+.track-row--muted .steps-container { opacity: 0.35; }
+.track-row--muted .track-name__label { text-decoration: line-through; }
+@media (max-width: 768px) {
+    /* The 48px label column: the name, then M and S under it. */
+    .track-name { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding-right: 0; }
+    .track-mute { flex-direction: column; }
+}

@@ -16,10 +16,14 @@ import {
   initialArrangement,
   isArrangementActive,
   moveChainEntry,
+  mutedTracks,
   removeChainEntry,
   removeSection,
   sectionChords,
   selectSection,
+  soloTrack,
+  toggleMute,
+  withMutedTracks,
 } from "../core/sections";
 import { sameState } from "../core/history";
 import { cycleChance, isNeutral, setDensity, withSeed } from "../core/chance";
@@ -264,7 +268,9 @@ export function useStudioMode() {
   // hand held on a button. VMU-234: offered on THE one "has edits" rule.
   const [listenOriginal, setListenOriginal] = useState(false);
   // VMU-220: more than one section, or a chain other than « A ×1 », is an edit.
-  const hasEdits = hasModifications(overrides, generators) || isArrangementActive(arrangement);
+  // VMU-250: a muted track in any section is one too.
+  const hasEdits =
+    hasModifications(overrides, generators) || isArrangementActive(arrangement) || arrangement.sections.some((section) => (section.muted?.length ?? 0) > 0);
   const isHearingOriginal = listenOriginal && hasEdits;
 
   // VMU-127: the edited progression of the variation that plays, if any.
@@ -340,17 +346,27 @@ export function useStudioMode() {
   // variation, the same overrides, window and generators — and nowhere else.
   // `hasVariationB`: a style without a B plays the same under both, so there is
   // nothing to export as B.
+  // VMU-250: the active section's muted tracks are silent in what it plays and
+  // exports (the rows stay, their cells are empty). `timeline` stays whole: it
+  // is what the grid shows and edits.
+  const activeMuted = mutedTracks(arrangement, arrangement.active);
   const documentFor = useCallback(
     (variation) => {
       const theme = variationOf(variation);
       const playing = theme === variationOf(currentTheme);
-      if (playing && !isHearingOriginal) return timeline;
+      if (playing && !isHearingOriginal) return withMutedTracks(timeline, activeMuted);
       const start = playing
         ? source
         : buildStudioTimeline({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
-      return playedDocument(start, generators, { theme, styleRoot, cycleSteps }, { cache: editedCache }).doc;
+      return withMutedTracks(playedDocument(start, generators, { theme, styleRoot, cycleSteps }, { cache: editedCache }).doc, activeMuted);
     },
-    [currentTheme, isHearingOriginal, timeline, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps, editedCache],
+    [currentTheme, isHearingOriginal, timeline, activeMuted, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps, editedCache],
+  );
+  // What the loop plays when there is no chain: `timeline` without the muted
+  // tracks. Held to hear the original, the mask is off like every edit.
+  const playTimeline = useMemo(
+    () => (isHearingOriginal ? timeline : withMutedTracks(timeline, activeMuted)),
+    [isHearingOriginal, timeline, activeMuted],
   );
   const hasVariationB = Boolean(activeBrick.drumTracksVariation || activeBrick.melodyTracksVariation || activeBrick.nnsProgressionVariation);
 
@@ -485,8 +501,12 @@ export function useStudioMode() {
       removeFromChain: (/** @type {number} */ index) => arrangeChain((a) => removeChainEntry(a, index)),
       moveInChain: (/** @type {number} */ index, /** @type {number} */ delta) => arrangeChain((a) => moveChainEntry(a, index, delta)),
       cycleRepeats: (/** @type {number} */ index) => arrangeChain((a) => cycleRepeats(a, index)),
+      // VMU-250: mute / solo a row in the ACTIVE section (one history step).
+      mutedIds: activeMuted,
+      toggleMute: (/** @type {string} */ trackId) => arrangeChain((a) => toggleMute(a, a.active, trackId)),
+      solo: (/** @type {string} */ trackId) => arrangeChain((a) => soloTrack(a, a.active, trackId, source.tracks.map((track) => track.id))),
     };
-  }, [arrangement, arrangeSections, arrangeChain, currentTheme, editedChords, source]);
+  }, [arrangement, arrangeSections, arrangeChain, currentTheme, editedChords, source, activeMuted]);
 
   return {
     arrangement, sections: sectionApi, chain, chainFor,
@@ -515,7 +535,7 @@ export function useStudioMode() {
     keyRoot, setKeyRoot,
     keyedBrick,
     activeTracks,
-    timeline,
+    timeline, playTimeline,
     documentFor, hasVariationB,
     viewRequest,
     requestSequencerView,
