@@ -34,7 +34,7 @@
  */
 import { getBassNote, getLeadingTone, resolveChordSemitones } from "../core/theory";
 import { realizeChord, realizeNote } from "../core/noteEngine";
-import { chordAt, DRUM_ROLES, MELODIC_ROLES, STEPS_PER_MEASURE } from "../core/timeline";
+import { chordAt, DRUM_ROLES, loopSteps, MELODIC_ROLES, STEPS_PER_MEASURE } from "../core/timeline";
 import { noteNameToMidi } from "./measure/signalMetrics";
 import { eventGroove } from "../core/groove";
 
@@ -88,6 +88,11 @@ const CHORD_DURATION_STEPS = 4;
  * @property {number} [velocityScale] VMU-223, with `offsetSteps`: the factor the
  *   force was multiplied by (1 = unchanged). A consumer that writes its own
  *   base force (the export's chords) multiplies it by this.
+ * @property {true} [slide] VMU-244, melody only: the note is tied to the next
+ *   one (legato). Present only when the next step of the row sounds a
+ *   different pitch — a slide onto the same pitch is two notes (design § 8.2).
+ *   Playback holds the note a little past the next step's start (playStep.js),
+ *   the export writes it so (MidiExporter.js SLIDE_OVERLAP_STEPS); no portamento.
  * @property {boolean} [tonicFallback] melody only: true when the note is the
  *   sequencer's tonic because no chord applies — the row is a melody, not a
  *   bass line, or the document has no chord at all (no progression, no
@@ -178,7 +183,10 @@ function noteNameToMidiOrNull(pitch) {
  * melody), even on the chord's last step; otherwise the leading tone into the
  * chord that follows in the document (the first one after the last) on the
  * chord's last step, when the chords ever change; otherwise the cell's
- * interval (`pitch`, the root by default) above the chord's root.
+ * interval (`pitch`, the root by default) above the chord's root. VMU-244: a
+ * cell with `ref: "key"` takes that interval above the document's key (its
+ * tonic) instead — it follows a key change — still after the leading tone,
+ * which a generated line turns off (`track.leadingTone: false`).
  *
  * "The chord that follows in the document" is what the pre-T3 loop led into
  * as well — the next degree of the progression, even on the loop's last
@@ -194,7 +202,46 @@ function bassNote(doc, track, cell, step, span, octave) {
     const next = doc.chords[span.index + 1] || doc.chords[0];
     return getLeadingTone(next.rootPc, octave).midi;
   }
-  return getBassNote(span.chord.rootPc, cell.pitch || "R", octave).midi;
+  const root = cell.ref === "key" && doc.key ? doc.key.rootValue : span.chord.rootPc;
+  return getBassNote(root, cell.pitch || "R", octave).midi;
+}
+
+/**
+ * VMU-244: the force of a melodic cell, by the row's profile. No profile — every
+ * style — keeps 0.9 / 0.4 (an accent, if a style ever wrote one, is 1); "td3"
+ * (generated lines) is normal 0.69 ≈ MIDI 88, accent 1 = 127, ghost 0.3 ≈ 38.
+ *
+ * @param {import("../core/timeline").TimelineTrack} track
+ * @param {import("../core/timeline").TimelineCell} cell
+ */
+function melodicVelocity(track, cell) {
+  const td3 = track.velocityProfile === "td3";
+  if (cell.vel === "accent") return 1;
+  if (cell.vel === "ghost") return td3 ? 0.3 : 0.4;
+  return td3 ? 0.69 : 0.9;
+}
+
+/**
+ * VMU-244: whether the slide of a melodic cell holds — the next note of the row
+ * (after this one's length, around the loop) exists and is not the same pitch.
+ *
+ * @param {import("../core/timeline").TimelineDoc} doc
+ * @param {import("../core/timeline").TimelineTrack} track
+ * @param {number} step
+ * @param {number} note MIDI of this note
+ * @param {PlayOptions} options
+ */
+function slidesInto(doc, track, step, note, options) {
+  const cell = track.steps[step];
+  const next = (step + Math.max(1, Math.ceil(cell?.len ?? MELODIC_DURATION_STEPS))) % loopSteps(doc);
+  const nextCell = track.steps[next];
+  if (!nextCell) return false;
+  const isBass = track.role === "bass";
+  const span = resolveChordAt(doc, next, options.octaveOffset);
+  if (isBass && !span && doc.chords.length > 0) return false;
+  const octave = isBass ? 2 : 4;
+  const nextNote = !(isBass && span) ? realizeNote(Number(options.rootValue) % 12, octave) : bassNote(doc, track, nextCell, next, span, octave);
+  return !Object.is(nextNote, note);
 }
 
 /**
@@ -301,9 +348,10 @@ export function stepEvents(doc, step, options = {}) {
       role: track.role,
       midi: [note],
       durationSteps: cell.len ?? MELODIC_DURATION_STEPS,
-      velocity: cell.vel === "ghost" ? 0.4 : 0.9,
+      velocity: melodicVelocity(track, cell),
       track: track.name,
       tonicFallback,
+      ...(cell.slide && slidesInto(doc, track, step, note, options) ? { slide: true } : {}),
     }));
   });
 

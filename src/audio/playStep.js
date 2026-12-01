@@ -40,6 +40,13 @@ import { extraDrumVoice } from "./trackMapping";
  */
 const NOTE_VALUE_OF_STEPS = { 0.5: "32n", 1: "16n", 2: "8n", 4: "4n" };
 
+/**
+ * VMU-244: how far past the next step's start a slid note is held — a quarter
+ * of a step, a 64th note. Legato by overlap, no portamento (design § 8.3). The
+ * export writes the same quarter step (MidiExporter.js SLIDE_OVERLAP_STEPS).
+ */
+const SLIDE_OVERLAP = "64n";
+
 /** @param {number} steps */
 export function toneDuration(steps) {
   const value = NOTE_VALUE_OF_STEPS[steps];
@@ -119,7 +126,9 @@ export function playStepEvents(synths, events, time, options = {}) {
         notes.push(...event.midi.map((p) => /** @type {PlayedNote} */ ({ absoluteValue: p, instrument: "piano" })));
       }
     } else {
-      synths.bassSynth.triggerAttackRelease(midiToNoteName(event.midi[0]), duration, at, event.velocity);
+      // VMU-244: a slid note is held past the start of the next one.
+      const held = event.slide ? `${duration} + ${SLIDE_OVERLAP}` : duration;
+      synths.bassSynth.triggerAttackRelease(midiToNoteName(event.midi[0]), held, at, event.velocity);
       notes.push({ absoluteValue: event.midi[0], instrument: "bass", nearShape: true });
     }
   });

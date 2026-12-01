@@ -992,5 +992,52 @@ export const SCENARIOS = {
   },
 };
 
+/**
+ * VMU-244: the bass row of a 4-bar acid line — accents, slides, key-relative
+ * pitches, the td3 force profile — played alone through the app's own
+ * dispatch + playStep, on the bass synth. Not silent = the slide's legato
+ * duration ("16n + 64n") and the accent force reach the synth.
+ */
+SCENARIOS["acid-line"] = {
+  durationSec: 8.7,
+  async body(ctx) {
+    const { Tone: T, engine, diagnostics } = ctx;
+    await loadSamplers(ctx);
+    const [timeline, dispatch, playStep] = await Promise.all([
+      import("../../core/timeline"),
+      import("../dispatch"),
+      import("../playStep"),
+    ]);
+    const base = timeline.buildStudioTimeline({ brickIndex: 0, overrides: { customProgression: ["1"] } });
+    const acid = timeline.trackFromPattern(
+      {
+        name: "Bass",
+        activeSteps: [0, 2, 3, 5, 6, 8, 10, 11, 13, 15],
+        accentSteps: [0, 6, 11],
+        slideSteps: [2, 5, 10, 13],
+        pitchSteps: { 0: "R", 2: "R", 3: "b3", 5: "5", 6: "R", 8: "R", 10: "b7", 11: "8va", 13: "5", 15: "R" },
+        pitchRef: "key",
+        leadingTone: false,
+        velocityProfile: "td3",
+      },
+      { id: "acid", role: "bass" },
+    );
+    const doc = { ...base, tracks: [acid] };
+    const transport = T.getTransport();
+    transport.bpm.value = 120;
+    let step = 0;
+    /** @type {number[]} */
+    const scheduledPitches = [];
+    transport.scheduleRepeat((time) => {
+      const here = dispatch.stepEvents(doc, step, { octaveOffset: 0, rootValue: 0 });
+      scheduledPitches.push(...playStep.playStepEvents(engine, here, time).map((n) => n.absoluteValue));
+      step = (step + 1) % timeline.loopSteps(doc);
+    }, "16n", 0, "4m");
+    transport.start(LEAD_IN_SEC);
+    diagnostics.measures = 4;
+    ctx.scheduledPitches = scheduledPitches;
+  },
+};
+
 /** Names of the available scenarios, for the driver's --help and validation. */
 export const SCENARIO_NAMES = Object.keys(SCENARIOS);

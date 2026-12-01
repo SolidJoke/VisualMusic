@@ -393,3 +393,90 @@ describe("T3 — timeline document: the model", () => {
     });
   });
 });
+
+describe("VMU-244 — accent, slide and key-relative cells, and the rows that carry them", () => {
+  const cellOf = (extra) => ({ vel: "normal", ...extra });
+
+  it("setCell / the validator accept vel accent, slide true, ref key", async () => {
+    const { buildStudioTimeline, setCell, timelineErrors } = await import("../timeline");
+    const doc = buildStudioTimeline({ brickIndex: 0 });
+    const bass = doc.tracks.find((t) => t.role === "bass");
+    const next = setCell(doc, bass.id, 0, { vel: "accent", slide: true, ref: "key", pitch: "5" });
+    expect(timelineErrors(next)).toEqual([]);
+    expect(next.tracks.find((t) => t.id === bass.id).steps[0]).toEqual({ vel: "accent", slide: true, ref: "key", pitch: "5" });
+  });
+
+  it("refuses vel loud, slide yes, slide false, ref chord", async () => {
+    const { buildStudioTimeline, setCell } = await import("../timeline");
+    const doc = buildStudioTimeline({ brickIndex: 0 });
+    const bass = doc.tracks.find((t) => t.role === "bass");
+    expect(() => setCell(doc, bass.id, 0, cellOf({ vel: "loud" }))).toThrow(TypeError);
+    expect(() => setCell(doc, bass.id, 0, cellOf({ slide: "yes" }))).toThrow(TypeError);
+    expect(() => setCell(doc, bass.id, 0, cellOf({ slide: false }))).toThrow(TypeError);
+    expect(() => setCell(doc, bass.id, 0, cellOf({ ref: "chord" }))).toThrow(TypeError);
+  });
+
+  it("trackFromPattern maps accentSteps / slideSteps / pitchRef / leadingTone / velocityProfile", async () => {
+    const { trackFromPattern } = await import("../timeline");
+    const track = trackFromPattern(
+      {
+        name: "Bass",
+        activeSteps: [0, 3, 6, 9],
+        accentSteps: [0, 6],
+        lowVelocitySteps: [9],
+        slideSteps: [3],
+        pitchSteps: { 3: "5" },
+        pitchRef: "key",
+        leadingTone: false,
+        velocityProfile: "td3",
+      },
+      { role: "bass" },
+    );
+    expect(track.leadingTone).toBe(false);
+    expect(track.velocityProfile).toBe("td3");
+    expect(track.steps[0]).toEqual({ vel: "accent", ref: "key" });
+    expect(track.steps[3]).toEqual({ vel: "normal", pitch: "5", slide: true, ref: "key" });
+    expect(track.steps[9]).toEqual({ vel: "ghost", ref: "key" });
+    expect(track.steps[1]).toBeNull();
+    // Every measure repeats the pattern.
+    expect(track.steps[16 + 6]).toEqual({ vel: "accent", ref: "key" });
+  });
+
+  it("a pattern without the new fields gives the cells it always gave, for every style and theme", async () => {
+    const { trackFromPattern, timelineErrors, buildStudioTimeline } = await import("../timeline");
+    const { BRICKS } = await import("../bricks");
+    let tracksChecked = 0;
+    BRICKS.forEach((brick, brickIndex) => {
+      ["A", "B"].forEach((theme) => {
+        const patterns = [
+          ...((theme === "B" && brick.drumTracksVariation) || brick.drumTracks || []),
+          ...((theme === "B" && brick.melodyTracksVariation) || brick.melodyTracks || []),
+        ];
+        patterns.forEach((pattern) => {
+          const cycle = pattern.cycleLength;
+          // The cells as they were built before VMU-244.
+          const expected = Array.from({ length: 128 }, (_, step) => {
+            const at = cycle ? step % cycle : step % 16;
+            if (!pattern.activeSteps?.includes(at)) return null;
+            const cell = { vel: pattern.lowVelocitySteps?.includes(at) ? "ghost" : "normal" };
+            if (pattern.pitchSteps?.[at]) cell.pitch = pattern.pitchSteps[at];
+            return cell;
+          });
+          const track = trackFromPattern(pattern, { role: "bass" });
+          expect(track.steps).toEqual(expected);
+          expect(Object.keys(track).sort()).toEqual(["id", "name", "provenance", "role", "steps"]);
+          tracksChecked++;
+        });
+        const doc = buildStudioTimeline({ brickIndex, theme });
+        expect(timelineErrors(doc)).toEqual([]);
+        doc.tracks.forEach((t) => {
+          expect(t.leadingTone).toBeUndefined();
+          expect(t.velocityProfile).toBeUndefined();
+          t.steps.forEach((c) => c && expect(c.vel === "accent" || c.slide || c.ref).toBeFalsy());
+        });
+      });
+    });
+    expect(BRICKS.length).toBeGreaterThanOrEqual(27);
+    expect(tracksChecked).toBeGreaterThan(100);
+  });
+});

@@ -26,6 +26,19 @@ import { SCALES } from "../core/theory";
 /** EXPORT-1: every drum hit is written one step long (playback: kick 8n, snare 16n, hat 32n). */
 const EXPORT_DRUM_DURATION_STEPS = 1;
 
+/**
+ * VMU-244: a slid note ends this much after the next note starts (a quarter of
+ * a step: playStep.js holds it a 64th note past). Dispatch only marks a slide
+ * when the next note has another pitch, so no same-pitch note is ever tied.
+ * A slide on the clip's last step is cut at the clip's end (finishFile).
+ */
+const SLIDE_OVERLAP_STEPS = 0.25;
+
+/** The length an event is written with: its own, plus the slide's overlap. */
+function eventDurationSteps(event) {
+  return event.durationSteps + (event.slide ? SLIDE_OVERLAP_STEPS : 0);
+}
+
 /** EXPORT-2: chord notes are written at velocity 0.8 (playback: Tone's default, 1). */
 const EXPORT_CHORD_VELOCITY = 0.8;
 
@@ -384,7 +397,7 @@ export function exportTimelineBass(doc, bpm, { measures, header = true, chain = 
     track.addNote({
       midi: event.midi[0],
       time: getEventTime(step, event, bpm),
-      duration: event.durationSteps * getStepDuration(bpm),
+      duration: eventDurationSteps(event) * getStepDuration(bpm),
       velocity: event.velocity,
     });
   });
@@ -438,7 +451,7 @@ export function exportTimelineMelody(doc, bpm, { measures, header = true, chain 
     track.addNote({
       midi: event.midi[0],
       time: getEventTime(step, event, bpm),
-      duration: event.durationSteps * getStepDuration(bpm),
+      duration: eventDurationSteps(event) * getStepDuration(bpm),
       velocity: event.velocity,
     });
   });

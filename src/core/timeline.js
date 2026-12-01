@@ -51,7 +51,7 @@ export const STUDIO_LENGTH_MEASURES = 4;
 export const DRUM_ROLES = ["kick", "snare", "hat"];
 export const MELODIC_ROLES = ["bass", "melody"];
 const ROLES = [...DRUM_ROLES, "chordHits", ...MELODIC_ROLES];
-const VELOCITIES = ["normal", "ghost"];
+const VELOCITIES = ["normal", "ghost", "accent"];
 const PROVENANCES = ["style", "math", "edit"];
 
 /** Name and id of the chord row (the name is what the chord events and the piano roll have always shown). */
@@ -62,14 +62,19 @@ const CHORD_TRACK_ID = "chords";
  * One active step.
  *
  * @typedef {Object} TimelineCell
- * @property {"normal"|"ghost"} vel "ghost" is the quieter hit (bricks.json's
- *   `lowVelocitySteps`).
+ * @property {"normal"|"ghost"|"accent"} vel "ghost" is the quieter hit
+ *   (bricks.json's `lowVelocitySteps`); VMU-244 "accent" the louder one (the
+ *   303's accent, written by a generated line, never by a style).
  * @property {string} [pitch] melodic rows: the interval above the chord's root
  *   the note plays, as bricks.json's `pitchSteps` write it ("R", "3", "5",
  *   "b7", "8va", ...). Absent: the root.
  * @property {number} [len] how long it sounds, in steps. Absent: the role's
  *   own duration (dispatch.js: drums by kind, melodic notes 1 step). The chord
  *   row always carries it.
+ * @property {true} [slide] VMU-244: the note is tied to the next one (legato);
+ *   never to a note of the same pitch. Absent: not tied.
+ * @property {"key"} [ref] VMU-244: `pitch` is an interval above the document's
+ *   key (its tonic), not above the chord's root. Absent: above the chord's root.
  */
 
 /**
@@ -89,6 +94,11 @@ const CHORD_TRACK_ID = "chords";
  *   classifyMelodicTrack (melodic tracks) — never re-derived from the name
  *   afterwards. "chordHits" is the chord row: when the chord of the moment is
  *   struck, and for how long.
+ * @property {false} [leadingTone] VMU-244: present only on a row that does not
+ *   lead into the next chord (generated lines); absent: as the key says.
+ * @property {"td3"} [velocityProfile] VMU-244: the force scale of the row's
+ *   melodic notes (dispatch.js): "td3" = normal 0.69 / accent 1 / ghost 0.3.
+ *   Absent: 0.9 / 1 / 0.4, the scale of every style.
  * @property {(TimelineCell|null)[]} steps MAX_STEPS cells, absolute: cell `i`
  *   is step `i` of the timeline (measure `Math.floor(i / 16)`).
  * @property {Provenance[]} provenance one entry per measure, MAX_MEASURES long.
@@ -192,10 +202,14 @@ function patternCells(pattern) {
   return Array.from({ length: MAX_STEPS }, (_, step) => {
     const inPattern = cycleLength ? step % cycleLength : step % STEPS_PER_MEASURE;
     if (!pattern.activeSteps?.includes(inPattern)) return null;
+    // VMU-244: an accent step wins over a ghost one (a step is one or the other).
+    const vel = pattern.accentSteps?.includes(inPattern) ? "accent" : pattern.lowVelocitySteps?.includes(inPattern) ? "ghost" : "normal";
     /** @type {TimelineCell} */
-    const cell = { vel: pattern.lowVelocitySteps?.includes(inPattern) ? "ghost" : "normal" };
+    const cell = { vel };
     const pitch = pattern.pitchSteps?.[inPattern];
     if (pitch) cell.pitch = pitch;
+    if (pattern.slideSteps?.includes(inPattern)) cell.slide = true;
+    if (pattern.pitchRef === "key") cell.ref = "key";
     return cell;
   });
 }
@@ -203,12 +217,18 @@ function patternCells(pattern) {
 /**
  * A track filled from a one-measure pattern.
  *
- * @param {any} pattern bricks.json track: `{ name, activeSteps, lowVelocitySteps?, pitchSteps? }`
+ * @param {any} pattern bricks.json track: `{ name, activeSteps, lowVelocitySteps?, pitchSteps? }`;
+ *   VMU-244, written by a generated line only: `accentSteps?`, `slideSteps?`,
+ *   `pitchRef?: "key"`, `leadingTone?: false`, `velocityProfile?: "td3"`
  * @param {{ id?: string, role: TrackRole, provenance?: Provenance }} options
  * @returns {TimelineTrack}
  */
 export function trackFromPattern(pattern, { id = pattern.name, role, provenance = "style" }) {
-  return { id, name: pattern.name, role, steps: patternCells(pattern), provenance: measuresOf(provenance) };
+  /** @type {TimelineTrack} */
+  const track = { id, name: pattern.name, role, steps: patternCells(pattern), provenance: measuresOf(provenance) };
+  if (pattern.leadingTone === false) track.leadingTone = false;
+  if (pattern.velocityProfile === "td3") track.velocityProfile = "td3";
+  return track;
 }
 
 /**
@@ -637,6 +657,8 @@ function cellError(cell) {
   if (!VELOCITIES.includes(cell.vel)) return `vel must be ${VELOCITIES.join(" or ")}`;
   if (cell.pitch !== undefined && typeof cell.pitch !== "string") return "pitch is an interval label";
   if (cell.len !== undefined && !(typeof cell.len === "number" && cell.len > 0)) return "len is a positive number of steps";
+  if (cell.slide !== undefined && cell.slide !== true) return "slide is true when present";
+  if (cell.ref !== undefined && cell.ref !== "key") return 'ref is "key" when present';
   return null;
 }
 

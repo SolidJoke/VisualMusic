@@ -328,3 +328,82 @@ describe("VMU-248 — the bass leading tone is switchable per style and per trac
     expect(bassAt(withBassAt15(0, { trackFlag: true }), 15)).toEqual([42]);
   });
 });
+
+describe("VMU-244 — key-relative pitch, force profiles and slides of a bass row", () => {
+  beforeAll(async () => {
+    ({ stepEvents } = await import("../dispatch"));
+  });
+
+  // Style 0 (C major); chords F then C: the chord and the key differ on step 0.
+  const FOUR_ONE = ["4", "1"];
+  const withBass = async ({ cells, track = {}, brickIndex = 0, progression = FOUR_ONE }) => {
+    const { trackFromPattern } = await import("../../core/timeline");
+    const doc = buildStudioTimeline({ brickIndex, overrides: { customProgression: progression } });
+    const pattern = { name: "Bass", activeSteps: cells.map((c) => c.step), ...track };
+    const built = trackFromPattern(pattern, { id: "bass-gen", role: "bass" });
+    const steps = [...built.steps];
+    cells.forEach(({ step, ...cell }) => {
+      for (let m = 0; m < 8; m++) steps[m * 16 + step] = { ...cell };
+    });
+    const bassAt = doc.tracks.findIndex((t) => t.role === "bass");
+    const tracks = doc.tracks.map((t, i) => (i === bassAt ? { ...built, steps } : t));
+    return { ...doc, tracks };
+  };
+  const bass = (doc, step) => stepEvents(doc, step, { rootValue: 0 }).find((e) => e.role === "bass");
+
+  it("ref key plays the interval above the key's tonic, and follows a key change", async () => {
+    const { transposeTimeline } = await import("../../core/keyChoice");
+    const doc = await withBass({ cells: [{ step: 0, vel: "normal", pitch: "5", ref: "key" }, { step: 4, vel: "normal", pitch: "5" }] });
+    // Chord F (rootPc 5): the cell above the key C gives G2 = 43; without ref, above F gives C3 = 48.
+    expect(bass(doc, 0).midi).toEqual([43]);
+    expect(bass(doc, 4).midi).toEqual([48]);
+    const up2 = transposeTimeline(doc, 2);
+    expect(bass(up2, 0).midi).toEqual([45]); // D major: A2
+    expect(bass(up2, 4).midi).toEqual([50]); // chord G: D3
+  });
+
+  it("a row with leadingTone false keeps its ref key pitch on the chord's last step", async () => {
+    const cells = [{ step: 15, vel: "normal", pitch: "R", ref: "key" }];
+    const leading = await withBass({ cells, progression: ["1", "5"] });
+    const flat = await withBass({ cells, progression: ["1", "5"], track: { leadingTone: false } });
+    expect(bass(leading, 15).midi).toEqual([42]); // leads into G: F#2
+    expect(bass(flat, 15).midi).toEqual([36]); // the key's tonic C2
+  });
+
+  it("velocityProfile td3 gives 0.69 / 1 / 0.3; no profile 0.9 / 1 / 0.4", async () => {
+    const cells = [
+      { step: 0, vel: "normal" },
+      { step: 1, vel: "accent" },
+      { step: 2, vel: "ghost" },
+    ];
+    const td3 = await withBass({ cells, track: { velocityProfile: "td3" } });
+    expect([0, 1, 2].map((s) => bass(td3, s).velocity)).toEqual([0.69, 1, 0.3]);
+    const plain = await withBass({ cells });
+    expect([0, 1, 2].map((s) => bass(plain, s).velocity)).toEqual([0.9, 1, 0.4]);
+  });
+
+  it("a slide marks the event only when the next note has another pitch", async () => {
+    const doc = await withBass({
+      cells: [
+        { step: 0, vel: "normal", pitch: "R", slide: true },
+        { step: 1, vel: "normal", pitch: "5", slide: true },
+        { step: 2, vel: "normal", pitch: "5", slide: true },
+        { step: 3, vel: "normal", pitch: "8va", slide: true },
+      ],
+    });
+    expect(bass(doc, 0).slide).toBe(true); // R then 5
+    expect(bass(doc, 1).slide).toBeUndefined(); // 5 then 5: two notes
+    expect(bass(doc, 2).slide).toBe(true); // 5 then 8va
+    expect(bass(doc, 3).slide).toBeUndefined(); // nothing on step 4
+  });
+
+  it("a style's rows carry no slide and only the forces they always had", () => {
+    const doc = buildStudioTimeline({ brickIndex: 0 });
+    for (let s = 0; s < 64; s++) {
+      stepEvents(doc, s, { rootValue: 0 }).forEach((e) => {
+        expect(e.slide).toBeUndefined();
+        expect([0.3, 0.4, 0.8, 0.9, 1]).toContain(e.velocity);
+      });
+    }
+  });
+});
