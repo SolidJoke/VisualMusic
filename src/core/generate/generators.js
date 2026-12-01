@@ -13,6 +13,7 @@ import { applyChance, emptyChance, isNeutral } from "../chance";
 import { effectiveRoot, transposeTimeline } from "../keyChoice";
 import { grooveOf, HUMANIZE_DEFAULT, SWING_DEFAULT } from "../groove";
 import { newSeed } from "../random";
+import { applyBassline, basslineAfterFreeze, emptyBassline, isBasslineActive, materializeBassline } from "../bassline";
 import { applyVary, emptyVary, isVaryActive, materializeVary } from "../vary";
 
 /** The variation a theme plays: "B", or "A" for anything else. */
@@ -37,6 +38,26 @@ export const progressionGenerator = defineGenerator({
     const edited = customChords?.[variationOf(theme)] ?? null;
     return { doc: edited ? applyEditedChords(doc, edited, cycleSteps) : doc };
   },
+});
+
+/**
+ * VMU-244b — « Basse électro »: a generated bassline (core/bassline.js, six
+ * families) replaces the style's bass row. An "edit" ("hear the original"
+ * skips it), applied after the progression (the chords it may follow are the
+ * edited ones) and before the chance and Varier, so both treat the line as any
+ * row. Figer writes it as the bass override.
+ */
+export const basslineGenerator = defineGenerator({
+  id: "bassline",
+  kind: "edit",
+  reads: ["seed"],
+  initial: () => emptyBassline(),
+  isActive: (bassline) => isBasslineActive(bassline),
+  // The line is the same in any style: pedal on the key, in its scale.
+  apply: (doc, bassline, { seed }) => applyBassline(doc, bassline, seed),
+  materialize: (doc, bassline, context) => materializeBassline(doc, bassline, context),
+  // A later Figer (Varier's) holds the line in its cells: the line is spent.
+  afterFreeze: (bassline) => basslineAfterFreeze(bassline),
 });
 
 /**

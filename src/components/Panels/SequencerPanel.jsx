@@ -4,6 +4,7 @@ import DAWHelper from "../Sequencer/DAWHelper";
 import ChanceBar from "../Sequencer/ChanceBar";
 import GrooveBar from "../Sequencer/GrooveBar";
 import VaryBar from "../Sequencer/VaryBar";
+import BassLane from "../../prototype/BassLane";
 import { swingOffsetSteps } from "../../core/groove";
 import { translations } from "../../i18n/translations";
 import { formatSeed } from "../../core/random";
@@ -48,6 +49,10 @@ import { usePlaybackContext } from '../../context/PlaybackContext';
  * tools are one button in the drum machine's header; `steps` (trackId ->
  * absolute steps) are the cells Varier changed, marked in the rolls.
  *
+ * `bassline` (VMU-244b, the A-prime page; absent = no generator): { settings,
+ * onChange, onFamily, onFreeze, onBegin, onEnd } — useStudioMode's « Basse
+ * électro ». One button in the melodic sequencer's header opens the module.
+ *
  * `mute` (VMU-250, the Studio only; absent = no buttons): { T, section, muted,
  * onMute(trackId), onSolo(trackId) } — the M / S buttons of every row, which
  * act on the section being edited. The row heard alone (`soloId`) is worked
@@ -63,6 +68,7 @@ const SequencerPanel = ({
   chance = null,
   groove = null,
   vary = null,
+  bassline = null,
   exportMidi = null,
   mute = null,
 }) => {
@@ -82,6 +88,7 @@ const SequencerPanel = ({
 
   // VMU-223: what each roll shows of the groove.
   const G = txt?.groove ?? translations.fr.groove;
+  const B = txt?.bassline ?? translations.fr.bassline;
   const rollGroove = groove
     ? {
         swingShift: swingOffsetSteps(1, groove.swing),
@@ -216,8 +223,19 @@ const SequencerPanel = ({
         />
       </div>
 
-      <div className="module-header" style={{ marginTop: sectionGap }}>
+      <div className={`module-header${bassline ? " module-header--chance" : ""}`} style={{ marginTop: sectionGap }}>
         <span>{txt.melodicSeq}</span>
+        {bassline && (
+          <BassLane
+            T={B}
+            settings={bassline.settings}
+            onChange={bassline.onChange}
+            onFamily={bassline.onFamily}
+            onFreeze={bassline.onFreeze}
+            onBegin={bassline.onBegin}
+            onEnd={bassline.onEnd}
+          />
+        )}
       </div>
       <div className="scrollable-instrument">
         <PianoRoll

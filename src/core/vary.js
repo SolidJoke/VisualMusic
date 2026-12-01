@@ -232,7 +232,7 @@ export function applyVary(doc, settings, seed) {
 /** Whether two cells sound the same (presence, force, pitch, length). */
 function sameCell(a, b) {
   if (!a || !b) return !a && !b;
-  return a.vel === b.vel && (a.pitch ?? null) === (b.pitch ?? null) && (a.len ?? null) === (b.len ?? null);
+  return a.vel === b.vel && (a.pitch ?? null) === (b.pitch ?? null) && (a.len ?? null) === (b.len ?? null) && Boolean(a.slide) === Boolean(b.slide) && (a.ref ?? null) === (b.ref ?? null);
 }
 
 /** @param {(import("./timeline").TimelineCell|null)[]} cells @param {boolean} withVelocity */
@@ -265,6 +265,9 @@ export function loopPeriod(cells, length, withVelocity) {
  * @property {number[]} lowVelocitySteps
  * @property {Object<number, string>} pitchSteps
  * @property {number} period
+ * @property {number[]} [accentSteps] VMU-244b: only when a generated line has accents
+ * @property {number[]} [slideSteps] VMU-244b: only when it has slides
+ * @property {"key"} [pitchRef] VMU-244b: the line's pitches are above the key
  */
 
 /** @returns {Pattern} the first `period` cells as a pattern */
@@ -276,6 +279,9 @@ function patternOf(cells, period) {
     if (!cell) continue;
     pattern.activeSteps.push(step);
     if (cell.vel === "ghost") pattern.lowVelocitySteps.push(step);
+    if (cell.vel === "accent") (pattern.accentSteps ??= []).push(step);
+    if (cell.slide) (pattern.slideSteps ??= []).push(step);
+    if (cell.ref === "key") pattern.pitchRef = "key";
     if (cell.pitch) pattern.pitchSteps[step] = cell.pitch;
   }
   return pattern;
@@ -287,8 +293,10 @@ function cellsOf(pattern, length) {
     const at = step % pattern.period;
     if (!pattern.activeSteps.includes(at)) return null;
     /** @type {import("./timeline").TimelineCell} */
-    const cell = { vel: pattern.lowVelocitySteps.includes(at) ? "ghost" : "normal" };
+    const cell = { vel: pattern.accentSteps?.includes(at) ? "accent" : pattern.lowVelocitySteps.includes(at) ? "ghost" : "normal" };
     if (pattern.pitchSteps[at]) cell.pitch = pattern.pitchSteps[at];
+    if (pattern.slideSteps?.includes(at)) cell.slide = true;
+    if (pattern.pitchRef === "key") cell.ref = "key";
     return cell;
   });
 }
@@ -311,6 +319,9 @@ export function rotatePattern(pattern, n) {
   next.activeSteps = pattern.activeSteps.map(move).sort((a, b) => a - b);
   next.lowVelocitySteps = pattern.lowVelocitySteps.map(move).sort((a, b) => a - b);
   for (const [step, pitch] of Object.entries(pattern.pitchSteps)) next.pitchSteps[move(Number(step))] = pitch;
+  if (pattern.accentSteps) next.accentSteps = pattern.accentSteps.map(move).sort((a, b) => a - b);
+  if (pattern.slideSteps) next.slideSteps = pattern.slideSteps.map(move).sort((a, b) => a - b);
+  if (pattern.pitchRef) next.pitchRef = pattern.pitchRef;
   return next;
 }
 
@@ -332,6 +343,9 @@ export function doublePattern(pattern) {
       next.pitchSteps[Number(step) + half] = pitch;
     }
   }
+  if (pattern.accentSteps) next.accentSteps = both(pattern.accentSteps);
+  if (pattern.slideSteps) next.slideSteps = both(pattern.slideSteps);
+  if (pattern.pitchRef) next.pitchRef = pattern.pitchRef;
   return next;
 }
 
@@ -365,6 +379,12 @@ function overrideFor(track, pattern) {
         activeSteps: pattern.activeSteps,
         lowVelocitySteps: pattern.lowVelocitySteps,
         pitchSteps: pattern.pitchSteps,
+        // VMU-244b: a generated line keeps what it is in the cells it becomes.
+        ...(pattern.accentSteps ? { accentSteps: pattern.accentSteps } : null),
+        ...(pattern.slideSteps ? { slideSteps: pattern.slideSteps } : null),
+        ...(pattern.pitchRef ? { pitchRef: pattern.pitchRef } : null),
+        ...(track.leadingTone === false ? { leadingTone: false } : null),
+        ...(track.velocityProfile === "td3" ? { velocityProfile: "td3" } : null),
         ...cycle,
       },
     };

@@ -26,6 +26,7 @@ import {
   withMutedTracks,
 } from "../core/sections";
 import { sameState } from "../core/history";
+import { withFamily } from "../core/bassline";
 import { cycleChance, isNeutral, setDensity, withSeed } from "../core/chance";
 import { newSeed } from "../core/random";
 import { clampAmount, doublePattern, isVaryActive, isVaryTrack, rotatePattern, tracksPatch, VARY_DEFAULT } from "../core/vary";
@@ -426,6 +427,29 @@ export function useStudioMode() {
     applyOverridePatch(frozen.overrides);
     setGenerators(frozen.settings);
   }, [applyOverridePatch, source, generators, currentTheme, styleRoot, cycleSteps]);
+  // VMU-244b: « Basse électro » — the generated bassline (core/bassline.js).
+  /** @type {import("../core/bassline").BasslineSettings} */
+  const bassline = generators.bassline;
+  /** Moves the bassline's settings by a patch (or a function of them); the same settings when nothing changes. */
+  const setBassline = useCallback(
+    (/** @type {Partial<import("../core/bassline").BasslineSettings>|((b: import("../core/bassline").BasslineSettings) => import("../core/bassline").BasslineSettings)} */ change) =>
+      updateGenerator("bassline", (b) => {
+        const next = typeof change === "function" ? change(b) : { ...b, ...change };
+        return Object.keys(next).every((key) => next[key] === b[key]) ? b : next;
+      }),
+    [updateGenerator],
+  );
+  const chooseBasslineFamily = useCallback(
+    (/** @type {import("../core/bassline").BasslineFamily|null} */ family) => updateGenerator("bassline", (b) => withFamily(b, family)),
+    [updateGenerator],
+  );
+  /** Figer: the line becomes the bass override (editable cell by cell), in one undo step. */
+  const freezeBassline = useCallback(() => {
+    const frozen = freezeGenerator(source, generators, "bassline", { theme: currentTheme, styleRoot, cycleSteps });
+    if (!frozen || !frozen.overrides.suggestedBassTrack) return;
+    applyOverridePatch(frozen.overrides);
+    setGenerators(frozen.settings);
+  }, [applyOverridePatch, source, generators, currentTheme, styleRoot, cycleSteps]);
   const varyTracks = useMemo(
     () => source.tracks.filter(isVaryTrack).map((track) => ({ id: track.id, name: track.name })),
     [source],
@@ -510,6 +534,7 @@ export function useStudioMode() {
 
   return {
     arrangement, sections: sectionApi, chain, chainFor,
+    bassline, setBassline, chooseBasslineFamily, freezeBassline,
     vary, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary,
     currentBrickIndex, setCurrentBrickIndex,
     displayMode, setDisplayMode,

@@ -1,0 +1,91 @@
+/* VMU-244b — « Basse électro ». Flat: no shadow, no gradient. Targets are
+   --hit-min (44px; 48px at 3840 and wider). Colours are the page's tokens only;
+   the mauve accent is a stroke (.is-active's border). The knob and its slider
+   reuse the groove bar's look (Groove.css). */
+.bass-lane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: 16px;
+}
+
+.module-header--chance .bass-lane {
+  margin-block: -6px;
+}
+
+.bass-lane__pop {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(640px, 92vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  margin-top: 4px;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.bass-lane__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bass-lane__name {
+  min-width: 6em;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.proto-a .bass-lane__chip {
+  padding: 0 14px;
+}
+
+.bass-lane__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--hit-min);
+  color: var(--text-secondary);
+}
+
+.proto-a .bass-lane .bass-lane__slider {
+  flex: 1 1 120px;
+  min-width: 100px;
+  max-width: 240px;
+}
+
+.bass-lane__value {
+  min-width: 3.5em;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.bass-lane__help {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* On a phone the panel is laid over the screen, not under its button: it is
+   taller than what is left below the button. */
+.proto-a--phone .bass-lane__pop {
+  position: fixed;
+  top: 64px;
+  left: 8px;
+  right: 8px;
+  width: auto;
+  max-height: calc(100dvh - 80px);
+}
