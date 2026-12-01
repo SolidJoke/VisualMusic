@@ -4,10 +4,16 @@
  * (VMU-234). The order is part of what plays:
  *
  *   1. progression  the edited chords, laid in the style's tonic;
- *   2. chance       thins the hits (never the chords);
- *   3. vary         VMU-222: unrolls the loop and varies its later cycles;
- *   4. transpose    moves the chords and the key to the chosen tonic;
- *   5. groove       rides on the finished document.
+ *   2. bassline     VMU-244b: the generated bass row (core/bassline.js);
+ *   3. chance       thins the hits (never the chords);
+ *   4. vary         VMU-222: unrolls the loop and varies its later cycles;
+ *   5. transpose    moves the chords and the key to the chosen tonic;
+ *   6. groove       rides on the finished document.
+ *
+ * Why bassline sits there. AFTER the progression: a line that follows the
+ * chords reads the edited ones. BEFORE the chance and Varier: both then treat
+ * the generated row as any track (thinning it, varying it) — the reason vary
+ * gives below, for the same position.
  *
  * Why vary sits there. AFTER the chance: the chance defines the loop as the
  * user sees it (a thinned hit is gone), and the variation is derived from that
@@ -36,7 +42,7 @@
  *
  * @module core/generate/registry
  */
-import { chanceGenerator, grooveGenerator, progressionGenerator, transposeGenerator, varyGenerator } from "./generators";
+import { basslineGenerator, chanceGenerator, grooveGenerator, progressionGenerator, transposeGenerator, varyGenerator } from "./generators";
 
 /** @type {ReadonlyArray<import("./contract").Generator>} */
-export const GENERATORS = Object.freeze([progressionGenerator, chanceGenerator, varyGenerator, transposeGenerator, grooveGenerator]);
+export const GENERATORS = Object.freeze([progressionGenerator, basslineGenerator, chanceGenerator, varyGenerator, transposeGenerator, grooveGenerator]);

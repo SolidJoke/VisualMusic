@@ -124,6 +124,8 @@ function AppDesktop() {
     // VMU-223: the swing and the humanisation (core/groove.js).
     swing, setSwing, humanize, setHumanize, beginGrooveGesture, endGrooveGesture,
     // VMU-222: Varier, Décaler, Doubler, Figer.
+    // VMU-244b: « Basse électro », the generated bassline and its Figer.
+    bassline: basslineSettings, setBassline, chooseBasslineFamily, freezeBassline,
     vary: varySettings, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary, beginGesture, endGesture,
     // VMU-219: `styleBrick` is the style itself (its identity is what the
     // "style changed" effect below watches); `activeBrick` is that style in
@@ -185,6 +187,19 @@ function AppDesktop() {
       onEnd: endGesture,
     }),
     [varySettings, varyTracks, variedSteps, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary, beginGesture, endGesture],
+  );
+
+  // VMU-244b: what the melodic sequencer's « Basse électro » shows and writes.
+  const basslineApi = useMemo(
+    () => ({
+      settings: basslineSettings,
+      onChange: setBassline,
+      onFamily: chooseBasslineFamily,
+      onFreeze: freezeBassline,
+      onBegin: beginGesture,
+      onEnd: endGesture,
+    }),
+    [basslineSettings, setBassline, chooseBasslineFamily, freezeBassline, beginGesture, endGesture],
   );
 
   // VMU-228: what the one "Exporter MIDI" panel reads (ExportMidi.jsx): the
@@ -805,6 +820,7 @@ function AppDesktop() {
         chance={chanceApi}
         groove={grooveApi}
         vary={varyApi}
+        bassline={basslineApi}
         viewRequest={viewRequest}
         onSendView={requestSequencerView}
         currentStep={currentStep}

@@ -269,6 +269,8 @@ export default function PrototypeA({
   groove = null,
   // VMU-222: Varier, Décaler, Doubler, Figer (useStudioMode); absent = no tools.
   vary = null,
+  // VMU-244b: « Basse électro » (useStudioMode); absent = no generator.
+  bassline = null,
   // VMU-228: what the one "Exporter MIDI" panel reads (AppDesktop's exportMidi);
   // absent (the unit tests): no export button.
   exportMidi = null,
@@ -946,6 +948,7 @@ export default function PrototypeA({
         chance={appMode === "studio" ? chance : null}
         groove={appMode === "studio" ? groove : null}
         vary={appMode === "studio" ? vary : null}
+        bassline={appMode === "studio" ? bassline : null}
         // VMU-250: M / S in each row act on the section being edited.
         mute={appMode === "studio" && sections
           ? { T, section: sections.arrangement.active, muted: sections.mutedIds, onMute: sections.toggleMute, onSolo: sections.solo }

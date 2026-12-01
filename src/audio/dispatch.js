@@ -222,6 +222,17 @@ function melodicVelocity(track, cell) {
 }
 
 /**
+ * VMU-244b: the octave a bass row plays in: 2, the styles' own, or 1 when the
+ * generated line (core/bassline.js) asks for the low register (VMU-176).
+ *
+ * @param {import("../core/timeline").TimelineTrack} track
+ * @returns {number}
+ */
+function bassOctave(track) {
+  return /** @type {{ octave?: number }} */ (track).octave === 1 ? 1 : 2;
+}
+
+/**
  * VMU-244: whether the slide of a melodic cell holds — the next note of the row
  * (after this one's length, around the loop) exists and is not the same pitch.
  *
@@ -239,7 +250,7 @@ function slidesInto(doc, track, step, note, options) {
   const isBass = track.role === "bass";
   const span = resolveChordAt(doc, next, options.octaveOffset);
   if (isBass && !span && doc.chords.length > 0) return false;
-  const octave = isBass ? 2 : 4;
+  const octave = isBass ? bassOctave(track) : 4;
   const nextNote = !(isBass && span) ? realizeNote(Number(options.rootValue) % 12, octave) : bassNote(doc, track, nextCell, next, span, octave);
   return !Object.is(nextNote, note);
 }
@@ -337,7 +348,7 @@ export function stepEvents(doc, step, options = {}) {
     if (!cell || !MELODIC_ROLES.includes(track.role)) return;
     const isBass = track.role === "bass";
     if (isBass && !span && doc.chords.length > 0) return; // decision 4: no chord, no bass
-    const octave = isBass ? 2 : 4;
+    const octave = isBass ? bassOctave(track) : 4;
     const tonicFallback = !(isBass && span);
     const note = tonicFallback
       ? realizeNote(Number(rootValue) % 12, octave)

@@ -13,8 +13,8 @@ import { emptyVary } from "../../vary";
 const ids = GENERATORS.map((g) => g.id);
 
 describe("VMU-222: the registry order", () => {
-  it("is progression, chance, vary, transpose, groove", () => {
-    expect(ids).toEqual(["progression", "chance", "vary", "transpose", "groove"]);
+  it("is progression, bassline, chance, vary, transpose, groove", () => {
+    expect(ids).toEqual(["progression", "bassline", "chance", "vary", "transpose", "groove"]);
   });
 
   it("puts Varier after the chance and before the key and the groove", () => {
