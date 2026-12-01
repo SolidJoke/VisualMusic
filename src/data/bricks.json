@@ -497,15 +497,15 @@
   },
   {
     "name": {
-      "fr": "Techno Euphorique",
-      "en": "Euphoric Techno",
-      "pt": "Techno Eufórico",
-      "zh": "欢快 Techno"
+      "fr": "Techno Hypnotique",
+      "en": "Hypnotic Techno",
+      "pt": "Techno Hipnótico",
+      "zh": "催眠 Techno"
     },
     "_group": "electronic",
     "leadingTone": false,
     "bpm": 130,
-    "scaleKey": "scale_major",
+    "scaleKey": "scale_minor",
     "rootValue": 0,
     "tuning": "Standard",
     "guitarStrings": [
@@ -523,32 +523,33 @@
       "G2"
     ],
     "effects": {
-      "fr": "Grosse caisse 'Four-on-the-floor' avec un 'Rumble' en sidechain sur la basse.",
-      "en": "Four-on-the-floor kick with a sidechained 'Rumble' on the bass.",
-      "pt": "Bumbo 'Four-on-the-floor' com um 'Rumble' em sidechain no baixo.",
-      "zh": "四四拍底鼓，低音带有侧链 'Rumble' 效果。"
+      "fr": "Grosse caisse four-on-the-floor, clap sur 2 et 4, basse à contretemps.",
+      "en": "Four-on-the-floor kick, clap on 2 and 4, offbeat bass.",
+      "pt": "Bumbo four-on-the-floor, clap no 2 e no 4, baixo em contratempo.",
+      "zh": "四四拍底鼓，2 和 4 拍军鼓式拍手，反拍低音。"
     },
     "examples": {
-      "fr": "Progression: 1 - 5 - 4 - 1. Rythme 16èmes de notes.",
-      "en": "Progression: 1 - 5 - 4 - 1. 16th note rhythms.",
-      "pt": "Progressão: 1 - 5 - 4 - 1. Ritmos de semicolcheia.",
-      "zh": "和弦进行: 1 - 5 - 4 - 1. 十六分音符节奏。"
+      "fr": "Progression : 1- (un seul accord). Charleston ouvert à contretemps.",
+      "en": "Progression: 1- (a single chord). Open hat on the offbeat.",
+      "pt": "Progressão: 1- (um único acorde). Chimbal aberto em contratempo.",
+      "zh": "和弦进行：1-（单一和弦）。反拍开镲。"
     },
     "theme": {
       "primary": "#00e5ff",
       "bg": "#001a1f"
     },
     "nnsProgression": [
-      "1",
-      "5",
-      "4",
-      "1"
+      "1-"
     ],
     "nnsProgressionVariation": [
-      "1",
-      "6-",
-      "4",
-      "5"
+      "1-",
+      "1-",
+      "1-",
+      "b7"
+    ],
+    "chordRhythm": [
+      3,
+      11
     ],
     "drumTracks": [
       {
@@ -561,12 +562,46 @@
         ]
       },
       {
-        "name": "Hat",
+        "name": "Clap",
+        "activeSteps": [
+          4,
+          12
+        ]
+      },
+      {
+        "name": "Open Hat",
         "activeSteps": [
           2,
           6,
           10,
           14
+        ]
+      },
+      {
+        "name": "Hat",
+        "activeSteps": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          15
+        ],
+        "lowVelocitySteps": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15
         ]
       }
     ],
@@ -581,7 +616,14 @@
         ]
       },
       {
-        "name": "Hat",
+        "name": "Clap",
+        "activeSteps": [
+          4,
+          12
+        ]
+      },
+      {
+        "name": "Ride",
         "activeSteps": [
           2,
           6,
@@ -590,10 +632,30 @@
         ]
       },
       {
-        "name": "Snare",
+        "name": "Hat",
         "activeSteps": [
+          0,
+          1,
+          3,
           4,
-          12
+          5,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          15
+        ],
+        "lowVelocitySteps": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15
         ]
       }
     ],
@@ -601,44 +663,41 @@
       {
         "name": "Bass",
         "activeSteps": [
-          0,
-          1,
           2,
-          3,
-          4,
-          5,
           6,
-          7,
-          8,
-          9,
           10,
-          11,
-          12,
-          13,
-          14,
-          15
-        ]
+          14
+        ],
+        "pitchSteps": {
+          "2": "R",
+          "6": "R",
+          "10": "R",
+          "14": "R"
+        }
       }
     ],
     "melodyTracksVariation": [
       {
         "name": "Bass",
         "activeSteps": [
-          0,
           2,
-          4,
+          3,
           6,
-          8,
+          7,
           10,
-          12,
-          14
+          11,
+          14,
+          15
         ],
         "lowVelocitySteps": [
-          2,
-          6,
-          10,
-          14
-        ]
+          3,
+          7,
+          11,
+          15
+        ],
+        "pitchSteps": {
+          "15": "8va"
+        }
       }
     ]
   },
@@ -651,8 +710,8 @@
     },
     "_group": "electronic",
     "leadingTone": false,
-    "bpm": 140,
-    "scaleKey": "scale_dorian",
+    "bpm": 142,
+    "scaleKey": "scale_phrygian",
     "rootValue": 2,
     "tuning": "Standard",
     "guitarStrings": [
@@ -670,32 +729,32 @@
       "G2"
     ],
     "effects": {
-      "fr": "Basse KBBB très serrée. Cible la 6te majeure.",
-      "en": "Tight KBBB rolling bass. Target major 6th.",
-      "pt": "Baixo KBBB muito firme.",
-      "zh": "紧凑的 KBBB 滚动低音。"
+      "fr": "Basse KBBB très serrée, charleston ouvert à contretemps.",
+      "en": "Tight KBBB rolling bass, open hat on the offbeat.",
+      "pt": "Baixo KBBB muito firme, chimbal aberto em contratempo.",
+      "zh": "紧凑的 KBBB 滚动低音，反拍开镲。"
     },
     "examples": {
-      "fr": "Progression: 1- - 6 - 7 - 1-. Arpèges rapides.",
-      "en": "Progression: 1- - 6 - 7 - 1-. Fast arpeggios.",
-      "pt": "Progressão: 1- - 6 - 7 - 1-.",
-      "zh": "和弦进行: 1- - 6 - 7 - 1-."
+      "fr": "Progression : 1- en phrygien.",
+      "en": "Progression: 1- in Phrygian.",
+      "pt": "Progressão: 1- em frígio.",
+      "zh": "和弦进行：1-，弗里几亚调式。"
     },
     "theme": {
       "primary": "#b000ff",
       "bg": "#1a0026"
     },
     "nnsProgression": [
-      "1-",
-      "6",
-      "7",
       "1-"
     ],
     "nnsProgressionVariation": [
       "1-",
-      "b3",
-      "4",
-      "5"
+      "1-",
+      "1-",
+      "b2"
+    ],
+    "chordRhythm": [
+      10
     ],
     "drumTracks": [
       {
@@ -705,6 +764,38 @@
           4,
           8,
           12
+        ]
+      },
+      {
+        "name": "Open Hat",
+        "activeSteps": [
+          2,
+          6,
+          10,
+          14
+        ]
+      },
+      {
+        "name": "Hat",
+        "activeSteps": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15
+        ],
+        "lowVelocitySteps": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15
         ]
       }
     ],
@@ -719,12 +810,42 @@
         ]
       },
       {
-        "name": "Hat",
+        "name": "Open Hat",
         "activeSteps": [
           2,
           6,
           10,
           14
+        ]
+      },
+      {
+        "name": "Hat",
+        "activeSteps": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15
+        ],
+        "lowVelocitySteps": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15
+        ]
+      },
+      {
+        "name": "Clap",
+        "activeSteps": [
+          4,
+          12
         ]
       }
     ],

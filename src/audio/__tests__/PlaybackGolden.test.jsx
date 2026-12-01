@@ -206,8 +206,10 @@ const GOLDEN = {
   // VMU-248 (bass leading tone per style): style 5 is electronic and now carries leadingTone:false,
   // so its bass plays the written pitch on step 15 instead of the leading tone. Entry count unchanged (244).
   // Was ca9fb34cbbcba022b8fe1d2018052d38bdee324fa72978bd8e2f36945a55a7e1.
-  "5:A Euphoric Techno": ["0d260fd1db9c52ee0ce41b4284c157ae934240499c68a95d2b45a9508513168c", 244],
-  "5:B Euphoric Techno": ["0e3215f22b975a17e6a889a3a30523c0a56a21d1af31670b46734b119b7dfbb5", 156],
+  // VMU-249 (Hypnotic Techno, rewritten): 5:A and 5:B moved and are renamed (was "Euphoric Techno").
+  // 5:A 244 -> 164 entries, 5:B 156 -> 196 entries; was 0d260fd1 / 0e3215f2.
+  "5:A Hypnotic Techno": ["8059b8c8acae1f02ca15e7042755532754738a3769847a79ec5f66f69f0b79ce", 164],
+  "5:B Hypnotic Techno": ["d54de225cd865a097a0d84bcb35bf4db5bf697905e0ede8a46600c6fe47a872c", 196],
   "7:A Epic Metal": ["d62400dc3ae89821c9bb96b114455a11be1017c33233346799c062eb0b7db7d7", 204],
   "7:B Epic Metal": ["6cd95db6a54eabbe245a10ab6ae90ce18cf17d0de9ed24bfed135de961d43936", 180],
   "8:A Joyful Reggae": ["e4364755c39022c6fe8b91595f51c6d906edbfb7a96f99bf3b2dfc0584598254", 140],

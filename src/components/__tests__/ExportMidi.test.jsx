@@ -252,7 +252,7 @@ describe("the sequencers' own MIDI buttons", () => {
 });
 
 describe("VMU-252 — drums combined or track by track", () => {
-  const richB = BRICKS.findIndex((b) => (b.drumTracksVariation || []).length >= 4);
+  const richB = BRICKS.findIndex((b) => (b.drumTracksVariation || []).length >= 4 && b.drumTracksVariation.some((t) => t.name === "Rim"));
   const mode = (id) => panel().querySelector(`[data-export-drum-mode="${id}"]`);
   const row = (id) => panel().querySelector(`[data-export-row="drums:${id}"]`);
 

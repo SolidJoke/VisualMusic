@@ -316,7 +316,7 @@ describe("VMU-248 — the bass leading tone is switchable per style and per trac
   };
 
   it("a style with leadingTone:false plays the written pitch on the chord's last step", () => {
-    // Style 5 (Euphoric Techno, electronic): C2 = 36, not the leading tone F#2 = 42.
+    // Style 5 (Hypnotic Techno, electronic): C2 = 36, not the leading tone F#2 = 42.
     expect(bassAt(withBassAt15(5), 15)).toEqual([36]);
     // Control: style 0 (Modern Pop) leads into the G chord: F#2 = 42.
     expect(bassAt(withBassAt15(0), 15)).toEqual([42]);
