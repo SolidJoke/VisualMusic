@@ -203,7 +203,10 @@ const GOLDEN = {
   "0:B Modern Pop (4 Chords)": ["d785c550ed37d0a3641984eed4164ee59990472c74160d0a460e568086e81283", 120],
   "3:A Funk/Disco Loop": ["b119e4fb9dfb391ceb1bd1d387e81082a22d9c8f0f07027f5cb3bdfc17baca0f", 172],
   "3:B Funk/Disco Loop": ["b119e4fb9dfb391ceb1bd1d387e81082a22d9c8f0f07027f5cb3bdfc17baca0f", 172],
-  "5:A Euphoric Techno": ["ca9fb34cbbcba022b8fe1d2018052d38bdee324fa72978bd8e2f36945a55a7e1", 244],
+  // VMU-248 (bass leading tone per style): style 5 is electronic and now carries leadingTone:false,
+  // so its bass plays the written pitch on step 15 instead of the leading tone. Entry count unchanged (244).
+  // Was ca9fb34cbbcba022b8fe1d2018052d38bdee324fa72978bd8e2f36945a55a7e1.
+  "5:A Euphoric Techno": ["0d260fd1db9c52ee0ce41b4284c157ae934240499c68a95d2b45a9508513168c", 244],
   "5:B Euphoric Techno": ["0e3215f22b975a17e6a889a3a30523c0a56a21d1af31670b46734b119b7dfbb5", 156],
   "7:A Epic Metal": ["d62400dc3ae89821c9bb96b114455a11be1017c33233346799c062eb0b7db7d7", 204],
   "7:B Epic Metal": ["6cd95db6a54eabbe245a10ab6ae90ce18cf17d0de9ed24bfed135de961d43936", 180],

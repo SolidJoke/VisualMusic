@@ -109,7 +109,7 @@ bass  Bass  1200  A2(45)  114  120
 bass  Bass  1320  D3(50)  114  120
 bass  Bass  1560  D2(38)  114  120
 bass  Bass  1680  A2(45)  114  120
-bass  Bass  1800  E2(40)  114  120
+bass  Bass  1800  D3(50)  114  120
 bass  Bass  2040  F2(41)  114  120
 bass  Bass  2160  C3(48)  114  120
 bass  Bass  2280  F3(53)  114  120
@@ -121,7 +121,7 @@ bass  Bass  3120  C3(48)  114  120
 bass  Bass  3240  F3(53)  114  120
 bass  Bass  3480  F2(41)  114  120
 bass  Bass  3600  C3(48)  114  120
-bass  Bass  3720  F#2(42)  114  120
+bass  Bass  3720  F3(53)  114  120
 bass  Bass  3960  G2(43)  114  120
 bass  Bass  4080  D3(50)  114  120
 bass  Bass  4200  G3(55)  114  120
@@ -133,7 +133,7 @@ bass  Bass  5040  D3(50)  114  120
 bass  Bass  5160  G3(55)  114  120
 bass  Bass  5400  G2(43)  114  120
 bass  Bass  5520  D3(50)  114  120
-bass  Bass  5640  G#2(44)  114  120
+bass  Bass  5640  G3(55)  114  120
 bass  Bass  5880  A2(45)  114  120
 bass  Bass  6000  E3(52)  114  120
 bass  Bass  6120  A3(57)  114  120
@@ -145,4 +145,4 @@ bass  Bass  6960  E3(52)  114  120
 bass  Bass  7080  A3(57)  114  120
 bass  Bass  7320  A2(45)  114  120
 bass  Bass  7440  E3(52)  114  120
-bass  Bass  7560  C#2(37)  114  120
+bass  Bass  7560  A3(57)  114  120

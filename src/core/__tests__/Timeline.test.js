@@ -196,6 +196,18 @@ describe("T3 — timeline document (predicted reds)", () => {
  * values come from bricks.json's data and the T3 brief's decisions, not
  * from the implementation.
  */
+describe("VMU-248 — the key carries leadingTone:false only for the styles that turn it off", () => {
+  it("style 5 (electronic) carries key.leadingTone === false; style 0 has no leadingTone key", async () => {
+    const { timelineFromSelection } = await import("../timeline");
+    const { BRICKS } = await import("../bricks");
+    const electronic = timelineFromSelection({ brick: BRICKS[5], progression: [] });
+    expect(electronic.key.leadingTone).toBe(false);
+    const pop = timelineFromSelection({ brick: BRICKS[0], progression: [] });
+    expect(pop.key).toEqual({ rootValue: BRICKS[0].rootValue, scaleKey: BRICKS[0].scaleKey });
+    expect(Object.keys(pop.key)).not.toContain("leadingTone");
+  });
+});
+
 describe("T3 — timeline document: the model", () => {
   it("schema v1: every style and theme fills a valid document, at 4 and at 8 measures", async () => {
     const { buildStudioTimeline, timelineErrors } = await import("../timeline");
