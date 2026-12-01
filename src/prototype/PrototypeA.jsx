@@ -946,6 +946,10 @@ export default function PrototypeA({
         chance={appMode === "studio" ? chance : null}
         groove={appMode === "studio" ? groove : null}
         vary={appMode === "studio" ? vary : null}
+        // VMU-250: M / S in each row act on the section being edited.
+        mute={appMode === "studio" && sections
+          ? { T, section: sections.arrangement.active, muted: sections.mutedIds, onMute: sections.toggleMute, onSolo: sections.solo }
+          : null}
       />
     </section>
   );

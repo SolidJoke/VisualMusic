@@ -35,7 +35,7 @@ import { chanceAt, densityOf } from '../../core/chance';
  *   they sound; `note`: the short text the roll's bar shows ("Balancé 66 % ·
  *   Humanisation 40 %"), empty when nothing is set.
  */
-export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = -1, viewRequest = 0, chance = null, groove = null, vary = null }) {
+export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = -1, viewRequest = 0, chance = null, groove = null, vary = null, mute = null }) {
     const swingShift = groove?.swingShift || 0;
     const variedCount = vary ? tracks.reduce((n, t) => n + (t ? (vary.steps?.[t.id]?.length ?? 0) : 0), 0) : 0;
     const chanceTracks = chance ? tracks.filter((t) => t && t.role !== 'chordHits') : [];
@@ -164,9 +164,41 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                 const variedSteps = vary ? new Set(vary.steps?.[track.id] ?? []) : null;
                 const droppedSteps = withChance ? new Set(chance.dropped?.[track.id] ?? []) : null;
 
+                const isMuted = Boolean(mute && mute.muted.includes(track.id));
+                const isSolo = Boolean(mute && mute.soloId === track.id);
+                const fillWords = (/** @type {string} */ template) => template.replace('{t}', track.name).replace('{s}', mute?.section ?? '');
+
                 return (
-                    <div key={trackIndex} className={`track-row track-row--${lane}`}>
-                        <div className="track-name">{track.name}</div>
+                    <div key={trackIndex} className={`track-row track-row--${lane}${isMuted ? ' track-row--muted' : ''}`} data-muted={isMuted ? '' : undefined} data-track={track.id}>
+                        <div className="track-name">
+                            <span className="track-name__label">{track.name}</span>
+                            {mute ? (
+                                <span className="track-mute" role="group">
+                                    <button
+                                        type="button"
+                                        className={`track-mute__btn${isMuted ? ' is-on' : ''}`}
+                                        aria-pressed={isMuted}
+                                        aria-label={fillWords(isMuted ? mute.T.unmuteTrack : mute.T.muteTrack)}
+                                        title={fillWords(isMuted ? mute.T.unmuteTrack : mute.T.muteTrack)}
+                                        data-mute={track.id}
+                                        onClick={() => mute.onMute(track.id)}
+                                    >
+                                        {mute.T.muteLetter}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`track-mute__btn${isSolo ? ' is-on' : ''}`}
+                                        aria-pressed={isSolo}
+                                        aria-label={fillWords(isSolo ? mute.T.unsoloTrack : mute.T.soloTrack)}
+                                        title={fillWords(isSolo ? mute.T.unsoloTrack : mute.T.soloTrack)}
+                                        data-solo={track.id}
+                                        onClick={() => mute.onSolo(track.id)}
+                                    >
+                                        {mute.T.soloLetter}
+                                    </button>
+                                </span>
+                            ) : null}
+                        </div>
                         <div className="steps-container">
                             {Array.from({ length: visibleEnd - visibleStart }).map((_, i) => {
                                 const stepIndex = visibleStart + i;

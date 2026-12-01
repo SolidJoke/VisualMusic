@@ -47,6 +47,11 @@ import { usePlaybackContext } from '../../context/PlaybackContext';
  * onBegin, onEnd } — useStudioMode's Varier, Décaler, Doubler and Figer. The
  * tools are one button in the drum machine's header; `steps` (trackId ->
  * absolute steps) are the cells Varier changed, marked in the rolls.
+ *
+ * `mute` (VMU-250, the Studio only; absent = no buttons): { T, section, muted,
+ * onMute(trackId), onSolo(trackId) } — the M / S buttons of every row, which
+ * act on the section being edited. The row heard alone (`soloId`) is worked
+ * out here from the rows and the mask.
  */
 const SequencerPanel = ({
   timeline,
@@ -59,6 +64,7 @@ const SequencerPanel = ({
   groove = null,
   vary = null,
   exportMidi = null,
+  mute = null,
 }) => {
   const [chanceMode, setChanceMode] = useState(false);
   const sectionGap = tight ? "16px" : "30px";
@@ -91,6 +97,14 @@ const SequencerPanel = ({
   const chordRows = rows.filter((track) => track.role === "chordHits");
   const melodicRows = rows.filter((track) => MELODIC_ROLES.includes(track.role));
   const totalSteps = timeline ? loopSteps(timeline) : 0;
+
+  // VMU-250: M / S in each row's header. The solo row is the only one heard.
+  const soloId = mute
+    ? (rows.length > 1 && rows.filter((track) => !mute.muted.includes(track.id)).length === 1
+        ? rows.find((track) => !mute.muted.includes(track.id))?.id ?? null
+        : null)
+    : null;
+  const rollMute = mute ? { ...mute, soloId } : null;
 
   return (
     <div
@@ -184,6 +198,7 @@ const SequencerPanel = ({
           chance={rollChance}
           groove={rollGroove}
           vary={rollVary}
+          mute={rollMute}
         />
       </div>
 
@@ -197,6 +212,7 @@ const SequencerPanel = ({
           currentStep={currentStep}
           viewRequest={viewRequest}
           groove={rollGroove}
+          mute={rollMute}
         />
       </div>
 
@@ -212,6 +228,7 @@ const SequencerPanel = ({
           chance={rollChance}
           groove={rollGroove}
           vary={rollVary}
+          mute={rollMute}
         />
       </div>
       {/* The DAW helper still describes each row one measure at a time: the
