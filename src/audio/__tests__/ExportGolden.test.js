@@ -86,6 +86,11 @@ function allCases() {
 //   5:A Euphoric Techno: bass, without the header (was 3f7ad9fd, now 8cab2068)
 //   6:A Nostalgic Psytrance: bass, without the header (was a30342c6, now 863c064a)
 //   6:B Nostalgic Psytrance: bass, without the header (was 82d2f695, now e4e5be30)
+// VMU-249 (Hypnotic Techno 5 and Nostalgic Psytrance 6 rewritten, data only): the three files of
+// 5:A, 5:B, 6:A and 6:B moved in both tables (drums, chords and bass: new key, progression, drum rows,
+// bass pattern for 5; new key, progression and drum rows for 6, whose bass pattern is unchanged but
+// whose pitches follow the new key). 5:A and 5:B are renamed (was "Euphoric Techno"). Nothing else
+// moved. The old values are in the commit message.
 const GOLDEN_WITHOUT_HEADER = {
   "0:A Modern Pop (4 Chords)": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
@@ -137,25 +142,25 @@ const GOLDEN_WITHOUT_HEADER = {
     "16b83f737dba4e54e8c467e48fceca93e1e45089e6e22e98233411ca714a27df",
     "7948947c1fbb58d452e39819d93e8378404cdd278efbadc4cc28773e5be2de5e",
   ],
-  "5:A Euphoric Techno": [
-    "034b6b75f9d595439327d0d152e398213f00acffae339f7ff3ae44370141ae84",
-    "d166d5473b235f19b3ce22a381a2ff5cdbb4d1b138ab81d0a8f9d30abe9241ea",
-    "8cab20688a9b2fc5a3738fc115ce1e0eb311330bd4874dd2d959ef75f949844b",
+  "5:A Hypnotic Techno": [
+    "6f3cb8f0f478e47b690d3225deae9e9e5ab90348bf652f14e90dfbcbf3a812e2",
+    "ab0910e8f4c0eaed98ea2c32e963e69acb405ca711d9ec18554b6e681db47136",
+    "6b6c2e5cf5d84f23e8e3a70f74731874542113269009b3b9cd1c820281b95eea",
   ],
-  "5:B Euphoric Techno": [
-    "0628bafec7f8e52576648fff0a2b602315fc7de5b341ae2f47e31c84efcaf8ed",
-    "e760c7684e770bc8ace9e4d75c76afa8b14b50e811c17a443b0ac40312813e67",
-    "4c3b3877b283a1392d3ea43eb673083b3371c8da7b6089bd606c1511292bb66f",
+  "5:B Hypnotic Techno": [
+    "6917f55f381cb15bd1afbc3c25ba2a0a242c209f072942767966b48d671ad559",
+    "41259dc9a7c6884158dd318f19896bf268cc4e824619ca4183330abd60a49950",
+    "bb0c7f2ab4275b2d1fc37138b6fa27bf0fa74f71e29b6b41e6ad08c2c22aed81",
   ],
   "6:A Nostalgic Psytrance": [
-    "caac6d9fc5e6f6c9318f5657a4565d1c19f7f1c3ec925e26e3446cbd310989cc",
-    "e49528f7b42c633a81eb0e990a7e842d19d8ba0cf145bce7f5937f26f90ae351",
-    "863c064a26911788c58130397060ae6dcf2ad493b7979d49be265d9a2f50be6a",
+    "9fab022703ffca0a6d33949e9fc3082e8c25a68251b2e52bdbd6ff00fd16b89c",
+    "6b11a3abc71dec8e3e69ddccefa259a89264fe2eb9d65f9ef0c5539983ac4281",
+    "bd830857dd4f0c3bab9d195c93c960da8aa07a7d5d19bc4361a9a17ca44c8727",
   ],
   "6:B Nostalgic Psytrance": [
-    "034b6b75f9d595439327d0d152e398213f00acffae339f7ff3ae44370141ae84",
-    "14c109bce2c6904277349e7716d4ea27e13d70c4c5e525f6176d0dc0ed745588",
-    "e4e5be3083b4c9b0b80b7c33b0180d62f89ff3f8020f7441d0466a87ebebb4ac",
+    "fb0805b8e96d608a7669244b00a87bd5792f0c51badede4887734803052b39fe",
+    "5593db2f5833da765ed881b8c14f4a7de81ff793ee5ae797022f01a16de17a2f",
+    "2dcbc8647a9beefdee11d0f980d21e711c299f4913a48afe1f3f0e0d07b4dcb3",
   ],
   "7:A Epic Metal": [
     "8ca8c83643dc1616671000ece822ef4b0881a1d6bbc906b0ec83d60c6a591583",
@@ -442,25 +447,25 @@ const GOLDEN = {
     "0cd112793c10f8795de7fbce8493d78a215f251b813f8594b89c2ca6edb4e0d3",
     "73be112bec256f9ba0ab8c6ac9233f4496809af43ff0bdcd38390a9321496060",
   ],
-  "5:A Euphoric Techno": [
-    "13feeab0705ff867d8931e1bb34d0597fdf9af094cf44a5bd687e39bd071ce9b",
-    "a7ddcc35caa7249bf9f54ab715d6a506b15aeebf32157b8ef8597b280e7bd7c8",
-    "bb88b5625db8bc6baab238d0460b745b5c3c93b606951bcc74ff6fec8c01582a",
+  "5:A Hypnotic Techno": [
+    "209f00fc0330067223904488ef66faa992d7b8a3975e69e6bbf281a95995da58",
+    "fd528639fc360747a1cfcfac9a004539ee05e7f385485987d4473db91eecac7d",
+    "7c76e052ccd03ffac01350c57212609790919a9f4a9d598a946bcc6a365c4ec0",
   ],
-  "5:B Euphoric Techno": [
-    "e0d8ecf28aa92a02b4537c7d112bffc68727f78e4cc2b5e651b82d61d78cbc59",
-    "7b031ecb4f306183f00f70b8dcf81d75c487a13f8fb07684b56ec7a1e7fd51f5",
-    "f1aa5823ddf4b8ed1dc004c203d56d869edfbdf7028b7f26322373d7dafa07f2",
+  "5:B Hypnotic Techno": [
+    "97d2dc71f27482a6f8bd065ebad2159ef0ae0779ba51cf8168b07a7814a4feec",
+    "0af77128eec8856ce6c0dd00a3b2260333b08a7fd731f23c512c91c5ef57b6fa",
+    "c9a6df836c50176143f22fb26f7496183a32b7dee046b81c0f19ad887045773e",
   ],
   "6:A Nostalgic Psytrance": [
-    "5a9f364918b84bf2709c833dadbe0895e04ac22d4732cf513c42a53cb38c2ae0",
-    "7578c5d93ab4e928580e065fbedec3f7b393e0a870f829ceab39c7d338f962ec",
-    "fb80378bf9a835dafc2ab8d2d8731d526cb6f7ad2d654dc6a4f6d70260996a20",
+    "e5b48dcbb4b171cac6ce81de3a56d1f5185180a7180974691179fd2a1df71109",
+    "b0a184efddf4337e112732631ba09c1bdc7e1140d93403fcd005253a03790f90",
+    "a9ed6810d3619091b90d64d5c7735924ba54617ae348f53565ecc452826ea066",
   ],
   "6:B Nostalgic Psytrance": [
-    "13feeab0705ff867d8931e1bb34d0597fdf9af094cf44a5bd687e39bd071ce9b",
-    "694a79911e059b06384c6a29cf2787a8b9df21c7ff826c62cdee933cfe1bfe3c",
-    "bcdc781931f311ad5051a7f6c046069e18775d1fc9d682a73cd2d0b3284d4999",
+    "122cd62e90b345bf91a9973bc40a7fe4d244dda2cf400b26ca3f5b33ec5f7454",
+    "70c5cbe35a22dcb33e5ad016a7f92339d52b7fb92a346a84da61230f537fee50",
+    "53e8bfd8166288322f0a13342ad4787e98bd2eb225984af6e7c50b7cfc40506c",
   ],
   "7:A Epic Metal": [
     "27c7e6689deeb6fd44d52e78c1740e4fe2578bab9aafe55c33b0f4f4ab149752",

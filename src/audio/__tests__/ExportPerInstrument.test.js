@@ -18,7 +18,7 @@ const endTick = (midi) => midi.tracks[0].endOfTrackTicks;
 const measureTicks = (midi) => 4 * midi.header.ppq;
 
 /** A style whose variation B has four drum rows (Kick, Snare, Hat, Rim). */
-const RICH = BRICKS.findIndex((b) => (b.drumTracksVariation || []).length >= 4);
+const RICH = BRICKS.findIndex((b) => (b.drumTracksVariation || []).length >= 4 && b.drumTracksVariation.some((t) => t.name === "Snare"));
 const richDoc = () => buildStudioTimeline({ brickIndex: RICH, theme: "B" });
 
 /** The rich document plus a non-bass melody row named "Lead" (the bass row's pattern). */

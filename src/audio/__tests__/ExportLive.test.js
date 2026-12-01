@@ -83,8 +83,8 @@ describe("drumExportKey — GM keys by row name", () => {
     const names = new Set();
     BRICKS.forEach((brick) => [...(brick.drumTracks || []), ...(brick.drumTracksVariation || [])].forEach((t) => names.add(t.name)));
     // VMU-226 lot 1: Disco Funk's backbeat is a Clap (its description says so), key 39.
-    expect([...names].sort()).toEqual(["Clap", "Crash", "Hat", "Kick", "Rim", "Snare"]);
-    const keys = { Kick: 36, Snare: 38, Hat: 42, Rim: 37, Clap: 39, Crash: 49 };
+    expect([...names].sort()).toEqual(["Clap", "Crash", "Hat", "Kick", "Open Hat", "Ride", "Rim", "Snare"]);
+    const keys = { Kick: 36, Snare: 38, Hat: 42, Rim: 37, Clap: 39, Crash: 49, "Open Hat": 46, Ride: 51 };
     names.forEach((name) => expect(drumExportKey(name, -1), name).toBe(keys[name]));
   });
 
@@ -134,6 +134,11 @@ describe("exported drum notes, every style and theme", () => {
       });
     });
     expect(moved).toEqual([
+      // VMU-249: Hypnotic Techno (Clap, Open Hat, Ride) and Nostalgic Psytrance (Open Hat, Clap).
+      "5:A Hypnotic Techno",
+      "5:B Hypnotic Techno",
+      "6:A Nostalgic Psytrance",
+      "6:B Nostalgic Psytrance",
       "7:B Epic Metal",
       "8:A Joyful Reggae",
       "8:B Joyful Reggae",
