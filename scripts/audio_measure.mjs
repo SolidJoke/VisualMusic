@@ -643,6 +643,16 @@ const PLAN = [
     ],
   },
 
+  {
+    id: "acid-line",
+    title: "VMU-244: a 4-bar acid bass line (accents, slides, key-relative pitches, td3 forces)",
+    spec: { scenario: "acid-line" },
+    why: "VMU-244: the slid notes are held a 64th past the next step and the accent plays at full force; the line must reach the output.",
+    expect: (r) => [
+      check("the acid line is not silent", !r.mix.silence.silent, `peak ${fmt(r.mix.peakDbfs)} dBFS`),
+    ],
+  },
+
   // ─── INST-A2: the Dictionary's selection, one row per instrument ──────
   // Gabriel (2026-10-05): each instrument plays its own notes, and each gets a
   // play button of its own. None of the rows above starts from a selection:
