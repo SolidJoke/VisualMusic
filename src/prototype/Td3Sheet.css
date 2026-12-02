@@ -35,6 +35,22 @@
   flex: 1;
 }
 
+.td3-sheet__btn {
+  min-height: var(--hit-min, 44px);
+  padding: 0 16px;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.td3-sheet__btn:focus-visible {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: 2px;
+}
+
 .td3-sheet__title {
   margin: 0 0 8px;
   font-size: 18px;

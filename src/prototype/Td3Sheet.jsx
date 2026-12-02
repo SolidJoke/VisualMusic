@@ -39,8 +39,8 @@ export default function Td3Sheet({ T, patterns, onClose }) {
       <div className="td3-sheet__card">
         <div className="td3-sheet__bar td3-sheet__noprint">
           <h2 className="td3-sheet__title">{T.title}</h2>
-          <button type="button" className="proto-a__btn" data-td3="print" onClick={() => window.print()}>{T.print}</button>
-          <button type="button" className="proto-a__btn" data-td3="close" autoFocus onClick={onClose}>{T.close}</button>
+          <button type="button" className="td3-sheet__btn" data-td3="print" onClick={() => window.print()}>{T.print}</button>
+          <button type="button" className="td3-sheet__btn" data-td3="close" autoFocus onClick={onClose}>{T.close}</button>
         </div>
         <h2 className="td3-sheet__title td3-sheet__printonly">{T.title}</h2>
         <p className="td3-sheet__text">{T.intro}</p>
