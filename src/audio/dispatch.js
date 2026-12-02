@@ -77,6 +77,8 @@ const CHORD_DURATION_STEPS = 4;
  * @property {number} velocity 0..1, as playback plays it. Chords are 1: the
  *   piano is triggered without a velocity, and 1 is Tone's default
  *   (node_modules/tone/build/esm/instrument/Sampler.js, Monophonic.js).
+ * @property {boolean} [accent] VMU-245: a melodic note the cell marks as an accent
+ *   (present only then; the velocity is 1 before any groove).
  * @property {string} track name of the row it comes from ("Chords" for the
  *   chord row).
  * @property {number} [offsetSteps] VMU-223, present only when the document has
@@ -363,6 +365,9 @@ export function stepEvents(doc, step, options = {}) {
       track: track.name,
       tonicFallback,
       ...(cell.slide && slidesInto(doc, track, step, note, options) ? { slide: true } : {}),
+      // VMU-245: the TD-3 sheet reads the accent from the event, not from the
+      // velocity (a groove changes that).
+      ...(cell.vel === "accent" ? { accent: true } : {}),
     }));
   });
 

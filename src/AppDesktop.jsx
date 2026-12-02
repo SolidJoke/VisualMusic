@@ -41,6 +41,7 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import AppHeader, { HeaderActions } from './components/Layout/AppHeader';
 import { IS_PROTOTYPE_A } from "./layout";
 import { isArrangementActive } from "./core/sections";
+import { td3SheetOfDocument } from "./audio/td3SheetDoc";
 
 // S1 prototype (VMU-135): layout A′ with vertical instruments. Since VMU-188 it
 // is the page on a desktop; src/layout.js decides which page is shown (the one
@@ -198,8 +199,14 @@ function AppDesktop() {
       onFreeze: freezeBassline,
       onBegin: beginGesture,
       onEnd: endGesture,
+      // VMU-245: the TD-3 sheet of the bass the transport plays, from the very
+      // events the bass MIDI file writes (same variation, window and chain).
+      sheet: () => {
+        const variation = currentTheme === "B" ? "B" : "A";
+        return td3SheetOfDocument(documentFor(variation), { measures: timeline.lengthMeasures, chain: chainFor(variation) });
+      },
     }),
-    [basslineSettings, setBassline, chooseBasslineFamily, freezeBassline, beginGesture, endGesture],
+    [basslineSettings, setBassline, chooseBasslineFamily, freezeBassline, beginGesture, endGesture, documentFor, chainFor, currentTheme, timeline.lengthMeasures],
   );
 
   // VMU-228: what the one "Exporter MIDI" panel reads (ExportMidi.jsx): the
