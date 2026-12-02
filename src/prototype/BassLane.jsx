@@ -1,5 +1,6 @@
 // @ts-check
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import Td3Sheet from "./Td3Sheet";
 import RotaryKnob from "../components/Sequencer/RotaryKnob";
 import { ACID_SCALES, BASSLINE_BARS, BASSLINE_FAMILIES } from "../core/bassline";
 import "../components/Sequencer/Groove.css";
@@ -26,9 +27,16 @@ import "./BassLane.css";
  * @param {() => void} props.onFreeze
  * @param {() => void} props.onBegin a slider gesture starts
  * @param {() => void} props.onEnd a slider gesture ends
+ * @param {any} [props.sheetT] VMU-245: the labels of the « Fiche TD-3 » (translations `td3Sheet`)
+ * @param {() => import("../audio/td3Sheet").Td3Pattern[]} [props.sheet] VMU-245: the
+ *   TD-3 patterns of the bass line being played; absent = no sheet button
  */
-export default function BassLane({ T, settings, onChange, onFamily, onFreeze, onBegin, onEnd }) {
+export default function BassLane({ T, settings, onChange, onFamily, onFreeze, onBegin, onEnd, sheetT, sheet }) {
   const [open, setOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // Worked out only while the panel or the sheet is open: it plays the loop's events once.
+  const patterns = useMemo(() => (sheet && (open || sheetOpen) ? sheet() : null), [sheet, open, sheetOpen]);
+  const hasSheet = Boolean(patterns && patterns.some((p) => p.notes.length > 0));
   const { family } = settings;
   const on = family !== null;
   const gesture = {
@@ -147,6 +155,19 @@ export default function BassLane({ T, settings, onChange, onFamily, onFreeze, on
             >
               {T.freeze}
             </button>
+            {sheet && sheetT && (
+              <button
+                type="button"
+                className="proto-a__btn"
+                disabled={!hasSheet}
+                title={hasSheet ? sheetT.openHint : sheetT.openNeeds}
+                aria-label={`${sheetT.open}${hasSheet ? "" : ` — ${sheetT.openNeeds}`}`}
+                data-bass="td3"
+                onClick={() => setSheetOpen(true)}
+              >
+                {sheetT.open}
+              </button>
+            )}
             <button type="button" className="proto-a__btn" data-bass="close" onClick={() => setOpen(false)}>
               {T.close}
             </button>
@@ -154,6 +175,7 @@ export default function BassLane({ T, settings, onChange, onFamily, onFreeze, on
           <p className="bass-lane__help">{T.help}</p>
         </div>
       )}
+      {sheetOpen && patterns && sheetT && <Td3Sheet T={sheetT} patterns={patterns} onClose={() => setSheetOpen(false)} />}
     </div>
   );
 }

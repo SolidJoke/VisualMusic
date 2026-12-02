@@ -234,6 +234,8 @@ const SequencerPanel = ({
             onFreeze={bassline.onFreeze}
             onBegin={bassline.onBegin}
             onEnd={bassline.onEnd}
+            sheetT={txt?.td3Sheet ?? translations.fr.td3Sheet}
+            sheet={bassline.sheet}
           />
         )}
       </div>

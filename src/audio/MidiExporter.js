@@ -383,6 +383,19 @@ export function exportTimelineDrums(doc, bpm, { measures, header = true, chain =
 }
 
 /**
+ * VMU-245: the bass notes the bass file writes, as the events playback plays
+ * (`{ step, event }`, step order, over the file's window): the one source the
+ * MIDI file and the TD-3 sheet (audio/td3Sheet.js) both read.
+ * @param {import("../core/timeline").TimelineDoc} doc
+ * @param {{ measures?: number, chain?: import("../core/sections").ChainPlan|null }} [options]
+ * @returns {Array<{ step: number, event: import("./dispatch").StepEvent }>}
+ */
+export function bassNoteEvents(doc, { measures, chain = null } = {}) {
+  const length = fileMeasures(doc, measures, chain);
+  return loopEvents(exportWindows(doc, length, chain), "melody", undefined).filter(({ event }) => isExportedBassNote(event));
+}
+
+/**
  * The bass file of a timeline document: its bass rows, over its window.
  * @param {import("../core/timeline").TimelineDoc} doc
  * @param {number} bpm
@@ -392,8 +405,7 @@ export function exportTimelineBass(doc, bpm, { measures, header = true, chain = 
   const file = newFile(bpm, "Bass");
   const { track } = file;
 
-  loopEvents(exportWindows(doc, length, chain), "melody", undefined).forEach(({ step, event }) => {
-    if (!isExportedBassNote(event)) return;
+  bassNoteEvents(doc, { measures, chain }).forEach(({ step, event }) => {
     track.addNote({
       midi: event.midi[0],
       time: getEventTime(step, event, bpm),
