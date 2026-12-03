@@ -2089,3 +2089,70 @@
 .proto-a__mute-dot--bass { background: var(--seq-bass); }
 .proto-a__mute-dot--rim { background: var(--seq-rim); }
 .proto-a__mute-dot--crash { background: var(--seq-crash); }
+
+/* VMU-124: "Accords avec cette note" - one row under the selectors (a single
+   note selected). The chips scroll sideways inside the band, so the band keeps
+   one line's height and the page never grows. Flat, mauve as a stroke. */
+.proto-a__chords-for-note {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.proto-a__chords-for-note-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.proto-a__chords-for-note-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.proto-a .proto-a__chords-for-note-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 4px 12px;
+  min-height: var(--hit-min);
+  text-align: left;
+  line-height: 1.2;
+}
+
+.proto-a .proto-a__chords-for-note-chip[data-role="root"] {
+  border-color: var(--select);
+}
+
+.proto-a .proto-a__chords-for-note-all[aria-pressed="true"] {
+  border-color: var(--select);
+}
+
+.proto-a--phone .proto-a__chords-for-note {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.proto-a--phone .proto-a__chords-for-note-head {
+  justify-content: space-between;
+}
+
+.proto-a--phone .proto-a__chords-for-note-all {
+  min-height: 44px;
+}
+
+/* Phone: the chips wrap inside the sheet (no sideways scroll, S1-31). */
+.proto-a--phone .proto-a__chords-for-note-list {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}

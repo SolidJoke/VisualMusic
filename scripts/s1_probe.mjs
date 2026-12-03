@@ -338,6 +338,7 @@ function parityStateOf(f) {
   if (f.needs === "drawer") return "studio-drawer";
   if (f.compactNeeds === "menu") return "studio-menu";
   const instrument = f.compactNeeds ? f.compactNeeds.split(":")[1] : "piano";
+  if (f.needs === "dictionary:note") return "dict-note";
   if (f.needs && f.needs.startsWith("dictionary")) {
     return `dict-${f.needs === "dictionary:scale" ? "scale" : "chord"}-${instrument}`;
   }
@@ -357,6 +358,8 @@ const SINGLE_COLUMN_PARITY_STATES = [
   { id: "dict-scale-piano", search: "?scenario=cmajscale", ready: '[data-fn="dico.type-gamme"]' },
   { id: "dict-scale-guitar", segment: "guitar" },
   { id: "dict-scale-bass", segment: "bass" },
+  // VMU-124: the family Note (the band "Accords avec cette note"), reached by its button.
+  { id: "dict-note", family: 0 },
 ];
 
 // VMU-212 follow-up (C-99d, Gabriel 2026-11-05: "Augmente la taille des polices
@@ -4758,6 +4761,9 @@ async function reportSingleColumnParity(browser) {
         await page.waitForTimeout(150);
         await page.locator(`[data-fn="${state.click}"]`).click({ timeout: 4000 });
         await page.locator(state.open).waitFor({ state: "visible", timeout: 4000 });
+      } else if (state.family !== undefined) {
+        await page.locator(`[data-fn="dico.famille"] button`).nth(state.family).click({ timeout: 4000 });
+        await page.waitForTimeout(300);
       } else if (state.segment) {
         await clickSegment(page, state.segment);
       } else if (state.click) {

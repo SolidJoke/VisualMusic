@@ -120,6 +120,8 @@ function applicable(mode) {
     if (f.needs === "dictionary:chord" || f.needs === "dictionary:scale") return false;
     if (f.needs === "studio" && mode !== "studio") return false;
     if (f.needs === "dictionary" && mode !== "dictionary") return false;
+    // VMU-124: the band for a single note; the Dictionary opens on a single note.
+    if (f.needs === "dictionary:note" && mode !== "dictionary") return false;
     if (f.compactNeeds && f.compactNeeds !== "menu" && f.compactNeeds !== "instrument:piano") return false;
     return true;
   });

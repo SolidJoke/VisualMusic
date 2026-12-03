@@ -28,7 +28,8 @@
  *           "studio": only in the Studio (the style menu);
  *           "dictionary:chord" / "dictionary:scale": only in the Dictionary
  *           with the family Chords / Scales (their type menu; a single note
- *           has none);
+ *           has none); "dictionary:note": only with the family Note (VMU-124,
+ *           the band "Accords avec cette note");
  *   compactOnly
  *           only in the COMPACT page — from 1648 to 2559 px, where A′ shows
  *           ONE instrument column and its compact header (C-104 / C-106): the
@@ -97,6 +98,9 @@ export const A_PRIME_ACCESS = [
   { fn: "dico.fondamentale", where: "centre", needs: "dictionary" },
   { fn: "dico.type-accord", where: "centre", needs: "dictionary:chord" },
   { fn: "dico.type-gamme", where: "centre", needs: "dictionary:scale" },
+  // VMU-124: the chords that contain the selected note, a band under the
+  // selectors; only with the family Note (a chord or a scale has no such band).
+  { fn: "dico.accords-note", where: "centre", needs: "dictionary:note" },
   // Centre column
   { fn: "son.visualiseur", where: "centre" },
   { fn: "composer.grilles", where: "centre" },
