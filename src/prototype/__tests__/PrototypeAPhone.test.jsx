@@ -145,8 +145,11 @@ describe("C-109: A′ on the phone", () => {
   it("keeps every applicable A_PRIME_ACCESS entry in the DOM, exactly once", async () => {
     await renderPhone();
     // Default state: Studio, piano chosen, the help menu closed, no drawer.
+    // Not on the phone by decision: the audio visualiser (design decision 6,
+    // VMU-031 lot 3). nav.langue is the segmented FR / EN control, the one name.
     const expected = A_PRIME_ACCESS.filter(
       (f) =>
+        f.fn !== "son.visualiseur" &&
         !f.devOnly &&
         (!f.needs || f.needs === "studio") &&
         (!f.compactNeeds || f.compactNeeds === "instrument:piano")

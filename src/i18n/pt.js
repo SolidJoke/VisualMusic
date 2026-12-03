@@ -457,6 +457,8 @@ export default {
     confirmModeAction: "Mudar de modo",
     title: "VisualMusic",
     helpSettings: "Ajuda e definições",
+    phoneSettings: "Definições e ajuda",
+    languageGroup: "Idioma",
     modesAria: "Modos",
     tabStudio: "Estúdio",
     tabDictionary: "Dicionário",

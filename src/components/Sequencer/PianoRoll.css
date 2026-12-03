@@ -368,3 +368,9 @@
     .track-name { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding-right: 0; }
     .track-mute { flex-direction: column; }
 }
+
+/* VMU-031 lot 3: the cells come in groups of four (PianoRoll.jsx inBeats). On
+   the page a group has no box of its own, so the row is exactly what it was. */
+.steps-group {
+    display: contents;
+}

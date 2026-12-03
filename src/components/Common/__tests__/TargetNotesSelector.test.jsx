@@ -21,7 +21,8 @@ describe("TargetNotesSelector (VMU-123)", () => {
   it("renders one button per preset (off, majorMinor, color, skeleton)", () => {
     renderSelector("majorMinor");
     const group = screen.getByTestId("target-notes-selector");
-    const buttons = within(group).getAllByRole("button");
+    // The "?" next to the label is a button too (VMU-151): it is not a preset.
+    const buttons = within(group).getAllByRole("button").filter((b) => !b.classList.contains("info-tooltip-trigger"));
     expect(buttons).toHaveLength(TARGET_NOTES_PRESETS.length);
   });
 

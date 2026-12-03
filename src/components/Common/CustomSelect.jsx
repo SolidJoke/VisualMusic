@@ -191,6 +191,15 @@ const CustomSelect = ({
     }
   };
 
+  // VMU-031 lot 3: the items are focusable (Tab) and chosen with Enter / Space.
+  const onItemKeyDown = (e, val) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleSelect(val);
+      headerRef.current?.focus();
+    }
+  };
+
   const handleSelect = (val) => {
     onChange(val);
     setIsOpen(false);
@@ -256,6 +265,7 @@ const CustomSelect = ({
         <div
           ref={bodyRef}
           className="custom-select-body"
+          role="listbox"
           data-testid="custom-select-dropdown"
           data-open-direction={position.openUpward ? 'up' : 'down'}
           style={{
@@ -276,7 +286,11 @@ const CustomSelect = ({
                     <div
                       key={sub.value}
                       className={`select-item ${sub.value === value ? 'selected' : ''}`}
+                      role="option"
+                      tabIndex={0}
+                      aria-selected={sub.value === value}
                       onClick={() => handleSelect(sub.value)}
+                      onKeyDown={(e) => onItemKeyDown(e, sub.value)}
                     >
                       {sub.label}
                     </div>
@@ -285,7 +299,11 @@ const CustomSelect = ({
               ) : (
                 <div
                   className={`select-item ${opt.value === value ? 'selected' : ''}`}
+                  role="option"
+                  tabIndex={0}
+                  aria-selected={opt.value === value}
                   onClick={() => handleSelect(opt.value)}
+                  onKeyDown={(e) => onItemKeyDown(e, opt.value)}
                 >
                   {opt.label}
                 </div>

@@ -14,7 +14,8 @@ import { log } from '../../utils/debug';
  * drawer now renders this same component, and the header row is hidden there.
  *
  * A′-ACCÈS: the A′ page (?prototype=a) renders it too, for the Guide, the
- * Theory, the language and About. It already has its own note-name control
+ * Theory, the language and About (the phone's drawer passes `showLanguage={false}`:
+ * its own segmented FR / EN control replaces the select). It already has its own note-name control
  * ("Sur les notes"), so it passes `showNotation={false}` rather than showing a
  * second one. Each control carries its parity-registry name (data-fn).
  */
@@ -28,7 +29,8 @@ export function HeaderActions({
   exportDebugSnapshot,
   notation,
   setNotation,
-  showNotation = true
+  showNotation = true,
+  showLanguage = true
 }) {
   return (
     <>
@@ -80,16 +82,18 @@ export function HeaderActions({
           {txt.guideTheoryBtn}
         </button>
 
-        <CustomSelect
-          options={Object.keys(translations).map(l => ({
-            value: l,
-            label: translations[l].langLabel || l.toUpperCase()
-          }))}
-          value={lang}
-          onChange={setLang}
-          className="header-lang-select"
-          data-fn="nav.langue"
-        />
+        {showLanguage && (
+          <CustomSelect
+            options={Object.keys(translations).map(l => ({
+              value: l,
+              label: translations[l].langLabel || l.toUpperCase()
+            }))}
+            value={lang}
+            onChange={setLang}
+            className="header-lang-select"
+            data-fn="nav.langue"
+          />
+        )}
 
         <button
           onClick={() => setShowAbout(true)}
