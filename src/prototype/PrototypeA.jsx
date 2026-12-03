@@ -28,6 +28,8 @@ import PositionPanel from "./PositionPanel";
 import PositionRail from "./PositionRail";
 import { positionPanelView } from "../components/Instruments/positionPanel";
 import SelectionRow from "./SelectionRow";
+import ChordsForNote from "./ChordsForNote";
+import { dictFamily } from "../core/selectionOptions";
 import TryBar from "./TryBar";
 import MathDock from "./MathDock";
 import PhoneDrawer from "./PhoneDrawer";
@@ -1257,6 +1259,24 @@ export default function PrototypeA({
                   keyChords={keyChords}
                 />
               </section>
+
+              {/* VMU-124: a single note selected -> the chords that contain it. A
+                  section of its own under the transport block (the selection row
+                  stays one line, S1-23). Pressing a chord selects it, exactly as
+                  the root and type menus do. */}
+              {isDictionary && dictFamily(dictType) === "note" && (
+                <section className="proto-a__chords-for-note-section" data-s1="chords-for-note">
+                  <ChordsForNote
+                    T={T}
+                    notation={notation}
+                    note={Number(dictRoot)}
+                    onSelect={(root, type) => {
+                      setDictRoot(root);
+                      setDictType(type);
+                    }}
+                  />
+                </section>
+              )}
 
               {/* The audio visualizer, a 60px band under the transport: the
                   centre column's content ends far above the keyboard's bottom,
