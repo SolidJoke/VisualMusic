@@ -294,7 +294,10 @@ const HEIGHT_FIT_ONLY = flag("height-fit-only");
 // --single-column-only: S1-30 alone (C-107 Step 3b, the compact page from the
 // A_PRIME_MIN_WIDTH threshold to 2559).
 const SINGLE_COLUMN_ONLY = flag("single-column-only");
-const ACCESS_ONLY = flag("access-only") || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
+// --phone-only: S1-31 alone (VMU-031 lot 3, the phone drawer at 390 x 844).
+// --phone-shots=DIR also writes its screenshots there.
+const PHONE_ONLY = flag("phone-only");
+const ACCESS_ONLY = flag("access-only") || PHONE_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
 
 // S1-29 (C-103 Step 3a): the window below Gabriel's 2045px is measured at the
 // full height and at two shorter ones (a 2560 wide page, 1440 = a typical
@@ -434,6 +437,7 @@ const CRITERIA = [
   // --single-column-only (it loads ~55 pages; the default run has no room for
   // that). One pixel under the threshold must stay classic.
   { id: "S1-30", decides: true, matrix: false, what: `single column (${A_PRIME_MIN_WIDTH}..2559px): one instrument column ending before the 24px right margin, the same data-fit-key in every state (Studio+piano as the reference) and at the top of the page the column ending inside the window (including after a reload on the guitar and after choosing the bass while scrolled), staying fully in the window when the page is scrolled to its bottom in the two Studio states, a 56px header that never overflows with every button >= --hit-min, the sequencer's 16 cells of 48px per row uncut, no horizontal page scroll in Studio+piano / Studio+guitar / Dictionary+bass / Dictionary+scales+guitar; the three segments switch the column, the help menu opens (controls on top) and closes on Escape (focus back) or a press outside; every entry of the parity list reachable at 1920x970; ${A_PRIME_MIN_WIDTH - 1}px classic / ${A_PRIME_MIN_WIDTH}px A′; threshold 1440..${A_PRIME_MIN_WIDTH} informative (no scroll and cells >= 48px)` },
+  { id: "S1-31", decides: true, matrix: false, what: "phone (VMU-031 lot 3, 390 x 844, A′ served under 768px): in the sheet folded / half / full and in the Dictionary, no horizontal scroll and nothing past the right edge, no element hidden by an inline display:none shown again (App.css), no native select, no visualiser, the language a segmented FR / EN control that switches the page, the sequencer 4 rows of 4 cells >= 44px, every control of the header and the sheet >= 44 x 44, selected items >= 4.5:1 (text) and a 2-line focus ring >= 4.5:1 on Tab (focused-and-selected too, the open menu's items too), the Assistant's tooltip opening on tap and Enter and closing on Escape and a press outside" },
 ];
 
 // The per-state matrix criteria (S1-28 is a per-viewport check, see above).
@@ -4882,6 +4886,350 @@ if (!AS_JSON) {
 const browser = await chromium.launch({ headless: !KEEP_OPEN });
 const results = [];
 const drawerChecks = {};
+// ─── S1-31 (VMU-031 lot 3): the phone drawer, 390 x 844 ─────────────────────
+// Brave Android, 2026-11-15 (Gabriel's phone test): unreadable focus / selected
+// items, doubled white selectors, wasted space, clipped sequencers. Measured in
+// Chromium at 390 x 844 (the phone as A′ serves it, no URL parameter): jsdom
+// resolves no media query, no custom property and does no layout.
+
+const PHONE_VIEWPORT = { width: 390, height: 844, label: "390x844" };
+// Under VMU-031 lot 3's rules: a target is 44 x 44 or more; text 4.5:1; a stroke 3:1.
+const S1_31 = { hit: 44, textContrast: 4.5, strokeContrast: 3, cols: 4 };
+const PHONE_SHOT_DIR = (args.find((a) => a.startsWith("--phone-shots=")) || "").slice("--phone-shots=".length);
+
+/** In page: raw measures, no verdict. `step` names what the caller set up. */
+function phoneMeasure(step) {
+  const vw = window.innerWidth;
+  const round = (n) => Math.round(n * 10) / 10;
+  const parse = (c) => {
+    const m = /rgba?\(([^)]+)\)/.exec(c);
+    if (!m) return null;
+    const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  const over = (top, under) => {
+    const a = top.a;
+    return { r: top.r * a + under.r * (1 - a), g: top.g * a + under.g * (1 - a), b: top.b * a + under.b * (1 - a), a: 1 };
+  };
+  const bgOf = (el) => {
+    const stack = [];
+    for (let n = el; n; n = n.parentElement) {
+      const c = parse(getComputedStyle(n).backgroundColor);
+      if (c && c.a > 0) {
+        stack.push(c);
+        if (c.a >= 1) break;
+      }
+    }
+    let acc = { r: 0, g: 0, b: 0, a: 1 }; // the page is --bg #000
+    for (let i = stack.length - 1; i >= 0; i--) acc = over(stack[i], acc);
+    return acc;
+  };
+  const lum = (c) => {
+    const f = (v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  };
+  const ratio = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return round((hi + 0.05) / (lo + 0.05));
+  };
+  const name = (el) => {
+    const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".") : "";
+    const fn = el.getAttribute("data-fn");
+    return `${el.tagName.toLowerCase()}${cls ? `.${cls}` : ""}${fn ? `[${fn}]` : ""}`;
+  };
+  const shown = (el) => {
+    const b = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return b.width > 0 && b.height > 0 && cs.display !== "none" && cs.visibility !== "hidden";
+  };
+  const drawer = document.querySelector('[data-s1="phone-drawer"]');
+  const body = document.querySelector(".phone-drawer__body");
+  const out = { step, vw, height: drawer ? drawer.getAttribute("data-drawer-height") : null };
+  out.docScrollWidth = document.documentElement.scrollWidth;
+  out.bodyScroll = body ? { sw: body.scrollWidth, cw: body.clientWidth } : null;
+  // What runs past the right edge of the window (the stage scrolls inside itself, on purpose).
+  out.pastRight = [...document.querySelectorAll("body *")]
+    .filter((el) => shown(el) && !el.closest(".proto-a__stage") && !el.closest("svg") && el.getBoundingClientRect().right > vw + 0.5)
+    .slice(0, 6)
+    .map((el) => `${name(el)} right ${round(el.getBoundingClientRect().right)}`);
+  // Inline-hidden elements must stay hidden (the !important display of App.css).
+  out.inlineHidden = [...document.querySelectorAll('[style*="display: none"], [style*="display:none"]')].map((el) => ({ n: name(el), display: getComputedStyle(el).display }));
+  // A native <select> drawn inside a CustomSelect is the doubled white selector (the
+  // hidden one coming back); other native selects (Math & Rythmes) are real controls.
+  out.visibleSelects = [...document.querySelectorAll("select")].filter((el) => shown(el) && el.closest(".custom-select-container")).map(name);
+  out.visualizer = document.querySelectorAll('[data-s1="visualizer"], [data-fn="son.visualiseur"]').length;
+  // The language control.
+  const lang = document.querySelector('[data-fn="nav.langue"]');
+  out.language = lang ? { count: document.querySelectorAll('[data-fn="nav.langue"]').length, role: lang.getAttribute("role"), buttons: [...lang.querySelectorAll("button")].map((b) => `${b.textContent.trim()}:${b.getAttribute("aria-pressed")}`), selects: lang.querySelectorAll("select").length + (lang.closest('[data-s1="phone-settings"]') ? lang.closest('[data-s1="phone-settings"]').querySelectorAll("select, .custom-select-container").length : 0) } : null;
+  // The sequencer: per track, groups of cells.
+  out.sequencer = [...document.querySelectorAll(".steps-container")].map((row) => {
+    const groups = [...row.querySelectorAll(":scope > .steps-group")];
+    const cells = [...row.querySelectorAll(".step-lamp")];
+    const boxes = groups.map((g) => g.getBoundingClientRect());
+    const lefts = groups.map((g) => round(g.getBoundingClientRect().left));
+    const tops = groups.map((g) => round(g.getBoundingClientRect().top));
+    return {
+      track: row.closest(".track-row")?.getAttribute("data-track"),
+      groups: groups.length,
+      perGroup: groups.map((g) => g.querySelectorAll(".step-lamp").length),
+      cells: cells.length,
+      stacked: tops.every((t, i) => i === 0 || t > tops[i - 1]),
+      alignedLeft: new Set(lefts).size === 1,
+      minW: cells.length ? Math.min(...cells.map((c) => c.getBoundingClientRect().width)) : 0,
+      minH: cells.length ? Math.min(...cells.map((c) => c.getBoundingClientRect().height)) : 0,
+      maxRight: boxes.length ? Math.max(...cells.map((c) => c.getBoundingClientRect().right)) : 0,
+    };
+  });
+  // Touch targets inside the sheet and the header.
+  const targetSel = 'button, [role="button"], [role="option"], .custom-select-header, input[type="range"], summary, a[href]';
+  out.targets = [...document.querySelectorAll(targetSel)]
+    .filter((el) => (el.closest(".phone-drawer") || el.closest(".proto-a__header") || el.closest(".proto-a__drawer")) && shown(el) && !el.closest(".phone-drawer__handle"))
+    .map((el) => {
+      const b = el.getBoundingClientRect();
+      return { n: name(el), w: round(b.width), h: round(b.height) };
+    });
+  // Selected state and focus: colours as computed.
+  const selSel = '[aria-pressed="true"], [aria-selected="true"], .is-active, .selected, button.active';
+  out.selected = [...document.querySelectorAll(selSel)]
+    .filter((el) => shown(el) && (el.closest(".phone-drawer") || el.closest(".proto-a__header") || el.closest(".custom-select-body") || el.closest(".proto-a__drawer")) && el.matches("button, [role=button], [role=option], .select-item") && !el.classList.contains("step-lamp"))
+    .slice(0, 40)
+    .map((el) => {
+      const cs = getComputedStyle(el);
+      const bg = bgOf(el);
+      const fg = over(parse(cs.color) || { r: 255, g: 255, b: 255, a: 1 }, bg);
+      const edge = parse(cs.borderTopColor) || { r: 0, g: 0, b: 0, a: 0 };
+      const edgeOver = over(edge, bgOf(el.parentElement || el));
+      return { n: name(el), text: ratio(fg, bg), stroke: ratio(edgeOver, bgOf(el.parentElement || el)), borderWidth: cs.borderTopWidth, shadow: cs.boxShadow };
+    });
+  const active = document.activeElement;
+  if (active && active !== document.body) {
+    const cs = getComputedStyle(active);
+    const shadowParts = cs.boxShadow === "none" ? [] : cs.boxShadow.match(/rgba?\([^)]+\)[^,]*/g) || [];
+    const colours = shadowParts.map((s) => ({ c: parse(s), inset: /inset/.test(s), spread: Number((/\)\s+(?:-?\d+(?:\.\d+)?px\s+){3}(\d+(?:\.\d+)?)px/.exec(s) || [])[1] || 0) }));
+    const ringColor = colours.length ? colours[colours.length - 1].c : null; // outermost line is last
+    out.focus = {
+      n: name(active),
+      focusVisible: active.matches(":focus-visible"),
+      shadow: cs.boxShadow,
+      selected: active.matches(selSel),
+      outline: cs.outlineStyle === "none" ? "none" : `${cs.outlineWidth} ${cs.outlineStyle}`,
+      ringContrast: ringColor ? ratio(ringColor, bgOf(active)) : 0,
+      lines: colours.length,
+    };
+  }
+  return out;
+}
+
+/** Verdict on one phoneMeasure() — the list of what failed. */
+function phoneFails(m) {
+  const fails = [];
+  const at = `${m.step}`;
+  if (m.docScrollWidth > m.vw) fails.push(`${at}: the page scrolls sideways (${m.docScrollWidth}px in ${m.vw}px)`);
+  if (m.bodyScroll && m.bodyScroll.sw > m.bodyScroll.cw) fails.push(`${at}: the sheet's body scrolls sideways (${m.bodyScroll.sw}px in ${m.bodyScroll.cw}px)`);
+  if (m.pastRight.length) fails.push(`${at}: runs past the right edge: ${m.pastRight.join(", ")}`);
+  for (const h of m.inlineHidden) if (h.display !== "none") fails.push(`${at}: ${h.n} has an inline display:none yet shows (${h.display})`);
+  if (m.visibleSelects.length) fails.push(`${at}: a native select is visible: ${m.visibleSelects.join(", ")}`);
+  if (m.visualizer) fails.push(`${at}: the visualiser is in the page (${m.visualizer})`);
+  const small = m.targets.filter((t) => t.w < S1_31.hit - 0.5 || t.h < S1_31.hit - 0.5);
+  if (small.length) fails.push(`${at}: ${small.length} of ${m.targets.length} targets under ${S1_31.hit}px: ${small.slice(0, 6).map((t) => `${t.n} ${t.w}x${t.h}`).join(", ")}`);
+  for (const s of m.sequencer) {
+    if (s.groups !== 4 || s.perGroup.some((n) => n !== 4)) fails.push(`${at}: sequencer ${s.track} is ${s.groups} groups of ${s.perGroup.join("/")}, 4 x 4 expected`);
+    if (!s.stacked || !s.alignedLeft) fails.push(`${at}: sequencer ${s.track}: the groups are not 4 aligned rows`);
+    if (s.minW < S1_31.hit - 0.5 || s.minH < S1_31.hit - 0.5) fails.push(`${at}: sequencer ${s.track}: a cell is ${s.minW}x${s.minH}px`);
+    if (s.maxRight > m.vw + 0.5) fails.push(`${at}: sequencer ${s.track}: a cell ends at ${s.maxRight}px past the window`);
+  }
+  for (const s of m.selected) {
+    if (s.text < S1_31.textContrast) fails.push(`${at}: selected ${s.n}: text ${s.text}:1 (< ${S1_31.textContrast})`);
+    if (s.stroke < S1_31.strokeContrast && !/inset/.test(s.shadow)) fails.push(`${at}: selected ${s.n}: stroke ${s.stroke}:1 (< ${S1_31.strokeContrast})`);
+  }
+  if (m.focus) {
+    if (m.focus.focusVisible && m.focus.ringContrast < S1_31.textContrast) fails.push(`${at}: focus on ${m.focus.n}: ring ${m.focus.ringContrast}:1 (< ${S1_31.textContrast}), shadow "${m.focus.shadow}"`);
+    if (m.focus.focusVisible && m.focus.lines < 2) fails.push(`${at}: focus on ${m.focus.n}: ${m.focus.lines} ring line(s), 2 expected`);
+  }
+  return fails;
+}
+
+/** S1-31 on the phone viewport: returns { fails, rows, notes }. */
+async function runPhone(browser) {
+  const context = await browser.newContext({ viewport: { width: PHONE_VIEWPORT.width, height: PHONE_VIEWPORT.height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (e) => pageErrors.push(String(e)));
+  const fails = [];
+  const rows = [];
+  const notes = [];
+  const shot = async (name) => {
+    if (PHONE_SHOT_DIR) {
+      fs.mkdirSync(PHONE_SHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(PHONE_SHOT_DIR, `${name}.png`) });
+    }
+  };
+  const measure = async (step) => {
+    const m = await page.evaluate(phoneMeasure, step);
+    const f = phoneFails(m);
+    fails.push(...f);
+    rows.push({ step, m, pass: f.length === 0 });
+    return m;
+  };
+  const height = async (target) => {
+    for (let i = 0; i < 3; i++) {
+      const h = await page.locator('[data-s1="phone-drawer"]').getAttribute("data-drawer-height");
+      if (h === target) return;
+      await page.locator('[data-fn="nav.tiroir-poignee"]').click();
+      await page.waitForTimeout(350);
+    }
+  };
+  const tabTo = async (selector, max = 80) => {
+    // The keyboard: Tab from the top until the element is focused (focus-visible).
+    // (Chrome starts from the last focused element: look forward, then backward.)
+    for (const [key, n] of [["Tab", max], ["Shift+Tab", 2 * max]]) {
+      for (let i = 0; i < n; i++) {
+        await page.keyboard.press(key);
+        const hit = await page.evaluate((sel) => document.activeElement && document.activeElement.matches(sel), selector);
+        if (hit) return true;
+      }
+    }
+    return false;
+  };
+  let cur = "loading";
+  try {
+    await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-s1="phone-drawer"]').waitFor({ state: "visible", timeout: 30_000 });
+    if (INJECT_CSS) await page.addStyleTag({ content: INJECT_CSS });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(600);
+    // 1. folded
+    await measure("studio folded");
+    await shot("01-drawer-folded");
+    // 2. half
+    await height("half");
+    await measure("studio half");
+    await shot("02-drawer-half");
+    // 3. full, top then each part of the sheet
+    await height("full");
+    await measure("studio full");
+    await shot("03-drawer-full");
+    // 4. the sequencer, 4 x 4
+    await page.evaluate(() => document.querySelector(".piano-roll").scrollIntoView({ block: "start" }));
+    await page.waitForTimeout(200);
+    await measure("studio sequencer");
+    await shot("06-sequencer-4x4");
+    // 5. the settings (language, labels, help) and the language switch
+    await page.evaluate(() => document.querySelector('[data-s1="phone-settings"]').scrollIntoView({ block: "start" }));
+    await page.waitForTimeout(200);
+    await measure("settings");
+    await shot("04-language-segmented");
+    await page.locator('[data-fn="nav.langue"] [data-lang="en"]').click();
+    await page.waitForTimeout(250);
+    const afterEn = await page.evaluate(() => ({ pressed: [...document.querySelectorAll('[data-fn="nav.langue"] button')].map((b) => `${b.textContent.trim()}:${b.getAttribute("aria-pressed")}`), help: document.querySelector('[data-fn="nav.aide-reglages"]')?.textContent.trim() }));
+    if (afterEn.pressed.join() !== "FR:false,EN:true") fails.push(`language: EN pressed gives ${afterEn.pressed.join()}`);
+    if (!/help/i.test(afterEn.help || "")) fails.push(`language: the help button reads "${afterEn.help}" after EN`);
+    notes.push(`language: FR / EN segments, EN pressed -> ${afterEn.pressed.join(" ")}, header "${afterEn.help}"`);
+    await page.locator('[data-fn="nav.langue"] [data-lang="fr"]').click();
+    await page.waitForTimeout(250);
+    // 6. keyboard focus: an unselected segment, the selected one, a tab, a select
+    const focusChecks = [
+      ['[data-fn="nav.noms-notes-us"]', "focus on an unselected label mode"],
+      ['[data-fn="nav.noms-notes-eu"]', "focus on the SELECTED label mode"],
+      ['[data-fn="nav.langue"] [data-lang="fr"]', "focus on the SELECTED language"],
+      ['[data-fn="composer.style"] .custom-select-header', "focus on the style menu"],
+      ['[data-fn="nav.mode-studio"]', "focus on the SELECTED mode tab"],
+    ];
+    for (const [sel, label] of focusChecks) {
+      const ok = await tabTo(sel);
+      if (!ok) {
+        fails.push(`${label}: not reachable with Tab`);
+        continue;
+      }
+      await page.evaluate(() => document.activeElement.scrollIntoView({ block: "center" }));
+      await page.waitForTimeout(120);
+      const m = await measure(label);
+      if (sel.includes("noms-notes-eu")) await shot("05-focused-selected-item");
+      if (sel.includes("noms-notes-us")) await shot("05b-focused-item");
+      if (m.focus && !m.focus.focusVisible) fails.push(`${label}: Tab left the focus on a non-:focus-visible element`);
+    }
+    // 7. the style menu open: a selected item that is focused
+    await page.locator('[data-fn="composer.style"] .custom-select-header').click();
+    await page.waitForTimeout(250);
+    await page.evaluate(() => document.querySelector(".custom-select-body .select-item.selected")?.focus());
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(350); // the items' 0.2s transition
+    const menu = await measure("style menu open (selected item focused)");
+    await shot("07-menu-focused-item");
+    if (!menu.selected.some((s) => /select-item/.test(s.n))) fails.push("style menu: no selected item found in the open list");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(150);
+    // 8. Dictionary, full
+    await page.locator('[data-fn="nav.mode-dictionnaire"]').click();
+    await page.waitForTimeout(500);
+    await height("full");
+    await measure("dictionary full");
+    await page.locator('[data-fn="nav.mode-studio"]').click();
+    await page.waitForTimeout(400);
+    // 9. the Assistant, then a tooltip: tap, Escape, outside tap
+    await height("full");
+    await page.evaluate(() => document.querySelector('[data-fn="nav.studio-harmonie"]').scrollIntoView({ block: "center" }));
+    cur = "opening the Assistant";
+    await page.locator('[data-fn="nav.studio-harmonie"]').tap({ timeout: 8000 });
+    await page.waitForTimeout(500);
+    const trig = page.locator(".proto-a__drawer .info-tooltip-trigger").first();
+    if ((await trig.count()) === 0) {
+      fails.push("tooltip: no InfoTooltip in the Assistant");
+    } else {
+      await trig.scrollIntoViewIfNeeded();
+      const box = await trig.boundingBox();
+      if (box.width < S1_31.hit - 0.5 || box.height < S1_31.hit - 0.5) fails.push(`tooltip: the trigger is ${box.width}x${box.height}px`);
+      cur = "tapping the tooltip";
+      await trig.tap({ timeout: 8000 });
+      await page.waitForTimeout(300);
+      const open = await page.evaluate(() => {
+        const t = document.querySelector(".info-tooltip-popin");
+        const b = document.querySelector(".proto-a__drawer .info-tooltip-trigger");
+        const r = t ? t.getBoundingClientRect() : null;
+        return { popin: Boolean(t), expanded: document.querySelector(".info-tooltip-trigger[aria-expanded=true]") !== null, inside: r ? r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 : false, rect: r ? [Math.round(r.left), Math.round(r.right), Math.round(r.top)] : null, b: Boolean(b) };
+      });
+      if (!open.popin || !open.expanded) fails.push(`tooltip: a tap did not open it (${JSON.stringify(open)})`);
+      if (!open.inside) fails.push(`tooltip: the bubble is not inside the window (${open.rect})`);
+      await shot("08-tooltip-open");
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(150);
+      if ((await page.locator(".info-tooltip-popin").count()) !== 0) fails.push("tooltip: Escape did not close it");
+      await trig.tap();
+      await page.waitForTimeout(150);
+      await page.locator(".proto-a__drawer-head").tap({ position: { x: 4, y: 4 } });
+      await page.waitForTimeout(150);
+      if ((await page.locator(".info-tooltip-popin").count()) !== 0) fails.push("tooltip: a tap outside did not close it");
+      await trig.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(150);
+      if ((await page.locator(".info-tooltip-popin").count()) !== 1) fails.push("tooltip: Enter did not open it");
+      notes.push(`tooltip: tap opens (aria-expanded, bubble inside the window), Escape closes, a tap outside closes, Enter opens; trigger ${box.width}x${box.height}px`);
+      await page.keyboard.press("Escape");
+    }
+    await measure("assistant open");
+  } catch (err) {
+    fails.push(`${cur}: ${String(err && err.message ? err.message : err).split("\n")[0]}`);
+  } finally {
+    await context.close();
+  }
+  if (pageErrors.length) fails.push(`page errors: ${pageErrors.slice(0, 3).join(" | ")}`);
+  return { fails, rows, notes };
+}
+
+/** One printed line of one phone step. */
+function phoneLine(m) {
+  const small = m.targets.filter((t) => t.w < S1_31.hit - 0.5 || t.h < S1_31.hit - 0.5).length;
+  const seq = m.sequencer.length ? `, ${m.sequencer.length} roll row(s) ${m.sequencer[0].groups}x${m.sequencer[0].perGroup[0]} cells >= ${Math.min(...m.sequencer.map((s) => s.minW))}x${Math.min(...m.sequencer.map((s) => s.minH))}` : "";
+  const sel = m.selected.length ? `, ${m.selected.length} selected (text ${Math.min(...m.selected.map((s) => s.text))}:1 min)` : "";
+  const foc = m.focus ? `, focus ${m.focus.n} ring ${m.focus.ringContrast}:1 ${m.focus.lines} line(s)${m.focus.selected ? " (selected)" : ""}` : "";
+  return `page ${m.docScrollWidth}/${m.vw}px, ${m.targets.length} targets (${small} < ${S1_31.hit}px)${seq}${sel}${foc}`;
+}
+
+const phoneChecks = {};
 const noBenchChecks = {};
 const accessChecks = {};
 const headsChecks = {};
@@ -4932,7 +5280,7 @@ try {
   }
   // S1-20 (A′-ACCÈS): Gabriel's page, at its own two heights (skipped by
   // --height-fit-only and --single-column-only, which run their own checks).
-  for (const viewport of HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY ? [] : ACCESS_VIEWPORTS) {
+  for (const viewport of HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY || PHONE_ONLY ? [] : ACCESS_VIEWPORTS) {
     if (CHORD_OCTAVE_ONLY) {
       await reportChordOctave(browser, viewport);
       continue;
@@ -5018,6 +5366,18 @@ try {
       await reportHeightFit(browser, viewport);
     }
   }
+  // S1-31 (VMU-031 lot 3): the phone drawer at 390 x 844 — alone on
+  // --phone-only, and as part of the full run (one page, a few seconds).
+  if (PHONE_ONLY || !ACCESS_ONLY) {
+    const phone = await runPhone(browser);
+    phoneChecks[PHONE_VIEWPORT.label] = phone;
+    if (!AS_JSON) {
+      const lead = `${PHONE_VIEWPORT.label} S1-31 (phone)`;
+      for (const row of phone.rows) console.log(`${lead} ${row.step} ${row.pass ? "PASS" : "FAIL"}  ${phoneLine(row.m)}`);
+      for (const n of phone.notes) console.log(`${lead}   ${n}`);
+      if (phone.fails.length) console.log(`${lead}   FAILED: ${phone.fails.join(" | ")}`);
+    }
+  }
   // S1-30 (C-107 Step 3b, part 4): the compact page, alone on
   // --single-column-only. It loads ~55 pages (four sizes, the parity page and
   // the 14-width threshold scan), more than the ~2 min the default run allows:
@@ -5095,7 +5455,10 @@ const singleColumnOk = SINGLE_COLUMN_ONLY
   ? Object.values(singleColumnChecks).every((c) => c.fails.length === 0) && singleColumnParity.fails.length === 0
   : true;
 const singleColumnPassCount = Object.values(singleColumnChecks).filter((c) => c.fails.length === 0).length;
-const decision = decisive.every((s) => s.pass) && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
+// S1-31 decides too (VMU-031 lot 3: the phone drawer holds what Gabriel needs, readable).
+const phoneOk = Object.values(phoneChecks).every((c) => c.fails.length === 0);
+const phoneStepCount = Object.values(phoneChecks).reduce((n, c) => n + c.rows.length, 0);
+const decision = decisive.every((s) => s.pass) && phoneOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
 const anyPageError = results.some((r) => r.pageErrors.length);
 
 if (AS_JSON) {
@@ -5119,8 +5482,9 @@ if (AS_JSON) {
   console.log(`  S1-28 ${textSizeOk ? "PASS" : "FAIL"} ${textSizePassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-212 one text size: every A′ text ${S1_28.size}px (+-${S1_28.tolerance}), the instruments' frozen drawing excepted, SVG >= ${S1_28.svgFloor}px on screen; Studio / Math dock / Dictionary chord+scale / Assistant drawer / Instruments & Audio / Guide`);
   console.log(`  S1-29 ${heightFitOk ? "PASS" : "FAIL"} ${heightFitPassCount}/${HEIGHT_FIT_VIEWPORTS.length} viewport(s)  C-103 Step 3a / C-105 Step 3b height fit: at 2560+ the white key stays 61px; below 2560px it shrinks to min(61, max(--hit-min, floor((available-18)/15))) so the keyboard keeps 2 octaves. The keyboard shows the largest whole octave count that fits ((7k+1)*key+18 <= available), the necks the most frets whose full-neck rows (at that key) fit the keyboard's length, every row at its full-neck height, their bottom at/above the keyboard's by less than one row; no S1-4 overlap; the instruments end inside the window. 3840x2045 identical to today (4 octaves, frets 1-22)`);
   console.log(`  S1-30 ${SINGLE_COLUMN_ONLY ? (singleColumnOk ? "PASS" : "FAIL") : "not run"}${SINGLE_COLUMN_ONLY ? ` ${singleColumnPassCount}/${SINGLE_COLUMN_VIEWPORTS.length} viewport(s)` : " (--single-column-only: ~55 pages, more than the default run's ~2 min)"}  C-107 Step 3b single column, ${A_PRIME_MIN_WIDTH}..2559px: one instrument column inside the 24px right margin, the same data-fit-key in every state and the column inside the window at the top of the page, a 56px header without overflow and every button >= --hit-min, the sequencer's 16 cells of 48px per row uncut, no horizontal page scroll in Studio+piano / Studio+guitar / Dictionary+bass / Dictionary+scales+guitar; the three segments, the help menu (Escape returns the focus), the whole parity list at 1920x970, ${A_PRIME_MIN_WIDTH - 1}px classic / ${A_PRIME_MIN_WIDTH}px A′; threshold 1440..${A_PRIME_MIN_WIDTH} informative${singleColumnThreshold.smallest ? ` (no scroll + cells >= 48px from ${singleColumnThreshold.smallest}px)` : ""}`);
+  console.log(`  S1-31 ${phoneOk ? "PASS" : "FAIL"} ${phoneStepCount} step(s)  VMU-031 lot 3 phone drawer, ${PHONE_VIEWPORT.label}: no horizontal scroll, no hidden element shown again, no native select, no visualiser, FR / EN segmented, sequencer 4 x 4, targets >= ${S1_31.hit}px, selected and focus ${S1_31.textContrast}:1, tooltip on tap / Enter`);
   if (ACCESS_ONLY) console.log("  (--access-only: S1-1..S1-19 not run)");
-  console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-30 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}`);
+  console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-31 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}`);
   if (anyPageError) console.log("WARNING: page errors occurred (see lines above).");
 }
 

@@ -457,6 +457,8 @@ export default {
     confirmModeAction: "切换模式",
     title: "VisualMusic",
     helpSettings: "帮助与设置",
+    phoneSettings: "设置与帮助",
+    languageGroup: "语言",
     modesAria: "模式",
     tabStudio: "工作室",
     tabDictionary: "字典",

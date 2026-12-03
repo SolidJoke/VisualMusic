@@ -200,7 +200,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                             ) : null}
                         </div>
                         <div className="steps-container">
-                            {Array.from({ length: visibleEnd - visibleStart }).map((_, i) => {
+                            {inBeats(Array.from({ length: visibleEnd - visibleStart }).map((_, i) => {
                                 const stepIndex = visibleStart + i;
                                 // The cell of this very step: absolute, never folded back onto measure 1.
                                 const cell = track.steps?.[stepIndex] ?? null;
@@ -279,13 +279,30 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                     </div>
                                 );
 
-                            })}
+                            }), visibleStart)}
                         </div>
                     </div>
                 );
             })}
         </div>
     );
+}
+
+/**
+ * VMU-031 lot 3: the cells in groups of four (a beat). On the page the group is
+ * `display: contents` (nothing changes); on the phone each group is a row, so a
+ * bar of 16 steps is 4 rows of 4 and nothing runs past the right edge.
+ */
+function inBeats(cells, firstStep) {
+    const groups = [];
+    for (let i = 0; i < cells.length; i += 4) {
+        groups.push(
+            <div key={firstStep + i} className="steps-group" data-beat={(firstStep + i) / 4}>
+                {cells.slice(i, i + 4)}
+            </div>
+        );
+    }
+    return groups;
 }
 
 /**

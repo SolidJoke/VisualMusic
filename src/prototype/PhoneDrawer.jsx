@@ -18,6 +18,8 @@ import "./PhoneDrawer.css";
  * the sheet is open; at folded there is no entry left and Back behaves
  * normally. A press on the stage folds the sheet outright (the parent calls
  * `fold()` through the ref): from full that pops the two entries it pushed.
+ * `expand(height)` rises to a height the same way (VMU-031 lot 3: the header's
+ * "Aide et réglages" opens the sheet at full).
  *
  * The height is owned by the parent, which remembers it per mode (Studio /
  * Dictionary) in React state; this component only reports the change and
@@ -113,7 +115,17 @@ const PhoneDrawer = forwardRef(function PhoneDrawer(
     if (depth > 0) window.history.go(-depth);
   }, [commit]);
 
-  useImperativeHandle(ref, () => ({ fold }), [fold]);
+  // Rise to `target` one step at a time (each step is one history entry, as the
+  // handle does it). Never lowers the sheet.
+  const expand = useCallback(
+    (target) => {
+      const goal = DRAWER_HEIGHTS.indexOf(target);
+      while (goal > DRAWER_HEIGHTS.indexOf(heightRef.current)) rise();
+    },
+    [rise]
+  );
+
+  useImperativeHandle(ref, () => ({ fold, expand }), [fold, expand]);
 
   const onHandleClick = useCallback(() => {
     if (heightRef.current === "full") stepDown();

@@ -1538,10 +1538,10 @@
   padding: 0 8px;
 }
 
-/* Not in the phone header — present, hidden, so their data-fn stay reachable. */
-.proto-a--phone .proto-a__title,
-.proto-a--phone .proto-a__segmented,
-.proto-a--phone .proto-a__assistant {
+/* Not in the phone header. (The label modes and the Assistant button are not
+   rendered there any more: they are in the drawer's settings, PhoneSettings —
+   VMU-031 lot 3.) */
+.proto-a--phone .proto-a__title {
   display: none;
 }
 

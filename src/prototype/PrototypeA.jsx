@@ -31,6 +31,7 @@ import SelectionRow from "./SelectionRow";
 import TryBar from "./TryBar";
 import MathDock from "./MathDock";
 import PhoneDrawer from "./PhoneDrawer";
+import PhoneSettings from "./PhoneSettings";
 import ChordLane from "./ChordLane";
 import SectionRow from "./SectionRow";
 
@@ -288,6 +289,18 @@ export default function PrototypeA({
   const setPhoneDrawerHeight = (next) => {
     setPhoneDrawerHeights((heights) => (heights[appMode] === next ? heights : { ...heights, [appMode]: next }));
   };
+  // VMU-031 lot 3: the header's "Aide et réglages" raises the sheet to full and
+  // brings the settings (language, labels, guide...) into view.
+  const phoneSettingsRef = useRef(null);
+  const [settingsRequest, setSettingsRequest] = useState(0);
+  const openPhoneSettings = () => {
+    phoneDrawerRef.current?.expand("full");
+    setSettingsRequest((n) => n + 1);
+  };
+  useEffect(() => {
+    if (settingsRequest === 0 || phoneDrawerHeight !== "full") return;
+    phoneSettingsRef.current?.reveal();
+  }, [settingsRequest, phoneDrawerHeight]);
   const foldPhoneDrawer = () => {
     if (phoneDrawerHeight !== "folded") phoneDrawerRef.current?.fold();
   };
@@ -412,6 +425,8 @@ export default function PrototypeA({
       const typing = "textarea, select, [contenteditable='true'], input[type='number'], input[type='text'], input:not([type])";
       if (target && typeof target.closest === "function" && target.closest(typing)) return;
       if (document.querySelector(".custom-select-container.is-open")) return;
+      // VMU-151: an open tooltip (InfoTooltip) takes the key first.
+      if (document.querySelector('.info-tooltip-trigger[aria-expanded="true"]')) return;
       setDrawerOpen(false);
     };
     window.addEventListener("keydown", onKeyDown, true);
@@ -957,6 +972,44 @@ export default function PrototypeA({
     </section>
   );
 
+  // The label modes: one control, three segments (header on the page, the
+  // drawer's settings on the phone).
+  const labelModesNode = (
+    <div className="proto-a__segmented">
+      <span className="proto-a__muted" aria-hidden="true">{T.labelsCaption}</span>
+      <div className="proto-a__segments" role="group" aria-label={T.labelsCaption}>
+        {S1_LABEL_MODES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            className={`proto-a__segment ${currentLabels?.id === m.id ? "is-active" : ""}`}
+            aria-pressed={currentLabels?.id === m.id}
+            data-labels={m.id}
+            data-fn={LABEL_MODE_FN[m.id]}
+            onClick={() => applyLabels(m)}
+          >
+            {T.labelModes[m.id]}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  // VMU-184: put forward (mauve -> black gradient, tokens.css) until the
+  // Assistant melts into the dock. On the phone the button is in the drawer.
+  const assistantButton = (
+    <button
+      type="button"
+      className={`proto-a__btn proto-a__assistant ${drawerOpen ? "is-active" : ""}`}
+      aria-pressed={drawerOpen}
+      data-testid="proto-drawer-toggle"
+      data-fn="nav.studio-harmonie"
+      onClick={() => setDrawerOpen((o) => !o)}
+    >
+      {T.assistant} · {appMode === "dictionary" ? T.dictionary : T.studioHarmony}
+    </button>
+  );
+
   return (
     <MusicEngineProvider value={musicEngineContextValue}>
       <PlaybackProvider value={playbackContextValue}>
@@ -1002,25 +1055,9 @@ export default function PrototypeA({
             {/* The label modes: a real function (the note names / finger numbers
                 shown on the keyboard and the necks), whatever the URL says. One
                 control, three segments; their texts follow the language
-                (VMU-182), S1_LABEL_MODES only gives what each one sets. */}
-            <div className="proto-a__segmented">
-              <span className="proto-a__muted" aria-hidden="true">{T.labelsCaption}</span>
-              <div className="proto-a__segments" role="group" aria-label={T.labelsCaption}>
-                {S1_LABEL_MODES.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={`proto-a__segment ${currentLabels?.id === m.id ? "is-active" : ""}`}
-                    aria-pressed={currentLabels?.id === m.id}
-                    data-labels={m.id}
-                    data-fn={LABEL_MODE_FN[m.id]}
-                    onClick={() => applyLabels(m)}
-                  >
-                    {T.labelModes[m.id]}
-                  </button>
-                ))}
-              </div>
-            </div>
+                (VMU-182), S1_LABEL_MODES only gives what each one sets. On the
+                phone the control lives in the drawer's settings (VMU-031 lot 3). */}
+            {!IS_PHONE && labelModesNode}
             {/* A′-ACCÈS: Guide, Theory, language, About — the classic header's
                 own controls (HeaderActions), without its note-name toggle:
                 "Sur les notes" above is that function here.
@@ -1032,7 +1069,19 @@ export default function PrototypeA({
                 <HeaderActions {...headerProps} showNotation={false} />
               </div>
             )}
-            {headerProps && singleColumn && (
+            {headerProps && singleColumn && IS_PHONE && (
+              <div className="proto-a__help">
+                <button
+                  type="button"
+                  className="proto-a__btn proto-a__help-btn"
+                  data-fn="nav.aide-reglages"
+                  onClick={openPhoneSettings}
+                >
+                  {T.helpSettings}
+                </button>
+              </div>
+            )}
+            {headerProps && singleColumn && !IS_PHONE && (
               <div className="proto-a__help" ref={helpRef}>
                 <button
                   ref={helpButtonRef}
@@ -1056,18 +1105,7 @@ export default function PrototypeA({
                 )}
               </div>
             )}
-            {/* VMU-184: put forward (mauve -> black gradient, tokens.css) until
-                the Assistant melts into the dock. */}
-            <button
-              type="button"
-              className={`proto-a__btn proto-a__assistant ${drawerOpen ? "is-active" : ""}`}
-              aria-pressed={drawerOpen}
-              data-testid="proto-drawer-toggle"
-              data-fn="nav.studio-harmonie"
-              onClick={() => setDrawerOpen((o) => !o)}
-            >
-              {T.assistant} · {appMode === "dictionary" ? T.dictionary : T.studioHarmony}
-            </button>
+            {!IS_PHONE && assistantButton}
           </header>
 
           {/* C-109: the centre is rendered ONCE, then placed either in the
@@ -1223,9 +1261,13 @@ export default function PrototypeA({
               {/* The audio visualizer, a 60px band under the transport: the
                   centre column's content ends far above the keyboard's bottom,
                   so it adds no page height (S1-12, measured by S1-20). */}
-              <section className="proto-a__visualizer" data-s1="visualizer" data-fn="son.visualiseur" aria-label={T.visualizer}>
-                <AudioVisualizer analyser={musicEngineContextValue?.masterAnalyser} height="60px" />
-              </section>
+              {/* VMU-031 lot 3 (design decision 6): hidden on the phone — an empty
+                  60px band was ~300px lost on Gabriel's phone. */}
+              {!IS_PHONE && (
+                <section className="proto-a__visualizer" data-s1="visualizer" data-fn="son.visualiseur" aria-label={T.visualizer}>
+                  <AudioVisualizer analyser={musicEngineContextValue?.masterAnalyser} height="60px" />
+                </section>
+              )}
 
               {/* The probe's fixtures (bench=1 only): see the header comment.
                   Test fixtures (registry: NON APPLICABLE), in French, removed
@@ -1299,6 +1341,18 @@ export default function PrototypeA({
               <section className="proto-a__legend" data-s1="legend" data-fn="nav.legende">
                 <TheoryLegend />
               </section>
+
+              {IS_PHONE && (
+                <PhoneSettings
+                  ref={phoneSettingsRef}
+                  T={T}
+                  lang={lang}
+                  setLang={headerProps?.setLang}
+                  headerProps={headerProps}
+                  labelModes={labelModesNode}
+                  assistant={assistantButton}
+                />
+              )}
             </main>
             );
 

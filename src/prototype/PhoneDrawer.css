@@ -96,3 +96,141 @@
     transition: none;
   }
 }
+
+/* ─── VMU-031 lot 3 (phone) ───────────────────────────────────────────────
+   Flat: strokes only — no shadow, no gradient. Tokens only. */
+
+/* The sequencer is the sheet's own width: 16 steps are 4 rows of 4 (PianoRoll
+   groups its cells by beat), each cell a 44px target, nothing past the right
+   edge ("Rien ne déborde en cachette"). The row's name and its M / S sit on one
+   line above its cells. The page-sized duplicate of the transport that the
+   classic mobile page shows over the sequencer (Play + BPM) is not drawn: the
+   transport is the sheet's first block. */
+/* (its own inline style sets display:flex, hence the !important) */
+.proto-a--phone .sequencer-mobile-controls {
+  display: none !important;
+}
+
+.proto-a--phone .proto-a__sequencer,
+.proto-a--phone .module-body {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.proto-a--phone .module-body {
+  padding: 8px 0;
+}
+
+.proto-a--phone .piano-roll {
+  max-width: 100%;
+  padding: 8px;
+  overflow: visible;
+}
+
+.proto-a--phone .track-row {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.proto-a--phone .track-name {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: auto;
+  min-width: 0;
+  margin-right: 0;
+  padding: 4px 4px 4px 12px;
+  font-size: var(--fs-label, 15px);
+}
+
+.proto-a--phone .track-mute {
+  flex-direction: row;
+}
+
+.proto-a--phone .steps-container {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 0 8px 8px;
+}
+
+.proto-a--phone .steps-group {
+  display: flex;
+  gap: 4px;
+}
+
+.proto-a--phone .step-lamp {
+  flex: 1 1 0;
+  width: auto !important;
+  min-width: 44px !important;
+  max-width: none;
+  height: 44px !important;
+  min-height: 44px !important;
+}
+
+/* The controls of a roll: every button a 44px target. */
+.proto-a--phone .step-density-btn,
+.proto-a--phone .page-btn,
+.proto-a--phone .track-mute__btn,
+.proto-a--phone .piano-roll-controls .btn-header-action {
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px !important;
+}
+
+.proto-a--phone .page-btn {
+  width: 44px;
+}
+
+/* The drawer's controls: 44 x 44 at least (an icon-sized control grows; a text
+   one keeps its width). */
+.phone-drawer :is(button, [role="button"]:not(.step-lamp), .custom-select-header, [role="option"], summary),
+.proto-a--phone .proto-a__drawer :is(button, [role="button"], .custom-select-header, [role="option"], summary) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.phone-drawer .proto-a__bpm {
+  min-width: 44px;
+}
+
+/* The Assistant (its sheet over the instruments): the phone's own full-width
+   overlay, above the bottom sheet, under the header. */
+.proto-a--phone .proto-a__drawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--a-prime-header, 56px);
+  bottom: 0;
+  width: 100%;
+  padding: 16px;
+  z-index: 120;
+}
+
+/* ─── Readable focus and selected state (Gabriel, phone test of 2026-11-15:
+   "certains items sélectionnés ne se voient pas quand le focus est dessus").
+   The ring is INSET: a parent that clips (the sheet's body, a segmented
+   control, a list) would cut an outer ring on the edge items. Two lines — a
+   2px --bg gap, then a 2px --select — so a focused item that is also selected
+   (a white 1px border) is still told apart from a selected one. --select on
+   --bg is 21:1; the selected text --text-on-select on --surface-3 is 15.8:1
+   (measured by S1-31, computed colours). */
+@media (max-width: 767px) {
+  :is(button, [role="button"], [role="option"], summary, select, a[href], [tabindex="0"], .custom-select-header, .select-item):not(svg *):focus-visible {
+    outline: 0;
+    box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 4px var(--select) !important;
+  }
+
+  /* Selected: the --surface-3 fill is only 1.2:1 against the page, so the stroke
+     carries it — a 2px --select line (the 1px border and an inset 1px). */
+  :is(button, [role="button"], [role="option"], .select-item):is(.is-active, .active, .selected, .is-on, [aria-pressed="true"], [aria-selected="true"]):not(.step-lamp):not(svg *) {
+    border-color: var(--select);
+    box-shadow: inset 0 0 0 1px var(--select);
+  }
+}
