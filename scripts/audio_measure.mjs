@@ -21,6 +21,7 @@
 import path from "node:path";
 import process from "node:process";
 import { repoRootFrom } from "./lib/repoRoot.mjs";
+import { browserNameFromArgs, launchBrowser, engineIdentity, printEngineIdentity } from "./lib/browser.mjs";
 
 // VMU-166: decoded with fileURLToPath (a space or a "~" in the path broke .pathname).
 const ROOT = repoRootFrom(import.meta.url);
@@ -874,7 +875,7 @@ if (plan.length === 0) {
   process.exit(2);
 }
 
-const { chromium } = await import("playwright");
+const BROWSER = browserNameFromArgs(args);
 const dev = await startDevServer();
 if (!AS_JSON) {
   console.log(`\nVisualMusic offline audio harness (VMU-026)`);
@@ -918,14 +919,19 @@ function installSeededRandom(seed) {
 // every LUFS number in every report and every GUITAR_SAMPLE_GAIN_DB entry.
 const HARNESS_RANDOM_SEED = 144;
 
-const browser = await chromium.launch({
+// VMU-139: --browser=chromium (default) | firefox. Chromium keeps the exact
+// flag it always had; Firefox gets the equivalent media.autoplay prefs.
+const browser = await launchBrowser(BROWSER, {
   headless: !KEEP_OPEN,
+  autoplay: true,
   // The flag that makes audio observable at all in Chromium. The harness does
   // not strictly need it (an OfflineAudioContext never suspends), but the same
   // flag is what lets a human open this build and hear it without clicking
   // first — which is the autonomy VMU-026 was promoted to buy.
-  args: ["--autoplay-policy=no-user-gesture-required"],
+  chromiumArgs: ["--autoplay-policy=no-user-gesture-required"],
 });
+const ENGINE = await engineIdentity(browser);
+if (!AS_JSON) printEngineIdentity(ENGINE);
 
 const results = [];
 let failures = 0;
