@@ -20,7 +20,7 @@ import { chooseKeySize, chooseKeyboardOctaves, chooseFretWindow } from "../core/
 import { PHONE_PIANO_OCTAVES, PHONE_PIANO_KEY_MIN, PHONE_BLACK_RATIO, scrollToReveal } from "../core/pianoWindow";
 import { usePianoWindow } from "../hooks/usePianoWindow";
 import { translations } from "../i18n/translations";
-import { DESKTOP_QUERY, IS_PHONE } from "../layout";
+import { DESKTOP_QUERY, IS_PHONE, usePhoneLandscape, canOfferFullscreen } from "../layout";
 import { useBpmEditor } from "../hooks/useBpmEditor";
 import { S1_SCENARIOS, S1_LABEL_MODES, S1_EXTRA_STATES } from "./s1Scenarios.js";
 import InstrumentHead from "./InstrumentHead";
@@ -184,6 +184,9 @@ function fingeringFrets(fingering) {
     .map(([, s]) => Number(s.fret))
     .filter((f) => f > 0);
 }
+
+/** VMU-031 lot 4: a fret's average width on the sideways neck (Fretboard.css reads the same 50). */
+const PHONE_LANDSCAPE_FRET_PITCH = 50;
 
 export default function PrototypeA({
   txt,
@@ -376,6 +379,33 @@ export default function PrototypeA({
   // itself; the window's own height is not the room, the folded sheet takes
   // the bottom 150px). 0 where nothing is measured (jsdom, other pages).
   const [phoneRoom, setPhoneRoom] = useState(0);
+  // VMU-031 lot 4: the phone held sideways — follows the orientation live (no
+  // reload); false everywhere but on the phone page. In landscape the stage is
+  // the instrument's LENGTH along x (phoneRoom is then its width, not its height).
+  const landscape = usePhoneLandscape();
+  // « Plein écran » (Android only): the element-fullscreen API exists, the phone
+  // layout is on, and the platform is not iOS. Follows the document's state.
+  const fullscreenOffered = canOfferFullscreen({
+    phone: IS_PHONE,
+    doc: typeof document === "undefined" ? null : document,
+    nav: typeof navigator === "undefined" ? null : navigator,
+  });
+  const [isFullscreen, setIsFullscreen] = useState(() => typeof document !== "undefined" && Boolean(document.fullscreenElement));
+  useEffect(() => {
+    if (!fullscreenOffered) return undefined;
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, [fullscreenOffered]);
+  const toggleFullscreen = () => {
+    const root = document.documentElement;
+    if (document.fullscreenElement) {
+      if (typeof document.exitFullscreen === "function") document.exitFullscreen().catch(() => {});
+    } else {
+      // A refusal (the browser did not allow it) leaves the page as it was.
+      Promise.resolve(root.requestFullscreen()).catch(() => {});
+    }
+  };
   // Read here (not next to the column rendering below) because the measure
   // must know the chosen instrument as soon as the page mounts.
   const chosenInstrument = musicEngineContextValue?.playbackInstrument || "piano";
@@ -401,7 +431,12 @@ export default function PrototypeA({
       }
       setAvailableHeight(Math.max(0, window.innerHeight - top - 40));
       const stage = IS_PHONE ? root.querySelector(".proto-a__stage") : null;
-      if (stage) {
+      if (stage && landscape) {
+        // The instrument runs along x: the room is the stage's content width.
+        const style = getComputedStyle(stage);
+        const pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+        setPhoneRoom(Math.max(0, stage.clientWidth - pad));
+      } else if (stage) {
         // The body's offset inside the stage's scrollable content, whatever the
         // stage's scroll position now.
         const offset = rect.top - stage.getBoundingClientRect().top + stage.scrollTop;
@@ -411,7 +446,7 @@ export default function PrototypeA({
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [appMode, chosenInstrument]);
+  }, [appMode, chosenInstrument, landscape]);
 
   // Escape closes the drawer, like the classic windows — but not when it
   // belongs to something on top of it: a window open over the drawer (it
@@ -593,11 +628,13 @@ export default function PrototypeA({
     // one that makes them fit the stage, never under PHONE_PIANO_KEY_MIN (the
     // 44px floor is for the 768..2559px pages). When even that does not fit,
     // the stage scrolls.
+    // VMU-031 lot 4: held sideways, the same rule over the stage's WIDTH (the
+    // keyboard has no chrome along x).
     const phonePianoKey = IS_PHONE
       ? chooseKeySize(phoneRoom > 0 ? phoneRoom : Infinity, {
           fullKeyPx,
           minKeyPx: PHONE_PIANO_KEY_MIN,
-          chromePx,
+          chromePx: landscape ? 0 : chromePx,
           targetOctaves: PHONE_PIANO_OCTAVES,
         })
       : null;
@@ -611,13 +648,19 @@ export default function PrototypeA({
         .filter((n) => (((n.value ?? n.absoluteValue ?? 0) % 12 + 12) % 12) === rootPc)
         .map((n) => n.fret);
       const anchorFret = rootFrets.length ? Math.min(...rootFrets) : (activeFrets.length ? Math.min(...activeFrets) : 1);
+      // Landscape: the neck is as long as the stage is wide (the frets across,
+      // PHONE_LANDSCAPE_FRET_PITCH px each on average, as Fretboard.css's
+      // --fbv-h); the window keeps the frets that fit in that length.
       return chooseFretWindow(activeFrets, {
-        keyboardHeight: keyboard.height, fixedRows, fullRowsHeight, numFrets, share: verticalFretShare, anchorFret,
+        keyboardHeight: landscape && phoneRoom > 0 ? phoneRoom : keyboard.height,
+        fixedRows,
+        fullRowsHeight: landscape ? numFrets * PHONE_LANDSCAPE_FRET_PITCH : fullRowsHeight,
+        numFrets, share: verticalFretShare, anchorFret,
       });
     };
 
     return { keyboard, keyPx, phonePianoKey, guitar: windowFor("guitar"), bass: windowFor("bass") };
-  }, [availableHeight, phoneRoom, engine, singleColumn]);
+  }, [availableHeight, phoneRoom, engine, singleColumn, landscape]);
 
   // VMU-031 lot 2 (phone): the piano's window — the two octaves that hold the
   // active notes (the piano's own realization, as the keyboard reads it), moved
@@ -851,7 +894,7 @@ export default function PrototypeA({
     return (
       <div className={`proto-a__neck${rail ? " proto-a__neck--rail" : ""}`}>
         {rail}
-        <Fretboard instrument={id} orientation="vertical" fretWindow={instrumentFit[id]} />
+        <Fretboard instrument={id} orientation="vertical" across={IS_PHONE && landscape} fretWindow={instrumentFit[id]} />
       </div>
     );
   };
@@ -867,7 +910,7 @@ export default function PrototypeA({
       attrs: { "data-s1-notes": s1Notes },
       setting: pianoSetting,
       body: IS_PHONE ? (
-        <PianoKeyboard orientation="vertical" windowOctaves={PHONE_PIANO_OCTAVES} windowStart={pianoWin.startOctave} />
+        <PianoKeyboard orientation="vertical" across={landscape} windowOctaves={PHONE_PIANO_OCTAVES} windowStart={pianoWin.startOctave} />
       ) : (
         <PianoKeyboard orientation="vertical" windowOctaves={instrumentFit.keyboard.octaves} />
       ),
@@ -1012,16 +1055,31 @@ export default function PrototypeA({
     </button>
   );
 
+  // VMU-031 lot 4: « Plein écran », Android only (see fullscreenOffered). Sideways
+  // it sits in the header (the room is there); upright it is in the drawer's
+  // settings: one button, one data-fn, wherever it is drawn.
+  const fullscreenButton = fullscreenOffered ? (
+    <button
+      type="button"
+      className="proto-a__btn proto-a__fullscreen"
+      data-fn="nav.plein-ecran"
+      onClick={toggleFullscreen}
+    >
+      {isFullscreen ? T.fullscreenExit : T.fullscreen}
+    </button>
+  ) : null;
+
   return (
     <MusicEngineProvider value={musicEngineContextValue}>
       <PlaybackProvider value={playbackContextValue}>
         {/* C-105: below 2560px the key shrinks to keep 2 octaves; at 2560+
             --proto-key keeps its CSS value (the full key), so no inline style. */}
         <div
-          className={`proto-a${singleColumn ? " proto-a--compact" : ""}${IS_PHONE ? " proto-a--phone" : ""}`}
+          className={`proto-a${singleColumn ? " proto-a--compact" : ""}${IS_PHONE ? " proto-a--phone" : ""}${IS_PHONE && landscape ? " proto-a--landscape" : ""}`}
+          data-phone-orientation={IS_PHONE ? (landscape ? "landscape" : "portrait") : undefined}
           data-prototype="a"
           ref={protoRef}
-          style={singleColumn ? { "--proto-key": `${instrumentFit.keyPx}px`, ...(IS_PHONE ? { "--phone-piano-key": `${instrumentFit.phonePianoKey}px`, "--phone-black-ratio": PHONE_BLACK_RATIO } : null) } : undefined}
+          style={singleColumn ? { "--proto-key": `${instrumentFit.keyPx}px`, ...(IS_PHONE ? { "--phone-piano-key": `${instrumentFit.phonePianoKey}px`, "--phone-black-ratio": PHONE_BLACK_RATIO, "--phone-fret-pitch": `${PHONE_LANDSCAPE_FRET_PITCH}px` } : null) } : undefined}
           data-fit-key={instrumentFit.keyPx}
           data-fit-octaves={instrumentFit.keyboard.octaves}
           data-fit-keys={instrumentFit.keyboard.keys}
@@ -1083,6 +1141,7 @@ export default function PrototypeA({
                 </button>
               </div>
             )}
+            {IS_PHONE && landscape && fullscreenButton}
             {headerProps && singleColumn && !IS_PHONE && (
               <div className="proto-a__help" ref={helpRef}>
                 <button
@@ -1371,6 +1430,7 @@ export default function PrototypeA({
                   headerProps={headerProps}
                   labelModes={labelModesNode}
                   assistant={assistantButton}
+                  fullscreen={landscape ? null : fullscreenButton}
                 />
               )}
             </main>

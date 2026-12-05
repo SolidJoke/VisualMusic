@@ -803,3 +803,93 @@
 .fretboard-container--vertical .range-warning {
     box-shadow: none;
 }
+
+/* === orientation="vertical" + across (VMU-031 lot 4, the phone held sideways) ===
+   The vertical neck turned a quarter-turn onto x: the nut at the left, the
+   frets going right at the same shrinking pitch (--fbv-pitch is now a WIDTH),
+   the high string on top. Same cells, same window, same markup — only the grid
+   is turned, so nothing is lost; text stays horizontal. The fret numbers are
+   the top row (--fbv-gutter high), the open-string names and the X / O / M
+   status are two narrow columns before the nut (--fbv-head wide). */
+.fretboard-container--across {
+    --fbv-gutter: 24px;
+    --fbv-string: 40px;
+    --fbv-fret: 48px;
+    --fbv-head: 32px;
+    --fbv-marker: 36px;
+    --fbv-wire: 2px;
+    /* The neck's full length: its fixed columns plus one 50px average pitch a
+       fret (PHONE_LANDSCAPE_FRET_PITCH in PrototypeA.jsx reads the same 50). */
+    --fbv-h: calc(2 * var(--fbv-head) + var(--fbv-fret) + var(--fbv-n, 22) * var(--phone-fret-pitch, 50px));
+}
+
+.fretboard-container--across .fretboard-vertical {
+    flex-direction: row;
+    width: auto;
+    height: calc(var(--fbv-gutter, 24px) + var(--fbv-string, 40px) * var(--fbv-strings, 6));
+}
+
+.fretboard-container--across .fbv-row {
+    grid-template-columns: none;
+    grid-template-rows: var(--fbv-gutter, 24px) repeat(var(--fbv-strings, 6), var(--fbv-string, 40px));
+}
+
+.fretboard-container--across .fbv-row > * {
+    grid-column: 1;
+    grid-row: auto;
+}
+
+.fretboard-container--across .fbv-row > .fbv-gutter {
+    grid-row: 1;
+}
+
+.fretboard-container--across .fbv-row--head {
+    height: auto;
+    width: var(--fbv-head, 32px);
+}
+
+.fretboard-container--across .fbv-fret-row {
+    height: auto;
+    width: var(--fbv-pitch, var(--fbv-fret, 48px));
+    border-bottom: 0;
+    border-right: var(--fbv-wire, 2px) solid var(--fret-wire);
+    background: linear-gradient(to bottom, transparent var(--fbv-gutter, 24px), var(--fbv-board, var(--surface-3)) var(--fbv-gutter, 24px));
+}
+
+.fretboard-container--across .fbv-fret-row.fbv-row--open {
+    border-right: 5px solid var(--text-secondary);
+    background: none;
+}
+
+.fretboard-container--across .fbv-gutter {
+    justify-content: center;
+    padding-right: 0;
+    padding-bottom: var(--fbv-gutter-pad, 2px);
+}
+
+.fretboard-container--across .fbv-cell.fret {
+    height: auto;
+    width: 100%;
+}
+
+.fretboard-container--across .fbv-string-line {
+    top: 50%;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    transform: translateY(-50%);
+}
+
+.fretboard-container--across .fbv-inlay {
+    left: 50%;
+    top: calc(var(--fbv-gutter, 24px) + var(--fbv-string, 40px) * (var(--fbv-strings, 6) / 2 + var(--fbv-inlay-shift, 0)));
+}
+
+.fretboard-container--across .fbv-barre {
+    align-self: auto;
+    justify-self: center;
+    width: calc(var(--fbv-marker, 36px) * 0.6);
+    height: auto;
+    margin: 8px 0;
+}

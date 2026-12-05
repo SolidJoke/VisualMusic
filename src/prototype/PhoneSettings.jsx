@@ -22,7 +22,7 @@ import "./PhoneSettings.css";
  */
 const LANGUAGES = ["fr", "en"];
 
-const PhoneSettings = forwardRef(function PhoneSettings({ T, lang, setLang, headerProps, labelModes, assistant }, ref) {
+const PhoneSettings = forwardRef(function PhoneSettings({ T, lang, setLang, headerProps, labelModes, assistant, fullscreen = null }, ref) {
   const sectionRef = useRef(null);
   const headingRef = useRef(null);
 
@@ -79,6 +79,8 @@ const PhoneSettings = forwardRef(function PhoneSettings({ T, lang, setLang, head
           <HeaderActions {...headerProps} showNotation={false} showLanguage={false} />
         </div>
       )}
+
+      {fullscreen && <div className="proto-a__phone-fullscreen">{fullscreen}</div>}
 
       <div className="proto-a__phone-assistant">{assistant}</div>
     </section>

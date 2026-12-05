@@ -24,6 +24,11 @@ const STRING_HEIGHT = 36;
 function Fretboard({
   instrument = "guitar",
   orientation = "horizontal",
+  // VMU-031 lot 4 (phone in landscape): with orientation="vertical", lay the
+  // same neck ALONG x — nut at the left, frets going right, high string on top.
+  // Same cells, same window, same data-fn; only the grid is turned. Text stays
+  // horizontal.
+  across = false,
   // C-103 (Step 3a): the fret window the page chose (core/instrumentWindow.js
   // chooseFretWindow). { firstFret, lastFret } over 1..numFrets; the open-string
   // row (fret 0) is always drawn above the nut. Absent (or not two finite
@@ -264,7 +269,11 @@ function Fretboard({
     // Columns left to right = low string to high string. `strings` is in
     // display order for the horizontal neck (high string first), and every
     // fingering map is keyed by that index: keep the index, reverse the order.
-    const columns = strings.map((raw, stringIndex) => ({ raw, stringIndex })).reverse();
+    // Across (landscape): the strings are ROWS, high string first, as listed.
+    const columns = across
+      ? strings.map((raw, stringIndex) => ({ raw, stringIndex }))
+      : strings.map((raw, stringIndex) => ({ raw, stringIndex })).reverse();
+    const place = (col) => (across ? { gridRow: col + 2 } : { gridColumn: col + 2 });
     const outOfRange = fingering?.isOutOfRange || isOutOfRange;
     const barre = barreData[0];
     // C-103 (Step 3a): the fret rows this neck draws — fret 0 (the open-string
@@ -288,8 +297,8 @@ function Fretboard({
 
     return (
       <div
-        className={`fretboard-container fretboard-container--vertical instrument-${instrument} ${outOfRange ? "is-out-of-range" : ""} ${isLoopRunning ? "is-running" : ""}`}
-        data-orientation="vertical"
+        className={`fretboard-container fretboard-container--vertical${across ? " fretboard-container--across" : ""} instrument-${instrument} ${outOfRange ? "is-out-of-range" : ""} ${isLoopRunning ? "is-running" : ""}`}
+        data-orientation={across ? "horizontal" : "vertical"}
         data-fret-window={`${windowFirst}-${windowLast}`}
         style={{ "--fbv-strings": columns.length, "--fbv-n": numFrets }}
         title={fingering?.isOutOfRange ? "⚠️ Accord hors tessiture instrument" : ""}
@@ -301,7 +310,7 @@ function Fretboard({
           <div className="fbv-row fbv-row--head">
             <div className="fbv-gutter" />
             {columns.map(({ raw, stringIndex }, col) => (
-              <div key={`name-${stringIndex}`} className="fbv-cell" data-string-index={stringIndex} style={{ gridColumn: col + 2 }}>
+              <div key={`name-${stringIndex}`} className="fbv-cell" data-string-index={stringIndex} style={place(col)}>
                 <span className="open-string-name">
                   {metaFor(stringIndex, 0, getAbsoluteNoteValue(raw)).noteName}
                 </span>
@@ -318,7 +327,7 @@ function Fretboard({
               else if (resolvedStatus === "open") { status = "O"; statusClass = "is-open"; }
               else if (resolvedStatus === "muffled") { status = "M"; statusClass = "is-muffled"; }
               return (
-                <div key={`status-${stringIndex}`} className="fbv-cell" style={{ gridColumn: col + 2 }}>
+                <div key={`status-${stringIndex}`} className="fbv-cell" style={place(col)}>
                   {status && <span className={`string-status-symbol ${statusClass}`}>{status}</span>}
                 </div>
               );
@@ -364,10 +373,12 @@ function Fretboard({
                 {hasBarre && (
                   <div
                     className="fretboard-barre-indicator fbv-barre"
-                    style={{
-                      // Grid lines: gutter is line 1..2, column c spans c+2..c+3.
-                      gridColumn: `${columns.length - 1 - barre.maxVisual + 2} / ${columns.length - 1 - barre.minVisual + 3}`,
-                    }}
+                    style={across
+                      ? { gridRow: `${barre.minVisual + 2} / ${barre.maxVisual + 3}` }
+                      : {
+                        // Grid lines: gutter is line 1..2, column c spans c+2..c+3.
+                        gridColumn: `${columns.length - 1 - barre.maxVisual + 2} / ${columns.length - 1 - barre.minVisual + 3}`,
+                      }}
                   />
                 )}
                 {columns.map(({ raw, stringIndex }, col) => {
@@ -379,14 +390,14 @@ function Fretboard({
                       className={`fbv-cell fret ${fret === 0 ? "open-string" : ""}`}
                       data-string-index={stringIndex}
                       data-abs={meta.absoluteValue}
-                      style={{ gridColumn: col + 2 }}
+                      style={place(col)}
                       onClick={() => onNoteClick && onNoteClick(`${meta.noteInfo.us}${Math.floor(meta.absoluteValue / 12) - 1}`, {
                         instrument, stringIndex, fret
                       })}
                     >
                       <div
                         className="string-line fbv-string-line"
-                        style={{ width: `${(instrument === "bass" ? 5 : 4) - col * 0.5}px` }}
+                        style={{ [across ? "height" : "width"]: `${(instrument === "bass" ? 5 : 4) - (across ? columns.length - 1 - col : col) * 0.5}px` }}
                       />
                       {showMarker && (
                         <div

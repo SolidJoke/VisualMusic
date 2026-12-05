@@ -221,7 +221,7 @@
    (a white 1px border) is still told apart from a selected one. --select on
    --bg is 21:1; the selected text --text-on-select on --surface-3 is 15.8:1
    (measured by S1-31, computed colours). */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
   :is(button, [role="button"], [role="option"], summary, select, a[href], [tabindex="0"], .custom-select-header, .select-item):not(svg *):focus-visible {
     outline: 0;
     box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 4px var(--select) !important;
@@ -233,4 +233,39 @@
     border-color: var(--select);
     box-shadow: inset 0 0 0 1px var(--select);
   }
+}
+
+/* ─── VMU-031 lot 4 (phone held sideways) ───────────────────────────────────
+   The sheet becomes a column: right of the stage, the window's full height,
+   always open — no three heights, no handle (it stays in the DOM, hidden, so
+   its data-fn still exists once), the body scrolls on its own. The column is
+   the root grid's second track (PrototypeA.css, .proto-a--landscape). */
+.proto-a--landscape .phone-drawer {
+  position: static;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: auto;
+  height: 100dvh !important;
+  min-height: 0;
+  border-top: 0;
+  border-left: 1px solid var(--border-strong);
+  border-radius: 0;
+  box-shadow: none;
+  transition: none;
+  padding-right: env(safe-area-inset-right);
+}
+
+.proto-a--landscape .phone-drawer__handle {
+  display: none;
+}
+
+.proto-a--landscape .phone-drawer__body {
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.proto-a--landscape .phone-drawer .proto-a__center {
+  padding: 8px 8px 24px;
 }

@@ -456,6 +456,8 @@ export default {
     confirmModeBody: "你修改了和弦进行、节奏或鼓点。切换模式会清除这些修改。",
     confirmModeAction: "切换模式",
     title: "VisualMusic",
+    fullscreen: "全屏",
+    fullscreenExit: "退出全屏",
     helpSettings: "帮助与设置",
     phoneSettings: "设置与帮助",
     languageGroup: "语言",

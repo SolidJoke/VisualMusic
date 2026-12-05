@@ -616,6 +616,8 @@ export default {
     confirmModeBody: "Tu as modifié la progression, le rythme ou la batterie. Changer de mode efface ces modifications.",
     confirmModeAction: "Changer de mode",
     title: "VisualMusic",
+    fullscreen: "Plein écran",
+    fullscreenExit: "Quitter le plein écran",
     helpSettings: "Aide et réglages",
     phoneSettings: "Réglages et aide",
     languageGroup: "Langue",
