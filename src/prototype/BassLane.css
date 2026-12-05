@@ -81,7 +81,7 @@
 
 /* On a phone the panel is laid over the screen, not under its button: it is
    taller than what is left below the button. */
-.proto-a--phone .bass-lane__pop {
+:is(.proto-a--phone, .proto-a--tablet) .bass-lane__pop {
   position: fixed;
   top: 64px;
   left: 8px;

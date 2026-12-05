@@ -18,7 +18,18 @@ import { useEffect, useState } from "react";
 //                                  sideways is a phone too, its drawer a right
 //                                  column); PHONE_MAX_WIDTH / IS_PHONE tell
 //                                  PrototypeA to wear .proto-a--phone
-//   no parameter, 768..1647 px  -> the classic page (tablet, a later lot)
+//   no parameter, 768..1647 px  -> A′ in its TABLET variant (VMU-031 lot 5: one
+//                                  instrument on the stage, the tools in a
+//                                  column that is always open, the instrument
+//                                  turned along the long side live); IS_TABLET
+//                                  tells PrototypeA to wear .proto-a--tablet.
+//                                  Touch or mouse alike: a narrow desktop
+//                                  window gets it too. The classic page stays
+//                                  reachable with ?layout=classic.
+//
+// The tablet variant is chosen by the WIDTH alone: an explicit ?prototype=a is
+// still the compact A′ page at any width (the S1 probe's threshold scan and the
+// A′ tests rely on that), never the tablet variant.
 //
 // ?layout=classic wins over ?prototype=a when both are present. Below 768 px
 // the choice does not stop at A′: IS_PHONE is what turns on the phone layout,
@@ -66,13 +77,19 @@ export const PHONE_LANDSCAPE_MAX_HEIGHT = 500;
  */
 export const PHONE_LANDSCAPE_QUERY = `(orientation: landscape) and (max-height: ${PHONE_LANDSCAPE_MAX_HEIGHT}px) and (pointer: coarse)`;
 
-export function choosePage(search, isWide, isPhone = false) {
+/** VMU-031 lot 5: the first tablet width (the phone's last + 1). */
+export const TABLET_MIN_WIDTH = PHONE_MAX_WIDTH + 1;
+
+/** The tablet's query: 768 px up to the last width before A_PRIME_MIN_WIDTH. */
+export const TABLET_QUERY = `(min-width: ${TABLET_MIN_WIDTH}px) and (max-width: ${A_PRIME_MIN_WIDTH - 1}px)`;
+
+export function choosePage(search, isWide, isPhone = false, isTablet = false) {
   const params = new URLSearchParams(search);
   if (params.get("layout") === "classic") return "classic";
   if (params.get("prototype") === "a") return "a";
-  // C-109: below 768 px A′ is served too (its phone variant); 768..1647 stays
-  // the classic page — a later lot.
-  if (isPhone) return "a";
+  // C-109: below 768 px A′ is served too (its phone variant); VMU-031 lot 5:
+  // so is 768..1647 (its tablet variant).
+  if (isPhone || isTablet) return "a";
   return isWide ? "a" : "classic";
 }
 
@@ -98,6 +115,14 @@ export const PHONE_ANY_QUERY = `${PHONE_QUERY}, ${PHONE_LANDSCAPE_QUERY}`;
  */
 export function isPhoneViewport() {
   return matches(PHONE_QUERY) || matches(PHONE_LANDSCAPE_QUERY);
+}
+
+/**
+ * VMU-031 lot 5 — a tablet: 768..1647 px wide and not a phone held sideways.
+ * No test of the pointer: a narrow desktop window is served the tablet page too.
+ */
+export function isTabletViewport() {
+  return !isPhoneViewport() && matches(TABLET_QUERY);
 }
 
 /** The viewport is held sideways (a short landscape one). */
@@ -144,10 +169,44 @@ export function canOfferFullscreen({ phone, doc, nav }) {
   return !ios;
 }
 
-export const PAGE = choosePage(
-  typeof window === "undefined" ? "" : window.location.search,
-  isWideViewport(),
-  IS_PHONE
-);
+const SEARCH = typeof window === "undefined" ? "" : window.location.search;
+
+export const PAGE = choosePage(SEARCH, isWideViewport(), IS_PHONE, isTabletViewport());
 
 export const IS_PROTOTYPE_A = PAGE === "a";
+
+/**
+ * VMU-031 lot 5 — the tablet variant of A′, read once at load with PAGE: A′ was
+ * chosen by the width (no parameter says otherwise), the width is 768..1647 and
+ * the viewport is not a phone. Like IS_PHONE it is NOT live across the width
+ * thresholds; the orientation inside the page is (useStageLandscape).
+ */
+export const IS_TABLET = (() => {
+  if (PAGE !== "a" || IS_PHONE) return false;
+  if (new URLSearchParams(SEARCH).get("prototype") === "a") return false;
+  return isTabletViewport();
+})();
+
+/** The tablet's orientation query: a tablet turned sideways is landscape. */
+export const TABLET_LANDSCAPE_QUERY = "(orientation: landscape)";
+
+/**
+ * VMU-031 lot 5 — the instrument runs along the long side while the viewport is
+ * landscape. The phone page keeps its own rule (PHONE_LANDSCAPE_QUERY), the
+ * tablet page uses plain `orientation: landscape`; re-renders on rotation with
+ * no reload and no remount. False on every other page.
+ */
+export function useStageLandscape() {
+  const query = IS_TABLET ? TABLET_LANDSCAPE_QUERY : PHONE_LANDSCAPE_QUERY;
+  const [landscape, setLandscape] = useState(() => (IS_PHONE || IS_TABLET) && matches(query));
+  useEffect(() => {
+    if (!(IS_PHONE || IS_TABLET) || typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mql = window.matchMedia(query);
+    if (!mql || typeof mql.addEventListener !== "function") return undefined;
+    const onChange = () => setLandscape(Boolean(window.matchMedia(query).matches));
+    onChange();
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, [query]);
+  return landscape;
+}

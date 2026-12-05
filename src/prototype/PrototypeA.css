@@ -1517,7 +1517,7 @@
    untouched: the header shrinks to the two short mode tabs and the existing
    "Aide et réglages" button (the title, the label modes and the Assistant
    button stay in the DOM, hidden, so every data-fn still exists once). */
-.proto-a--phone {
+:is(.proto-a--phone, .proto-a--tablet) {
   --phone-drawer-folded: 150px;
   --a-prime-header: 56px;
   --fs-body: 15px;
@@ -1530,7 +1530,7 @@
   overflow: hidden;
 }
 
-.proto-a--phone .proto-a__header {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__header {
   box-sizing: border-box;
   flex: 0 0 56px;
   height: 56px;
@@ -1541,18 +1541,18 @@
 /* Not in the phone header. (The label modes and the Assistant button are not
    rendered there any more: they are in the drawer's settings, PhoneSettings —
    VMU-031 lot 3.) */
-.proto-a--phone .proto-a__title {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__title {
   display: none;
 }
 
 /* Two short tabs and the existing help button: tight enough for a 360px
    window (the longest labels are FR "Dictionnaire" / "Aide et réglages"). */
-.proto-a--phone .proto-a__tabs {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__tabs {
   gap: 4px;
   min-width: 0;
 }
 
-.proto-a--phone .proto-a__tab {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__tab {
   width: auto;
   height: 44px;
   padding: 0 8px;
@@ -1560,11 +1560,11 @@
   white-space: nowrap;
 }
 
-.proto-a--phone .proto-a__help {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__help {
   min-width: 0;
 }
 
-.proto-a--phone .proto-a__help-btn {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__help-btn {
   height: 44px;
   padding: 0 8px;
   font-size: 15px;
@@ -1575,7 +1575,7 @@
    scrolls inside itself when the instrument is taller (the page never scrolls
    horizontally; the necks are wider than a 360px stage by 18px, so the stage
    takes that overflow rather than the document). */
-.proto-a--phone .proto-a__stage {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__stage {
   box-sizing: border-box;
   flex: 0 0 auto;
   height: calc(100dvh - 56px - var(--phone-drawer-folded, 150px));
@@ -1584,7 +1584,7 @@
   overflow: auto;
 }
 
-.proto-a--phone .proto-a__instrument {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__instrument {
   /* C-108's sticky column is for the scrolling compact page; the phone's
      stage is its own scroller, so the column stays in it. */
   position: static;
@@ -1595,7 +1595,7 @@
 }
 
 /* The piano fills the stage's width, no 10px inset nor a 248px box. */
-.proto-a--phone .proto-a__instrument[data-s1="piano"] .piano-wrapper--vertical {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__instrument[data-s1="piano"] .piano-wrapper--vertical {
   width: auto;
   margin-left: 0;
   margin-right: 0;
@@ -1612,13 +1612,13 @@
 /* VMU-031 lot 2: the piano head's ‹ › (the octaves shown), at the end of row 1.
    Two --hit-min squares, side by side; the three instrument names give them the
    room (their row shrinks, min-width 0). */
-.proto-a--phone .proto-a__head-window {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__head-window {
   flex: 0 0 auto;
   display: flex;
   gap: 4px;
 }
 
-.proto-a--phone .proto-a__head-segments .proto-a__segment {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__head-segments .proto-a__segment {
   padding: 0 6px;
 }
 
@@ -1626,19 +1626,19 @@
    guitar 28 + 6 x 53 = 346px, inside the 358px a 390px phone leaves. The two
    declarations are needed on the container itself (it sets its own values),
    not only on the neck wrapper. */
-.proto-a--phone .proto-a__neck,
-.proto-a--phone .proto-a__neck .fretboard-container--vertical {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__neck,
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__neck .fretboard-container--vertical {
   --fbv-string: 53px;
   --fbv-marker: 40px;
 }
 
-.proto-a--phone .proto-a__rail-warn {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__rail-warn {
   font-size: 15px;
 }
 
 /* The centre moved into the sheet: its blocks wrap instead of widening it.
    Nothing is removed, only given the phone's width. */
-.proto-a--phone .proto-a__panel {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__panel {
   padding: 8px;
   gap: 8px;
 }
@@ -1646,34 +1646,34 @@
 /* Folded, the sheet shows the transport's first line: ▶ (44px, still a target)
    and the tempo's − number +. At 390px the 64px ▶ and number pushed the tempo
    below the visible 124px of the sheet; at 44 / 48px both fit. */
-.proto-a--phone .proto-a__btn--primary {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__btn--primary {
   min-height: var(--hit-min);
   padding: 0 16px;
 }
 
-.proto-a--phone .proto-a__bpm {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__bpm {
   height: 48px;
 }
 
-.proto-a--phone .proto-a__tempo,
-.proto-a--phone .proto-a__volume {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__tempo,
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__volume {
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.proto-a--phone .proto-a__volume-slider {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__volume-slider {
   flex: 1 1 140px;
   width: auto;
   min-width: 0;
 }
 
-.proto-a--phone .proto-a__selection {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__selection {
   gap: 12px 16px;
 }
 
 /* A label and its select on two lines: the select's 100% then starts at the
    field's left edge instead of running past the sheet's right edge. */
-.proto-a--phone .proto-a__field {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__field {
   width: 100%;
   flex-wrap: wrap;
   gap: 4px 8px;
@@ -1681,32 +1681,32 @@
 
 /* Every direct selector takes the sheet's width (never its 480px design
    width, which would make the drawer scroll sideways). */
-.proto-a--phone .proto-a__field .custom-select-container {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__field .custom-select-container {
   --proto-sel-w: 100%;
   width: 100%;
 }
 
-.proto-a--phone .proto-a__family {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__family {
   flex-wrap: wrap;
 }
 
 /* VMU-219 (phone): the seven pills share the sheet's width, none under 44px. */
-.proto-a--phone .proto-a__keychords {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__keychords {
   flex: 1 1 100%;
   flex-wrap: nowrap;
 }
 
-.proto-a--phone .proto-a__keychord {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__keychord {
   flex: 1 1 0;
   min-width: 44px;
   padding: 2px 0;
 }
 
-.proto-a--phone .proto-a__keychord-name {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__keychord-name {
   font-size: var(--fs-label);
 }
 
-.proto-a--phone .proto-a__sequencer {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__sequencer {
   min-width: 0;
   overflow-x: auto;
 }
@@ -2137,22 +2137,22 @@
   border-color: var(--select);
 }
 
-.proto-a--phone .proto-a__chords-for-note {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__chords-for-note {
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
 }
 
-.proto-a--phone .proto-a__chords-for-note-head {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__chords-for-note-head {
   justify-content: space-between;
 }
 
-.proto-a--phone .proto-a__chords-for-note-all {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__chords-for-note-all {
   min-height: 44px;
 }
 
 /* Phone: the chips wrap inside the sheet (no sideways scroll, S1-31). */
-.proto-a--phone .proto-a__chords-for-note-list {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__chords-for-note-list {
   flex-wrap: wrap;
   overflow-x: visible;
 }
@@ -2165,20 +2165,20 @@
    order as the bottom sheet. The header keeps the stage's width only, so the
    column takes the window's full height; the stage takes what is left.
    Side safe areas (a notch) are respected. */
-.proto-a--landscape {
+:is(.proto-a--landscape, .proto-a--tablet) {
   --phone-column-w: 248px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--phone-column-w, 248px);
   grid-template-rows: 56px minmax(0, 1fr);
 }
 
-.proto-a--landscape .proto-a__header {
+:is(.proto-a--landscape, .proto-a--tablet) .proto-a__header {
   grid-column: 1;
   grid-row: 1;
   padding-left: max(8px, env(safe-area-inset-left));
 }
 
-.proto-a--landscape .proto-a__stage {
+:is(.proto-a--landscape, .proto-a--tablet) .proto-a__stage {
   grid-column: 1;
   grid-row: 2;
   height: auto;
@@ -2229,7 +2229,7 @@
 }
 
 /* The Assistant's sheet and the windows stay clear of the column. */
-.proto-a--landscape .proto-a__drawer {
+:is(.proto-a--landscape, .proto-a--tablet) .proto-a__drawer {
   right: var(--phone-column-w, 248px);
   width: auto;
 }
@@ -2239,7 +2239,7 @@
   display: flex;
 }
 
-.proto-a--phone .proto-a__fullscreen {
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__fullscreen {
   min-height: 44px;
   padding: 0 8px;
   font-size: 15px;
@@ -2287,63 +2287,130 @@
 }
 
 /* The 248px column is narrower than the bottom sheet: the family buttons take a line each. */
-.proto-a--landscape .proto-a__family > * {
+:is(.proto-a--landscape, .proto-a--tablet) .proto-a__family > * {
   flex: 1 1 100%;
 }
 
 /* VMU-219: the seven key chords are one row of 44px pills on the 390px sheet; the
    248px column holds four a line. */
-.proto-a--landscape .proto-a__keychords {
+:is(.proto-a--landscape, .proto-a--tablet) .proto-a__keychords {
   flex-wrap: wrap;
 }
 
-.proto-a--landscape .proto-a__keychord {
+:is(.proto-a--landscape, .proto-a--tablet) .proto-a__keychord {
   flex: 1 1 44px;
 }
 
 /* Sequencer controls in the 248px column: they wrap onto lines of their own
    instead of running past the column's right edge (S1-32). */
-.proto-a--landscape .page-selector {
+:is(.proto-a--landscape, .proto-a--tablet) .page-selector {
   flex-wrap: wrap;
 }
 
-.proto-a--landscape .page-selector .page-indicator {
+:is(.proto-a--landscape, .proto-a--tablet) .page-selector .page-indicator {
   flex: 1 1 100%;
   margin-left: 0;
 }
 
-.proto-a--landscape .groove-bar,
-.proto-a--landscape .groove-bar__field,
-.proto-a--landscape .chance-density {
+:is(.proto-a--landscape, .proto-a--tablet) .groove-bar,
+:is(.proto-a--landscape, .proto-a--tablet) .groove-bar__field,
+:is(.proto-a--landscape, .proto-a--tablet) .chance-density {
   flex-wrap: wrap;
   max-width: 100%;
   min-width: 0;
 }
 
-.proto-a--landscape .groove-bar__field,
-.proto-a--landscape .chance-density {
+:is(.proto-a--landscape, .proto-a--tablet) .groove-bar__field,
+:is(.proto-a--landscape, .proto-a--tablet) .chance-density {
   gap: 4px 8px;
 }
 
-.proto-a--landscape .proto-a .groove-bar .groove-bar__slider,
-.proto-a--landscape .groove-bar__slider,
-.proto-a--landscape .chance-density__slider {
+:is(.proto-a--landscape, .proto-a--tablet) .proto-a .groove-bar .groove-bar__slider,
+:is(.proto-a--landscape, .proto-a--tablet) .groove-bar__slider,
+:is(.proto-a--landscape, .proto-a--tablet) .chance-density__slider {
   flex: 1 1 100px;
   width: auto;
   min-width: 0;
 }
 
-.proto-a--landscape .groove-bar__value {
+:is(.proto-a--landscape, .proto-a--tablet) .groove-bar__value {
   min-width: 0;
 }
 
 /* A segmented control in the column (label modes: "Noms Do Ré Mi" / "Noms C D E"
    / "Doigts") may take two lines instead of spilling out of its box. */
-.proto-a--landscape .phone-drawer .proto-a__segments .proto-a__segment {
+:is(.proto-a--landscape, .proto-a--tablet) .phone-drawer .proto-a__segments .proto-a__segment {
   height: auto;
   min-height: 44px;
   padding-top: 4px;
   padding-bottom: 4px;
   white-space: normal;
   line-height: 1.2;
+}
+
+/* ─── VMU-031 lot 5 (tablet, 768..1647 px) ──────────────────────────────────
+   A′ wears .proto-a--tablet (src/layout.js IS_TABLET), NOT .proto-a--phone: every
+   phone rule above is written for both (:is(.proto-a--phone, .proto-a--tablet)),
+   and the column rules of the phone held sideways too — the tablet's drawer is
+   that column, ALWAYS open, in either orientation (e5, « Tablette en portrait :
+   un instrument, le tiroir en colonne»: the instrument at the left, a 300px
+   column at the right; no gesture, no three heights). The orientation follows
+   .proto-a--landscape, live, with no remount: upright the instrument is vertical
+   (neck 72px strings, 48px pastilles), sideways it runs along x. What differs
+   from the phone is only size: the title stays, the text is 16px, the gutters
+   are wider. */
+.proto-a--tablet {
+  --phone-column-w: 300px;
+  --a-prime-header: 56px;
+  --fs-body: 16px;
+  --fs-label: 16px;
+}
+
+.proto-a--tablet .proto-a__header {
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.proto-a--tablet .proto-a__title {
+  display: block;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.proto-a--tablet .proto-a__tab,
+.proto-a--tablet .proto-a__help-btn {
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+.proto-a--tablet .proto-a__stage {
+  padding: 16px 20px 0;
+}
+
+.proto-a--tablet .proto-a__neck,
+.proto-a--tablet .proto-a__neck .fretboard-container--vertical {
+  --fbv-string: 72px;
+  --fbv-marker: 48px;
+}
+
+.proto-a--tablet.proto-a--landscape .proto-a__neck,
+.proto-a--tablet.proto-a--landscape .proto-a__neck .fretboard-container--vertical {
+  --fbv-string: 56px;
+  --fbv-marker: 44px;
+}
+
+.proto-a--tablet.proto-a--landscape .proto-a__instrument[data-s1="piano"] .piano-wrapper--vertical {
+  --piano-across-h: min(300px, calc(100dvh - 56px - 44px - 40px));
+}
+
+.proto-a--tablet .phone-drawer .proto-a__center {
+  padding: 12px 16px 32px;
+}
+
+/* Upright, a neck with its position rail (a scale in the Dictionary) needs the
+   rail's 98px beside it: 58px strings keep both inside the 480px the stage leaves
+   next to the 300px column at 820px wide. */
+.proto-a--tablet:not(.proto-a--landscape) .proto-a__neck--rail,
+.proto-a--tablet:not(.proto-a--landscape) .proto-a__neck--rail .fretboard-container--vertical {
+  --fbv-string: 58px;
 }

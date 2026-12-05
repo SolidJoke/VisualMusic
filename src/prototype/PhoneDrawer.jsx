@@ -43,7 +43,7 @@ function depthOf(height) {
 }
 
 const PhoneDrawer = forwardRef(function PhoneDrawer(
-  { height, onHeightChange, label, handleLabel, children },
+  { height, onHeightChange, label, handleLabel, column = false, children },
   ref
 ) {
   // Read by the listeners below. commit() writes it at once; the effect keeps
@@ -170,6 +170,7 @@ const PhoneDrawer = forwardRef(function PhoneDrawer(
       className="phone-drawer"
       data-s1="phone-drawer"
       data-drawer-height={height}
+      data-drawer-column={column ? "always-open" : undefined}
       role="region"
       aria-label={label}
     >
