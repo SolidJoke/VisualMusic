@@ -95,7 +95,7 @@
 
 /* ─── Phone (under 768px): the bar takes its own line of the header, and the
    explanation opens in the flow instead of over the page's left edge. ───── */
-@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .module-header--chance {
     flex-wrap: wrap;
   }

@@ -54,12 +54,17 @@ export const PHONE_QUERY = `(max-width: ${PHONE_MAX_WIDTH}px)`;
  * is 360-430 px high (844 x 390, 932 x 430...) and 640-932 px wide, so the width
  * rule alone calls it a tablet. 500 sits above the tallest phone in landscape
  * and below the smallest tablet's short side (>= 600), so the two never meet.
- * The user agent is not read: the viewport decides.
+ * The user agent is not read: the viewport and the pointer decide.
  */
 export const PHONE_LANDSCAPE_MAX_HEIGHT = 500;
 
-/** A phone held sideways: landscape and short. Also what the phone layout follows live. */
-export const PHONE_LANDSCAPE_QUERY = `(orientation: landscape) and (max-height: ${PHONE_LANDSCAPE_MAX_HEIGHT}px)`;
+/**
+ * A phone held sideways: landscape, short, and a touch screen (pointer: coarse).
+ * Without the pointer test a short DESKTOP window (devtools docked below, a
+ * 1920 x 480 window) would be served the phone layout, and resizing it would
+ * flip the app. Also what the phone layout follows live.
+ */
+export const PHONE_LANDSCAPE_QUERY = `(orientation: landscape) and (max-height: ${PHONE_LANDSCAPE_MAX_HEIGHT}px) and (pointer: coarse)`;
 
 export function choosePage(search, isWide, isPhone = false) {
   const params = new URLSearchParams(search);

@@ -221,7 +221,7 @@
    (a white 1px border) is still told apart from a selected one. --select on
    --bg is 21:1; the selected text --text-on-select on --surface-3 is 15.8:1
    (measured by S1-31, computed colours). */
-@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   :is(button, [role="button"], [role="option"], summary, select, a[href], [tabindex="0"], .custom-select-header, .select-item):not(svg *):focus-visible {
     outline: 0;
     box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 4px var(--select) !important;

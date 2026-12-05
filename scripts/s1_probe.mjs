@@ -5481,6 +5481,36 @@ async function runLandscape(browser) {
         await context.close();
       }
     }
+    // Positive control for the touch rule: Playwright's isMobile + hasTouch context really
+    // reports (pointer: coarse) at 844 x 390 (else the phone layout above could not be served),
+    // and the negative one: a desktop context (mouse, no touch) in a short window is NOT a phone.
+    cur = "pointer control";
+    {
+      const touch = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+      const tp = await touch.newPage();
+      await tp.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+      const coarse = await tp.evaluate(() => ({ coarse: matchMedia("(pointer: coarse)").matches, fine: matchMedia("(pointer: fine)").matches }));
+      await touch.close();
+      if (!coarse.coarse) fails.push(`pointer control: isMobile + hasTouch at 844x390 does not match (pointer: coarse) (${JSON.stringify(coarse)})`);
+      notes.push(`pointer control: isMobile + hasTouch at 844x390 -> (pointer: coarse) ${coarse.coarse}`);
+      for (const [w, h] of [[1280, 480], [844, 390]]) {
+        const step = `desktop mouse ${w}x${h}: not a phone`;
+        const desk = await browser.newContext({ viewport: { width: w, height: h } });
+        const dp = await desk.newPage();
+        await dp.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+        await dp.waitForTimeout(2500);
+        const r = await dp.evaluate(() => ({
+          phone: Boolean(document.querySelector(".proto-a--phone")),
+          drawer: Boolean(document.querySelector('[data-s1="phone-drawer"]')),
+          coarse: matchMedia("(pointer: coarse)").matches,
+          page: Boolean(document.querySelector('[data-prototype="a"]')) ? "a" : document.querySelector(".main-layout-grid") ? "classic" : "other",
+        }));
+        await desk.close();
+        const ok = !r.phone && !r.drawer && !r.coarse && r.page === "classic";
+        if (!ok) fails.push(`${step}: ${JSON.stringify(r)}`);
+        notes.push(`${step}: ${ok ? "PASS" : "FAIL"} (${r.page} page, no phone layout, (pointer: coarse) ${r.coarse})`);
+      }
+    }
     // The rotation: one page, no reload.
     cur = "rotation";
     const { context, page } = await open({ width: 390, height: 844 });

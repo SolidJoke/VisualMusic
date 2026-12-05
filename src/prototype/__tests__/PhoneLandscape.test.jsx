@@ -15,7 +15,7 @@ const phone = vi.hoisted(() => {
   window.matchMedia = (query) => ({
     get matches() {
       if (query === "(max-width: 767px)") return !state.landscape;
-      if (query === "(orientation: landscape) and (max-height: 500px)") return state.landscape;
+      if (query === "(orientation: landscape) and (max-height: 500px) and (pointer: coarse)") return state.landscape;
       return false;
     },
     media: query,

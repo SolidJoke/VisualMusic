@@ -17,13 +17,13 @@ afterEach(() => {
   window.matchMedia = original;
 });
 
-function viewport(width, height) {
+function viewport(width, height, coarse = true) {
   window.matchMedia = (query) => ({
     matches:
       query === PHONE_QUERY
         ? width <= 767
         : query === PHONE_LANDSCAPE_QUERY
-          ? width > height && height <= PHONE_LANDSCAPE_MAX_HEIGHT
+          ? width > height && height <= PHONE_LANDSCAPE_MAX_HEIGHT && coarse
           : false,
     media: query,
     addEventListener: () => {},
@@ -46,9 +46,20 @@ describe("the phone predicate", () => {
     expect(isPhoneLandscape()).toBe(sideways);
   });
 
+  it.each([
+    ["844 x 390 with a touch screen", 844, 390, true, true],
+    ["844 x 390 with a mouse (a short desktop window)", 844, 390, false, false],
+    ["1280 x 480 with a mouse", 1280, 480, false, false],
+    ["1920 x 480 with a mouse (devtools docked below)", 1920, 480, false, false],
+  ])("%s", (_label, w, h, coarse, phone) => {
+    viewport(w, h, coarse);
+    expect(isPhoneViewport()).toBe(phone);
+    expect(isPhoneLandscape()).toBe(phone);
+  });
+
   it("names why 500: phones sideways are 360-430 px high, the smallest tablets are >= 600", () => {
     expect(PHONE_LANDSCAPE_MAX_HEIGHT).toBe(500);
-    expect(PHONE_LANDSCAPE_QUERY).toBe("(orientation: landscape) and (max-height: 500px)");
+    expect(PHONE_LANDSCAPE_QUERY).toBe("(orientation: landscape) and (max-height: 500px) and (pointer: coarse)");
   });
 
   it("is not a phone without matchMedia", () => {
