@@ -2,7 +2,8 @@
 /**
  * quickstart_probe.mjs — VMU-161: the Studio's Quick Start, seen in a real page.
  *
- * Opens the app in Chromium (1920x1080), opens "Studio & Harmonie", picks the
+ * Opens A′ in Chromium (1920x1080) with the Assistant drawer open (the "Studio &
+ * Harmonie" panel; VMU-191: it used to be the classic window), picks the
  * Metal Epique style (E phrygian), and reads the chords the panel displays:
  *
  *   1. click "II-V-I"        -> the chords of the style's scale: with E phrygian
@@ -87,11 +88,17 @@ const readChords = (page) =>
   );
 
 async function chooseStyle(page, brick) {
-  await page.locator(".modal-container .custom-select-header").first().click();
+  await page.locator(".proto-a__field--style .custom-select-header").first().click();
   await page.locator('[data-testid="custom-select-dropdown"]').first().waitFor({ state: "visible", timeout: 5_000 });
   const label = new RegExp(`^\\s*(${[brick.name.fr, brick.name.en].map((n) => n.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|")})\\s*$`);
   await page.locator(".select-item", { hasText: label }).first().click();
   await page.waitForTimeout(300);
+  // VMU-126: with a Quick Start loaded, a change of style asks first. This probe means to change it.
+  const change = page.getByRole("alertdialog").getByRole("button", { name: /Changer de style|Change style/ });
+  if (await change.count()) {
+    await change.click();
+    await page.waitForTimeout(300);
+  }
 }
 
 async function main() {
@@ -102,12 +109,12 @@ async function main() {
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(String(e)));
   try {
-    await page.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
-    await page.locator(".sidebar-cta-btn").first().waitFor({ state: "visible", timeout: 15_000 });
-    await page.locator(".sidebar-cta-btn").first().click(); // "Studio & Harmonie"
-    await page.locator(".modal-container").first().waitFor({ state: "visible", timeout: 5_000 });
+    // VMU-191: A′ (the classic page this probe drove is gone): the Studio panel is the
+    // Assistant drawer's content (?drawer=open), the style menu the selection row's.
+    await page.goto(`${ORIGIN}/?drawer=open`, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-testid="studio-panel"]').first().waitFor({ state: "visible", timeout: 30_000 });
 
-    const button = (name) => page.locator(".modal-container button.btn-premium", { hasText: name });
+    const button = (name) => page.locator('[data-testid="studio-panel"] button.btn-premium', { hasText: name });
     const isActive = async (name) => (await button(name).first().getAttribute("class")).includes("active");
     const chords = async () => (await readChords(page)).map((c) => c.chord);
 
@@ -115,7 +122,7 @@ async function main() {
     console.log(`style: ${METAL.name.en} (E phrygian), own progression: ${JSON.stringify(await chords())}`);
 
     // The four patterns: "Majeur II-V-I" and "Mineur ii-V-i" are one.
-    const labels = await page.locator(".modal-container button.btn-premium").allTextContents();
+    const labels = await page.locator('[data-testid="studio-panel"] button.btn-premium').allTextContents();
     check("Quick Start buttons", labels.filter((l) => /II-V-I|Pop Standard|Turnaround|Neo-Soul/.test(l)).length, 4);
     check("no 'Majeur' / 'Mineur' button", labels.filter((l) => /Majeur|Mineur/.test(l)).length, 0);
 

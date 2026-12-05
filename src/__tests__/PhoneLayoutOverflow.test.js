@@ -194,7 +194,9 @@ describe("phone layout — full-width padded or bordered containers are border-b
       .flatMap(({ css }) => parseRules(css))
       .filter((r) => isPhoneBlock(r.media));
     expect(phoneRules.length).toBeGreaterThan(20);
-    expect(phoneRules.some((r) => r.selectors.includes(".main-layout-grid"))).toBe(true);
+    // VMU-191: `.main-layout-grid` (the classic grid) is gone; `.layout-col`, still
+    // laid out by App.css on a phone, proves the parser reads the app's own rules.
+    expect(phoneRules.some((r) => r.selectors.includes(".layout-col"))).toBe(true);
   });
 
   it("no phone rule makes a container 100% wide and wider than its parent", () => {

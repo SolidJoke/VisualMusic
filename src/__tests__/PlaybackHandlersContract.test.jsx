@@ -1,8 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { fireEvent, cleanup } from "@testing-library/react";
 import React from "react";
-import { AppProvider } from "../context/AppContext";
-import AppDesktop from "../AppDesktop";
+import { renderAPrime, fn } from "./aPrimeHarness";
 
 // Same Tone.js / AudioEngine mocking strategy as QA_Journeys.integration.test.jsx
 vi.mock("tone", () => {
@@ -70,17 +69,13 @@ describe("usePlaybackHandlers ← AppDesktop contract", () => {
   afterEach(() => cleanup());
 
   it("cliquer une note du manche ne doit pas lever d'exception", async () => {
-    render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
+    await renderAPrime();
 
     // Dictionary mode renders note markers on the fretboard without needing a
-    // chord to be selected first.
-    fireEvent.click(screen.getByText(/Dictionnaire/i));
+    // chord to be selected first (VMU-191: A′'s header tab, A′'s guitar).
+    fireEvent.click(fn("nav.mode-dictionnaire"));
 
-    const marker = document.querySelector(".instrument-guitar .note-marker");
+    const marker = document.querySelector('[data-fn="jouer.guitare"] .note-marker');
     expect(marker).not.toBeNull();
 
     // The click handler lives on the enclosing fret cell.

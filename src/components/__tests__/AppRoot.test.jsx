@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { describe, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import AppDesktop from "../../AppDesktop";
@@ -64,7 +64,11 @@ describe("App runtime error trap", () => {
     try {
       renderToString(
         <AppProvider>
-          <AppDesktop />
+          {/* A′ is a lazy chunk (VMU-191): the server render stops at the fallback,
+              which is enough to catch an error thrown by AppDesktop's own hooks. */}
+          <Suspense fallback={null}>
+            <AppDesktop />
+          </Suspense>
         </AppProvider>
       );
     } catch(e) {

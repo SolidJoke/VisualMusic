@@ -1,11 +1,8 @@
 import React, { lazy, Suspense, useEffect } from "react";
-import useBreakpoint, { BREAKPOINTS } from "./hooks/useBreakpoint";
 import "./AppRouter.css";
 
-// Lazy load layout components
+// Lazy load the page
 const AppDesktop = lazy(() => import("./AppDesktop"));
-const AppTablet = lazy(() => import("./AppTablet"));
-const AppMobile = lazy(() => import("./AppMobile"));
 
 // Fallback loader while bundle is resolved — uses design system tokens via AppRouter.css
 const LoadingFallback = () => (
@@ -15,15 +12,11 @@ const LoadingFallback = () => (
 );
 
 /**
- * AppRouter — Responsive layout switcher routing between Desktop, Tablet and Mobile
- * Breakpoints:
- *  - phone   : < 768px   → AppMobile (stub, work in progress)
- *  - tablet  : 768-2559px → AppTablet (currently delegates to AppDesktop)
- *  - desktop : >= 2560px  → AppDesktop (full 4K experience)
+ * AppRouter — mounts the one page, A′. Since VMU-191 there is no breakpoint
+ * switch here: the phone, tablet and desktop variants are chosen inside A′
+ * (src/layout.js, read once at load), so a resize never remounts the app.
  */
 export default function AppRouter() {
-  const { breakpoint } = useBreakpoint();
-
   // Start fetching and decoding the instrument samples as soon as the app is on
   // screen, rather than on the first click that makes a sound. Loading takes no
   // user gesture, but it does take time, and a click that arrives first gets the
@@ -41,9 +34,7 @@ export default function AppRouter() {
 
   return (
     <Suspense fallback={<LoadingFallback />}>
-      {breakpoint === BREAKPOINTS.DESKTOP && <AppDesktop />}
-      {breakpoint === BREAKPOINTS.TABLET && <AppTablet />}
-      {breakpoint === BREAKPOINTS.PHONE && <AppMobile />}
+      <AppDesktop />
     </Suspense>
   );
 }

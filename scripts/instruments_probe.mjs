@@ -6,10 +6,10 @@
  * Gabriel, 2026-10-05: "Chaque instrument doit afficher et jouer les notes qui
  * lui sont propres." The unit test (src/components/__tests__/
  * InstrumentOwnNotes.test.jsx) proves it in jsdom; this probe proves it in a
- * real Chromium page, on the two pages Gabriel uses:
+ * real Chromium page, on A′ (VMU-191: the classic page this probe used to
+ * measure too, as « normal », is gone):
  *
  *   proto   /?prototype=a           3840x2160, vertical piano / guitar / bass
- *   normal  /  (Dictionary mode)    3840x2160, horizontal instruments + bar
  *
  * For each selection — note Do, chord Do majeur, chord Sol#m7, scale of Do
  * majeur — the probe chooses piano, then guitar, then bass, then piano again,
@@ -22,8 +22,6 @@
  *
  * How the instrument is chosen is the page's own gesture, and the probe checks
  * that it took (otherwise an invariance would hold vacuously):
- *   normal  the instrument bar's tile (button[data-instrument]); its
- *           aria-pressed must turn "true".
  *   proto   L1b-1b: the column head's name, the page's own gesture for "this
  *           instrument plays" (button[data-fn="jouer.instrument-tuile-<id>"],
  *           it chooses without playing); its aria-pressed must turn "true".
@@ -39,7 +37,7 @@
  *
  *   npm run instruments:probe                 # port 5215 by default
  *   npm run instruments:probe -- --verbose    # also print what each column lights
- *   npm run instruments:probe -- --only=proto # or --only=normal
+ *   npm run instruments:probe -- --only=proto # (the only page since VMU-191)
  *   INSTRUMENTS_PROBE_PORT=5215 npm run instruments:probe
  *
  * Exit 1 on any FAIL. Its own dev server on its own port (reused if one already
@@ -67,7 +65,7 @@ const COLUMNS = ["piano", "guitar", "bass"];
 /**
  * The brief's four selections. `scenario` is the prototype's own URL scenario
  * (src/prototype/s1Scenarios.js) when it has one; the note has none, so it is
- * reached through the Dictionary panel's family button, like on the normal page.
+ * reached through the drawer's Dictionary panel family button.
  * `family` is the panel's family segment (Note / Accords / Gammes, in that
  * order: DictionaryPanel.jsx). `root` is the root's index in the root list
  * (NOTES order, C first); `chordLabel` the chord type's label in French, the
@@ -176,57 +174,26 @@ function readColumns(scopes) {
 
 const SCOPES = {
   proto: { piano: '[data-s1="piano"]', guitar: '[data-s1="guitar"]', bass: '[data-s1="bass"]' },
-  normal: {
-    piano: ".piano-wrapper:not(.piano-wrapper--vertical)",
-    guitar: ".fretboard-container.instrument-guitar",
-    bass: ".fretboard-container.instrument-bass",
-  },
 };
 
-/** The Dictionary panel's selection controls (shared by both pages). */
-async function selectInPanel(page, sel) {
-  const panel = page.locator('[data-testid="dictionary-panel"]');
-  await panel.waitFor({ state: "visible", timeout: 10_000 });
-  const familyButton = panel.locator(".btn-segment-group").first().locator(".btn-segment").nth(sel.family);
+/**
+ * A′'s selection row (VMU-185): the direct selectors. Since VMU-216 the drawer's
+ * Dictionary panel omits its own copies, so the family and the root are chosen
+ * here; the row's native selects (CustomSelect keeps one in step) are what is checked.
+ */
+async function selectInRow(page, sel) {
+  const row = page.locator('[data-s1="selection"]');
+  await row.waitFor({ state: "visible", timeout: 10_000 });
+  const familyButton = row.locator('[data-fn="dico.famille"] .proto-a__family-btn').nth(sel.family);
   await familyButton.click();
-  await familyButton.and(page.locator(".btn-segment--active")).waitFor({ timeout: 5_000 });
-  // CustomSelect draws its list in a portal on <body>; it keeps a hidden native
-  // <select> in step with its value, which is what is checked below.
-  const list = page.locator('[data-testid="custom-select-dropdown"]');
-  const rootSelect = panel.locator(".custom-select-container").nth(0);
-  if (sel.root !== 0) {
-    await rootSelect.locator(".custom-select-header").click();
-    await list.locator(".select-item").nth(sel.root).click();
-    await list.waitFor({ state: "detached", timeout: 5_000 });
-  }
-  if (sel.chordLabel) {
-    await panel.locator(".custom-select-container").nth(1).locator(".custom-select-header").click();
-    await list.locator(".select-item", { hasText: sel.chordLabel }).first().click();
-    await list.waitFor({ state: "detached", timeout: 5_000 });
-  }
-  const root = await rootSelect.locator("select").inputValue();
+  await familyButton.and(page.locator('[aria-pressed="true"]')).waitFor({ timeout: 5_000 });
+  const rootSelect = row.locator('[data-testid="selection-root-note"]');
+  const root = await rootSelect.inputValue();
   if (root !== String(sel.rootPc)) throw new Error(`root select reads ${root}, ${sel.rootPc} expected`);
-  if (sel.type !== "single_note") {
-    const type = await panel.locator(".custom-select-container").nth(1).locator("select").inputValue();
-    if (type !== sel.type) throw new Error(`type select reads ${type}, ${sel.type} expected`);
-  }
-}
-
-/** Normal page: Dictionary mode, the selection through the "Studio & Harmonie" window. */
-async function openNormal(page, sel) {
-  await page.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
-  await page.locator(".sidebar-cta-btn").first().waitFor({ state: "visible", timeout: 20_000 });
-  await page.locator('[data-testid="btn-mode-dictionary"]').click();
-  await page.locator(".instrument-bar").waitFor({ state: "visible", timeout: 10_000 });
-  await page.locator(".sidebar-cta-btn", { hasText: "Studio & Harmonie" }).first().click();
-  await page.locator(".modal-container").waitFor({ state: "visible", timeout: 10_000 });
-  await selectInPanel(page, sel);
-  await page.keyboard.press("Escape");
-  await page.locator(".modal-container").waitFor({ state: "detached", timeout: 10_000 });
 }
 
 /**
- * Prototype: the URL scenario, or (the note) the drawer's Dictionary panel.
+ * Prototype: the URL scenario, or (the note) the selection row.
  * bench=1 draws the scenario buttons, whose "is-active" confirms the scenario
  * was applied (as scripts/s1_probe.mjs waits for it); they sit in the centre
  * column and draw nothing on the instruments.
@@ -236,19 +203,14 @@ async function openProto(page, sel) {
   await page.goto(`${ORIGIN}/?prototype=a&bench=1&scenario=${scenario}`, { waitUntil: "domcontentloaded" });
   await page.locator('[data-s1="piano"] .piano-vertical').waitFor({ state: "visible", timeout: 20_000 });
   await page.locator(`[data-scenario="${scenario}"].is-active`).waitFor({ timeout: 10_000 });
-  if (!sel.scenario) {
-    await page.locator('[data-testid="proto-drawer-toggle"]').click();
-    await selectInPanel(page, sel);
-    await page.locator('[data-testid="proto-drawer-toggle"]').click();
-    await page.locator('[data-s1="drawer"]').waitFor({ state: "detached", timeout: 5_000 });
-  }
+  if (!sel.scenario) await selectInRow(page, sel);
 }
 
 /** Chooses `id` with the page's own gesture; returns null, or why it did not take. */
 async function choose(page, kind, id) {
-  // normal: the instrument bar's tile; proto (L1b-1b): the column head's name.
-  const button = kind === "normal" ? `.instrument-bar__select[data-instrument="${id}"]` : `[data-fn="jouer.instrument-tuile-${id}"]`;
-  const what = kind === "normal" ? "tile" : "head's name";
+  // L1b-1b: the column head's name.
+  const button = `[data-fn="jouer.instrument-tuile-${id}"]`;
+  const what = "head's name";
   await page.locator(button).click();
   try {
     await page.locator(`${button}[aria-pressed="true"]`).waitFor({ timeout: 5_000 });
@@ -304,7 +266,7 @@ const results = []; // { criterion, pass, detail }
 const failures = [];
 
 try {
-  for (const kind of ["proto", "normal"]) {
+  for (const kind of ["proto"]) {
     if (ONLY.length && !ONLY.includes(kind)) continue;
     for (const sel of SELECTIONS) {
       const page = await browser.newPage({ viewport: VIEWPORT });
@@ -313,8 +275,7 @@ try {
       const readings = []; // { chosen, columns }
       let setupError = null;
       try {
-        if (kind === "proto") await openProto(page, sel);
-        else await openNormal(page, sel);
+        await openProto(page, sel);
         await page.waitForTimeout(300);
         for (const chosen of CHOICES) {
           // The page starts with the piano chosen (AppContext default): the

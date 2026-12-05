@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import React from "react";
 import { AppProvider, useAppContext } from "../context/AppContext";
 import { MusicEngineProvider } from "../context/MusicEngineContext";
-import AppDesktop from "../AppDesktop";
+import { renderAPrime, fn } from "./aPrimeHarness";
 import PianoKeyboard from "../components/Instruments/PianoKeyboard";
 
 // Same Tone.js / AudioEngine mocking strategy as PlaybackHandlersContract.test.jsx.
@@ -86,30 +86,20 @@ describe("VMU-100 — clicks stay audible once EU notation is selected", () => {
   afterEach(() => cleanup());
 
   it("fretboard click stays audible in EU notation", async () => {
-    render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
+    await renderAPrime();
 
     // Dictionary mode renders note markers on the fretboard without a chord
     // selected first (same setup as PlaybackHandlersContract.test.jsx).
-    fireEvent.click(screen.getByText(/Dictionnaire/i));
+    fireEvent.click(fn("nav.mode-dictionnaire"));
 
-    // Reach the notation control. VMU-134 moved it out of the Dictionary
-    // panel into the header (HeaderActions) — global now, not tied to the
-    // "Studio & Harmonie" modal, though opening it here is still harmless
-    // and keeps the fretboard note markers this test needs visible. Only
-    // two options exist, so one click is enough to land on EU when starting
-    // from US, and does nothing harmful if EU is already the (default)
-    // state, handled below by clicking again if needed rather than assuming
-    // which side we started from.
-    fireEvent.click(screen.getByText(/Studio & Harmonie/i));
-    const toggle = screen.getByTestId("header-notation-toggle");
-    if (!/EU \(Do, Ré\)/i.test(toggle.textContent)) fireEvent.click(toggle);
-    expect(toggle.textContent).toMatch(/EU \(Do, Ré\)/i);
+    // VMU-191: A′'s header holds the notation pair (nav.noms-notes-eu / -us).
+    // EU is the default state; click it anyway, harmlessly, so the test does
+    // not depend on which side it started from.
+    const toggle = fn("nav.noms-notes-eu");
+    if (toggle.getAttribute("aria-pressed") !== "true") fireEvent.click(toggle);
+    expect(fn("nav.noms-notes-eu").getAttribute("aria-pressed")).toBe("true");
 
-    const marker = document.querySelector(".instrument-guitar .note-marker");
+    const marker = document.querySelector('[data-fn="jouer.guitare"] .note-marker');
     expect(marker).not.toBeNull();
     const target = marker.closest("[class*='fret']") ?? marker;
 
@@ -124,17 +114,12 @@ describe("VMU-100 — clicks stay audible once EU notation is selected", () => {
   });
 
   it("piano key click stays audible in EU notation", async () => {
-    render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
+    await renderAPrime();
 
-    fireEvent.click(screen.getByText(/Dictionnaire/i));
-    fireEvent.click(screen.getByText(/Studio & Harmonie/i));
-    const toggle = screen.getByTestId("header-notation-toggle");
-    if (!/EU \(Do, Ré\)/i.test(toggle.textContent)) fireEvent.click(toggle);
-    expect(toggle.textContent).toMatch(/EU \(Do, Ré\)/i);
+    fireEvent.click(fn("nav.mode-dictionnaire"));
+    const toggle = fn("nav.noms-notes-eu");
+    if (toggle.getAttribute("aria-pressed") !== "true") fireEvent.click(toggle);
+    expect(fn("nav.noms-notes-eu").getAttribute("aria-pressed")).toBe("true");
 
     const key = document.querySelector(".piano-key.white-key");
     expect(key).not.toBeNull();

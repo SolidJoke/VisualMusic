@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
+import { screen, fireEvent, cleanup, act } from "@testing-library/react";
 import React from "react";
 import * as AudioEngine from "../audio/AudioEngine";
 import { AppProvider } from "../context/AppContext";
-import AppDesktop from "../AppDesktop";
+import { renderAPrime, fn } from "./aPrimeHarness";
 
 // Same Tone.js / AudioEngine mocking strategy as PlaybackHandlersContract.test.jsx.
 vi.mock("tone", () => {
@@ -118,20 +118,15 @@ describe("tiles of the instrument bar — ▶ plays that instrument, the big ▶
   };
 
   async function openDictionaryOnCMajorChord() {
-    render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
-    // The family selector lives in the "Studio & Harmonie" popup.
-    fireEvent.click(screen.getByText(/Studio & Harmonie/i));
-    fireEvent.click(screen.getByTestId("btn-mode-dictionary"));
-    fireEvent.click(screen.getByRole("button", { name: /accords/i }));
+    await renderAPrime();
+    // VMU-191: A′ — the header's mode tab, then the selection row's family.
+    fireEvent.click(fn("nav.mode-dictionnaire"));
+    fireEvent.click(screen.getAllByRole("button", { name: /accords/i })[0]);
     await settle();
   }
 
-  const tileSelect = (id) => document.querySelector(`.instrument-bar [data-instrument="${id}"]`);
-  const bigPlay = () => document.querySelector(".btn-playback-premium");
+  const tileSelect = (id) => fn(`jouer.instrument-tuile-${id}`);
+  const bigPlay = () => fn("jouer.lecture");
 
   it("the guitar tile's ▶ sounds the guitar's own grip at once and selects the guitar", async () => {
     await openDictionaryOnCMajorChord();

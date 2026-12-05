@@ -264,7 +264,7 @@ Written **before** any file is deleted (this commit contains nothing but this do
 
 ## Tests
 
-Baseline on `origin/main`: **282 files, 4264 tests** green.
+Baseline on `origin/main`: **282 files, 4264 tests** green. After this change: **276 files, 4206 tests** green (6 test files and 58 tests fewer; counts from `npm test`).
 
 | Test file | Action | Why |
 |---|---|---|

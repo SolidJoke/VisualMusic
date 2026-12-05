@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup, within } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import React from "react";
 import { AppProvider } from "../context/AppContext";
 import AppRouter from "../AppRouter";
-import AppDesktop from "../AppDesktop";
-import { BREAKPOINTS } from "../hooks/useBreakpoint";
+import { renderAPrime, fn, nativeSelect } from "./aPrimeHarness";
 
 // Mocking Tone.js with full context structure to prevent errors
 vi.mock("tone", () => {
@@ -62,68 +61,51 @@ vi.mock("../components/Visualizer/AudioVisualizer", () => ({
   default: () => <div data-testid="mock-visualizer">Visualizer Mock</div>,
 }));
 
+// VMU-191: the journeys drive A′, the only page (they used to drive the classic
+// sidebar, its "Studio & Harmonie" window and its breakpoint switch). The mixer's
+// six faders are the vertical ranges of the "Instruments & Audio" window.
 describe("QA Testing Sessions - Integration Journeys", () => {
-  const originalMatchMedia = window.matchMedia;
-
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   afterEach(() => {
     cleanup();
-    window.matchMedia = originalMatchMedia;
   });
 
   describe("Journey 1 : Mode Dictionnaire (Stabilité Fretboard & Playback)", () => {
     it("devrait charger le dictionnaire, sélectionner Hirajoshi en C#, tester le playback et le mixer", async () => {
-      // 1. Render AppDesktop with Desktop layout
-      const { container } = render(
-        <AppProvider>
-          <AppDesktop />
-        </AppProvider>
-      );
-
-      // 2. Open Studio Modal
-      const studioBtn = screen.getByText(/Studio & Harmonie/i);
-      fireEvent.click(studioBtn);
-
-      // Verify default state is studio
+      // 1. Render A′ with its Assistant drawer open (the Studio panel).
+      await renderAPrime({ search: "?drawer=open" });
       expect(screen.getByTestId("studio-panel")).toBeDefined();
 
       // 2. Basculer en mode Dictionnaire
-      const dictBtn = screen.getByTestId("btn-mode-dictionary");
-      fireEvent.click(dictBtn);
+      fireEvent.click(fn("nav.mode-dictionnaire"));
       expect(screen.getByTestId("dictionary-panel")).toBeDefined();
 
-      // 3. Sélectionner C# (value 1) comme fondamentale
-      const selectRoot = screen.getByTestId("select-root-note");
-      fireEvent.change(selectRoot, { target: { value: "1" } });
+      // 3. Sélectionner C# (value 1) comme fondamentale (selection row)
+      fireEvent.change(nativeSelect("selection-root-note"), { target: { value: "1" } });
 
       // 4. Sélectionner le type de dictionnaire Gammes (Note/Chord/Scale)
-      const scaleSegmentBtn = screen.getByRole("button", { name: /gammes/i });
-      fireEvent.click(scaleSegmentBtn);
+      fireEvent.click(screen.getAllByRole("button", { name: /gammes/i })[0]);
 
-      // Vérifier que le sélecteur de gammes est présent. 
-      // Le composant Fretboard doit être affiché.
-      const instrumentView = screen.getByTestId("instrument-view");
-      expect(instrumentView).toBeDefined();
+      // Les trois instruments sont affichés.
+      expect(fn("jouer.piano")).not.toBeNull();
+      expect(fn("jouer.guitare")).not.toBeNull();
+      expect(fn("jouer.basse")).not.toBeNull();
 
-      // 5. Cliquer sur le bouton Play/Stop pour le Playback (Sidebar)
-      const playbackBtn = document.querySelector(".btn-playback-premium");
-      expect(playbackBtn).toBeDefined();
-      fireEvent.click(playbackBtn);
+      // 5. Cliquer sur le bouton Play/Stop pour le Playback (transport)
+      fireEvent.click(fn("jouer.lecture"));
 
-      // 6. Ouvrir la modale Instrument & Audio puis le PlaybackPanel (Mixer)
-      const audioBtn = screen.getByText(/Instruments & Audio/i);
-      fireEvent.click(audioBtn);
+      // 6. Ouvrir la modale Instrument & Audio (Mixer)
+      fireEvent.click(fn("son.ouvrir"));
 
-      const sliders = document.querySelectorAll(".premium-slider");
-      expect(sliders.length).toBeGreaterThan(0);
-      
+      const sliders = document.querySelectorAll('.modal-container input[type="range"][orient="vertical"]');
+      expect(sliders.length).toBe(6);
+
       // On teste qu'on peut changer la valeur d'un slider (ex: kick ou bass)
-      const bassSlider = sliders[3]; // Bass synth ou autre instrument
-      fireEvent.change(bassSlider, { target: { value: "-10" } });
-      
+      fireEvent.change(sliders[3], { target: { value: "-10" } });
+
       // Pas de crash !
       expect(screen.getByTestId("dictionary-panel")).toBeDefined();
     });
@@ -131,104 +113,40 @@ describe("QA Testing Sessions - Integration Journeys", () => {
 
   describe("Journey 2 : Mode Studio (Séquenceur & Voice Leading)", () => {
     it("devrait démarrer la progression, modifier le BPM et l'instrument", async () => {
-      const { container } = render(
-        <AppProvider>
-          <AppDesktop />
-        </AppProvider>
-      );
+      await renderAPrime({ search: "?drawer=open" });
 
-      // 1. Ouvrir la modale et vérifier StudioPanel
-      const studioBtn = screen.getByText(/Studio & Harmonie/i);
-      fireEvent.click(studioBtn);
+      // 1. Vérifier StudioPanel
       expect(screen.getByTestId("studio-panel")).toBeDefined();
 
-      // Lancer la lecture générale via la classe .btn-playback-premium
-      const playBtn = document.querySelector(".btn-playback-premium");
-      expect(playBtn).toBeDefined();
-      fireEvent.click(playBtn);
+      // Lancer la lecture générale
+      fireEvent.click(fn("jouer.lecture"));
 
-      // Ouvrir le panneau de réglages instruments (nouvelle modale)
-      const settingsBtn = screen.getByText(/Instruments & Audio/i);
-      fireEvent.click(settingsBtn);
+      // Modifier le BPM (champ de tempo du transport)
+      fireEvent.click(fn("jouer.tempo-saisie"));
+      const input = fn("jouer.tempo-saisie");
+      fireEvent.change(input, { target: { value: "100" } });
+      fireEvent.keyDown(input, { key: "Enter" });
+      await waitFor(() => expect(fn("jouer.tempo-saisie").textContent).toContain("100"));
 
-      // 3. Changer le preset d'instrument
-      // Scoped to ControlPanel (VMU-112): InstrumentView's fold sections
-      // (always mounted, not modal-gated) now also expose buttons named
-      // "Piano"/"Guitare" — the section headers — so an unscoped query
-      // matches two buttons instead of one.
-      const controlPanel = document.querySelector(".control-panel-container");
-      const pianoBtn = within(controlPanel).getByRole("button", { name: /piano/i });
-      fireEvent.click(pianoBtn);
-
-      const guitarBtn = within(controlPanel).getByRole("button", { name: /guit/i });
-      fireEvent.click(guitarBtn);
+      // 3. Changer l'instrument joué (tuiles des têtes d'instrument)
+      fireEvent.click(fn("jouer.instrument-tuile-piano"));
+      fireEvent.click(fn("jouer.instrument-tuile-guitar"));
+      expect(fn("jouer.instrument-tuile-guitar").getAttribute("aria-pressed")).toBe("true");
 
       expect(screen.getByTestId("studio-panel")).toBeDefined();
     });
   });
 
-  describe("Journey 3 : AppRouter & useBreakpoint Responsive", () => {
-    const setupBreakpointMock = (breakpointName) => {
-      window.matchMedia = vi.fn().mockImplementation((query) => {
-        let matches = false;
-        if (breakpointName === BREAKPOINTS.PHONE) {
-          matches = query.includes("max-width: 767px");
-        } else if (breakpointName === BREAKPOINTS.TABLET) {
-          matches = query.includes("min-width: 768px") && query.includes("max-width: 2559px");
-        } else if (breakpointName === BREAKPOINTS.DESKTOP) {
-          matches = query.includes("min-width: 2560px");
-        }
-        return {
-          matches,
-          media: query,
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-        };
-      });
-    };
-
-    it("devrait monter AppDesktop pour le breakpoint DESKTOP", async () => {
-      setupBreakpointMock(BREAKPOINTS.DESKTOP);
-
+  describe("Journey 3 : AppRouter", () => {
+    it("monte A′, la seule page, quel que soit le viewport (plus de bascule par breakpoint)", async () => {
       render(
         <AppProvider>
           <AppRouter />
         </AppProvider>
       );
 
-      // Wait for it to be ready
-      const studioBtn = await screen.findByText(/Studio & Harmonie/i);
-      fireEvent.click(studioBtn);
-      expect(await screen.findByTestId("studio-panel")).toBeDefined();
-    });
-
-    it("devrait monter AppTablet pour le breakpoint TABLET", async () => {
-      setupBreakpointMock(BREAKPOINTS.TABLET);
-
-      render(
-        <AppProvider>
-          <AppRouter />
-        </AppProvider>
-      );
-
-      // Tablet s'affiche (AppTablet délègue actuellement à AppDesktop)
-      const studioBtn = await screen.findByText(/Studio & Harmonie/i);
-      fireEvent.click(studioBtn);
-      expect(await screen.findByTestId("studio-panel")).toBeDefined();
-    });
-
-    it("devrait monter AppMobile pour le breakpoint PHONE", async () => {
-      setupBreakpointMock(BREAKPOINTS.PHONE);
-
-      render(
-        <AppProvider>
-          <AppRouter />
-        </AppProvider>
-      );
-
-      // Mobile layout delegate to AppDesktop, so it renders the normal components
-      const titles = await screen.findAllByRole("heading", { level: 1 });
-      expect(titles.length).toBeGreaterThan(0);
+      await waitFor(() => expect(document.querySelector('[data-prototype="a"]')).not.toBeNull(), { timeout: 20_000 });
+      expect(fn("jouer.lecture")).not.toBeNull();
     });
   });
 });

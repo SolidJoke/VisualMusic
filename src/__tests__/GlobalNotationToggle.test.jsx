@@ -1,8 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import React from "react";
-import { AppProvider } from "../context/AppContext";
-import AppDesktop from "../AppDesktop";
+import { screen, fireEvent, cleanup } from "@testing-library/react";
+import { renderAPrime, fn } from "./aPrimeHarness";
 
 // Same Tone.js / AudioEngine mocking strategy as EuNotationDefault.test.jsx.
 vi.mock("tone", () => {
@@ -55,55 +53,48 @@ vi.mock("../components/Visualizer/AudioVisualizer", () => ({
 }));
 
 /**
- * VMU-134 — the notation switch becomes a single, global control in
- * HeaderActions, and is removed from DictionaryPanel (decision #1-2 of the
- * brief: "un seul interrupteur", "retire du panneau Dictionnaire").
+ * VMU-134 — the notation switch is a single, global control in HeaderActions,
+ * and is not in DictionaryPanel (decision #1-2 of the brief: "un seul
+ * interrupteur", "retire du panneau Dictionnaire").
+ *
+ * VMU-191: driven on A′ (the classic page is gone). Its header holds the EU / US
+ * pair (data-fn nav.noms-notes-eu / -us); the Assistant drawer (?drawer=open)
+ * holds the Dictionary panel, the selection row the root note's menu.
  */
 describe("VMU-134 — the notation control is global, not duplicated", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => cleanup());
 
-  it("DictionaryPanel no longer renders its own US/EU toggle", () => {
-    render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
+  it("DictionaryPanel no longer renders its own US/EU toggle", async () => {
+    await renderAPrime({ search: "?drawer=open" });
 
-    fireEvent.click(screen.getByText(/Dictionnaire/i));
-    fireEvent.click(screen.getByText(/Studio & Harmonie/i));
+    fireEvent.click(fn("nav.mode-dictionnaire"));
 
     const panel = screen.getByTestId("dictionary-panel");
+    expect(panel.querySelector('[data-fn^="nav.noms-notes"]')).toBeNull();
     expect(panel.querySelector('[data-testid="header-notation-toggle"]')).toBeNull();
     // The old DictionaryPanel control was a DualToggle; confirm none remain
-    // anywhere in the tree (the header control is a plain button now, not a
-    // DualToggle — see AppHeader.test.jsx for why).
+    // anywhere in the tree.
     expect(document.querySelector(".dual-toggle-slider")).toBeNull();
 
-    // Exactly one notation control exists anywhere on the page: the header's.
-    const allToggles = document.querySelectorAll('[data-testid="header-notation-toggle"]');
-    expect(allToggles.length).toBe(1);
+    // Exactly one notation control exists anywhere on the page: the header's pair.
+    expect(document.querySelectorAll('[data-fn="nav.noms-notes-eu"]').length).toBe(1);
+    expect(document.querySelectorAll('[data-fn="nav.noms-notes-us"]').length).toBe(1);
   });
 
-  it("changing notation from the header changes what the Dictionary panel displays", () => {
-    render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
+  it("changing notation from the header changes what the Dictionary selection displays", async () => {
+    await renderAPrime();
 
-    fireEvent.click(screen.getByText(/Dictionnaire/i));
-    fireEvent.click(screen.getByText(/Studio & Harmonie/i));
+    fireEvent.click(fn("nav.mode-dictionnaire"));
 
     // Root note defaults to pitch class 0: "Do" in the default (eu) notation
     // — see EuNotationDefault.test.jsx's "first render shows note labels in
     // EU notation".
-    const rootSelect = screen.getByTestId("select-root-note").closest(".custom-select-container");
+    const rootSelect = screen.getByTestId("selection-root-note").closest(".custom-select-container");
     const before = rootSelect.querySelector(".current-value").textContent;
     expect(before).toBe("Do");
 
-    const headerToggle = screen.getByTestId("header-notation-toggle");
-    fireEvent.click(headerToggle);
+    fireEvent.click(fn("nav.noms-notes-us"));
 
     const after = rootSelect.querySelector(".current-value").textContent;
     expect(after).toBe("C");

@@ -1,55 +1,48 @@
 import { useEffect, useState } from "react";
 
-// VMU-188 / C-104 — which page the app shows. This module is the ONE owner of
-// that choice: AppDesktop reads IS_PROTOTYPE_A from here, and nothing else reads
-// the `layout` or `prototype` URL parameters (PageChoice.test.jsx enforces it).
+// VMU-191 — the page the app shows. There is ONE page, A′, at every width; the
+// classic page was removed (Gabriel, 2026-10-10; done by VMU-191). This module
+// owns what is left of the choice: which VARIANT of A′ the viewport gets. Nothing
+// else reads the `prototype` URL parameter (PageChoice.test.jsx enforces it).
 //
-// The choice is read once, when this module loads (no live switch on resize):
+// The variant is read once, when this module loads (no live switch on resize):
 //
-//   ?layout=classic             -> the classic page (escape hatch and comparison;
-//                                  not linked from the interface)
-//   ?prototype=a                -> A′ (alias kept: bookmarks, the S1 probe, A′ tests)
-//   no parameter, >= 1648 px    -> A′ (C-104: 1648..2559 shows ONE instrument
+//   >= 1648 px                  -> A′ (C-104: 1648..2559 shows ONE instrument
 //                                  column, 2560 and wider all three)
-//   no parameter, <= 767 px, or
+//   <= 767 px, or
 //   landscape and <= 500 px high -> A′ in its PHONE variant (C-109: one
 //                                  instrument on the stage, the centre in a
 //                                  bottom drawer; VMU-031 lot 4: a phone held
 //                                  sideways is a phone too, its drawer a right
 //                                  column); PHONE_MAX_WIDTH / IS_PHONE tell
 //                                  PrototypeA to wear .proto-a--phone
-//   no parameter, 768..1647 px  -> A′ in its TABLET variant (VMU-031 lot 5: one
+//   768..1647 px                -> A′ in its TABLET variant (VMU-031 lot 5: one
 //                                  instrument on the stage, the tools in a
 //                                  column that is always open, the instrument
 //                                  turned along the long side live); IS_TABLET
 //                                  tells PrototypeA to wear .proto-a--tablet.
 //                                  Touch or mouse alike: a narrow desktop
-//                                  window gets it too. The classic page stays
-//                                  reachable with ?layout=classic.
+//                                  window gets it too.
 //
 // The tablet variant is chosen by the WIDTH alone: an explicit ?prototype=a is
 // still the compact A′ page at any width (the S1 probe's threshold scan and the
-// A′ tests rely on that), never the tablet variant.
+// A′ tests rely on that), never the tablet variant. That alias is kept.
 //
-// ?layout=classic wins over ?prototype=a when both are present. Below 768 px
-// the choice does not stop at A′: IS_PHONE is what turns on the phone layout,
-// and it is read once with PAGE (no live switch on resize, like the page). What
-// does follow live, on the phone page, is the ORIENTATION (usePhoneLandscape):
-// turning the phone switches portrait <-> landscape with no reload.
+// An old ?layout=classic URL (bookmarks) is no longer read: it opens A′ like
+// any other URL. Below 768 px IS_PHONE is what turns on the phone layout, and it
+// is read once at load (no live switch on resize). What does follow live, on the
+// phone page, is the ORIENTATION (usePhoneLandscape): turning the phone switches
+// portrait <-> landscape with no reload.
 //
-// C-104 (Step 3b): A_PRIME_MIN_WIDTH is the page's threshold, ONE named constant
-// the probe may move later. C-107 (Step 3b, part 4) moved it from 1600 to 1648:
-// at 1600 the guitar's position rail left the sequencer's step cells 45.9px
-// wide, under S1-11's 48px minimum; 1648 is the first multiple of 16 where the
-// rule holds (~48.9px). DESKTOP_QUERY keeps its meaning — "three instrument
-// columns" — and is read live by PrototypeA.jsx (it follows a resize); it is no
-// longer the page's threshold. A_PRIME_QUERY is the page's, here only.
+// C-104 (Step 3b): A_PRIME_MIN_WIDTH is the three-column / tablet boundary, ONE
+// named constant the probe may move later. C-107 moved it from 1600 to 1648: at
+// 1600 the guitar's position rail left the sequencer's step cells 45.9px wide,
+// under S1-11's 48px minimum; 1648 is the first multiple of 16 where the rule
+// holds (~48.9px). DESKTOP_QUERY keeps its meaning — "three instrument columns" —
+// and is read live by PrototypeA.jsx (it follows a resize).
 
-/** The width from which A′ is served (C-104; moved to 1648 by C-107). */
+/** The width from which A′ shows its desktop layout (C-104; moved to 1648 by C-107); below it, the tablet variant. */
 export const A_PRIME_MIN_WIDTH = 1648;
-
-/** The page's query: A′ from A_PRIME_MIN_WIDTH. */
-export const A_PRIME_QUERY = `(min-width: ${A_PRIME_MIN_WIDTH}px)`;
 
 /** Three instrument columns in A′ (PrototypeA.jsx reads it live). */
 export const DESKTOP_QUERY = "(min-width: 2560px)";
@@ -82,22 +75,6 @@ export const TABLET_MIN_WIDTH = PHONE_MAX_WIDTH + 1;
 
 /** The tablet's query: 768 px up to the last width before A_PRIME_MIN_WIDTH. */
 export const TABLET_QUERY = `(min-width: ${TABLET_MIN_WIDTH}px) and (max-width: ${A_PRIME_MIN_WIDTH - 1}px)`;
-
-export function choosePage(search, isWide, isPhone = false, isTablet = false) {
-  const params = new URLSearchParams(search);
-  if (params.get("layout") === "classic") return "classic";
-  if (params.get("prototype") === "a") return "a";
-  // C-109: below 768 px A′ is served too (its phone variant); VMU-031 lot 5:
-  // so is 768..1647 (its tablet variant).
-  if (isPhone || isTablet) return "a";
-  return isWide ? "a" : "classic";
-}
-
-function isWideViewport() {
-  // Without matchMedia (SSR) useBreakpoint answers "desktop": answer the same.
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
-  return window.matchMedia(A_PRIME_QUERY).matches;
-}
 
 function matches(query) {
   // SSR has no window: no phone variant.
@@ -171,18 +148,14 @@ export function canOfferFullscreen({ phone, doc, nav }) {
 
 const SEARCH = typeof window === "undefined" ? "" : window.location.search;
 
-export const PAGE = choosePage(SEARCH, isWideViewport(), IS_PHONE, isTabletViewport());
-
-export const IS_PROTOTYPE_A = PAGE === "a";
-
 /**
- * VMU-031 lot 5 — the tablet variant of A′, read once at load with PAGE: A′ was
- * chosen by the width (no parameter says otherwise), the width is 768..1647 and
- * the viewport is not a phone. Like IS_PHONE it is NOT live across the width
- * thresholds; the orientation inside the page is (useStageLandscape).
+ * VMU-031 lot 5 — the tablet variant of A′, read once at load: the width is
+ * 768..1647, the viewport is not a phone and no ?prototype=a asks for the
+ * compact page. Like IS_PHONE it is NOT live across the width thresholds; the
+ * orientation inside the page is (useStageLandscape).
  */
 export const IS_TABLET = (() => {
-  if (PAGE !== "a" || IS_PHONE) return false;
+  if (IS_PHONE) return false;
   if (new URLSearchParams(SEARCH).get("prototype") === "a") return false;
   return isTabletViewport();
 })();

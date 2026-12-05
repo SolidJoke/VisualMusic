@@ -7,14 +7,15 @@
 // those exists, a request to change opens a confirmation first; "Garder mes
 // modifications" (the safe choice, the default) leaves everything as it was.
 //
-// The page rendered here is the classic one (setupTests.js keeps it by default):
-// the sidebar's mode buttons and the "Studio & Harmonie" window's style menu
-// go through the same two requests A′ gets (its header tabs and its selection
-// row). That A′ really hands them over is held by PrototypeAConfirmWiring and
+// The page rendered here is A′ (the only page since VMU-191; the file used to
+// drive the classic page's sidebar and Studio window): its header tabs and its
+// selection row's style menu make the two requests, its Assistant drawer (open
+// at load with ?drawer=open) holds the Studio panel and the Quick Starts. That
+// A′ hands the requests over is also held by PrototypeAConfirmWiring and
 // measured in Chromium by s1:probe (S1-24).
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen, fireEvent, cleanup, within } from "@testing-library/react";
-import React from "react";
+import { render, screen, fireEvent, cleanup, within, waitFor } from "@testing-library/react";
+import React, { Suspense } from "react";
 import AppDesktop from "../AppDesktop";
 import { AppProvider } from "../context/AppContext";
 import { BRICKS } from "../core/bricks";
@@ -71,17 +72,23 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-function renderApp() {
+async function renderApp() {
+  window.history.replaceState({}, "", "/?drawer=open");
   render(
     <AppProvider>
-      <AppDesktop />
+      <Suspense fallback={null}>
+        <AppDesktop />
+      </Suspense>
     </AppProvider>,
   );
+  // A′ is a lazy chunk: wait for its Assistant drawer.
+  await waitFor(() => expect(screen.getByTestId("studio-panel")).toBeTruthy(), { timeout: 20_000 });
 }
 
-/** The "Studio & Harmonie" window, where the style menu and the Quick Starts are. */
+const modeTab = (name) => document.querySelector(`[data-fn="nav.mode-${name}"]`);
+
+/** The Assistant drawer's Studio panel (open at load), where the Quick Starts are. */
 function openStudio() {
-  fireEvent.click(screen.getByText(/Studio & Harmonie/i));
   return screen.getByTestId("studio-panel");
 }
 
@@ -95,53 +102,54 @@ function makeAnEdit() {
 
 const quickStartLoaded = () => /\bactive\b/.test(screen.getByRole("button", { name: "II-V-I" }).className);
 
-/** The style menu's hidden native select (CustomSelect keeps one for accessibility). */
-const styleSelect = (panel) => panel.querySelector("select");
-const styleIndex = (panel) => Number(styleSelect(panel).value);
+/** The selection row's style menu (CustomSelect keeps a hidden native select for accessibility). */
+const styleMenu = () => document.querySelector('[data-testid="selection-style"]');
+const styleSelect = () => styleMenu().closest(".proto-a__field").querySelector("select");
+const styleIndex = () => Number(styleSelect().value);
 
-function chooseStyle(panel, index) {
-  fireEvent.change(styleSelect(panel), { target: { value: String(index) } });
+function chooseStyle(index) {
+  fireEvent.change(styleSelect(), { target: { value: String(index) } });
 }
 
 const dialog = () => screen.queryByRole("alertdialog");
 
 describe("VMU-126 - no edit, no question", () => {
-  it("changes the style at once", () => {
-    renderApp();
-    const panel = openStudio();
-    chooseStyle(panel, 3);
+  it("changes the style at once", async () => {
+    await renderApp();
+    openStudio();
+    chooseStyle(3);
     expect(dialog()).toBeNull();
-    expect(styleIndex(panel)).toBe(3);
+    expect(styleIndex()).toBe(3);
   });
 
-  it("changes the mode at once", () => {
-    renderApp();
+  it("changes the mode at once", async () => {
+    await renderApp();
     openStudio();
-    fireEvent.click(screen.getByTestId("btn-mode-dictionary"));
+    fireEvent.click(modeTab("dictionnaire"));
     expect(dialog()).toBeNull();
     expect(screen.getByTestId("dictionary-panel")).toBeTruthy();
   });
 });
 
 describe("VMU-126 - an edit exists, a change of style asks first", () => {
-  it("opens the confirmation instead of changing the style", () => {
-    renderApp();
-    const panel = openStudio();
+  it("opens the confirmation instead of changing the style", async () => {
+    await renderApp();
+    openStudio();
     makeAnEdit();
-    chooseStyle(panel, 3);
+    chooseStyle(3);
     const box = dialog();
     expect(box).not.toBeNull();
     expect(within(box).getByText("Changer de style ?")).toBeTruthy();
     expect(within(box).getByText(/Tu as modifié la progression, le rythme ou la batterie\. Changer de style efface ces modifications\./)).toBeTruthy();
-    expect(styleIndex(panel)).toBe(0);
+    expect(styleIndex()).toBe(0);
     expect(quickStartLoaded()).toBe(true);
   });
 
-  it("is a labelled, modal alertdialog", () => {
-    renderApp();
-    const panel = openStudio();
+  it("is a labelled, modal alertdialog", async () => {
+    await renderApp();
+    openStudio();
     makeAnEdit();
-    chooseStyle(panel, 3);
+    chooseStyle(3);
     const box = dialog();
     expect(box.getAttribute("aria-modal")).toBe("true");
     const title = document.getElementById(box.getAttribute("aria-labelledby"));
@@ -150,47 +158,47 @@ describe("VMU-126 - an edit exists, a change of style asks first", () => {
     expect(body.textContent).toMatch(/efface ces modifications/);
   });
 
-  it("'Garder mes modifications' keeps the style AND the edit", () => {
-    renderApp();
-    const panel = openStudio();
+  it("'Garder mes modifications' keeps the style AND the edit", async () => {
+    await renderApp();
+    openStudio();
     makeAnEdit();
-    chooseStyle(panel, 3);
+    chooseStyle(3);
     fireEvent.click(within(dialog()).getByRole("button", { name: KEEP }));
     expect(dialog()).toBeNull();
-    expect(styleIndex(panel)).toBe(0);
+    expect(styleIndex()).toBe(0);
     expect(quickStartLoaded()).toBe(true);
   });
 
-  it("'Changer de style' applies the style and clears the edit", () => {
-    renderApp();
-    const panel = openStudio();
+  it("'Changer de style' applies the style and clears the edit", async () => {
+    await renderApp();
+    openStudio();
     makeAnEdit();
-    chooseStyle(panel, 3);
+    chooseStyle(3);
     fireEvent.click(within(dialog()).getByRole("button", CHANGE_STYLE));
     expect(dialog()).toBeNull();
-    expect(styleIndex(panel)).toBe(3);
+    expect(styleIndex()).toBe(3);
     expect(quickStartLoaded()).toBe(false);
   });
 
-  it("choosing the style already in use asks nothing and changes nothing", () => {
-    renderApp();
-    const panel = openStudio();
+  it("choosing the style already in use asks nothing and changes nothing", async () => {
+    await renderApp();
+    openStudio();
     makeAnEdit();
     // Through the open list, on the item that is already selected.
-    fireEvent.click(panel.querySelector(".custom-select-header"));
+    fireEvent.click(styleMenu().closest(".proto-a__field").querySelector(".custom-select-header"));
     fireEvent.click(document.querySelector(".custom-select-body .select-item.selected"));
     expect(dialog()).toBeNull();
-    expect(styleIndex(panel)).toBe(0);
+    expect(styleIndex()).toBe(0);
     expect(quickStartLoaded()).toBe(true);
   });
 });
 
 describe("VMU-126 - an edit exists, a change of mode asks first", () => {
-  it("opens the confirmation instead of changing the mode", () => {
-    renderApp();
+  it("opens the confirmation instead of changing the mode", async () => {
+    await renderApp();
     openStudio();
     makeAnEdit();
-    fireEvent.click(screen.getByTestId("btn-mode-dictionary"));
+    fireEvent.click(modeTab("dictionnaire"));
     const box = dialog();
     expect(box).not.toBeNull();
     expect(within(box).getByText("Changer de mode ?")).toBeTruthy();
@@ -199,11 +207,11 @@ describe("VMU-126 - an edit exists, a change of mode asks first", () => {
     expect(screen.queryByTestId("dictionary-panel")).toBeNull();
   });
 
-  it("'Garder mes modifications' stays in the mode with the edit", () => {
-    renderApp();
+  it("'Garder mes modifications' stays in the mode with the edit", async () => {
+    await renderApp();
     openStudio();
     makeAnEdit();
-    fireEvent.click(screen.getByTestId("btn-mode-dictionary"));
+    fireEvent.click(modeTab("dictionnaire"));
     fireEvent.click(within(dialog()).getByRole("button", { name: KEEP }));
     expect(dialog()).toBeNull();
     expect(screen.getByTestId("studio-panel")).toBeTruthy();
@@ -211,87 +219,86 @@ describe("VMU-126 - an edit exists, a change of mode asks first", () => {
     expect(quickStartLoaded()).toBe(true);
   });
 
-  it("'Changer de mode' switches and the edit is gone on coming back", () => {
-    renderApp();
+  it("'Changer de mode' switches and the edit is gone on coming back", async () => {
+    await renderApp();
     openStudio();
     makeAnEdit();
-    fireEvent.click(screen.getByTestId("btn-mode-dictionary"));
+    fireEvent.click(modeTab("dictionnaire"));
     fireEvent.click(within(dialog()).getByRole("button", CHANGE_MODE));
     expect(dialog()).toBeNull();
     expect(screen.getByTestId("dictionary-panel")).toBeTruthy();
     // Back in the Studio, nothing to lose: no question, and no edit left.
-    fireEvent.click(screen.getByTestId("btn-mode-studio"));
+    fireEvent.click(modeTab("studio"));
     expect(dialog()).toBeNull();
     expect(screen.getByTestId("studio-panel")).toBeTruthy();
     expect(quickStartLoaded()).toBe(false);
   });
 
-  it("asking for the mode already in use asks nothing", () => {
-    renderApp();
+  it("asking for the mode already in use asks nothing", async () => {
+    await renderApp();
     openStudio();
     makeAnEdit();
-    fireEvent.click(screen.getByTestId("btn-mode-studio"));
+    fireEvent.click(modeTab("studio"));
     expect(dialog()).toBeNull();
     expect(quickStartLoaded()).toBe(true);
   });
 });
 
 describe("VMU-126 - how the box behaves", () => {
-  function openTheBox() {
-    renderApp();
-    const panel = openStudio();
+  async function openTheBox() {
+    await renderApp();
+    openStudio();
     makeAnEdit();
-    chooseStyle(panel, 3);
-    return panel;
+    chooseStyle(3);
   }
 
-  it("puts the focus on the safe choice", () => {
-    openTheBox();
+  it("puts the focus on the safe choice", async () => {
+    await openTheBox();
     expect(document.activeElement).toBe(within(dialog()).getByRole("button", { name: KEEP }));
   });
 
-  it("Escape keeps", () => {
-    const panel = openTheBox();
+  it("Escape keeps", async () => {
+    await openTheBox();
     fireEvent.keyDown(document.activeElement, { key: "Escape" });
     expect(dialog()).toBeNull();
-    expect(styleIndex(panel)).toBe(0);
+    expect(styleIndex()).toBe(0);
     expect(quickStartLoaded()).toBe(true);
   });
 
-  it("a click outside the box keeps", () => {
-    const panel = openTheBox();
+  it("a click outside the box keeps", async () => {
+    await openTheBox();
     fireEvent.click(screen.getByTestId("confirm-dialog-overlay"));
     expect(dialog()).toBeNull();
-    expect(styleIndex(panel)).toBe(0);
+    expect(styleIndex()).toBe(0);
     expect(quickStartLoaded()).toBe(true);
   });
 
-  it("a click inside the box does not close it", () => {
-    openTheBox();
+  it("a click inside the box does not close it", async () => {
+    await openTheBox();
     fireEvent.click(dialog());
     expect(dialog()).not.toBeNull();
   });
 
-  it("Escape does not also close the window under it", () => {
-    openTheBox();
+  it("Escape does not also close the window under it", async () => {
+    await openTheBox();
     fireEvent.keyDown(document.activeElement, { key: "Escape" });
     expect(screen.getByTestId("studio-panel")).toBeTruthy();
   });
 
-  it("gives the focus back to the control it came from", () => {
-    renderApp();
-    const panel = openStudio();
+  it("gives the focus back to the control it came from", async () => {
+    await renderApp();
+    openStudio();
     makeAnEdit();
     const quickStart = screen.getByRole("button", { name: "II-V-I" });
     quickStart.focus();
-    chooseStyle(panel, 3);
+    chooseStyle(3);
     expect(document.activeElement).not.toBe(quickStart);
     fireEvent.click(within(dialog()).getByRole("button", { name: KEEP }));
     expect(document.activeElement).toBe(quickStart);
   });
 
-  it("keeps Tab inside the box", () => {
-    openTheBox();
+  it("keeps Tab inside the box", async () => {
+    await openTheBox();
     const keep = within(dialog()).getByRole("button", { name: KEEP });
     const change = within(dialog()).getByRole("button", CHANGE_STYLE);
     change.focus();
@@ -301,11 +308,11 @@ describe("VMU-126 - how the box behaves", () => {
     expect(document.activeElement).toBe(change);
   });
 
-  it("the global shortcuts wait while it is open, and work again after", () => {
-    renderApp();
+  it("the global shortcuts wait while it is open, and work again after", async () => {
+    await renderApp();
     openStudio();
     makeAnEdit();
-    fireEvent.click(screen.getByTestId("btn-mode-dictionary"));
+    fireEvent.click(modeTab("dictionnaire"));
     expect(within(dialog()).getByText("Changer de mode ?")).toBeTruthy();
     // 'd' asks for the Dictionary again: the box stays as it is, nothing applies.
     fireEvent.keyDown(document.activeElement, { key: "d" });
@@ -319,18 +326,18 @@ describe("VMU-126 - how the box behaves", () => {
 });
 
 describe("VMU-126 - what counts as an edit", () => {
-  it("a style no edit touched stays free to change after an edit was cleared", () => {
-    renderApp();
-    const panel = openStudio();
+  it("a style no edit touched stays free to change after an edit was cleared", async () => {
+    await renderApp();
+    openStudio();
     makeAnEdit();
     fireEvent.click(screen.getByRole("button", { name: /Reset/ }));
     expect(quickStartLoaded()).toBe(false);
-    chooseStyle(panel, 3);
+    chooseStyle(3);
     expect(dialog()).toBeNull();
-    expect(styleIndex(panel)).toBe(3);
+    expect(styleIndex()).toBe(3);
   });
 
-  it("the data this file relies on is there (a style 3 different from style 0)", () => {
+  it("the data this file relies on is there (a style 3 different from style 0)", async () => {
     expect(BRICKS.length).toBeGreaterThan(3);
   });
 });

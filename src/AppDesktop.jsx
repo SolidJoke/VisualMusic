@@ -8,10 +8,6 @@ import DictionaryPanel from "./components/Panels/DictionaryPanel";
 import StudioPanel from "./components/Panels/StudioPanel";
 import ControlPanel from "./components/Panels/ControlPanel";
 import PlaybackPanel from "./components/Panels/PlaybackPanel";
-import Sidebar from "./components/Layout/Sidebar";
-import BottomNav from "./components/Layout/BottomNav";
-import CustomSelect from "./components/Common/CustomSelect";
-import InstrumentView from "./components/Panels/InstrumentView";
 import CompositionPanel from "./components/Intelligence/CompositionPanel";
 import Modal from "./components/Common/Modal";
 import ConfirmDialog from "./components/Common/ConfirmDialog";
@@ -30,23 +26,17 @@ import { log } from "./utils/debug";
 import { savePersisted } from "./utils/persistedState";
 import { useAppContext } from "./context/AppContext";
 import { translations } from "./i18n/translations";
-import { MusicEngineProvider } from "./context/MusicEngineContext";
-import { PlaybackProvider } from "./context/PlaybackContext";
 import {
   applyGenrePreset,
   masterAnalyser,
 } from "./audio/AudioEngine";
-import { useMediaQuery } from "./hooks/useMediaQuery";
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import AppHeader, { HeaderActions } from './components/Layout/AppHeader';
-import { IS_PROTOTYPE_A } from "./layout";
 import { isArrangementActive } from "./core/sections";
 import { td3SheetOfDocument } from "./audio/td3SheetDoc";
 
-// S1 prototype (VMU-135): layout A′ with vertical instruments. Since VMU-188 it
-// is the page on a desktop; src/layout.js decides which page is shown (the one
-// owner of that choice). Lazy, so the classic app never downloads it;
-// AppRouter's Suspense covers the load.
+// A′ (VMU-135): layout with vertical instruments. Since VMU-191 it is the only
+// page, at every width (src/layout.js decides its phone / tablet / desktop
+// variant). Lazy, so its chunk loads behind AppRouter's Suspense.
 const PrototypeA = React.lazy(() => import("./prototype/PrototypeA"));
 
 function AppDesktop() {
@@ -263,8 +253,6 @@ function AppDesktop() {
     else setAppMode(value);
   }, [pendingChange, setCurrentBrickIndex, setAppMode]);
 
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [showStudioModal, setShowStudioModal] = useState(false);
   const [showMathModal, setShowMathModal] = useState(false);
   const [showAudioModal, setShowAudioModal] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
@@ -286,10 +274,9 @@ function AppDesktop() {
     dictOctave, setDictOctave,
     activeNotes: dictActiveNotes
   } = useDictionaryMode({
-    // L1b-1b: on A′ the octave is the piano's own setting (its column head):
-    // it no longer picks nor clears the necks' positions. The classic page
-    // keeps its common octave as it is.
-    pianoOwnsOctave: IS_PROTOTYPE_A
+    // L1b-1b: the octave is the piano's own setting (its column head): it no
+    // longer picks nor clears the necks' positions.
+    pianoOwnsOctave: true
   });
 
   // --- Sequencer (Playback engine) ---
@@ -351,8 +338,8 @@ function AppDesktop() {
     notation,
     playbackInstrument,
     targetNotesPreset,
-    // L1b-1b: see useDictionaryMode above — the same page, the same answer.
-    pianoOwnsOctave: IS_PROTOTYPE_A
+    // L1b-1b: see useDictionaryMode above.
+    pianoOwnsOctave: true
   });
 
   const {
@@ -427,8 +414,6 @@ function AppDesktop() {
     ensureAudioReady,
   });
 
-  const isMobile = useMediaQuery('(max-width: 767px)');
-
   const { exportDebugSnapshot } = useDebugExport({
     appContextState: state,
     musicEngineState: {
@@ -484,11 +469,6 @@ function AppDesktop() {
   }, [appMode, lang, notation, playbackInstrumentByMode, brickId, chordOctaveOffset, dictRoot, dictType, dictOctave]);
 
   // Handlers implemented via usePlaybackHandlers
-
-  // Track sidebar state and theme on body for CSS selectors
-  useEffect(() => {
-    document.body.className = `theme-modern ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`;
-  }, [sidebarOpen]);
 
   // Track mouse for Liquid Glass effect
   useEffect(() => {
@@ -649,7 +629,7 @@ function AppDesktop() {
       setCustomRhythm={setCustomRhythm}
       targetNotesPreset={targetNotesPreset}
       setTargetNotesPreset={setTargetNotesPreset}
-      omitDirect={IS_PROTOTYPE_A}
+      omitDirect
     />
   ) : (
     <DictionaryPanel
@@ -670,7 +650,7 @@ function AppDesktop() {
       setPlacementIndex={setPlacementIndex}
       targetNotesPreset={targetNotesPreset}
       setTargetNotesPreset={setTargetNotesPreset}
-      omitDirect={IS_PROTOTYPE_A}
+      omitDirect
     />
   );
 
@@ -712,7 +692,7 @@ function AppDesktop() {
         appMode={appMode}
         useShellVoicings={useShellVoicings}
         setUseShellVoicings={setUseShellVoicings}
-        omitDirect={IS_PROTOTYPE_A}
+        omitDirect
       />
       <PlaybackPanel
         appMode={appMode}
@@ -727,7 +707,7 @@ function AppDesktop() {
         fretboardZone={fretboardZone}
         setFretboardZone={setFretboardZone}
         txt={txt}
-        omitDirect={IS_PROTOTYPE_A}
+        omitDirect
       />
     </Modal>
   );
@@ -750,222 +730,107 @@ function AppDesktop() {
   const aboutModal = <AboutModal isOpen={showAbout} onClose={() => setShowAbout(false)} />;
   const theoryModal = <TheoryModal isOpen={showTheory} onClose={() => setShowTheory(false)} txt={txt} />;
 
-  if (IS_PROTOTYPE_A) {
-    return (
-      <PrototypeA
-        // A′-ACCÈS: the header's Guide / Theory / language / About (the
-        // classic HeaderActions), the two tool windows, the master volume on
-        // the setter the Audio window uses (VMU-025: no new writer).
-        headerProps={headerProps}
-        modals={
-          <>
-            {helpModal}
-            {aboutModal}
-            {theoryModal}
-            {mathRhythmsModal}
-            {instrumentsAudioModal}
-            {confirmDialog}
-          </>
-        }
-        modalOpen={showMathModal || showAudioModal || showHelp || Boolean(showAbout) || Boolean(showTheory) || Boolean(pendingChange)}
-        onOpenMath={() => setShowMathModal(true)}
-        onOpenAudio={() => setShowAudioModal(true)}
-        // VMU-195 C: the Math dock reuses the same writers as the classic
-        // window (the dock renders the SAME CompositionPanel).
-        setSuggestedBassTrack={setSuggestedBassTrack}
-        setCustomRhythm={setCustomRhythm}
-        setCustomDrums={setCustomDrums}
-        masterVolume={masterVolume}
-        setMasterVolume={setMasterVolume}
-        txt={txt}
-        // VMU-185: the direct selectors read the language and set the Studio's
-        // style through the same state and setter as the drawer's StudioPanel.
-        lang={lang}
-        currentBrickIndex={currentBrickIndex}
-        setCurrentBrickIndex={requestBrickIndex}
-        // VMU-219: the loop's key, next to the style.
-        keyRoot={keyRoot}
-        setKeyRoot={setKeyRoot}
-        undo={undo}
-        redo={redo}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        hasEdits={hasEdits}
-        holdingOriginal={listenOriginal}
-        setListenOriginal={setListenOriginal}
-        notation={notation}
-        setNotation={setNotation}
-        appMode={appMode}
-        setAppMode={setAppMode}
-        // VMU-126: the header tabs ask first when there are edits to lose;
-        // setAppMode stays raw for the scenarios and L1a states (they set a
-        // whole state and must never open a question).
-        onRequestAppMode={requestAppMode}
-        isPlaying={isPlaying}
-        togglePlayback={togglePlayback}
-        playDictionaryAudio={playDictionaryAudio}
-        currentBpm={currentBpm}
-        handleBpmChange={handleBpmChange}
-        metronomeOn={metronomeOn}
-        toggleMetronome={toggleMetronome}
-        showFingerNumbers={showFingerNumbers}
-        setShowFingerNumbers={setShowFingerNumbers}
-        dictRoot={dictRoot}
-        dictType={dictType}
-        setDictRoot={setDictRoot}
-        setDictType={setDictType}
-        timeline={timeline}
-        // VMU-228: the one MIDI export (its button is in the transport).
-        exportMidi={exportMidi}
-        // VMU-127: the chord row's edits (useStudioMode).
-        editedChords={editedChords}
-        editChords={editChords}
-        // VMU-220: the section row and the chain row, and where the chain plays.
-        sections={sections}
-        chain={chain}
-        chainPosition={chainPosition}
-        chance={chanceApi}
-        groove={grooveApi}
-        vary={varyApi}
-        bassline={basslineApi}
-        viewRequest={viewRequest}
-        onSendView={requestSequencerView}
-        currentStep={currentStep}
-        activeBrick={activeBrick}
-        chordOctaveOffset={chordOctaveOffset}
-        musicEngineContextValue={musicEngineContextValue}
-        playbackContextValue={playbackContextValue}
-        drawerPanel={studioHarmonyPanel}
-        // L1a states (octave +3, Studio octave +2, harmonic mode): the same
-        // setters the drawer's Dictionary and Studio panels use.
-        dictOctave={dictOctave}
-        setDictOctave={setDictOctave}
-        harmonicMode={harmonicMode}
-        setHarmonicMode={setHarmonicMode}
-        setChordOctaveOffset={setChordOctaveOffset}
-        // L1b-1b: the piano head's ‹ Octave › in the Studio is the "Octave de
-        // base" of the Studio window, with that window's own two calls (the
-        // offset, then the clicked chord's notes cleared: the next chord is
-        // voiced at the new octave).
-        setCurrentAbsoluteNotes={setCurrentAbsoluteNotes}
-        activeProgression={activeProgression}
-        clickedChord={clickedChord}
-        handleChordClick={handleChordClick}
-      />
-    );
-  }
-
   return (
-    <div className="app-container app-container-inner theme-modern">
-      {helpModal}
-      {aboutModal}
-
-      {theoryModal}
-      {confirmDialog}
-
-      <div className="app-main-content">
-        <AppHeader {...headerProps} />
-
-        <div className={`main-layout-grid ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
-          {(() => {
-            const ctaButtons = (
-              <>
-                <button 
-                  className={`sidebar-cta-btn ${showStudioModal ? 'active' : ''}`}
-                  onClick={() => setShowStudioModal(true)}
-                >
-                  {txt.studioHarmony || "Studio & Harmonie"}
-                </button>
-                <button 
-                  className={`sidebar-cta-btn ${showMathModal ? 'active' : ''}`}
-                  onClick={() => setShowMathModal(true)}
-                >
-                  {txt.mathRhythms || "Math & Rythmes"}
-                </button>
-                <button 
-                  className={`sidebar-cta-btn ${showAudioModal ? 'active' : ''}`}
-                  onClick={() => setShowAudioModal(true)}
-                >
-                  {txt.instrumentsAudio || "Instruments & Audio"}
-                </button>
-              </>
-            );
-
-            const isSidebarOpen = sidebarOpen;
-            const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
-
-            return isMobile ? (
-              <BottomNav
-                appMode={appMode}
-                setAppMode={requestAppMode}
-                isPlaying={isPlaying}
-                togglePlayback={togglePlayback}
-                playDictionaryAudio={playDictionaryAudio}
-                txt={txt}
-              >
-                {ctaButtons}
-                <div className="drawer-header-actions">
-                  <HeaderActions {...headerProps} />
-                </div>
-              </BottomNav>
-            ) : (
-              <>
-                {isSidebarOpen && (
-                  <div
-                    className="sidebar-backdrop"
-                    onClick={toggleSidebar}
-                    aria-hidden="true"
-                  />
-                )}
-                <Sidebar
-                  isOpen={sidebarOpen}
-                  toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-                  appMode={appMode}
-                  setAppMode={requestAppMode}
-                  isPlaying={isPlaying}
-                  togglePlayback={togglePlayback}
-                  playDictionaryAudio={playDictionaryAudio}
-                  currentBpm={currentBpm}
-                  handleBpmChange={handleBpmChange}
-                  metronomeOn={metronomeOn}
-                  toggleMetronome={toggleMetronome}
-                  txt={txt}
-                >
-                  {ctaButtons}
-                </Sidebar>
-              </>
-            );
-          })()}
-
-          {/* --- MODALS --- */}
-          <Modal isOpen={showStudioModal} onClose={() => setShowStudioModal(false)} title="🎭 Studio & Harmonie" columns>
-            {studioHarmonyPanel}
-          </Modal>
-
+    <PrototypeA
+      // A′-ACCÈS: the header's Guide / Theory / language / About (the
+      // classic HeaderActions), the two tool windows, the master volume on
+      // the setter the Audio window uses (VMU-025: no new writer).
+      headerProps={headerProps}
+      modals={
+        <>
+          {helpModal}
+          {aboutModal}
+          {theoryModal}
           {mathRhythmsModal}
-
           {instrumentsAudioModal}
-
-          {/* --- MAIN CONTENT AREA --- */}
-          <div className="layout-col layout-center">
-            <MusicEngineProvider value={musicEngineContextValue}>
-              <PlaybackProvider value={playbackContextValue}>
-                <InstrumentView />
-              </PlaybackProvider>
-            </MusicEngineProvider>
-          </div>
-        </div>
-      </div>
-
-      <footer className="app-footer">
-        <div
-          title="Licence MIT"
-          className="app-footer-text"
-        >
-          © 2026 Gabriel Resende • Vmu (VisualMusic Coach)
-        </div>
-      </footer>
-    </div>
+          {confirmDialog}
+        </>
+      }
+      modalOpen={showMathModal || showAudioModal || showHelp || Boolean(showAbout) || Boolean(showTheory) || Boolean(pendingChange)}
+      onOpenMath={() => setShowMathModal(true)}
+      onOpenAudio={() => setShowAudioModal(true)}
+      // VMU-195 C: the Math dock reuses the same writers as the classic
+      // window (the dock renders the SAME CompositionPanel).
+      setSuggestedBassTrack={setSuggestedBassTrack}
+      setCustomRhythm={setCustomRhythm}
+      setCustomDrums={setCustomDrums}
+      masterVolume={masterVolume}
+      setMasterVolume={setMasterVolume}
+      txt={txt}
+      // VMU-185: the direct selectors read the language and set the Studio's
+      // style through the same state and setter as the drawer's StudioPanel.
+      lang={lang}
+      currentBrickIndex={currentBrickIndex}
+      setCurrentBrickIndex={requestBrickIndex}
+      // VMU-219: the loop's key, next to the style.
+      keyRoot={keyRoot}
+      setKeyRoot={setKeyRoot}
+      undo={undo}
+      redo={redo}
+      canUndo={canUndo}
+      canRedo={canRedo}
+      hasEdits={hasEdits}
+      holdingOriginal={listenOriginal}
+      setListenOriginal={setListenOriginal}
+      notation={notation}
+      setNotation={setNotation}
+      appMode={appMode}
+      setAppMode={setAppMode}
+      // VMU-126: the header tabs ask first when there are edits to lose;
+      // setAppMode stays raw for the scenarios and L1a states (they set a
+      // whole state and must never open a question).
+      onRequestAppMode={requestAppMode}
+      isPlaying={isPlaying}
+      togglePlayback={togglePlayback}
+      playDictionaryAudio={playDictionaryAudio}
+      currentBpm={currentBpm}
+      handleBpmChange={handleBpmChange}
+      metronomeOn={metronomeOn}
+      toggleMetronome={toggleMetronome}
+      showFingerNumbers={showFingerNumbers}
+      setShowFingerNumbers={setShowFingerNumbers}
+      dictRoot={dictRoot}
+      dictType={dictType}
+      setDictRoot={setDictRoot}
+      setDictType={setDictType}
+      timeline={timeline}
+      // VMU-228: the one MIDI export (its button is in the transport).
+      exportMidi={exportMidi}
+      // VMU-127: the chord row's edits (useStudioMode).
+      editedChords={editedChords}
+      editChords={editChords}
+      // VMU-220: the section row and the chain row, and where the chain plays.
+      sections={sections}
+      chain={chain}
+      chainPosition={chainPosition}
+      chance={chanceApi}
+      groove={grooveApi}
+      vary={varyApi}
+      bassline={basslineApi}
+      viewRequest={viewRequest}
+      onSendView={requestSequencerView}
+      currentStep={currentStep}
+      activeBrick={activeBrick}
+      chordOctaveOffset={chordOctaveOffset}
+      musicEngineContextValue={musicEngineContextValue}
+      playbackContextValue={playbackContextValue}
+      drawerPanel={studioHarmonyPanel}
+      // L1a states (octave +3, Studio octave +2, harmonic mode): the same
+      // setters the drawer's Dictionary and Studio panels use.
+      dictOctave={dictOctave}
+      setDictOctave={setDictOctave}
+      harmonicMode={harmonicMode}
+      setHarmonicMode={setHarmonicMode}
+      setChordOctaveOffset={setChordOctaveOffset}
+      // L1b-1b: the piano head's ‹ Octave › in the Studio is the "Octave de
+      // base" of the Studio window, with that window's own two calls (the
+      // offset, then the clicked chord's notes cleared: the next chord is
+      // voiced at the new octave).
+      setCurrentAbsoluteNotes={setCurrentAbsoluteNotes}
+      activeProgression={activeProgression}
+      clickedChord={clickedChord}
+      handleChordClick={handleChordClick}
+    />
   );
 }
 

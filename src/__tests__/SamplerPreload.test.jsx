@@ -72,10 +72,8 @@ vi.mock("tone", () => {
   };
 });
 
-// The three layout components are irrelevant here and pull in the whole app.
+// The page is irrelevant here and pulls in the whole app.
 vi.mock("../AppDesktop", () => ({ default: () => null }));
-vi.mock("../AppTablet", () => ({ default: () => null }));
-vi.mock("../AppMobile", () => ({ default: () => null }));
 
 import * as Tone from "tone";
 import AppRouter from "../AppRouter";
