@@ -243,6 +243,7 @@ import { S1_SCENARIOS, S1_LABEL_MODES, S1_EXTRA_STATES } from "../src/prototype/
 import { A_PRIME_ACCESS } from "../src/prototype/aPrimeAccess.js";
 import { A_PRIME_MIN_WIDTH } from "../src/layout.js";
 import { repoRootFrom } from "./lib/repoRoot.mjs";
+import { browserNameFromArgs, launchBrowser, engineIdentity, printEngineIdentity } from "./lib/browser.mjs";
 
 // VMU-166: decoded with fileURLToPath (a space or a "~" in the path broke .pathname).
 const ROOT = repoRootFrom(import.meta.url);
@@ -4879,17 +4880,21 @@ async function reportSingleColumnThreshold(browser) {
   if (fails.length) console.log(`S1-30 (threshold) FAILED: ${fails.join(" | ")}`);
 }
 
-const { chromium } = await import("playwright");
+const BROWSER = browserNameFromArgs(args);
 const dev = await startDevServer();
 if (!AS_JSON) {
   console.log("\nVisualMusic S1 probe — prototype A′ (?prototype=a), spec S1-critere-prototype.md");
   console.log(`  dev server : ${ORIGIN}${dev.reused ? " (reused)" : " (started here)"}`);
-  console.log("  browser    : Chromium only — the spec also asks for LibreWolf (Gecko): not measured here.");
+  console.log(BROWSER === "chromium"
+    ? "  browser    : Chromium (default) — the spec also asks for LibreWolf (Gecko): see --browser=firefox (Playwright Firefox, not LibreWolf)."
+    : "  browser    : Firefox (Gecko) via Playwright — not LibreWolf: resistFingerprinting is not reproduced.");
   if (INJECT_CSS) console.log(`  INJECTED CSS (positive control): ${INJECT_CSS}`);
   console.log("");
 }
 
-const browser = await chromium.launch({ headless: !KEEP_OPEN });
+const browser = await launchBrowser(BROWSER, { headless: !KEEP_OPEN });
+const ENGINE = await engineIdentity(browser);
+if (!AS_JSON) printEngineIdentity(ENGINE);
 const results = [];
 const drawerChecks = {};
 // ─── S1-31 (VMU-031 lot 3): the phone drawer, 390 x 844 ─────────────────────
@@ -5236,6 +5241,7 @@ function phoneLine(m) {
 }
 
 const phoneChecks = {};
+const PHONE_SUPPORTED = BROWSER === "chromium";
 const noBenchChecks = {};
 const accessChecks = {};
 const headsChecks = {};
@@ -5374,7 +5380,9 @@ try {
   }
   // S1-31 (VMU-031 lot 3): the phone drawer at 390 x 844 — alone on
   // --phone-only, and as part of the full run (one page, a few seconds).
-  if (PHONE_ONLY || !ACCESS_ONLY) {
+  // VMU-139: runPhone needs `isMobile`, which Playwright does not support in Firefox:
+  // S1-31 is structurally Chromium-only and is reported NOT RUN (engine), never PASS.
+  if ((PHONE_ONLY || !ACCESS_ONLY) && PHONE_SUPPORTED) {
     const phone = await runPhone(browser);
     phoneChecks[PHONE_VIEWPORT.label] = phone;
     if (!AS_JSON) {
@@ -5488,9 +5496,9 @@ if (AS_JSON) {
   console.log(`  S1-28 ${textSizeOk ? "PASS" : "FAIL"} ${textSizePassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-212 one text size: every A′ text ${S1_28.size}px (+-${S1_28.tolerance}), the instruments' frozen drawing excepted, SVG >= ${S1_28.svgFloor}px on screen; Studio / Math dock / Dictionary chord+scale / Assistant drawer / Instruments & Audio / Guide`);
   console.log(`  S1-29 ${heightFitOk ? "PASS" : "FAIL"} ${heightFitPassCount}/${HEIGHT_FIT_VIEWPORTS.length} viewport(s)  C-103 Step 3a / C-105 Step 3b height fit: at 2560+ the white key stays 61px; below 2560px it shrinks to min(61, max(--hit-min, floor((available-18)/15))) so the keyboard keeps 2 octaves. The keyboard shows the largest whole octave count that fits ((7k+1)*key+18 <= available), the necks the most frets whose full-neck rows (at that key) fit the keyboard's length, every row at its full-neck height, their bottom at/above the keyboard's by less than one row; no S1-4 overlap; the instruments end inside the window. 3840x2045 identical to today (4 octaves, frets 1-22)`);
   console.log(`  S1-30 ${SINGLE_COLUMN_ONLY ? (singleColumnOk ? "PASS" : "FAIL") : "not run"}${SINGLE_COLUMN_ONLY ? ` ${singleColumnPassCount}/${SINGLE_COLUMN_VIEWPORTS.length} viewport(s)` : " (--single-column-only: ~55 pages, more than the default run's ~2 min)"}  C-107 Step 3b single column, ${A_PRIME_MIN_WIDTH}..2559px: one instrument column inside the 24px right margin, the same data-fit-key in every state and the column inside the window at the top of the page, a 56px header without overflow and every button >= --hit-min, the sequencer's 16 cells of 48px per row uncut, no horizontal page scroll in Studio+piano / Studio+guitar / Dictionary+bass / Dictionary+scales+guitar; the three segments, the help menu (Escape returns the focus), the whole parity list at 1920x970, ${A_PRIME_MIN_WIDTH - 1}px classic / ${A_PRIME_MIN_WIDTH}px A′; threshold 1440..${A_PRIME_MIN_WIDTH} informative${singleColumnThreshold.smallest ? ` (no scroll + cells >= 48px from ${singleColumnThreshold.smallest}px)` : ""}`);
-  console.log(`  S1-31 ${phoneOk ? "PASS" : "FAIL"} ${phoneStepCount} step(s)  VMU-031 lot 3 phone drawer, ${PHONE_VIEWPORT.label}: no horizontal scroll, no hidden element shown again, no native select, no visualiser, FR / EN segmented, sequencer 4 x 4, targets >= ${S1_31.hit}px, selected and focus ${S1_31.textContrast}:1, tooltip on tap / Enter`);
+  console.log(`  S1-31 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : phoneOk ? "PASS" : "FAIL"} ${phoneStepCount} step(s)  VMU-031 lot 3 phone drawer, ${PHONE_VIEWPORT.label}: no horizontal scroll, no hidden element shown again, no native select, no visualiser, FR / EN segmented, sequencer 4 x 4, targets >= ${S1_31.hit}px, selected and focus ${S1_31.textContrast}:1, tooltip on tap / Enter`);
   if (ACCESS_ONLY) console.log("  (--access-only: S1-1..S1-19 not run)");
-  console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-31 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}`);
+  console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-31 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}${PHONE_SUPPORTED ? "" : " (S1-31 NOT RUN on this engine: that part of the decision is vacuous)"}`);
   if (anyPageError) console.log("WARNING: page errors occurred (see lines above).");
 }
 
