@@ -2168,7 +2168,7 @@
 .proto-a--landscape {
   --phone-column-w: 248px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--phone-column-w);
+  grid-template-columns: minmax(0, 1fr) var(--phone-column-w, 248px);
   grid-template-rows: 56px minmax(0, 1fr);
 }
 
@@ -2230,7 +2230,7 @@
 
 /* The Assistant's sheet and the windows stay clear of the column. */
 .proto-a--landscape .proto-a__drawer {
-  right: var(--phone-column-w);
+  right: var(--phone-column-w, 248px);
   width: auto;
 }
 

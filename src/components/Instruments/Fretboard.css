@@ -820,7 +820,7 @@
     --fbv-wire: 2px;
     /* The neck's full length: its fixed columns plus one 50px average pitch a
        fret (PHONE_LANDSCAPE_FRET_PITCH in PrototypeA.jsx reads the same 50). */
-    --fbv-h: calc(2 * var(--fbv-head) + var(--fbv-fret) + var(--fbv-n, 22) * var(--phone-fret-pitch, 50px));
+    --fbv-h: calc(2 * var(--fbv-head, 32px) + var(--fbv-fret, 48px) + var(--fbv-n, 22) * var(--phone-fret-pitch, 50px));
 }
 
 .fretboard-container--across .fretboard-vertical {
