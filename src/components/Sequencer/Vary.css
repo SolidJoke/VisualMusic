@@ -144,7 +144,7 @@
 }
 
 /* ─── Phone: the panel opens in the flow of the drawer, not over it ── */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .vary-bar {
     flex-wrap: wrap;
     flex-basis: 100%;

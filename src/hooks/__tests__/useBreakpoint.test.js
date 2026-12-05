@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook } from "@testing-library/react";
+import { renderHook, act } from "@testing-library/react";
 import useBreakpoint, { BREAKPOINTS } from "../useBreakpoint";
 
 describe("useBreakpoint hook", () => {
@@ -41,6 +41,36 @@ describe("useBreakpoint hook", () => {
     });
 
     const { result } = renderHook(() => useBreakpoint());
+    expect(result.current.breakpoint).toBe(BREAKPOINTS.PHONE);
+  });
+
+  it("a phone held sideways (landscape, at most 500px high) is a phone, not a tablet (VMU-031 lot 4)", () => {
+    // 844 x 390: wide enough for the tablet query, short enough for the phone's.
+    const mockMatchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query.includes("orientation: landscape") || query.includes("min-width: 768px"),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal("window", { matchMedia: mockMatchMedia });
+    const { result } = renderHook(() => useBreakpoint());
+    expect(result.current.breakpoint).toBe(BREAKPOINTS.PHONE);
+  });
+
+  it("turning a phone does not change the breakpoint: no event, so no remount", () => {
+    const callbacks = [];
+    const mockMatchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query.includes("orientation: landscape"),
+      media: query,
+      addEventListener: (_t, cb) => callbacks.push([query, cb]),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal("window", { matchMedia: mockMatchMedia });
+    const { result } = renderHook(() => useBreakpoint());
+    expect(result.current.breakpoint).toBe(BREAKPOINTS.PHONE);
+    // The tablet query turning on while the phone's still holds must not win.
+    const tablet = callbacks.find(([q]) => q.includes("min-width: 768px") && q.includes("max-width: 2559px"));
+    act(() => tablet[1]({ matches: true }));
     expect(result.current.breakpoint).toBe(BREAKPOINTS.PHONE);
   });
 

@@ -439,3 +439,49 @@
 .piano-vertical .note-label--unplayed .flat-label {
     opacity: 1;
 }
+
+/* === orientation="vertical" + across (VMU-031 lot 4, the phone held sideways) ===
+   The same window and keys turned onto x: low notes at the left, the keys'
+   length down the stage (--piano-across-h), their thickness along it
+   (--piano-v-key). White keys' labels sit at the front (bottom) of the key. */
+.piano-wrapper--across {
+    --piano-across-h: 170px;
+}
+
+.piano-wrapper--across .piano-vertical {
+    width: calc(var(--piano-v-key, 62px) * var(--piano-v-count, 15));
+    height: var(--piano-across-h, 170px);
+}
+
+.piano-wrapper--across .piano-vertical .piano-key {
+    left: auto;
+    top: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 0 6px;
+}
+
+.piano-wrapper--across .piano-vertical .white-key {
+    width: var(--piano-v-key, 62px);
+    height: var(--piano-across-h, 170px);
+    border: 1px solid var(--key-edge);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+}
+
+.piano-wrapper--across .piano-vertical .black-key {
+    width: var(--piano-v-black, 36px);
+    height: calc(var(--piano-across-h, 170px) * 0.6);
+    border: 1px solid var(--border-strong);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+}
+
+/* A key is a few dozen px wide: its name, its flat equivalent and its degree
+   stack instead of running side by side. */
+.piano-wrapper--across .piano-vertical .note-label {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+}

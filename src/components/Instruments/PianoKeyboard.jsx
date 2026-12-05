@@ -38,8 +38,10 @@ const FLAT_EQUIVALENTS = {
  *   the window's lowest C, scientific (3 = C3), chosen by the page — which owns
  *   the ‹ › that move it. Absent: the window that holds the active notes
  *   (chooseKeyboardWindow), as before.
+ * @param {boolean} [props.across] vertical only (VMU-031 lot 4, the phone held
+ *   sideways): the same window and keys laid out along x, low notes at the left.
  */
-function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OCTAVES, windowStart } = {}) {
+function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OCTAVES, windowStart, across = false } = {}) {
   const {
     realizationsByInstrument,
     currentRootValue: rootValue = 0,
@@ -334,7 +336,8 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
     }
     vertical.push({ octave: first + windowOctaves, i: 0, ...describeKey(first + windowOctaves, 0) });
 
-    const whites = vertical.filter((k) => !k.isBlack).reverse(); // high at top
+    const whites = vertical.filter((k) => !k.isBlack); // ascending
+    if (!across) whites.reverse(); // high at top
     const whiteIndex = new Map(whites.map((k, idx) => [k.absoluteValue, idx]));
 
     const renderVerticalLabel = (k) => {
@@ -352,7 +355,7 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
       return renderKeyLabel(k.i, false, null, k.isBlack, null, false, true, true);
     };
 
-    const renderVerticalKey = (k, top) => {
+    const renderVerticalKey = (k, offset) => {
       const label = renderVerticalLabel(k);
       // An unplayed key's name is a quiet grey (two tokens, see the CSS); a key
       // that sounds keeps its role colour.
@@ -363,7 +366,7 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
           className={`piano-key ${k.isBlack ? "black-key" : "white-key"} ${getKeyRoleClass(k.i, k.isActive, k.activeNote, k.isPlaying)} ${k.subtleClass} ${k.isPlaying ? "is-playing" : ""}`}
           title={`${k.noteInfo.us} / ${k.noteInfo.eu}`}
           data-abs={k.absoluteValue}
-          style={{ top }}
+          style={across ? { left: offset } : { top: offset }}
           onClick={() => onNoteClick && onNoteClick(k.noteName, { instrument: "piano" })}
         >
           {label && <div className={labelClass}>{label}</div>}
@@ -373,8 +376,8 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
 
     return (
       <div
-        className="piano-wrapper piano-wrapper--vertical"
-        data-orientation="vertical"
+        className={`piano-wrapper piano-wrapper--vertical${across ? " piano-wrapper--across" : ""}`}
+        data-orientation={across ? "horizontal" : "vertical"}
         data-window-start={pianoWindow.startOctave}
         data-window-holds-all={String(pianoWindow.holdsAll)}
         data-window-octaves={windowOctaves}
@@ -386,8 +389,9 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
             .map((k) => {
               // A black key straddles the boundary between its white
               // neighbours: the top edge of the white key just below it.
-              const below = whiteIndex.get(k.absoluteValue - 1);
-              return renderVerticalKey(k, `calc(var(--piano-v-key, 62px) * ${below} - var(--piano-v-black, 36px) / 2)`);
+              // Across: the left edge of the white key just above it.
+              const edge = across ? whiteIndex.get(k.absoluteValue + 1) : whiteIndex.get(k.absoluteValue - 1);
+              return renderVerticalKey(k, `calc(var(--piano-v-key, 62px) * ${edge} - var(--piano-v-black, 36px) / 2)`);
             })}
         </div>
       </div>

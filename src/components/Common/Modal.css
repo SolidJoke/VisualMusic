@@ -204,7 +204,7 @@
 }
 
 /* --- Mobile Fullscreen Modal --- */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .modal-overlay {
     align-items: flex-start;
   }

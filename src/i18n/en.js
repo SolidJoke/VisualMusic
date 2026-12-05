@@ -608,6 +608,8 @@ export default {
     confirmModeBody: "You changed the progression, the rhythm or the drums. Changing mode erases these changes.",
     confirmModeAction: "Change mode",
     title: "VisualMusic",
+    fullscreen: "Full screen",
+    fullscreenExit: "Exit full screen",
     helpSettings: "Help & settings",
     phoneSettings: "Settings and help",
     languageGroup: "Language",

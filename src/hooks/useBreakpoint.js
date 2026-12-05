@@ -1,5 +1,6 @@
 // @ts-check
 import { useState, useEffect } from "react";
+import { PHONE_ANY_QUERY } from "../layout";
 
 export const BREAKPOINTS = {
   PHONE: "phone",
@@ -10,7 +11,9 @@ export const BREAKPOINTS = {
 /**
  * Hook to dynamically track and resolve screen layout breakpoints.
  * Responsive limits:
- * - Phone: < 768px
+ * - Phone: < 768px, or a phone held sideways (landscape and at most 500px high:
+ *   VMU-031 lot 4, src/layout.js PHONE_ANY_QUERY) — so turning a phone does not
+ *   change the breakpoint, and the app is not remounted
  * - Tablet: 768px to 2559px
  * - Desktop: >= 2560px (Optimized 4K experience)
  * 
@@ -24,7 +27,7 @@ export default function useBreakpoint() {
     if (isSSR) return BREAKPOINTS.DESKTOP;
 
     // Direct initial detection
-    const isPhone = window.matchMedia("(max-width: 767px)").matches;
+    const isPhone = window.matchMedia(PHONE_ANY_QUERY).matches;
     const isTablet = window.matchMedia("(min-width: 768px) and (max-width: 2559px)").matches;
     
     if (isPhone) return BREAKPOINTS.PHONE;
@@ -35,16 +38,23 @@ export default function useBreakpoint() {
   useEffect(() => {
     if (isSSR) return;
 
-    const mediaPhone = window.matchMedia("(max-width: 767px)");
+    const mediaPhone = window.matchMedia(PHONE_ANY_QUERY);
     const mediaTablet = window.matchMedia("(min-width: 768px) and (max-width: 2559px)");
     const mediaDesktop = window.matchMedia("(min-width: 2560px)");
 
     const handlePhoneChange = (e) => {
-      if (e.matches) setBreakpoint(BREAKPOINTS.PHONE);
+      if (e.matches) {
+        setBreakpoint(BREAKPOINTS.PHONE);
+      } else {
+        // Leaving the phone: the tablet / desktop queries may not change at the
+        // same moment (a short window made taller), so read where we landed.
+        setBreakpoint(mediaDesktop.matches ? BREAKPOINTS.DESKTOP : BREAKPOINTS.TABLET);
+      }
     };
 
     const handleTabletChange = (e) => {
-      if (e.matches) setBreakpoint(BREAKPOINTS.TABLET);
+      // A phone held sideways is wide enough to be a tablet too: the phone wins.
+      if (e.matches && !mediaPhone.matches) setBreakpoint(BREAKPOINTS.TABLET);
     };
 
     const handleDesktopChange = (e) => {

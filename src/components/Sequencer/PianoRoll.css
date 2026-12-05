@@ -277,7 +277,7 @@
 }
 
 /* --- Mobile Responsive Rules (UX-13) --- */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
     .piano-roll {
         padding: 12px 8px; /* Compact padding */
         overflow-x: auto;

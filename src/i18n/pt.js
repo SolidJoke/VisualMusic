@@ -456,6 +456,8 @@ export default {
     confirmModeBody: "Você alterou a progressão, o ritmo ou a bateria. Mudar de modo apaga essas alterações.",
     confirmModeAction: "Mudar de modo",
     title: "VisualMusic",
+    fullscreen: "Ecrã inteiro",
+    fullscreenExit: "Sair do ecrã inteiro",
     helpSettings: "Ajuda e definições",
     phoneSettings: "Definições e ajuda",
     languageGroup: "Idioma",
