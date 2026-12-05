@@ -20,7 +20,13 @@ import { chooseKeySize, chooseKeyboardOctaves, chooseFretWindow } from "../core/
 import { PHONE_PIANO_OCTAVES, PHONE_PIANO_KEY_MIN, PHONE_BLACK_RATIO, scrollToReveal } from "../core/pianoWindow";
 import { usePianoWindow } from "../hooks/usePianoWindow";
 import { translations } from "../i18n/translations";
-import { DESKTOP_QUERY, IS_PHONE, usePhoneLandscape, canOfferFullscreen } from "../layout";
+import { DESKTOP_QUERY, IS_PHONE, IS_TABLET, useStageLandscape, canOfferFullscreen } from "../layout";
+
+// VMU-031 lot 5: the phone and the tablet share one stage page — ONE instrument
+// on the stage, the centre (every tool) in a PhoneDrawer. The phone's is a bottom
+// sheet (a column when held sideways), the tablet's a column that is always open.
+// What only the phone does (short tab labels, « Plein écran ») still reads IS_PHONE.
+const STAGE_PAGE = IS_PHONE || IS_TABLET;
 import { useBpmEditor } from "../hooks/useBpmEditor";
 import { S1_SCENARIOS, S1_LABEL_MODES, S1_EXTRA_STATES } from "./s1Scenarios.js";
 import InstrumentHead from "./InstrumentHead";
@@ -306,6 +312,9 @@ export default function PrototypeA({
     if (settingsRequest === 0 || phoneDrawerHeight !== "full") return;
     phoneSettingsRef.current?.reveal();
   }, [settingsRequest, phoneDrawerHeight]);
+  // VMU-031 lot 5: on the tablet the column is always open, so « Aide et réglages »
+  // only brings the settings section into view.
+  const revealSettings = () => phoneSettingsRef.current?.reveal();
   const foldPhoneDrawer = () => {
     if (phoneDrawerHeight !== "folded") phoneDrawerRef.current?.fold();
   };
@@ -382,7 +391,7 @@ export default function PrototypeA({
   // VMU-031 lot 4: the phone held sideways — follows the orientation live (no
   // reload); false everywhere but on the phone page. In landscape the stage is
   // the instrument's LENGTH along x (phoneRoom is then its width, not its height).
-  const landscape = usePhoneLandscape();
+  const landscape = useStageLandscape();
   // « Plein écran » (Android only): the element-fullscreen API exists, the phone
   // layout is on, and the platform is not iOS. Follows the document's state.
   const fullscreenOffered = canOfferFullscreen({
@@ -430,7 +439,7 @@ export default function PrototypeA({
         return;
       }
       setAvailableHeight(Math.max(0, window.innerHeight - top - 40));
-      const stage = IS_PHONE ? root.querySelector(".proto-a__stage") : null;
+      const stage = STAGE_PAGE ? root.querySelector(".proto-a__stage") : null;
       if (stage && landscape) {
         // The instrument runs along x: the room is the stage's content width.
         const style = getComputedStyle(stage);
@@ -579,7 +588,7 @@ export default function PrototypeA({
   const threeColumns = useThreeColumns();
   // C-109 (phone): one instrument on the stage whatever the live query says,
   // and the compact key rule (the octave count is the next lot's business).
-  const singleColumn = IS_PHONE || !threeColumns;
+  const singleColumn = STAGE_PAGE || !threeColumns;
 
   // C-103 (Step 3a) — how many octaves and frets fit in the measured height,
   // and which fret window each neck shows. Every size is read from the page's
@@ -630,7 +639,7 @@ export default function PrototypeA({
     // the stage scrolls.
     // VMU-031 lot 4: held sideways, the same rule over the stage's WIDTH (the
     // keyboard has no chrome along x).
-    const phonePianoKey = IS_PHONE
+    const phonePianoKey = STAGE_PAGE
       ? chooseKeySize(phoneRoom > 0 ? phoneRoom : Infinity, {
           fullKeyPx,
           minKeyPx: PHONE_PIANO_KEY_MIN,
@@ -681,7 +690,7 @@ export default function PrototypeA({
   // notes, this keeps them on screen. Runs when the notes or the window change
   // (not on a scroll), moves only if a lit key is out of view.
   useLayoutEffect(() => {
-    if (!IS_PHONE) return;
+    if (!STAGE_PAGE) return;
     const stage = protoRef.current?.querySelector(".proto-a__stage");
     // phoneRoom 0 = not measured yet: the key is still its unfitted default and
     // the scroll it would compute is for a keyboard that is about to shrink.
@@ -880,7 +889,7 @@ export default function PrototypeA({
         onSelectPosition={(index) => engine.setPlacementIndex && engine.setPlacementIndex(id, index)}
         onSelectStartPitch={(pitch) => engine.setStartPitch && engine.setStartPitch(id, pitch)}
         strings={id === "bass" ? 4 : 6}
-        across={IS_PHONE && landscape}
+        across={STAGE_PAGE && landscape}
         fretWindow={instrumentFit[id]}
         T={T}
       />
@@ -895,7 +904,7 @@ export default function PrototypeA({
     return (
       <div className={`proto-a__neck${rail ? " proto-a__neck--rail" : ""}`}>
         {rail}
-        <Fretboard instrument={id} orientation="vertical" across={IS_PHONE && landscape} fretWindow={instrumentFit[id]} />
+        <Fretboard instrument={id} orientation="vertical" across={STAGE_PAGE && landscape} fretWindow={instrumentFit[id]} />
       </div>
     );
   };
@@ -910,7 +919,7 @@ export default function PrototypeA({
       caption: T.pianoCaption,
       attrs: { "data-s1-notes": s1Notes },
       setting: pianoSetting,
-      body: IS_PHONE ? (
+      body: STAGE_PAGE ? (
         <PianoKeyboard orientation="vertical" across={landscape} windowOctaves={PHONE_PIANO_OCTAVES} windowStart={pianoWin.startOctave} />
       ) : (
         <PianoKeyboard orientation="vertical" windowOctaves={instrumentFit.keyboard.octaves} />
@@ -934,7 +943,7 @@ export default function PrototypeA({
     },
   };
   // VMU-031 lot 2: the phone's piano head carries ‹ › for the octaves shown.
-  const pianoWindowNav = IS_PHONE
+  const pianoWindowNav = STAGE_PAGE
     ? {
         groupLabel: T.pianoWindowGroup,
         prev: { fn: "jouer.piano-fenetre-prec", label: T.pianoWindowPrev, disabled: !pianoWin.canPrev, onClick: () => pianoWin.shift(-1) },
@@ -995,7 +1004,7 @@ export default function PrototypeA({
           notation={notation}
           onHear={handleChordClick}
           onUndo={undo}
-          measuresPerLine={IS_PHONE ? 2 : 4}
+          measuresPerLine={STAGE_PAGE ? 2 : 4}
         />
       )}
       <SequencerPanel
@@ -1076,16 +1085,17 @@ export default function PrototypeA({
         {/* C-105: below 2560px the key shrinks to keep 2 octaves; at 2560+
             --proto-key keeps its CSS value (the full key), so no inline style. */}
         <div
-          className={`proto-a${singleColumn ? " proto-a--compact" : ""}${IS_PHONE ? " proto-a--phone" : ""}${IS_PHONE && landscape ? " proto-a--landscape" : ""}`}
-          data-phone-orientation={IS_PHONE ? (landscape ? "landscape" : "portrait") : undefined}
+          className={`proto-a${singleColumn ? " proto-a--compact" : ""}${IS_PHONE ? " proto-a--phone" : ""}${IS_TABLET ? " proto-a--tablet" : ""}${STAGE_PAGE && landscape ? " proto-a--landscape" : ""}`}
+          data-phone-orientation={STAGE_PAGE ? (landscape ? "landscape" : "portrait") : undefined}
+          data-layout-variant={IS_PHONE ? "phone" : IS_TABLET ? "tablet" : undefined}
           data-prototype="a"
           ref={protoRef}
-          style={singleColumn ? { "--proto-key": `${instrumentFit.keyPx}px`, ...(IS_PHONE ? { "--phone-piano-key": `${instrumentFit.phonePianoKey}px`, "--phone-black-ratio": PHONE_BLACK_RATIO, "--phone-fret-pitch": `${PHONE_LANDSCAPE_FRET_PITCH}px` } : null) } : undefined}
+          style={singleColumn ? { "--proto-key": `${instrumentFit.keyPx}px`, ...(STAGE_PAGE ? { "--phone-piano-key": `${instrumentFit.phonePianoKey}px`, "--phone-black-ratio": PHONE_BLACK_RATIO, "--phone-fret-pitch": `${PHONE_LANDSCAPE_FRET_PITCH}px` } : null) } : undefined}
           data-fit-key={instrumentFit.keyPx}
           data-fit-octaves={instrumentFit.keyboard.octaves}
           data-fit-keys={instrumentFit.keyboard.keys}
-          data-phone-piano-key={IS_PHONE ? instrumentFit.phonePianoKey : undefined}
-          data-phone-piano-window={IS_PHONE ? pianoWin.startOctave : undefined}
+          data-phone-piano-key={STAGE_PAGE ? instrumentFit.phonePianoKey : undefined}
+          data-phone-piano-window={STAGE_PAGE ? pianoWin.startOctave : undefined}
         >
           <header className="proto-a__header">
             <div className="proto-a__title">{T.title}</div>
@@ -1118,7 +1128,7 @@ export default function PrototypeA({
                 control, three segments; their texts follow the language
                 (VMU-182), S1_LABEL_MODES only gives what each one sets. On the
                 phone the control lives in the drawer's settings (VMU-031 lot 3). */}
-            {!IS_PHONE && labelModesNode}
+            {!STAGE_PAGE && labelModesNode}
             {/* A′-ACCÈS: Guide, Theory, language, About — the classic header's
                 own controls (HeaderActions), without its note-name toggle:
                 "Sur les notes" above is that function here.
@@ -1130,20 +1140,20 @@ export default function PrototypeA({
                 <HeaderActions {...headerProps} showNotation={false} />
               </div>
             )}
-            {headerProps && singleColumn && IS_PHONE && (
+            {headerProps && singleColumn && STAGE_PAGE && (
               <div className="proto-a__help">
                 <button
                   type="button"
                   className="proto-a__btn proto-a__help-btn"
                   data-fn="nav.aide-reglages"
-                  onClick={openPhoneSettings}
+                  onClick={IS_TABLET ? revealSettings : openPhoneSettings}
                 >
                   {T.helpSettings}
                 </button>
               </div>
             )}
             {IS_PHONE && landscape && fullscreenButton}
-            {headerProps && singleColumn && !IS_PHONE && (
+            {headerProps && singleColumn && !STAGE_PAGE && (
               <div className="proto-a__help" ref={helpRef}>
                 <button
                   ref={helpButtonRef}
@@ -1167,7 +1177,7 @@ export default function PrototypeA({
                 )}
               </div>
             )}
-            {!IS_PHONE && assistantButton}
+            {!STAGE_PAGE && assistantButton}
           </header>
 
           {/* C-109: the centre is rendered ONCE, then placed either in the
@@ -1343,7 +1353,7 @@ export default function PrototypeA({
                   so it adds no page height (S1-12, measured by S1-20). */}
               {/* VMU-031 lot 3 (design decision 6): hidden on the phone — an empty
                   60px band was ~300px lost on Gabriel's phone. */}
-              {!IS_PHONE && (
+              {!STAGE_PAGE && (
                 <section className="proto-a__visualizer" data-s1="visualizer" data-fn="son.visualiseur" aria-label={T.visualizer}>
                   <AudioVisualizer analyser={musicEngineContextValue?.masterAnalyser} height="60px" />
                 </section>
@@ -1422,7 +1432,7 @@ export default function PrototypeA({
                 <TheoryLegend />
               </section>
 
-              {IS_PHONE && (
+              {STAGE_PAGE && (
                 <PhoneSettings
                   ref={phoneSettingsRef}
                   T={T}
@@ -1439,13 +1449,14 @@ export default function PrototypeA({
 
             // C-109 (phone): one instrument on the stage, the centre in the
             // bottom sheet. 768 px and wider: the grid exactly as before.
-            return IS_PHONE ? (
+            return STAGE_PAGE ? (
               <>
                 <div className="proto-a__stage" data-s1="stage" onClick={foldPhoneDrawer}>
                   {instrumentColumn(singleInstrument, instrumentChoices)}
                 </div>
                 <PhoneDrawer
                   ref={phoneDrawerRef}
+                  column={IS_TABLET}
                   height={phoneDrawerHeight}
                   onHeightChange={setPhoneDrawerHeight}
                   label={T.drawer}

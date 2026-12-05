@@ -41,10 +41,11 @@ describe("PianoRoll: cells by beat", () => {
   it("the page's CSS keeps the groups out of the layout; the phone's makes each a row", () => {
     const base = fs.readFileSync(path.resolve("src/components/Sequencer/PianoRoll.css"), "utf8");
     expect(base).toMatch(/\.steps-group\s*\{\s*display:\s*contents;?\s*\}/);
+    // VMU-031 lot 5: the phone's rules are written for the tablet too (:is(.proto-a--phone, .proto-a--tablet)).
     const phone = fs.readFileSync(path.resolve("src/prototype/PhoneDrawer.css"), "utf8");
-    expect(phone).toMatch(/\.proto-a--phone \.steps-container\s*\{[^}]*flex-direction:\s*column/);
-    expect(phone).toMatch(/\.proto-a--phone \.steps-group\s*\{[^}]*display:\s*flex/);
+    expect(phone).toMatch(/:is\(\.proto-a--phone, \.proto-a--tablet\) \.steps-container\s*\{[^}]*flex-direction:\s*column/);
+    expect(phone).toMatch(/:is\(\.proto-a--phone, \.proto-a--tablet\) \.steps-group\s*\{[^}]*display:\s*flex/);
     // 44px cells, never the 28px / 496px row of the classic mobile page.
-    expect(phone).toMatch(/\.proto-a--phone \.step-lamp\s*\{[^}]*height:\s*44px/);
+    expect(phone).toMatch(/:is\(\.proto-a--phone, \.proto-a--tablet\) \.step-lamp\s*\{[^}]*height:\s*44px/);
   });
 });

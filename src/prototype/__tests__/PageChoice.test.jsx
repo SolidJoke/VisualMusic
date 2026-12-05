@@ -1,14 +1,15 @@
 // VMU-188 — which page the app shows. src/layout.js owns the choice (see its
 // header): A′ by default from 1648 px (C-104; 1648..2559 shows one instrument
 // column, 2560 and wider three), the classic page with ?layout=classic, A′
-// still under ?prototype=a, the classic page below 1648 px. AppDesktop reads the
+// still under ?prototype=a, the classic page below 1648 px only with ?layout=classic (lot 5). AppDesktop reads the
 // choice once, when its module loads, so each case here sets the URL and the
 // viewport, then loads a fresh copy of the app.
 //
 //   (a) no parameter, 3840 px -> A′ (its root, data-s1="center")
 //   (b) ?layout=classic -> the classic page
 //   (c) ?prototype=a -> A′, even on a window narrower than 1648 px
-//   (d) no parameter, 1648 to 2559 px -> A′; below 1648 px -> the classic page
+//   (d) no parameter, 1648 to 2559 px -> A′; 768 to 1647 px -> A′ in its tablet
+//       variant (VMU-031 lot 5; ?layout=classic is the way back to the classic page)
 //   (e) ?layout=classic&prototype=a -> the classic page
 //   (f) pianoOwnsOctave follows the same choice (A′ => true, classic => false),
 //       and there is one owner: no source file but src/layout.js reads the
@@ -97,11 +98,15 @@ const LOAD_TIMEOUT = 20_000;
 /** matchMedia at a viewport `width`: "(min-width: Npx)" matches when width >= N,
  * "(max-width: Npx)" when width <= N (C-109's phone query). */
 function viewport(width) {
+  // VMU-031 lot 5: a query may join width terms with "and" (the tablet's range).
+  const term = (t) => {
+    const min = /^\(min-width:\s*(\d+)px\)$/.exec(t.trim());
+    const max = /^\(max-width:\s*(\d+)px\)$/.exec(t.trim());
+    return min ? width >= Number(min[1]) : max ? width <= Number(max[1]) : false;
+  };
   return vi.fn().mockImplementation((query) => {
-    const min = /^\(min-width:\s*(\d+)px\)$/.exec(query);
-    const max = /^\(max-width:\s*(\d+)px\)$/.exec(query);
     return {
-      matches: min ? width >= Number(min[1]) : max ? width <= Number(max[1]) : false,
+      matches: query.split(/\band\b/).every(term),
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -164,8 +169,10 @@ describe("VMU-188: which page the app shows", () => {
     expect((await openApp("", 2559)).page).toBe("a");
   });
 
-  it("(d2) no parameter below 1648 px shows the classic page", async () => {
-    expect((await openApp("", 1647)).page).toBe("classic");
+  it("(d2) no parameter from 768 to 1647 px shows A′ (tablet variant); ?layout=classic keeps the classic page there", async () => {
+    expect((await openApp("", 1647)).page).toBe("a");
+    expect((await openApp("", 768)).page).toBe("a");
+    expect((await openApp("?layout=classic", 1647)).page).toBe("classic");
   });
 
   it("(e) ?layout=classic wins over ?prototype=a", async () => {
@@ -239,7 +246,7 @@ describe("C-104: choosePage at the 1648 px threshold", () => {
 describe("C-109: choosePage at the phone threshold", () => {
   const at = (width) => choosePage("", width >= A_PRIME_MIN_WIDTH, width <= PHONE_MAX_WIDTH);
 
-  it("767 px -> A′; 768 and 1647 px -> classic; 1648 px -> A′ (not phone)", () => {
+  it("767 px -> A′; 768 and 1647 px -> classic by the pure rule (the tablet argument, lot 5, turns them into A′); 1648 px -> A′ (not phone)", () => {
     expect(at(767)).toBe("a");
     expect(at(768)).toBe("classic");
     expect(at(1647)).toBe("classic");
@@ -251,21 +258,24 @@ describe("C-109: choosePage at the phone threshold", () => {
     expect(PHONE_QUERY).toBe("(max-width: 767px)");
   });
 
-  it("767 px mounts A′ with proto-a--phone; 768 px stays the classic page", async () => {
+  it("767 px mounts A′ with proto-a--phone; 768 px mounts A′ in its tablet variant (not phone)", async () => {
     const phone = await openApp("", 767);
     expect(phone.page).toBe("a");
     expect(phone.phone).toBe(true);
 
-    const classic = await openApp("", 768);
-    expect(classic.page).toBe("classic");
-    expect(classic.phone).toBe(false);
+    const tablet = await openApp("", 768);
+    expect(tablet.page).toBe("a");
+    expect(tablet.phone).toBe(false);
+    expect(document.querySelector(".proto-a--tablet")).not.toBeNull();
   });
 
-  it("1647 px is still classic; 1648 px is A′ without the phone variant", async () => {
-    expect((await openApp("", 1647)).page).toBe("classic");
+  it("1647 px is the tablet variant; 1648 px is A′ without the phone or tablet variant", async () => {
+    expect((await openApp("", 1647)).page).toBe("a");
+    expect(document.querySelector(".proto-a--tablet")).not.toBeNull();
     const wide = await openApp("", 1648);
     expect(wide.page).toBe("a");
     expect(wide.phone).toBe(false);
+    expect(document.querySelector(".proto-a--tablet")).toBeNull();
   });
 
   it("?prototype=a on a phone keeps the phone variant; ?layout=classic still wins", async () => {
