@@ -298,7 +298,11 @@ const SINGLE_COLUMN_ONLY = flag("single-column-only");
 // --phone-only: S1-31 alone (VMU-031 lot 3, the phone drawer at 390 x 844).
 // --phone-shots=DIR also writes its screenshots there.
 const PHONE_ONLY = flag("phone-only");
-const ACCESS_ONLY = flag("access-only") || PHONE_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
+// --landscape-only: S1-32 alone (VMU-031 lot 4, the phone held sideways at 844 x 390
+// and 932 x 430, and a rotation in the same page). --landscape-shots=DIR writes its
+// screenshots there.
+const LANDSCAPE_ONLY = flag("landscape-only");
+const ACCESS_ONLY = flag("access-only") || PHONE_ONLY || LANDSCAPE_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
 
 // S1-29 (C-103 Step 3a): the window below Gabriel's 2045px is measured at the
 // full height and at two shorter ones (a 2560 wide page, 1440 = a typical
@@ -442,6 +446,7 @@ const CRITERIA = [
   // that). One pixel under the threshold must stay classic.
   { id: "S1-30", decides: true, matrix: false, what: `single column (${A_PRIME_MIN_WIDTH}..2559px): one instrument column ending before the 24px right margin, the same data-fit-key in every state (Studio+piano as the reference) and at the top of the page the column ending inside the window (including after a reload on the guitar and after choosing the bass while scrolled), staying fully in the window when the page is scrolled to its bottom in the two Studio states, a 56px header that never overflows with every button >= --hit-min, the sequencer's 16 cells of 48px per row uncut, no horizontal page scroll in Studio+piano / Studio+guitar / Dictionary+bass / Dictionary+scales+guitar; the three segments switch the column, the help menu opens (controls on top) and closes on Escape (focus back) or a press outside; every entry of the parity list reachable at 1920x970; ${A_PRIME_MIN_WIDTH - 1}px classic / ${A_PRIME_MIN_WIDTH}px A′; threshold 1440..${A_PRIME_MIN_WIDTH} informative (no scroll and cells >= 48px)` },
   { id: "S1-31", decides: true, matrix: false, what: "phone (VMU-031 lot 3, 390 x 844, A′ served under 768px): in the sheet folded / half / full and in the Dictionary, no horizontal scroll and nothing past the right edge, no element hidden by an inline display:none shown again (App.css), no native select, no visualiser, the language a segmented FR / EN control that switches the page, the sequencer 4 rows of 4 cells >= 44px, every control of the header and the sheet >= 44 x 44, selected items >= 4.5:1 (text) and a 2-line focus ring >= 4.5:1 on Tab (focused-and-selected too, the open menu's items too), the Assistant's tooltip opening on tap and Enter and closing on Escape and a press outside" },
+  { id: "S1-32", decides: true, matrix: false, what: "phone held sideways (VMU-031 lot 4, 844 x 390 and 932 x 430, landscape and <= 500px high: A′ served, not the classic page): the instrument runs along x (piano keys left to right, the neck's strings as rows, nut at the left), the drawer is a 248px column at the right, the window's full height, always open; nothing past the right or bottom edge, targets >= 44px, the column holds the same functions as the upright drawer; and a rotation 390 x 844 -> 844 x 390 in the same page changes the layout with no reload and keeps the mode and the instrument" },
 ];
 
 // The per-state matrix criteria (S1-28 is a per-viewport check, see above).
@@ -5231,6 +5236,311 @@ async function runPhone(browser) {
   return { fails, rows, notes };
 }
 
+// ─── S1-32 (VMU-031 lot 4): the phone held sideways ──────────────────────────
+// 844 x 390 (a phone), 932 x 430 (a large one) with touch + isMobile, and a
+// rotation 390 x 844 -> 844 x 390 in the SAME page. Positive control (main,
+// before lot 4): at 844 x 390 the app served the CLASSIC page (the width rule
+// alone, >= 768px, called it a tablet) and the layout viewport grew to 1007px.
+const LANDSCAPE_VIEWPORTS = [
+  { width: 844, height: 390, label: "844x390" },
+  { width: 932, height: 430, label: "932x430" },
+];
+const S1_32 = { column: 248, hit: 44, pianoKeyMin: 33, blackKeyMin: 24, markerMin: 36 };
+const LANDSCAPE_SHOT_DIR = (args.find((a) => a.startsWith("--landscape-shots=")) || "").slice("--landscape-shots=".length);
+
+/** In page: what the sideways layout looks like; no verdict. */
+function landscapeMeasure(step) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const round = (n) => Math.round(n * 10) / 10;
+  const rect = (el) => {
+    if (!el) return null;
+    const b = el.getBoundingClientRect();
+    return { left: round(b.left), right: round(b.right), top: round(b.top), bottom: round(b.bottom), width: round(b.width), height: round(b.height) };
+  };
+  const root = document.querySelector('[data-prototype="a"]');
+  const drawer = document.querySelector(".phone-drawer");
+  const stage = document.querySelector(".proto-a__stage");
+  const header = document.querySelector(".proto-a__header");
+  const out = { step, vw, vh };
+  out.served = {
+    aPrime: Boolean(root),
+    phone: Boolean(root && root.classList.contains("proto-a--phone")),
+    landscape: Boolean(root && root.classList.contains("proto-a--landscape")),
+    orientation: root ? root.getAttribute("data-phone-orientation") : null,
+    classic: Boolean(document.querySelector(".main-layout-grid")),
+  };
+  out.column = rect(drawer);
+  out.stage = rect(stage);
+  out.header = rect(header);
+  out.page = { sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight };
+  out.stageScroll = stage ? { sw: stage.scrollWidth, cw: stage.clientWidth, sh: stage.scrollHeight, ch: stage.clientHeight } : null;
+  out.columnScroll = drawer ? { sw: drawer.scrollWidth, cw: drawer.clientWidth } : null;
+  out.handleShown = (() => {
+    const h = document.querySelector(".phone-drawer__handle");
+    return h ? getComputedStyle(h).display !== "none" : false;
+  })();
+  out.fns = drawer ? [...drawer.querySelectorAll("[data-fn]")].map((e) => e.getAttribute("data-fn")) : [];
+  out.fullscreen = {
+    inHeader: header ? header.querySelectorAll('[data-fn="nav.plein-ecran"]').length : 0,
+    total: document.querySelectorAll('[data-fn="nav.plein-ecran"]').length,
+  };
+  // The instrument.
+  const piano = document.querySelector(".piano-wrapper--across");
+  const neck = document.querySelector(".fretboard-container--across");
+  if (piano) {
+    const whites = [...piano.querySelectorAll(".white-key")].map((k) => k.getBoundingClientRect());
+    const blacks = [...piano.querySelectorAll(".black-key")].map((k) => k.getBoundingClientRect());
+    const keyboard = piano.querySelector(".piano-vertical").getBoundingClientRect();
+    const ordered = whites.every((b, i) => i === 0 || b.left > whites[i - 1].left);
+    out.piano = {
+      orientation: piano.getAttribute("data-orientation"),
+      whites: whites.length,
+      leftToRight: ordered,
+      sameTop: new Set(whites.map((b) => Math.round(b.top))).size === 1,
+      minWhiteW: whites.length ? round(Math.min(...whites.map((b) => b.width))) : 0,
+      minBlackW: blacks.length ? round(Math.min(...blacks.map((b) => b.width))) : 0,
+      width: round(keyboard.width),
+      height: round(keyboard.height),
+      right: round(keyboard.right),
+      bottom: round(keyboard.bottom),
+    };
+  }
+  if (neck) {
+    const nb = neck.getBoundingClientRect();
+    const open = [...neck.querySelectorAll(".fbv-cell.open-string")].map((c) => c.getBoundingClientRect());
+    const strings = new Set(open.map((b) => Math.round(b.top)));
+    const fretRows = [...neck.querySelectorAll(".fbv-fret-row:not(.fbv-row--open)")].map((r) => r.getBoundingClientRect());
+    const markers = [...neck.querySelectorAll(".note-marker")].map((m) => m.getBoundingClientRect());
+    out.neck = {
+      orientation: neck.getAttribute("data-orientation"),
+      instrument: [...neck.classList].find((c) => c.startsWith("instrument-")),
+      width: round(nb.width),
+      height: round(nb.height),
+      right: round(nb.right),
+      bottom: round(nb.bottom),
+      stringRows: strings.size,
+      stringsAreRows: open.length > 0 && open.every((b) => Math.abs(b.left - open[0].left) < 1) && strings.size === open.length,
+      nutAtLeft: fretRows.length > 1 && fretRows.every((b, i) => i === 0 || b.left > fretRows[i - 1].left) && open.length > 0 && open[0].right <= fretRows[0].left + 1,
+      fretCount: fretRows.length,
+      minFretPitch: fretRows.length ? round(Math.min(...fretRows.map((b) => b.width))) : 0,
+      minMarker: markers.length ? round(Math.min(...markers.map((b) => Math.min(b.width, b.height)))) : null,
+    };
+  }
+  // The stage's own controls (head, rail tabs): targets.
+  out.stageTargets = [...document.querySelectorAll(".proto-a__stage button")]
+    .filter((el) => {
+      const b = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return b.width > 0 && b.height > 0 && cs.display !== "none" && cs.visibility !== "hidden" && !el.closest(".piano-vertical") && !el.closest(".fretboard-vertical");
+    })
+    .map((el) => {
+      const b = el.getBoundingClientRect();
+      return { n: `${el.getAttribute("data-fn") || el.className}`, w: round(b.width), h: round(b.height) };
+    });
+  out.railTabs = document.querySelectorAll(".proto-a__rail-tab").length;
+  return out;
+}
+
+/** Verdict on one landscapeMeasure(): what failed. `fitsStage`: the instrument must fit with no scroll. */
+function landscapeFails(m, { fitsStage = true } = {}) {
+  const fails = [];
+  const at = m.step;
+  const sv = m.served;
+  if (!sv.aPrime) fails.push(`${at}: A′ is not served`);
+  if (sv.classic) fails.push(`${at}: the classic page is served`);
+  if (!sv.phone || !sv.landscape || sv.orientation !== "landscape") fails.push(`${at}: not the phone's landscape layout (${JSON.stringify(sv)})`);
+  const c = m.column;
+  if (!c) return [...fails, `${at}: no drawer column`];
+  if (Math.abs(c.width - S1_32.column) > 0.6) fails.push(`${at}: the column is ${c.width}px wide, ${S1_32.column} expected`);
+  if (Math.abs(c.right - m.vw) > 0.6) fails.push(`${at}: the column ends at ${c.right}px, not at the right edge (${m.vw})`);
+  if (Math.abs(c.height - m.vh) > 1 || Math.abs(c.top) > 1) fails.push(`${at}: the column is ${c.top}..${c.bottom}px, the window is ${m.vh}px high`);
+  if (m.handleShown) fails.push(`${at}: the sheet's handle is drawn (the column is always open)`);
+  if (m.stage && m.stage.right > c.left + 0.6) fails.push(`${at}: the stage ends at ${m.stage.right}px, over the column (${c.left})`);
+  if (m.header && m.header.right > c.left + 0.6) fails.push(`${at}: the header ends at ${m.header.right}px, over the column (${c.left})`);
+  if (m.page.sw > m.vw) fails.push(`${at}: the page scrolls sideways (${m.page.sw}px in ${m.vw}px)`);
+  if (m.page.sh > m.vh + 1) fails.push(`${at}: the page scrolls down (${m.page.sh}px in ${m.vh}px)`);
+  if (m.columnScroll && m.columnScroll.sw > m.columnScroll.cw) fails.push(`${at}: the column scrolls sideways (${m.columnScroll.sw}px in ${m.columnScroll.cw}px)`);
+  if (m.stageScroll) {
+    if (m.stageScroll.sw > m.stageScroll.cw + 1) fails.push(`${at}: the stage scrolls sideways (${m.stageScroll.sw}px in ${m.stageScroll.cw}px)`);
+    if (fitsStage && m.stageScroll.sh > m.stageScroll.ch + 1) fails.push(`${at}: the instrument does not fit the stage (${m.stageScroll.sh}px in ${m.stageScroll.ch}px)`);
+  }
+  if (m.piano) {
+    const p = m.piano;
+    if (p.orientation !== "horizontal" || !p.leftToRight || !p.sameTop) fails.push(`${at}: the piano is not laid along x (${JSON.stringify({ o: p.orientation, ltr: p.leftToRight, top: p.sameTop })})`);
+    if (p.width <= p.height) fails.push(`${at}: the piano is ${p.width}x${p.height}px, not wider than tall`);
+    if (p.minWhiteW < S1_32.pianoKeyMin - 0.5) fails.push(`${at}: a white key is ${p.minWhiteW}px wide (< ${S1_32.pianoKeyMin})`);
+    if (p.minBlackW < S1_32.blackKeyMin - 0.5) fails.push(`${at}: a black key is ${p.minBlackW}px wide (< ${S1_32.blackKeyMin})`);
+    if (m.stage && p.right > m.stage.right + 0.5) fails.push(`${at}: the keyboard ends at ${p.right}px past the stage (${m.stage.right})`);
+    if (fitsStage && p.bottom > m.vh + 0.5) fails.push(`${at}: the keyboard ends at ${p.bottom}px, past the window's bottom (${m.vh})`);
+  }
+  if (m.neck) {
+    const n = m.neck;
+    if (n.orientation !== "horizontal" || !n.stringsAreRows || !n.nutAtLeft) fails.push(`${at}: the neck is not laid along x (${JSON.stringify({ o: n.orientation, rows: n.stringsAreRows, nut: n.nutAtLeft })})`);
+    if (n.width <= n.height) fails.push(`${at}: the neck is ${n.width}x${n.height}px, not wider than tall`);
+    if (n.minMarker !== null && n.minMarker < S1_32.markerMin - 0.5) fails.push(`${at}: a pastille is ${n.minMarker}px (< ${S1_32.markerMin})`);
+    if (m.stage && n.right > m.stage.right + 0.5) fails.push(`${at}: the neck ends at ${n.right}px past the stage (${m.stage.right})`);
+    if (fitsStage && n.bottom > m.vh + 0.5) fails.push(`${at}: the neck ends at ${n.bottom}px, past the window's bottom (${m.vh})`);
+  }
+  if (!m.piano && !m.neck) fails.push(`${at}: no sideways instrument in the stage`);
+  const small = m.stageTargets.filter((t) => t.w < S1_32.hit - 0.5 || t.h < S1_32.hit - 0.5);
+  if (small.length) fails.push(`${at}: ${small.length} of ${m.stageTargets.length} stage controls under ${S1_32.hit}px: ${small.slice(0, 5).map((t) => `${t.n} ${t.w}x${t.h}`).join(", ")}`);
+  return fails;
+}
+
+/** One printed line of one landscape step. */
+function landscapeLine(l, p) {
+  const inst = l.piano
+    ? `piano ${l.piano.whites} white keys >= ${l.piano.minWhiteW}px, ${l.piano.width}x${l.piano.height}`
+    : l.neck
+      ? `${l.neck.instrument || "neck"} ${l.neck.stringRows} string rows, ${l.neck.fretCount} frets >= ${l.neck.minFretPitch}px, pastilles >= ${l.neck.minMarker}px, ${l.neck.width}x${l.neck.height}`
+      : "no instrument";
+  const small = p.targets.filter((t) => t.w < S1_31.hit - 0.5 || t.h < S1_31.hit - 0.5).length;
+  return `column ${l.column ? `${l.column.width}px at ${l.column.left}..${l.column.right}` : "none"}, ${inst}, page ${l.page.sw}x${l.page.sh} in ${l.vw}x${l.vh}, ${p.targets.length + l.stageTargets.length} targets (${small + l.stageTargets.filter((t) => t.w < 43.5 || t.h < 43.5).length} < ${S1_32.hit}px)`;
+}
+
+/** S1-32: returns { fails, rows, notes }. */
+async function runLandscape(browser) {
+  const fails = [];
+  const rows = [];
+  const notes = [];
+  const pageErrors = [];
+  const shot = async (page, name) => {
+    if (LANDSCAPE_SHOT_DIR) {
+      fs.mkdirSync(LANDSCAPE_SHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(LANDSCAPE_SHOT_DIR, `${name}.png`) });
+    }
+  };
+  const open = async (viewport) => {
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => pageErrors.push(String(e)));
+    await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-s1="phone-drawer"]').waitFor({ state: "visible", timeout: 30_000 });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(600);
+    return { context, page };
+  };
+  const measure = async (page, step, opts) => {
+    const l = await page.evaluate(landscapeMeasure, step);
+    const p = await page.evaluate(phoneMeasure, step);
+    // phoneFails also holds the drawer's own rules (targets, sequencer 4 x 4, selected
+    // contrast, no native select, no visualiser); its "sheet height" is not a thing here.
+    const f = [...landscapeFails(l, opts), ...phoneFails(p)];
+    fails.push(...f);
+    rows.push({ step, l, p, pass: f.length === 0 });
+    return { l, p };
+  };
+  const choose = async (page, id) => {
+    await page.locator(`[data-fn="jouer.instrument-tuile-${id}"]`).click();
+    await page.waitForTimeout(500);
+  };
+  let cur = "loading";
+  try {
+    for (const viewport of LANDSCAPE_VIEWPORTS) {
+      cur = `${viewport.label}: loading`;
+      const { context, page } = await open(viewport);
+      try {
+        const at = (s) => `${viewport.label} ${s}`;
+        cur = at("piano");
+        await measure(page, at("studio piano"));
+        await shot(page, `${viewport.label}-studio-piano`);
+        // The column's whole content is reachable by scrolling it, and still fits sideways.
+        await choose(page, "guitar");
+        await measure(page, at("studio guitar"));
+        await shot(page, `${viewport.label}-studio-guitar`);
+        if (viewport.width === 844) {
+          await choose(page, "bass");
+          await measure(page, at("studio bass"));
+          await shot(page, `${viewport.label}-studio-bass`);
+          // The sequencer in the column, 4 x 4 cells (phoneFails reads it).
+          await page.evaluate(() => document.querySelector(".piano-roll").scrollIntoView({ block: "start" }));
+          await page.waitForTimeout(250);
+          await measure(page, at("studio sequencer in the column"));
+          await shot(page, `${viewport.label}-column-sequencer`);
+          // The settings (language, labels, help, « Plein écran » in the header).
+          await page.evaluate(() => document.querySelector('[data-s1="phone-settings"]').scrollIntoView({ block: "start" }));
+          await page.waitForTimeout(250);
+          const settings = await measure(page, at("settings in the column"));
+          await shot(page, `${viewport.label}-column-settings`);
+          if (settings.l.fullscreen.total !== 1 || settings.l.fullscreen.inHeader !== 1) {
+            fails.push(`${at("settings in the column")}: « Plein écran » is not drawn exactly once, in the header (${JSON.stringify(settings.l.fullscreen)})`);
+          }
+          // The Dictionary, a scale on the guitar: the rail becomes a row of tabs.
+          await page.evaluate(() => document.querySelector(".phone-drawer__body").scrollTo(0, 0));
+          await page.locator('[data-fn="nav.mode-dictionnaire"]').click();
+          await page.waitForTimeout(500);
+          await choose(page, "guitar");
+          await page.locator(".phone-drawer button", { hasText: "Gammes" }).first().click();
+          await page.waitForTimeout(700);
+          const scale = await measure(page, at("dictionary, a scale on the guitar"), { fitsStage: false });
+          await shot(page, `${viewport.label}-dictionary-scale`);
+          if (scale.l.railTabs < 5) fails.push(`${at("dictionary, a scale on the guitar")}: ${scale.l.railTabs} position tab(s) in the rail row, 5 or more expected`);
+        }
+      } finally {
+        await context.close();
+      }
+    }
+    // The rotation: one page, no reload.
+    cur = "rotation";
+    const { context, page } = await open({ width: 390, height: 844 });
+    try {
+      await page.locator('[data-fn="nav.mode-dictionnaire"]').click();
+      await page.waitForTimeout(400);
+      await choose(page, "guitar");
+      await page.evaluate(() => {
+        window.__lot4Marker = "same page";
+        document.querySelector('[data-prototype="a"]').__lot4Node = true;
+      });
+      const upright = await page.evaluate(landscapeMeasure, "upright");
+      const uprightFns = await page.evaluate(() => [...document.querySelector(".phone-drawer").querySelectorAll("[data-fn]")].map((e) => e.getAttribute("data-fn")));
+      await shot(page, "rotation-1-portrait-390x844");
+      if (upright.served.landscape || upright.served.orientation !== "portrait" || !upright.served.phone) fails.push(`rotation: before turning, the layout is ${JSON.stringify(upright.served)}`);
+      if (upright.neck) fails.push("rotation: before turning, the neck is already across");
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.waitForSelector(".proto-a--landscape", { timeout: 8000 });
+      await page.waitForTimeout(700);
+      const kept = await page.evaluate(() => ({
+        marker: window.__lot4Marker,
+        node: Boolean(document.querySelector('[data-prototype="a"]').__lot4Node),
+        mode: document.querySelector('[data-fn="nav.mode-dictionnaire"]').getAttribute("aria-pressed"),
+        guitar: document.querySelector('[data-fn="jouer.instrument-tuile-guitar"]').getAttribute("aria-pressed"),
+      }));
+      if (kept.marker !== "same page" || !kept.node) fails.push(`rotation: the page was reloaded or remounted (${JSON.stringify(kept)})`);
+      if (kept.mode !== "true" || kept.guitar !== "true") fails.push(`rotation: the choice was lost (${JSON.stringify(kept)})`);
+      const sideways = await measure(page, "rotation: 390x844 -> 844x390 (same page)", { fitsStage: false });
+      await shot(page, "rotation-2-landscape-844x390");
+      if (!sideways.l.neck) fails.push("rotation: the neck is not across once turned");
+      const sidewaysFns = sideways.l.fns;
+      // The one declared difference: « Plein écran » sits in the header sideways (the room is
+      // there), in the drawer's settings upright; it is drawn once either way.
+      const missing = uprightFns.filter((f) => !sidewaysFns.includes(f) && !(f === "nav.plein-ecran" && sideways.l.fullscreen.inHeader === 1 && sideways.l.fullscreen.total === 1));
+      const extra = sidewaysFns.filter((f) => !uprightFns.includes(f));
+      if (missing.length || extra.length) fails.push(`rotation: the column and the upright drawer differ (missing: ${missing.join(", ") || "none"}; extra: ${extra.join(", ") || "none"})`);
+      notes.push(`rotation: same page (marker kept), mode and instrument kept; the drawer's ${uprightFns.length} functions = the column's ${sidewaysFns.length}${sideways.l.fullscreen.total ? ` (« Plein écran » ${sideways.l.fullscreen.inHeader ? "in the header" : "in the drawer"})` : ""}`);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForFunction(() => !document.querySelector(".proto-a--landscape"), null, { timeout: 8000 });
+      await page.waitForTimeout(500);
+      const back = await page.evaluate(() => ({
+        marker: window.__lot4Marker,
+        orientation: document.querySelector('[data-prototype="a"]').getAttribute("data-phone-orientation"),
+        mode: document.querySelector('[data-fn="nav.mode-dictionnaire"]').getAttribute("aria-pressed"),
+        guitar: document.querySelector('[data-fn="jouer.instrument-tuile-guitar"]').getAttribute("aria-pressed"),
+        across: Boolean(document.querySelector(".fretboard-container--across")),
+      }));
+      if (back.marker !== "same page" || back.orientation !== "portrait" || back.mode !== "true" || back.guitar !== "true" || back.across) fails.push(`rotation: turning back gives ${JSON.stringify(back)}`);
+      await shot(page, "rotation-3-portrait-again");
+      notes.push("rotation back to 390x844: same page, portrait layout, mode and instrument kept");
+    } finally {
+      await context.close();
+    }
+  } catch (err) {
+    fails.push(`${cur}: ${String(err && err.message ? err.message : err).split("\n")[0]}`);
+  }
+  if (pageErrors.length) fails.push(`page errors: ${pageErrors.slice(0, 3).join(" | ")}`);
+  return { fails, rows, notes };
+}
+
 /** One printed line of one phone step. */
 function phoneLine(m) {
   const small = m.targets.filter((t) => t.w < S1_31.hit - 0.5 || t.h < S1_31.hit - 0.5).length;
@@ -5241,6 +5551,7 @@ function phoneLine(m) {
 }
 
 const phoneChecks = {};
+const landscapeChecks = {};
 const PHONE_SUPPORTED = BROWSER === "chromium";
 const noBenchChecks = {};
 const accessChecks = {};
@@ -5292,7 +5603,7 @@ try {
   }
   // S1-20 (A′-ACCÈS): Gabriel's page, at its own two heights (skipped by
   // --height-fit-only and --single-column-only, which run their own checks).
-  for (const viewport of HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY || PHONE_ONLY ? [] : ACCESS_VIEWPORTS) {
+  for (const viewport of HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY || PHONE_ONLY || LANDSCAPE_ONLY ? [] : ACCESS_VIEWPORTS) {
     if (CHORD_OCTAVE_ONLY) {
       await reportChordOctave(browser, viewport);
       continue;
@@ -5392,6 +5703,18 @@ try {
       if (phone.fails.length) console.log(`${lead}   FAILED: ${phone.fails.join(" | ")}`);
     }
   }
+  // S1-32 (VMU-031 lot 4): the phone held sideways — alone on --landscape-only, and as
+  // part of the full run. Chromium only (isMobile), like S1-31.
+  if ((LANDSCAPE_ONLY || !ACCESS_ONLY) && PHONE_SUPPORTED) {
+    const land = await runLandscape(browser);
+    landscapeChecks.all = land;
+    if (!AS_JSON) {
+      const lead = "S1-32 (landscape)";
+      for (const row of land.rows) console.log(`${lead} ${row.step} ${row.pass ? "PASS" : "FAIL"}  ${landscapeLine(row.l, row.p)}`);
+      for (const n of land.notes) console.log(`${lead}   ${n}`);
+      if (land.fails.length) console.log(`${lead}   FAILED: ${land.fails.join(" | ")}`);
+    }
+  }
   // S1-30 (C-107 Step 3b, part 4): the compact page, alone on
   // --single-column-only. It loads ~55 pages (four sizes, the parity page and
   // the 14-width threshold scan), more than the ~2 min the default run allows:
@@ -5472,11 +5795,14 @@ const singleColumnPassCount = Object.values(singleColumnChecks).filter((c) => c.
 // S1-31 decides too (VMU-031 lot 3: the phone drawer holds what Gabriel needs, readable).
 const phoneOk = Object.values(phoneChecks).every((c) => c.fails.length === 0);
 const phoneStepCount = Object.values(phoneChecks).reduce((n, c) => n + c.rows.length, 0);
-const decision = decisive.every((s) => s.pass) && phoneOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
+// S1-32 decides too (VMU-031 lot 4: the phone held sideways).
+const landscapeOk = Object.values(landscapeChecks).every((c) => c.fails.length === 0);
+const landscapeStepCount = Object.values(landscapeChecks).reduce((n, c) => n + c.rows.length, 0);
+const decision = decisive.every((s) => s.pass) && phoneOk && landscapeOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
 const anyPageError = results.some((r) => r.pageErrors.length);
 
 if (AS_JSON) {
-  console.log(JSON.stringify({ results, drawerChecks, noBenchChecks, accessChecks, headsChecks, selectionChecks, chordOctaveChecks, confirmChecks, positionPanelChecks, mathWindowChecks, textSizeChecks, heightFitChecks, singleColumnChecks, singleColumnParity, singleColumnThreshold, summary, decision }, null, 2));
+  console.log(JSON.stringify({ results, landscapeChecks, drawerChecks, noBenchChecks, accessChecks, headsChecks, selectionChecks, chordOctaveChecks, confirmChecks, positionPanelChecks, mathWindowChecks, textSizeChecks, heightFitChecks, singleColumnChecks, singleColumnParity, singleColumnThreshold, summary, decision }, null, 2));
 } else {
   const nScen = STATES.filter((s) => !s.extra).length;
   const nExtra = STATES.filter((s) => s.extra).length;
@@ -5497,8 +5823,9 @@ if (AS_JSON) {
   console.log(`  S1-29 ${heightFitOk ? "PASS" : "FAIL"} ${heightFitPassCount}/${HEIGHT_FIT_VIEWPORTS.length} viewport(s)  C-103 Step 3a / C-105 Step 3b height fit: at 2560+ the white key stays 61px; below 2560px it shrinks to min(61, max(--hit-min, floor((available-18)/15))) so the keyboard keeps 2 octaves. The keyboard shows the largest whole octave count that fits ((7k+1)*key+18 <= available), the necks the most frets whose full-neck rows (at that key) fit the keyboard's length, every row at its full-neck height, their bottom at/above the keyboard's by less than one row; no S1-4 overlap; the instruments end inside the window. 3840x2045 identical to today (4 octaves, frets 1-22)`);
   console.log(`  S1-30 ${SINGLE_COLUMN_ONLY ? (singleColumnOk ? "PASS" : "FAIL") : "not run"}${SINGLE_COLUMN_ONLY ? ` ${singleColumnPassCount}/${SINGLE_COLUMN_VIEWPORTS.length} viewport(s)` : " (--single-column-only: ~55 pages, more than the default run's ~2 min)"}  C-107 Step 3b single column, ${A_PRIME_MIN_WIDTH}..2559px: one instrument column inside the 24px right margin, the same data-fit-key in every state and the column inside the window at the top of the page, a 56px header without overflow and every button >= --hit-min, the sequencer's 16 cells of 48px per row uncut, no horizontal page scroll in Studio+piano / Studio+guitar / Dictionary+bass / Dictionary+scales+guitar; the three segments, the help menu (Escape returns the focus), the whole parity list at 1920x970, ${A_PRIME_MIN_WIDTH - 1}px classic / ${A_PRIME_MIN_WIDTH}px A′; threshold 1440..${A_PRIME_MIN_WIDTH} informative${singleColumnThreshold.smallest ? ` (no scroll + cells >= 48px from ${singleColumnThreshold.smallest}px)` : ""}`);
   console.log(`  S1-31 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : phoneOk ? "PASS" : "FAIL"} ${phoneStepCount} step(s)  VMU-031 lot 3 phone drawer, ${PHONE_VIEWPORT.label}: no horizontal scroll, no hidden element shown again, no native select, no visualiser, FR / EN segmented, sequencer 4 x 4, targets >= ${S1_31.hit}px, selected and focus ${S1_31.textContrast}:1, tooltip on tap / Enter`);
+  console.log(`  S1-32 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : landscapeOk ? "PASS" : "FAIL"} ${landscapeStepCount} step(s) + rotation  VMU-031 lot 4 phone held sideways, ${LANDSCAPE_VIEWPORTS.map((v) => v.label).join(" / ")}: A′ served, instrument along x, ${S1_32.column}px column at the right, nothing past the edges, targets >= ${S1_32.hit}px, same functions as the upright drawer, rotation without reload`);
   if (ACCESS_ONLY) console.log("  (--access-only: S1-1..S1-19 not run)");
-  console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-31 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}${PHONE_SUPPORTED ? "" : " (S1-31 NOT RUN on this engine: that part of the decision is vacuous)"}`);
+  console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-32 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}${PHONE_SUPPORTED ? "" : " (S1-31 NOT RUN on this engine: that part of the decision is vacuous)"}`);
   if (anyPageError) console.log("WARNING: page errors occurred (see lines above).");
 }
 

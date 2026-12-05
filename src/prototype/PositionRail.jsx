@@ -100,6 +100,11 @@ export default function PositionRail({
   // whose span lies entirely outside it is not drawn, so the rail lines up
   // with the frets the neck actually shows. Absent: every lane, as before.
   fretWindow = null,
+  // VMU-031 lot 4 (the phone held sideways): the neck runs along x, so the rail
+  // — whose tabs and threads are laid on the vertical neck's fret rows — becomes
+  // a row above it: the start-octave button, then one tab per position, then
+  // the ribbon of note names. No threads (they are the tabs' visual twin).
+  across = false,
 }) {
   const [listOpen, setListOpen] = useState(false);
   const listId = useId();
@@ -134,9 +139,34 @@ export default function PositionRail({
   const isPlaying = (pitch) => (currentlyPlayingNotes || []).some((n) => playingPitch(n) === pitch);
   const notes = ribbonNotes(dictType, startPitch, notation);
 
+  const tabsAcross = across
+    ? railPlacements.map((p) => {
+        const chosen = chosenIndex === p.index;
+        const grandEcart = p.rail.warning === "grandEcart";
+        return (
+          <button
+            key={p.id}
+            type="button"
+            className={["proto-a__rail-tab", grandEcart ? "is-grand-ecart" : "", chosen ? "is-active" : ""].filter(Boolean).join(" ")}
+            data-fn={`jouer.position-rail-${id}-${p.label}`}
+            data-rail-tab={p.label}
+            data-rail-fret={p.rail.minFret}
+            aria-label={`${T.positionRailTab} ${p.label}`}
+            aria-pressed={chosen}
+            onClick={() => { if (onSelectPosition) onSelectPosition(p.index); }}
+          >
+            {p.label}
+            {grandEcart && (
+              <span className="proto-a__rail-warn" title={T.positionRailGrandEcart} aria-label={T.positionRailGrandEcart}>⚠</span>
+            )}
+          </button>
+        );
+      })
+    : null;
+
   return (
     <>
-      <div className="proto-a__position-rail" role="group" aria-label={T.positionRail}>
+      <div className={`proto-a__position-rail${across ? " proto-a__position-rail--across" : ""}`} role="group" aria-label={T.positionRail}>
         <div className="proto-a__rail-head">
           <button
             type="button"
@@ -175,7 +205,9 @@ export default function PositionRail({
           )}
         </div>
 
-        {railPlacements.map((p, i) => {
+        {tabsAcross}
+
+        {!across && railPlacements.map((p, i) => {
           const rail = p.rail;
           const chosen = chosenIndex === p.index;
           const grandEcart = rail.warning === "grandEcart";

@@ -172,7 +172,7 @@
   box-shadow: var(--focus-ring);
 }
 
-@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
+@media (max-width: 767px) {
   .rotary-knob {
     display: none;
   }

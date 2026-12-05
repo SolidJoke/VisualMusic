@@ -2210,7 +2210,7 @@
   width: auto;
   margin: 0;
   padding: 0;
-  --piano-across-h: min(176px, calc(100dvh - 56px - 44px - 24px));
+  --piano-across-h: min(240px, calc(100dvh - 56px - 44px - 20px));
 }
 
 /* The neck: the nut at the left, the frets across the stage. */
@@ -2244,4 +2244,106 @@
   padding: 0 8px;
   font-size: 15px;
   white-space: nowrap;
+}
+
+/* The position rail, sideways: a row above the neck — the start-octave button,
+   the position tabs (44 x 44), then the octave's note names. */
+.proto-a--landscape .proto-a__position-rail--across {
+  position: static;
+  width: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.proto-a--landscape .proto-a__position-rail--across .proto-a__rail-head {
+  flex: 0 0 auto;
+}
+
+.proto-a--landscape .proto-a__position-rail--across .proto-a__rail-start {
+  width: 96px;
+}
+
+.proto-a--landscape .proto-a__position-rail--across .proto-a__rail-tab {
+  position: static;
+  flex: 0 0 auto;
+}
+
+.proto-a--landscape .proto-a__neck--rail .proto-a__ribbon {
+  position: static;
+  width: auto;
+  height: 24px;
+  margin: 0 0 2px 0;
+  gap: 2px;
+}
+
+.proto-a--landscape .proto-a__neck--rail .proto-a__ribbon-note {
+  flex: 0 0 auto;
+  max-width: none;
+  height: 24px;
+  padding: 0 6px;
+}
+
+/* The 248px column is narrower than the bottom sheet: the family buttons take a line each. */
+.proto-a--landscape .proto-a__family > * {
+  flex: 1 1 100%;
+}
+
+/* VMU-219: the seven key chords are one row of 44px pills on the 390px sheet; the
+   248px column holds four a line. */
+.proto-a--landscape .proto-a__keychords {
+  flex-wrap: wrap;
+}
+
+.proto-a--landscape .proto-a__keychord {
+  flex: 1 1 44px;
+}
+
+/* Sequencer controls in the 248px column: they wrap onto lines of their own
+   instead of running past the column's right edge (S1-32). */
+.proto-a--landscape .page-selector {
+  flex-wrap: wrap;
+}
+
+.proto-a--landscape .page-selector .page-indicator {
+  flex: 1 1 100%;
+  margin-left: 0;
+}
+
+.proto-a--landscape .groove-bar,
+.proto-a--landscape .groove-bar__field,
+.proto-a--landscape .chance-density {
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.proto-a--landscape .groove-bar__field,
+.proto-a--landscape .chance-density {
+  gap: 4px 8px;
+}
+
+.proto-a--landscape .proto-a .groove-bar .groove-bar__slider,
+.proto-a--landscape .groove-bar__slider,
+.proto-a--landscape .chance-density__slider {
+  flex: 1 1 100px;
+  width: auto;
+  min-width: 0;
+}
+
+.proto-a--landscape .groove-bar__value {
+  min-width: 0;
+}
+
+/* A segmented control in the column (label modes: "Noms Do Ré Mi" / "Noms C D E"
+   / "Doigts") may take two lines instead of spilling out of its box. */
+.proto-a--landscape .phone-drawer .proto-a__segments .proto-a__segment {
+  height: auto;
+  min-height: 44px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  white-space: normal;
+  line-height: 1.2;
 }

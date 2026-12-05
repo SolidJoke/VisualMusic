@@ -893,3 +893,14 @@
     height: auto;
     margin: 8px 0;
 }
+
+/* The old "landscape mobile" rule above (the classic neck, 170px zone) shrinks
+   every pastille to 20px with !important; the sideways A′ neck keeps its own
+   (--fbv-marker, 36px). */
+.fretboard-container--across .note-marker,
+.fretboard-container--across .note-marker.open-marker {
+    width: var(--fbv-marker, 36px) !important;
+    height: var(--fbv-marker, 36px) !important;
+    min-width: var(--fbv-marker, 36px) !important;
+    min-height: var(--fbv-marker, 36px) !important;
+}

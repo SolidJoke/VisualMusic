@@ -880,6 +880,7 @@ export default function PrototypeA({
         onSelectPosition={(index) => engine.setPlacementIndex && engine.setPlacementIndex(id, index)}
         onSelectStartPitch={(pitch) => engine.setStartPitch && engine.setStartPitch(id, pitch)}
         strings={id === "bass" ? 4 : 6}
+        across={IS_PHONE && landscape}
         fretWindow={instrumentFit[id]}
         T={T}
       />

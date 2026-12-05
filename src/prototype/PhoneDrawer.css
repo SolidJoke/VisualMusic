@@ -269,3 +269,8 @@
 .proto-a--landscape .phone-drawer .proto-a__center {
   padding: 8px 8px 24px;
 }
+
+/* Groove.css hides the rotary knob under 768px; a phone held sideways is wider. */
+.proto-a--landscape .rotary-knob {
+  display: none;
+}
