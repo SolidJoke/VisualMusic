@@ -61,10 +61,6 @@ const SCOPE_FILES = [
 const EXPECTED_REMAINING = {
   "components/Common/Modal.css": ["rgba(0, 0, 0, 0.7)"],
   "components/Modals/HelpModal.css": ["rgba(0, 0, 0, 0.7)"],
-  // Mobile drawer's own full-screen scrim — same veil pattern as the modal
-  // overlay above (no token exists for a translucent backdrop), aligned to
-  // the same 0.7 alpha instead of leaving a second, slightly different one.
-  "components/Layout/BottomNav.css": ["rgba(0, 0, 0, 0.7)"],
   "components/Panels/StudioPanel.jsx": [
     "rgba(0,0,0,0.4)", // Playability gauge background — playability.color's block (brief point 4).
     "#ccc", // Same gauge block, "Score de Jouabilité" header label.
@@ -79,12 +75,11 @@ const EXPECTED_REMAINING = {
   // interpolations from a literal number.
   "components/Visualizer/AudioVisualizer.jsx": ["rgba(${bgR}, ${bgG}, ${bgB}, 0.4)"],
 };
-// App.css's own modal-veil rgba(0, 0, 0, 0.7) (.modal-overlay) plus the
-// mobile sidebar-backdrop scrim, aligned to the same alpha for the same
-// "no token for a translucent scrim" reason as BottomNav.css's drawer
-// overlay — file is outside src/components so it is asserted separately
-// below, not through EXPECTED_REMAINING.
-const APP_CSS_EXPECTED = ["rgba(0, 0, 0, 0.7)", "rgba(0, 0, 0, 0.7)"];
+// App.css's own modal-veil rgba(0, 0, 0, 0.7) (.modal-overlay). (VMU-191 removed
+// the classic mobile sidebar-backdrop scrim that used to be the second one.)
+// The file is outside src/components so it is asserted separately below, not
+// through EXPECTED_REMAINING.
+const APP_CSS_EXPECTED = ["rgba(0, 0, 0, 0.7)"];
 
 function findLiterals(absPath) {
   const raw = fs.readFileSync(absPath, "utf8");

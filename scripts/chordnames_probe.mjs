@@ -123,7 +123,7 @@ const measureRow = (page) =>
   });
 
 async function chooseStyle(page, brick) {
-  await page.locator(".modal-container .custom-select-header").first().click();
+  await page.locator(".proto-a__field--style .custom-select-header").first().click();
   await page.locator('[data-testid="custom-select-dropdown"]').first().waitFor({ state: "visible", timeout: 5_000 });
   const label = new RegExp(`^\\s*(${[brick.name.fr, brick.name.en].map((n) => n.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|")})\\s*$`);
   await page.locator(".select-item", { hasText: label }).first().click();
@@ -138,29 +138,31 @@ async function chooseStyle(page, brick) {
 async function openStudio(browser, notation, pageErrors, viewport = { width: 1920, height: 1080 }) {
   const page = await browser.newPage({ viewport });
   page.on("pageerror", (e) => pageErrors.push(String(e)));
-  await page.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
-  await page.locator(".sidebar-cta-btn, .bottom-nav-btn").first().waitFor({ state: "attached", timeout: 15_000 });
+  // VMU-191: A′ (the classic page this probe drove is gone): the Studio panel is the
+  // Assistant drawer's content, open at load with ?drawer=open.
+  await page.goto(`${ORIGIN}/?drawer=open`, { waitUntil: "domcontentloaded" });
+  await page.locator('[data-testid="studio-panel"]').first().waitFor({ state: "visible", timeout: 30_000 });
 
   if (notation) {
-    // EU is the app's default; US is one click on the header button.
-    const toggle = page.locator('[data-testid="header-notation-toggle"]');
-    if ((await toggle.textContent()).trim().startsWith(notation === "us" ? "EU" : "US")) await toggle.click();
-    check(`[${notation}] the header says the notation`, (await toggle.textContent()).trim().startsWith(notation === "us" ? "US" : "EU"), true);
+    // EU is the app's default; US is one click on the header's US button.
+    const us = page.locator('[data-fn="nav.noms-notes-us"]');
+    const eu = page.locator('[data-fn="nav.noms-notes-eu"]');
+    if (notation === "us") await us.click();
+    else await eu.click();
+    check(`[${notation}] the header says the notation`, (await (notation === "us" ? us : eu).getAttribute("aria-pressed")) === "true", true);
   }
 
-  // On a phone the sidebar is behind the menu button (as layout_probe.mjs opens it).
   const phone = viewport.width < 768;
-  if (phone) await page.locator('button[aria-label="Open menu"]').click();
-  await page.locator(".sidebar-cta-btn").first().click(); // "Studio & Harmonie"
-  await page.locator(".modal-container").first().waitFor({ state: "visible", timeout: 5_000 });
   // On a phone the style list closes by itself within 100 ms of opening (seen at 390 px, 2 of 2
   // times; it stays open at 1280 and 3840), faster than a click can reach an item. The phone
   // keeps the app's default style (Modern Pop, C major) instead of racing it.
-  if (!phone) await chooseStyle(page, METAL);
+  // VMU-191: the same on A′s tablet variant (768..1647 px): its style list closes by itself
+  // too, so it keeps the default style like the phone.
+  if (!phone && viewport.width >= 1648) await chooseStyle(page, METAL);
   return page;
 }
 
-const buttonNamed = (page, name) => page.locator(".modal-container button.btn-premium", { hasText: name });
+const buttonNamed = (page, name) => page.locator('[data-testid="studio-panel"] button.btn-premium', { hasText: name });
 
 /** One notation, one fresh page: the checks of 1-3 above. */
 async function runNotation(browser, notation, expected, pageErrors) {

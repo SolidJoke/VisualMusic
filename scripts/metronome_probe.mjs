@@ -23,7 +23,7 @@
  * Reuses whatever dev server is already listening on the target port
  * (5199, this repo's convention for these harnesses — never 4173, which is
  * reserved for a build Gabriel is served), same pattern as
- * scripts/audio_measure.mjs and scripts/layout_probe.mjs.
+ * scripts/audio_measure.mjs.
  *
  * ## Identifying the metronome's own click, robustly
  *
@@ -57,7 +57,7 @@ const KEEP_OPEN = args.includes("--headed");
 
 const TOLERANCE_MS = 1; // brief's measure 2 criterion for sequences 1 and 2
 
-// ─── dev server (same pattern as audio_measure.mjs / layout_probe.mjs) ────
+// ─── dev server (same pattern as audio_measure.mjs) ────
 
 async function isServerUp() {
   try {
@@ -133,47 +133,44 @@ function installProbe() {
 // ─── page actions ──────────────────────────────────────────────────────
 
 async function waitForAppReady(page) {
-  await page.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
-  await page.locator('[data-testid="btn-mode-studio"], .sidebar-cta-btn, .bottom-nav-btn').first().waitFor({
+  // VMU-191: A′ is the only page (the probe used to drive the classic sidebar).
+  await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+  await page.locator('[data-fn="nav.mode-studio"]').first().waitFor({
     state: "visible",
-    timeout: 15_000,
+    timeout: 30_000,
   });
   // Studio mode is the default (AppContext.jsx), but asserted explicitly —
   // Dictionary mode's loop plays no audio at all (useSequencer.js's repeat
   // callback returns immediately when appMode is "dictionary").
-  const studioBtn = page.locator('[data-testid="btn-mode-studio"]');
+  const studioBtn = page.locator('[data-fn="nav.mode-studio"]');
   if (await studioBtn.count()) await studioBtn.first().evaluate((el) => el.click());
 }
 
 /**
- * `element.click()` via `page.evaluate`, not Playwright's own `locator.click()`
- * (even with `force: true`): the sidebar's rail icons (Play/Stop, the
- * metronome toggle) sit visually under the expanded sidebar panel's own
- * buttons in this app's current layout — `document.elementFromPoint` at the
- * rail icon's own coordinates resolves to the sidebar's "Math & Rythmes"
- * button instead (confirmed: a coordinate-based click landed there, aria-
- * pressed on Play never changed). A pre-existing layout quirk, out of this
- * ticket's scope to fix — `element.click()` dispatches the click straight
- * at the element's own listeners, without browser hit-testing at a point,
- * so it reaches the right button regardless.
+ * `element.click()` via `page.evaluate`, not Playwright's own `locator.click()`:
+ * it dispatches the click straight at the element's own listeners, without
+ * browser hit-testing at a point, so timing does not depend on where the
+ * button is laid out. (On the classic page this was needed because the
+ * sidebar's rail icons sat under its expanded panel — VMU-150, gone with that
+ * page in VMU-191; kept because the probe's timestamps were calibrated with it.)
  */
 // Each click returns the in-page performance.now() taken right after
 // dispatching it — the same timebase installProbe() stamps every captured
 // event with, so a sequence can find "the first event at or after this
 // click" without guessing from click counts.
-async function clickByTestId(page, testId) {
-  return page.locator(`[data-testid="${testId}"]`).evaluate((el) => {
+async function clickByFn(page, fnId) {
+  return page.locator(`[data-fn="${fnId}"]`).evaluate((el) => {
     el.click();
     return performance.now();
   });
 }
 
 async function clickMetronome(page) {
-  return clickByTestId(page, "btn-metronome-toggle");
+  return clickByFn(page, "jouer.metronome");
 }
 
 async function clickPlayStop(page) {
-  return page.locator('[aria-label="Play"], [aria-label="Stop"]').first().evaluate((el) => {
+  return page.locator('[data-fn="jouer.lecture"]').first().evaluate((el) => {
     el.click();
     return performance.now();
   });

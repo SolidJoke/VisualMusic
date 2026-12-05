@@ -236,9 +236,7 @@
     display: none;
   }
   
-  .theme-modern .main-content {
-    padding-bottom: 80px; /* Space for bottom nav */
-  }
+  
   
   .theme-modern .module-body {
     padding: 12px;

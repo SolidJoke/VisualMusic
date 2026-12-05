@@ -1,9 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, fireEvent, cleanup, within } from "@testing-library/react";
-import React from "react";
+import { render, fireEvent, cleanup, within, waitFor } from "@testing-library/react";
+import React, { Suspense } from "react";
 import { AppProvider } from "../context/AppContext";
 import AppDesktop from "../AppDesktop";
 
+// VMU-191: drives A′ (the only page; the classic sidebar's tempo badge this file
+// used to drive is gone): the sequencer panel's slider and the transport's tempo
+// field (data-fn jouer.tempo-saisie).
+//
 // Same Tone.js / AudioEngine mocking strategy as the other integration tests.
 vi.mock("tone", () => {
   // VMU-056: metronome.js reads Tone.getTransport() (never the deprecated
@@ -68,6 +72,19 @@ vi.mock("../components/Visualizer/AudioVisualizer", () => ({
  * Both call sites are covered here, because a contract with two callers is only
  * as good as the caller nobody tested.
  */
+/** Renders A′ (a lazy chunk) and waits for it. */
+async function renderApp() {
+  const view = render(
+    <AppProvider>
+      <Suspense fallback={null}>
+        <AppDesktop />
+      </Suspense>
+    </AppProvider>
+  );
+  await waitFor(() => expect(view.container.querySelector('[data-prototype="a"]')).not.toBeNull(), { timeout: 20_000 });
+  return view;
+}
+
 describe("contrôle du BPM", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => cleanup());
@@ -89,11 +106,7 @@ describe("contrôle du BPM", () => {
   }
 
   it("le slider du séquenceur (mobile/tablette) change le tempo sans planter", async () => {
-    const { container } = render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
+    const { container } = await renderApp();
 
     const controls = container.querySelector(".sequencer-mobile-controls");
     expect(controls).not.toBeNull();
@@ -116,25 +129,20 @@ describe("contrôle du BPM", () => {
     expect(within(controls).getByText("150")).toBeDefined();
   });
 
-  it("l'édition du BPM dans la sidebar (desktop) change le tempo", async () => {
-    const { container } = render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
+  it("l'édition du BPM dans le transport (desktop) change le tempo", async () => {
+    const { container } = await renderApp();
 
-    const badge = container.querySelector(".bpm-badge");
-    expect(badge).not.toBeNull();
-    expect(badge.textContent).toContain("120");
+    const field = () => container.querySelector('[data-fn="jouer.tempo-saisie"]');
+    expect(field().textContent).toContain("120");
 
-    fireEvent.click(badge);
-    const input = badge.querySelector('input[type="number"]');
-    expect(input).not.toBeNull();
+    fireEvent.click(field());
+    const input = field();
+    expect(input.tagName).toBe("INPUT");
 
     fireEvent.change(input, { target: { value: "90" } });
     fireEvent.keyDown(input, { key: "Enter" });
     await new Promise((r) => setTimeout(r, 0));
 
-    expect(badge.textContent).toContain("90");
+    expect(field().textContent).toContain("90");
   });
 });

@@ -1,8 +1,9 @@
-// VMU-031 lot 5 — which page, and which variant, each width gets (src/layout.js).
+// VMU-031 lot 5 — which variant of A′ each width gets (src/layout.js; there is one
+// page since VMU-191).
 //   767 px                  -> A′, phone variant
 //   768 / 1024 / 1366 / 1647 -> A′, TABLET variant (touch or mouse alike)
 //   1648                    -> A′ as before (no variant)
-//   ?layout=classic         -> the classic page, at any width
+//   ?layout=classic         -> ignored (the classic page is gone): the width decides
 //   ?prototype=a            -> A′ without the tablet variant (the S1 probe's alias)
 // layout.js reads the viewport once, when the module loads: each case sets the
 // window, then loads a fresh copy.
@@ -45,21 +46,20 @@ afterEach(() => {
   window.history.replaceState({}, "", "/");
 });
 
-describe("which page and variant a viewport gets", () => {
+describe("which variant a viewport gets", () => {
   it.each([
-    ["767 x 1024 (the widest phone)", 767, 1024, "a", "phone"],
-    ["768 x 1024 (a small tablet)", 768, 1024, "a", "tablet"],
-    ["820 x 1180 (a tablet upright)", 820, 1180, "a", "tablet"],
-    ["1024 x 768", 1024, 768, "a", "tablet"],
-    ["1180 x 820 (a tablet sideways)", 1180, 820, "a", "tablet"],
-    ["1366 x 768", 1366, 768, "a", "tablet"],
-    ["1647 x 900 (the last tablet width)", 1647, 900, "a", "tablet"],
-    ["1648 x 900 (A′ as before)", 1648, 900, "a", null],
-    ["1920 x 970", 1920, 970, "a", null],
-  ])("%s", async (_label, w, h, page, variant) => {
+    ["767 x 1024 (the widest phone)", 767, 1024, "phone"],
+    ["768 x 1024 (a small tablet)", 768, 1024, "tablet"],
+    ["820 x 1180 (a tablet upright)", 820, 1180, "tablet"],
+    ["1024 x 768", 1024, 768, "tablet"],
+    ["1180 x 820 (a tablet sideways)", 1180, 820, "tablet"],
+    ["1366 x 768", 1366, 768, "tablet"],
+    ["1647 x 900 (the last tablet width)", 1647, 900, "tablet"],
+    ["1648 x 900 (A′ as before)", 1648, 900, null],
+    ["1920 x 970", 1920, 970, null],
+  ])("%s", async (_label, w, h, variant) => {
     setViewport(w, h);
     const layout = await load();
-    expect(layout.PAGE).toBe(page);
     expect(layout.IS_PHONE).toBe(variant === "phone");
     expect(layout.IS_TABLET).toBe(variant === "tablet");
   });
@@ -81,37 +81,28 @@ describe("which page and variant a viewport gets", () => {
   it("a mouse at 1280 x 800 gets the tablet variant too (a narrow desktop window)", async () => {
     setViewport(1280, 800, { coarse: false });
     const layout = await load();
-    expect(layout.PAGE).toBe("a");
     expect(layout.IS_TABLET).toBe(true);
   });
 
-  it("?layout=classic at 1024 is the classic page, no variant", async () => {
+  it("an old ?layout=classic URL is ignored: 1024 is still the tablet variant", async () => {
     setViewport(1024, 768, { search: "?layout=classic" });
     const layout = await load();
-    expect(layout.PAGE).toBe("classic");
-    expect(layout.IS_PROTOTYPE_A).toBe(false);
-    expect(layout.IS_TABLET).toBe(false);
+    expect(layout.IS_TABLET).toBe(true);
+    expect(layout.PAGE).toBeUndefined();
+    expect(layout.IS_PROTOTYPE_A).toBeUndefined();
   });
 
-  it("?layout=classic wins on a phone too", async () => {
+  it("?layout=classic on a phone is the phone variant", async () => {
     setViewport(390, 844, { search: "?layout=classic" });
     const layout = await load();
-    expect(layout.PAGE).toBe("classic");
+    expect(layout.IS_PHONE).toBe(true);
     expect(layout.IS_TABLET).toBe(false);
   });
 
   it("?prototype=a at 1024 is the compact A′, not the tablet variant", async () => {
     setViewport(1024, 768, { search: "?prototype=a" });
     const layout = await load();
-    expect(layout.PAGE).toBe("a");
     expect(layout.IS_TABLET).toBe(false);
-  });
-
-  it("choosePage: the tablet argument turns the classic answer into A′", async () => {
-    const { choosePage } = await load();
-    expect(choosePage("", false, false, false)).toBe("classic");
-    expect(choosePage("", false, false, true)).toBe("a");
-    expect(choosePage("?layout=classic", false, false, true)).toBe("classic");
   });
 
   it("the tablet range is exactly 768..A_PRIME_MIN_WIDTH - 1", async () => {

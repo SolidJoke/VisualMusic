@@ -24,7 +24,6 @@ const SRC = path.resolve("src");
 const CONVERTED_FILES = [
   "index.css",
   "styles/modern-theme.css",
-  "components/Layout/Sidebar.css",
   "components/Instruments/Fretboard.css",
   "components/Sequencer/PianoRoll.css",
 ];

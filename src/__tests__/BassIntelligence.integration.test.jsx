@@ -3,10 +3,9 @@
  */
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import AppDesktop from '../AppDesktop';
-import { AppProvider } from '../context/AppContext';
+import { renderAPrime, fn } from './aPrimeHarness';
 
 // Mocking Tone.js
 vi.mock("tone", () => {
@@ -62,21 +61,15 @@ vi.mock("../components/Visualizer/AudioVisualizer", () => ({
   default: () => <div data-testid="mock-visualizer">Visualizer Mock</div>,
 }));
 
+// VMU-191: driven on A′ (the classic sidebar and window are gone): the Studio
+// panel, with its "Suggest Bass" button, is the Assistant drawer's content
+// (?drawer=open).
 describe('Bass Intelligence Integration', () => {
     it('should show "Suggest Bass" button in Studio mode', async () => {
-        render(
-            <AppProvider>
-                <AppDesktop />
-            </AppProvider>
-        );
+        await renderAPrime({ search: '?drawer=open' });
 
-        // Switch to Studio mode if not already there
-        const studioBtn = screen.getByTestId('btn-mode-studio');
-        fireEvent.click(studioBtn);
-
-        // Open Studio & Harmonie Modal
-        const assistantBtn = screen.getByText(/Studio & Harmonie/i);
-        fireEvent.click(assistantBtn);
+        // Studio mode is the default; click its tab anyway.
+        fireEvent.click(fn('nav.mode-studio'));
 
         // Check for Suggest Bass button
         const suggestBtn = screen.getByText(/Suggest Bass|Suggérer Basse/i);
@@ -84,18 +77,9 @@ describe('Bass Intelligence Integration', () => {
     });
 
     it('should change button text after suggesting bass', async () => {
-        render(
-            <AppProvider>
-                <AppDesktop />
-            </AppProvider>
-        );
+        await renderAPrime({ search: '?drawer=open' });
 
-        const studioBtn = screen.getByTestId('btn-mode-studio');
-        fireEvent.click(studioBtn);
-
-        // Open Studio & Harmonie Modal
-        const assistantBtn = screen.getByText(/Studio & Harmonie/i);
-        fireEvent.click(assistantBtn);
+        fireEvent.click(fn('nav.mode-studio'));
 
         const suggestBtn = screen.getByText(/Suggest Bass|Suggérer Basse/i);
         fireEvent.click(suggestBtn);

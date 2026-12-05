@@ -4496,8 +4496,8 @@ async function clickSegment(page, id) {
 }
 
 /** S1-30: one pixel under A_PRIME_MIN_WIDTH is A′'s TABLET variant (VMU-031 lot 5; it was the
- * classic page before), ?layout=classic keeps the classic page there; the threshold itself is A′
- * without a variant, on the Studio. */
+ * classic page before), and so is an old ?layout=classic URL (VMU-191: the classic page is gone,
+ * the parameter is ignored); the threshold itself is A′ without a variant, on the Studio. */
 async function checkPageChoice(browser) {
   const fails = [];
   const page = await browser.newPage({ viewport: { width: A_PRIME_MIN_WIDTH - 1, height: 900 } });
@@ -4514,12 +4514,13 @@ async function checkPageChoice(browser) {
     }
     await page.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(800);
-    const classic = await page.evaluate(() => ({
+    const legacy = await page.evaluate(() => ({
       classic: document.querySelectorAll(".app-container").length,
       a: document.querySelectorAll('[data-prototype="a"]').length,
+      variant: document.querySelector('[data-prototype="a"]')?.getAttribute("data-layout-variant") ?? null,
     }));
-    if (classic.classic !== 1 || classic.a !== 0) {
-      fails.push(`page choice: ?layout=classic at ${A_PRIME_MIN_WIDTH - 1}x900 the classic page is expected (.app-container ${classic.classic}, [data-prototype="a"] ${classic.a})`);
+    if (legacy.classic !== 0 || legacy.a !== 1 || legacy.variant !== "tablet") {
+      fails.push(`page choice: an old ?layout=classic URL at ${A_PRIME_MIN_WIDTH - 1}x900 must open A′'s tablet variant (.app-container ${legacy.classic}, [data-prototype="a"] ${legacy.a}, variant ${legacy.variant})`);
     }
     await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
     // The page choice is read once, when layout.js loads: reload after resizing.
@@ -4753,7 +4754,7 @@ async function reportSingleColumn(browser, viewport) {
   if (before.canScroll) {
     console.log(`${lead} Studio+scrolled+bass chosen at scrollY ${before.scrollY} (scrollY ${atChoice} after the choice, back to 0 before the measure)`);
   }
-  if (viewport.label === SINGLE_COLUMN_TIGHTEST) console.log(`${lead}   page choice: ${A_PRIME_MIN_WIDTH - 1}px tablet A′ (?layout=classic: classic), ${A_PRIME_MIN_WIDTH}px A′ on the Studio; segments: guitar / bass / piano each left one column and one pressed segment; menu: opens with the four help controls on top, Escape closes and returns the focus, a press on the centre column closes`);
+  if (viewport.label === SINGLE_COLUMN_TIGHTEST) console.log(`${lead}   page choice: ${A_PRIME_MIN_WIDTH - 1}px tablet A′ (an old ?layout=classic opens it too), ${A_PRIME_MIN_WIDTH}px A′ on the Studio; segments: guitar / bass / piano each left one column and one pressed segment; menu: opens with the four help controls on top, Escape closes and returns the focus, a press on the centre column closes`);
   if (fails.length) console.log(`${lead}   FAILED: ${fails.join(" | ")}`);
 }
 
@@ -5603,8 +5604,8 @@ function phoneLine(m) {
 // 820 x 1180 -> 1180 x 820 in the SAME page. Positive control (main, before lot 5,
 // measured 2026-12-06): at all three the app served the CLASSIC page; with touch the
 // layout viewport grew to 995 px (820 wide) and 1360 px (1180 wide), and the mouse
-// page scrolled sideways (1460 px in 1280). The control here: ?layout=classic at
-// 1180 x 820 still serves the classic page, so the escape hatch is real.
+// page scrolled sideways (1460 px in 1280). The control here (VMU-191): an old
+// ?layout=classic URL at 1180 x 820 opens A′'s tablet variant, not a blank page.
 const TABLET_VIEWPORTS = [
   { width: 820, height: 1180, label: "820x1180", touch: true, orientation: "portrait" },
   { width: 1180, height: 820, label: "1180x820", touch: true, orientation: "landscape" },
@@ -5822,19 +5823,24 @@ async function runTablet(browser) {
         await context.close();
       }
     }
-    // Controls. ?layout=classic keeps the classic page (touch, 1180 x 820); a short desktop
-    // window (1280 x 480, mouse) is the tablet page, not the phone.
+    // Controls. An old ?layout=classic URL (touch, 1180 x 820) opens A′ (VMU-191: the classic
+    // page is gone); a short desktop window (1280 x 480, mouse) is the tablet page, not the phone.
     cur = "controls";
     {
       const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true });
       const cp = await ctx.newPage();
       await cp.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
-      await cp.waitForTimeout(2500);
-      const c = await cp.evaluate(() => ({ a: Boolean(document.querySelector('[data-prototype="a"]')), classic: Boolean(document.querySelector(".main-layout-grid")) }));
+      await cp.locator('[data-prototype="a"]').waitFor({ state: "attached", timeout: 30_000 }).catch(() => {});
+      await cp.waitForTimeout(1500);
+      const c = await cp.evaluate(() => ({
+        a: Boolean(document.querySelector('[data-prototype="a"]')),
+        tablet: Boolean(document.querySelector(".proto-a--tablet")),
+        classic: Boolean(document.querySelector(".main-layout-grid, .app-container")),
+      }));
       await ctx.close();
-      const ok = !c.a && c.classic;
-      if (!ok) fails.push(`?layout=classic at 1180x820: ${JSON.stringify(c)}, the classic page expected`);
-      notes.push(`?layout=classic at 1180x820: ${ok ? "PASS" : "FAIL"} (classic page, no A′)`);
+      const ok = c.a && c.tablet && !c.classic;
+      if (!ok) fails.push(`?layout=classic at 1180x820: ${JSON.stringify(c)}, A′'s tablet variant expected`);
+      notes.push(`?layout=classic at 1180x820: ${ok ? "PASS" : "FAIL"} (opens A′ in its tablet variant)`);
     }
     {
       const desk = await browser.newContext({ viewport: { width: 1280, height: 480 } });

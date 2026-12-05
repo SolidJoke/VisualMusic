@@ -36,10 +36,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRIPTS = path.join(REPO, "scripts");
 
-// The seven scripts the coordinator listed at 250b668 (VMU-166 brief note).
+// The scripts the coordinator listed at 250b668 (VMU-166 brief note).
 const SCRIPTS_WITH_A_ROOT = [
   "audio_measure.mjs",
-  "layout_probe.mjs",
   "style_probe.mjs",
   "s1_probe.mjs",
   "metronome_probe.mjs",

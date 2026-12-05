@@ -112,13 +112,15 @@ function installProbe() {
 // ─── page actions ───────────────────────────────────────────────────────
 
 async function waitForAppReady(page) {
-  await page.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
-  await page.locator('[data-testid="btn-mode-studio"]').first().waitFor({ state: "attached", timeout: 15_000 });
-  await page.locator('[data-testid="btn-mode-studio"]').first().evaluate((el) => el.click());
-  await page.locator(".bpm-badge").first().waitFor({ state: "attached", timeout: 15_000 });
+  // VMU-191: A′ is the only page (the probe used to drive the classic sidebar):
+  // the header's mode tabs, the transport's tempo field and metronome button.
+  await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+  await page.locator('[data-fn="nav.mode-studio"]').first().waitFor({ state: "attached", timeout: 30_000 });
+  await page.locator('[data-fn="nav.mode-studio"]').first().evaluate((el) => el.click());
+  await page.locator('[data-fn="jouer.tempo-saisie"]').first().waitFor({ state: "attached", timeout: 15_000 });
 }
 
-/** element.click(), not a coordinate click: see metronome_probe.mjs (rail icons sit under the panel). */
+/** element.click(), not a coordinate click: see metronome_probe.mjs. */
 async function clickEl(locator) {
   return locator.first().evaluate((el) => {
     el.click();
@@ -127,7 +129,7 @@ async function clickEl(locator) {
 }
 
 async function readBadge(page) {
-  const text = await page.locator(".bpm-badge span").first().textContent();
+  const text = await page.locator('[data-fn="jouer.tempo-saisie"]').first().textContent();
   return Number(String(text).trim());
 }
 
@@ -137,23 +139,15 @@ async function closeModal(page) {
 }
 
 /**
- * Opens the "Studio & Harmonie" popup (where StudioPanel lives), picks the
- * style whose label matches, and closes the popup again.
+ * Picks the style whose label matches, in the selection row's style menu (A′:
+ * the Studio panel's own copy is omitted from the drawer, VMU-216).
  */
 async function chooseStyle(page, labelRegex) {
-  await clickEl(page.locator(".sidebar-cta-btn", { hasText: /Studio & Harmon/ }));
-  await page.locator('[data-testid="studio-panel"]').first().waitFor({ state: "attached", timeout: 5_000 });
-  const t = await chooseStyleInPanel(page, labelRegex);
-  await closeModal(page);
-  return t;
+  return chooseStyleInPanel(page, labelRegex);
 }
 
 async function chooseStyleInPanel(page, labelRegex) {
-  const panel = page.locator('[data-testid="studio-panel"]').first();
-  if ((await panel.locator(".custom-select-header").count()) === 0) {
-    await clickEl(panel.locator(".panel__header"));
-  }
-  await clickEl(panel.locator(".custom-select-header"));
+  await clickEl(page.locator(".proto-a__field--style .custom-select-header"));
   await page.locator('[data-testid="custom-select-dropdown"]').first().waitFor({ state: "attached", timeout: 5_000 });
   const item = page.locator('[data-testid="custom-select-dropdown"] .select-item', { hasText: labelRegex });
   if ((await item.count()) === 0) throw new Error(`style not found: ${labelRegex}`);
@@ -161,8 +155,8 @@ async function chooseStyleInPanel(page, labelRegex) {
 }
 
 async function editBadge(page, bpm) {
-  await clickEl(page.locator(".bpm-badge"));
-  const input = page.locator('.bpm-badge input[type="number"]').first();
+  await clickEl(page.locator('[data-fn="jouer.tempo-saisie"]'));
+  const input = page.locator('input[data-fn="jouer.tempo-saisie"]').first();
   await input.fill(String(bpm));
   await input.press("Enter");
   return page.evaluate(() => performance.now());
@@ -297,7 +291,8 @@ async function readMixer(page) {
     const waitedMs = 250;
     // MixerStrip: one "<n> dB" text per fader, in the order of its instrument list.
     const order = ["kick", "snare", "hat", "bass", "piano", "guitar"];
-    const texts = [...document.querySelectorAll("*")]
+    // VMU-191: only the window's own faders (A′ shows other "n dB" texts: the transport's volume).
+    const texts = [...document.querySelectorAll(".modal-container *")]
       .filter((el) => el.children.length === 0 && /^-?\d+(\.\d+)? dB$/.test((el.textContent || "").trim()))
       .map((el) => Number((el.textContent || "").trim().replace(" dB", "")));
     const ownerBpm = owner && typeof owner.getTransportState === "function" ? owner.getTransportState().bpm : null;
@@ -330,7 +325,7 @@ const MIXER_ORDER = ["kick", "snare", "hat", "bass", "piano", "guitar"];
 
 /** Opens "Instruments & Audio" (where the mixer lives, in both modes), reads it, closes it. */
 async function readMixerInModal(page) {
-  await clickEl(page.locator(".sidebar-cta-btn", { hasText: /Instruments/ }));
+  await clickEl(page.locator('[data-fn="son.ouvrir"]'));
   await page.waitForTimeout(300);
   const m = await readMixer(page);
   await closeModal(page);
@@ -342,7 +337,7 @@ async function readMixerInModal(page) {
  * the `input` event React's onChange listens to.
  */
 async function setFader(page, instrument, db) {
-  await clickEl(page.locator(".sidebar-cta-btn", { hasText: /Instruments/ }));
+  await clickEl(page.locator('[data-fn="son.ouvrir"]'));
   await page.waitForTimeout(200);
   await page.evaluate(
     ({ index, value }) => {
@@ -359,7 +354,7 @@ async function setFader(page, instrument, db) {
 }
 
 async function switchMode(page, mode) {
-  await clickEl(page.locator(`[data-testid="btn-mode-${mode}"]`));
+  await clickEl(page.locator(`[data-fn="nav.mode-${mode === "dictionary" ? "dictionnaire" : mode}"]`));
   // The slider ramp is 50 ms; leave the node time to reach its target.
   await page.waitForTimeout(300);
 }
@@ -394,10 +389,10 @@ try {
 
   // Mixer first: it is about the *first* Play of the session.
   await installTaps(page);
-  await clickEl(page.locator('[aria-label="Play"]'));
+  await clickEl(page.locator('[data-fn="jouer.lecture"]'));
   await page.waitForTimeout(600);
   mixer = { badge: await readBadge(page) };
-  await clickEl(page.locator('[aria-label="Stop"]'));
+  await clickEl(page.locator('[data-fn="jouer.lecture"]'));
   // Let the instruments ring out: the measurement reads the output's mean.
   await page.waitForTimeout(1500);
   mixer = { ...(await readMixerInModal(page)), badge: mixer.badge };
@@ -427,11 +422,11 @@ try {
   await switchMode(page, "studio");
 
   // Tempo: metronome on at the default style, then change style twice, then the badge.
-  tempo.push(await tempoStep(page, "default style, metronome on", () => clickEl(page.locator('[data-testid="btn-metronome-toggle"]')), 2600));
+  tempo.push(await tempoStep(page, "default style, metronome on", () => clickEl(page.locator('[data-fn="jouer.metronome"]')), 2600));
   tempo.push(await tempoStep(page, "style -> Metal Épique / Epic Metal (180)", () => chooseStyle(page, /Metal Épique|Epic Metal/), 2000));
   tempo.push(await tempoStep(page, "style -> Reggae Joyeux / Joyful Reggae (90)", () => chooseStyle(page, /Reggae Joyeux|Joyful Reggae/), 4000));
   tempo.push(await tempoStep(page, "badge edited to 150", () => editBadge(page, 150), 2600));
-  await clickEl(page.locator('[data-testid="btn-metronome-toggle"]'));
+  await clickEl(page.locator('[data-fn="jouer.metronome"]'));
   // Instance control again, now that the tempo is no longer the 120 default
   // a fresh module copy would also report.
   mixer.badgeAtEnd = await readBadge(page);

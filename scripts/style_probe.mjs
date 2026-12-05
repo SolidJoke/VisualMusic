@@ -2,6 +2,12 @@
 /**
  * style_probe.mjs — F1 fondations visuelles (VMU-148, VMU-149), rouge #4.
  *
+ * VMU-191: the classic page this probe measured (?layout=classic) is gone: it
+ * measures A′ now (the page at `/`; the Assistant drawer at ?drawer=open for the
+ * Studio / Dictionary panels). Not ported (list in the PR): the « Math &
+ * Rythmes » window in the Studio is A′'s inline dock now, so the axe state for
+ * it is the plain Studio page.
+ *
  * Opens the app in a real Chromium page (Studio and Dictionnaire, at
  * 3840x2160 / 1920x1080 / 390x844) and reports/verifies, per the brief
  * (`.eve/gabriel/chantiers/visualmusic-fusion/briefs/F1a-fondations-brief.md`)
@@ -37,7 +43,7 @@
  *
  * Why a browser: jsdom resolves neither CSS custom properties nor media
  * queries (CLAUDE.md "Pièges du dépôt"), so none of the above can be a
- * vitest suite. Modelled on scripts/layout_probe.mjs (dev-server reuse
+ * vitest suite. Modelled on the earlier layout probe (dev-server reuse
  * pattern, viewport table) — its own build/preview stays untouched: this
  * script picks its own port (not 4173, not 5199) and never writes to
  * dist/ or preview.local/.
@@ -51,7 +57,7 @@ import { repoRootFrom } from "./lib/repoRoot.mjs";
 const ROOT = repoRootFrom(import.meta.url);
 
 // Own port, distinct from vite preview's 4173 and audio_measure.mjs /
-// layout_probe.mjs's shared 5199 (brief: "sur un port libre autre que 4173
+// the earlier layout probe's shared 5199 (brief: "sur un port libre autre que 4173
 // et 5199", and "ne touche pas ... aux ports 4173 et 5199").
 const PORT = Number(process.env.STYLE_PROBE_PORT ?? 5983);
 const ORIGIN = `http://localhost:${PORT}`;
@@ -76,7 +82,7 @@ const REQUIRED_FACES = [
 
 const BLACK_RATIO_FLOOR = 0.85; // spec §8-3
 
-// ─── dev server (same pattern as scripts/layout_probe.mjs / audio_measure.mjs) ──
+// ─── dev server (same pattern as scripts/audio_measure.mjs) ──
 
 async function isServerUp() {
   try {
@@ -173,14 +179,15 @@ async function evaluateInPage(requiredFaces) {
   };
 }
 
-async function switchToDictionary(page, isPhone) {
-  if (isPhone) {
-    await page.locator('button[aria-label="Open menu"]').click();
-    await page.locator(".bottom-nav-btn", { hasText: "Dict" }).click();
-  } else {
-    await page.locator('[data-testid="btn-mode-dictionary"]').click();
-  }
+async function switchToDictionary(page) {
+  await page.locator('[data-fn="nav.mode-dictionnaire"]').first().click();
   await page.waitForTimeout(100);
+}
+
+/** A′'s root is in the page (it is a lazy chunk). */
+async function waitForA(page) {
+  await page.locator('[data-prototype="a"]').waitFor({ state: "attached", timeout: 30_000 });
+  await page.locator('[data-fn="nav.mode-dictionnaire"]').first().waitFor({ state: "attached", timeout: 30_000 });
 }
 
 /** `blockFonts`: "all" aborts every Google Fonts request (stylesheet + files),
@@ -195,11 +202,10 @@ async function runState(browser, viewport, mode, { blockFonts = null } = {}) {
     await page.route(pattern, (route) => route.abort());
   }
   try {
-    await page.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
-    await page.locator(".sidebar-cta-btn, .bottom-nav-btn").first().waitFor({ state: "visible", timeout: 15_000 });
+    await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+    await waitForA(page);
 
-    const isPhone = viewport.w < 768;
-    if (mode === "dictionary") await switchToDictionary(page, isPhone);
+    if (mode === "dictionary") await switchToDictionary(page);
 
     const result = await page.evaluate(evaluateInPage, REQUIRED_FACES);
     return { ...result, pageErrors };
@@ -267,11 +273,11 @@ async function runActiveStates(browser) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const out = {};
   try {
-    await page.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
-    await page.locator(".sidebar-cta-btn").first().waitFor({ state: "visible", timeout: 15_000 });
+    await page.goto(`${ORIGIN}/?drawer=open`, { waitUntil: "domcontentloaded" });
+    await waitForA(page);
+    // A′: the Studio / Dictionary panel is the Assistant drawer's content (open at load).
     const openPopup = async () => {
-      await page.locator(".sidebar-cta-btn").first().click(); // "Studio & Harmonie"
-      await page.locator(".modal-container").first().waitFor({ state: "visible", timeout: 5_000 });
+      await page.locator('[data-s1="drawer"]').first().waitFor({ state: "visible", timeout: 5_000 });
     };
     // Buttons transition `all 0.2s`: park the pointer away (no :hover) and wait
     // past the transition, or a mid-fade colour is measured instead of the rest state.
@@ -280,27 +286,23 @@ async function runActiveStates(browser) {
       await page.waitForTimeout(500);
       return page.evaluate(measureColors, arg);
     };
-    const closePopup = async () => {
-      await page.keyboard.press("Escape");
-      await page.waitForTimeout(150);
-    };
 
     // 1. Studio: "Variation A" is the active theme variant by default.
     await openPopup();
     out["Variation A (Studio)"] = await measure({ selector: ".btn-premium.active", text: "Variation A|Variante A" });
 
     // 2. A CustomSelect list, opened inside the popup: the chosen item.
-    await page.locator(".modal-container .custom-select-header").first().click();
+    // (A′: the style menu of the selection row; the drawer's own copy is omitted.)
+    await page.locator(".proto-a__field--style .custom-select-header").first().click();
     await page.locator('[data-testid="custom-select-dropdown"]').first().waitFor({ state: "visible", timeout: 5_000 });
     out["chosen list item (CustomSelect)"] = await measure({ selector: ".select-item.selected" });
     await page.keyboard.press("Escape");
-    await closePopup();
 
     // 3. Dictionnaire: harmonic mode toggled on.
-    await page.locator('[data-testid="btn-mode-dictionary"]').click();
+    await page.locator('[data-fn="nav.mode-dictionnaire"]').first().click();
     await page.waitForTimeout(100);
     await openPopup();
-    const toggle = page.locator(".modal-container .btn-toggle", { hasText: /Harmonic|Harmonique/i }).first();
+    const toggle = page.locator('[data-s1="drawer"] .btn-toggle', { hasText: /Harmonic|Harmonique/i }).first();
     await toggle.click();
     await page.waitForTimeout(100);
     out["harmonic mode (Dictionnaire)"] = await measure({ selector: ".btn-toggle--active", text: "Harmonic|Harmonique" });
@@ -330,11 +332,11 @@ function verifyActiveStates(r) {
 async function runAxeState(browser, { label, dictionary, modal, injectControl }) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   try {
-    await page.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
-    await page.locator(".sidebar-cta-btn").first().waitFor({ state: "visible", timeout: 15_000 });
-    if (dictionary) await page.locator('[data-testid="btn-mode-dictionary"]').click();
-    if (modal) {
-      await page.locator(".sidebar-cta-btn", { hasText: modal }).first().click();
+    await page.goto(`${ORIGIN}/${modal === "drawer" ? "?drawer=open" : ""}`, { waitUntil: "domcontentloaded" });
+    await waitForA(page);
+    if (dictionary) await page.locator('[data-fn="nav.mode-dictionnaire"]').first().click();
+    if (modal === "audio") {
+      await page.locator('[data-fn="son.ouvrir"]').first().click();
       await page.locator(".modal-container").waitFor({ state: "visible" });
     }
     await page.evaluate(() => document.fonts.ready);
@@ -373,8 +375,8 @@ async function runAxeState(browser, { label, dictionary, modal, injectControl })
 async function captureBlackRatio(browser) {
   const page = await browser.newPage({ viewport: { width: 3840, height: 2160 } });
   try {
-    await page.goto(`${ORIGIN}/?layout=classic`, { waitUntil: "domcontentloaded" });
-    await page.locator(".sidebar-cta-btn, .bottom-nav-btn").first().waitFor({ state: "visible", timeout: 15_000 });
+    await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+    await waitForA(page);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     const png = await page.screenshot({ type: "png", animations: "disabled", caret: "hide" });
@@ -510,10 +512,10 @@ try {
   if (flag("axe")) {
     axeResults.push(await runAxeState(browser, { label: "CONTROL (injected #444 on #000, must be flagged)", dictionary: false, modal: null, injectControl: true }));
     for (const s of [
-      { label: "studio, popup Studio & Harmonie", dictionary: false, modal: "Studio & Harmonie" },
-      { label: "studio, popup Math & Rythmes", dictionary: false, modal: "Math & Rythmes" },
-      { label: "studio, popup Instruments & Audio", dictionary: false, modal: "Instruments & Audio" },
-      { label: "dictionary, popup Studio & Harmonie", dictionary: true, modal: "Studio & Harmonie" },
+      { label: "studio, the page (A′: Math dock inline)", dictionary: false, modal: null },
+      { label: "studio, Assistant drawer (Studio & Harmonie)", dictionary: false, modal: "drawer" },
+      { label: "studio, window Instruments & Audio", dictionary: false, modal: "audio" },
+      { label: "dictionary, Assistant drawer (Studio & Harmonie)", dictionary: true, modal: "drawer" },
     ]) {
       axeResults.push(await runAxeState(browser, s));
     }

@@ -1,8 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import React from "react";
-import AppDesktop from "../AppDesktop";
-import { AppProvider } from "../context/AppContext";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { screen, fireEvent, cleanup } from "@testing-library/react";
+import { renderAPrime, fn, nativeSelect } from "./aPrimeHarness";
 
 // Mocking Tone.js
 vi.mock("tone", () => {
@@ -55,66 +53,50 @@ vi.mock("../components/Visualizer/AudioVisualizer", () => ({
   default: () => <div data-testid="mock-visualizer">Visualizer Mock</div>,
 }));
 
+// VMU-191: these journeys drive A′, the only page (they used to drive the classic
+// sidebar and its "Studio & Harmonie" window): the header tabs and the Assistant
+// drawer (?drawer=open) that holds the Studio / Dictionary panel.
 describe("App Integration Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
+  afterEach(() => cleanup());
 
-  it("renders the app title", () => {
-    render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
-    // Title is rendered from translations. Assuming 'VisualMusic' for now.
-    // We check if any title exists.
-    const title = screen.getByRole("heading", { level: 1 });
-    expect(title).toBeDefined();
+  it("renders the page: A′'s root, its transport and its three instruments", async () => {
+    await renderAPrime();
+    // This test used to look for the classic header's <h1> (the page title).
+    // A′ has no title heading (VMU-191 surprise, listed in the PR): the title
+    // lives in the document's <title>, so the test checks the page itself.
+    expect(document.querySelector('[data-prototype="a"]')).not.toBeNull();
+    expect(fn("jouer.lecture")).not.toBeNull();
+    expect(fn("jouer.piano")).not.toBeNull();
+    expect(fn("jouer.guitare")).not.toBeNull();
+    expect(fn("jouer.basse")).not.toBeNull();
   });
 
   it("switches from Studio mode to Dictionary mode", async () => {
-    render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
-    
-    // Default mode is Studio. Check for Studio specific element.
-    // Open Studio modal first
-    const studioBtn = screen.getByText(/Studio & Harmonie/i);
-    fireEvent.click(studioBtn);
+    await renderAPrime({ search: "?drawer=open" });
 
-    // Assuming StudioPanel has a test id 'studio-panel'
+    // Default mode is Studio: the drawer holds the Studio panel.
     expect(screen.getByTestId("studio-panel")).toBeDefined();
 
-    // Click on Dictionary mode button
-    const dictBtn = screen.getByTestId("btn-mode-dictionary");
-    fireEvent.click(dictBtn);
+    fireEvent.click(fn("nav.mode-dictionnaire"));
 
-    // Check for Dictionary specific element
     expect(screen.getByTestId("dictionary-panel")).toBeDefined();
     expect(screen.queryByTestId("studio-panel")).toBeNull();
   });
 
   it("selects a chord in Dictionary mode and updates the view", async () => {
-    render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
-    
-    // Switch to Dictionary
-    fireEvent.click(screen.getByTestId("btn-mode-dictionary"));
+    await renderAPrime();
 
-    // Open Studio modal
-    const studioBtn = screen.getByText(/Studio & Harmonie/i);
-    fireEvent.click(studioBtn);
+    fireEvent.click(fn("nav.mode-dictionnaire"));
 
-    // Select a note (e.g., C which is value 0)
-    const selectRoot = screen.getByTestId("select-root-note");
-    fireEvent.change(selectRoot, { target: { value: "0" } });
+    // Select a note (e.g., C which is value 0) in the selection row.
+    fireEvent.change(nativeSelect("selection-root-note"), { target: { value: "0" } });
 
-    // Check if InstrumentView is visible
-    expect(screen.getByTestId("instrument-view")).toBeDefined();
+    // The three instruments are still on the page.
+    expect(fn("jouer.piano")).not.toBeNull();
+    expect(fn("jouer.guitare")).not.toBeNull();
+    expect(fn("jouer.basse")).not.toBeNull();
   });
 });

@@ -7,11 +7,12 @@ import { log } from '../../utils/debug';
  * The header's action controls, as their own component so they can be rendered
  * somewhere reachable on a phone.
  *
- * In the header alone they were unreachable below 768px: `.app-header-actions`
- * is a non-wrapping flex row, and `.app-container-inner` sets `overflow-x:
- * hidden` on mobile, so at 375px these controls laid out from x=302 to x=1100
- * with no way to scroll to them — the language selector among them. The mobile
- * drawer now renders this same component, and the header row is hidden there.
+ * In the classic header row alone they were unreachable below 768px (a
+ * non-wrapping flex row inside an overflow-x: hidden container: at 375px they
+ * laid out from x=302 to x=1100 with no way to scroll to them — the language
+ * selector among them). The phone drawer renders this same component. Since
+ * VMU-191 the classic header row (this file's former default export, AppHeader,
+ * with the page title) is gone: A′ has no header row of its own to wrap it.
  *
  * A′-ACCÈS: the A′ page (?prototype=a) renders it too, for the Guide, the
  * Theory, the language and About (the phone's drawer passes `showLanguage={false}`:
@@ -114,19 +115,5 @@ export function HeaderActions({
           </button>
         )}
     </>
-  );
-}
-
-export default function AppHeader(props) {
-  return (
-    <div className="app-header">
-      <h1 className="app-title">{props.txt.title}</h1>
-
-      {/* Hidden below 768px — the same controls are rendered in the mobile
-          drawer instead, where they fit. See HeaderActions above. */}
-      <div className="app-header-actions">
-        <HeaderActions {...props} />
-      </div>
-    </div>
   );
 }

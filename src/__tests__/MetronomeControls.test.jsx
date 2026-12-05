@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, fireEvent, cleanup } from "@testing-library/react";
-import React from "react";
+import { render, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import React, { Suspense } from "react";
 import { AppProvider } from "../context/AppContext";
 import AppDesktop from "../AppDesktop";
 
@@ -10,6 +10,10 @@ import AppDesktop from "../AppDesktop";
  * BPM garde son comportement d'édition (bornes 60-200 incluses)."
  *
  * Same Tone.js / AudioEngine mocking strategy as BpmControls.test.jsx, plus
+ * VMU-191: it drives A′ now (the classic sidebar it used to drive is gone): the
+ * transport's metronome button (data-fn jouer.metronome, aria-pressed) and tempo
+ * field (jouer.tempo-saisie).
+ *
  * `Synth` (metronome.js builds its own click synth on first use) and a
  * `getTransport()` that returns the same object as the deprecated `Transport`
  * — see metronome.js's own comment for why the module reads getTransport().
@@ -63,104 +67,90 @@ vi.mock("../components/Visualizer/AudioVisualizer", () => ({
   default: () => <div data-testid="mock-visualizer">Visualizer Mock</div>,
 }));
 
-describe("métronome — bouton de la sidebar (VMU-056)", () => {
+/** Renders A′ (a lazy chunk) and waits for it. */
+async function renderApp(strict = false) {
+  const tree = (
+    <AppProvider>
+      <Suspense fallback={null}>
+        <AppDesktop />
+      </Suspense>
+    </AppProvider>
+  );
+  const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
+  await waitFor(() => expect(view.container.querySelector('[data-prototype="a"]')).not.toBeNull(), { timeout: 20_000 });
+  return view;
+}
+const metronomeButton = (container) => container.querySelector('[data-fn="jouer.metronome"]');
+const tempoField = (container) => container.querySelector('[data-fn="jouer.tempo-saisie"]');
+
+describe("métronome — bouton du transport (VMU-056)", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => cleanup());
 
-  it("existe dans la sidebar, démarre éteint (pas de persistance — VMU-050)", () => {
-    const { container } = render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
+  it("existe dans le transport, démarre éteint (pas de persistance — VMU-050)", async () => {
+    const { container } = await renderApp();
 
-    const btn = container.querySelector('[data-testid="btn-metronome-toggle"]');
+    const btn = metronomeButton(container);
     expect(btn).not.toBeNull();
     expect(btn.getAttribute("aria-pressed")).toBe("false");
-    expect(btn.className).not.toMatch(/active/);
   });
 
-  it("un clic bascule l'état visuellement et via aria-pressed, un second clic revient à l'état initial", async () => {
-    const { container } = render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
-    const btn = container.querySelector('[data-testid="btn-metronome-toggle"]');
+  it("un clic bascule l'état via aria-pressed, un second clic revient à l'état initial", async () => {
+    const { container } = await renderApp();
+    const btn = metronomeButton(container);
 
     fireEvent.click(btn);
     await new Promise((r) => setTimeout(r, 0));
     expect(btn.getAttribute("aria-pressed")).toBe("true");
-    expect(btn.className).toMatch(/active/);
 
     fireEvent.click(btn);
     await new Promise((r) => setTimeout(r, 0));
     expect(btn.getAttribute("aria-pressed")).toBe("false");
-    expect(btn.className).not.toMatch(/active/);
   });
 
-  it("le badge de BPM garde son comportement d'édition après le changement d'interface (bornes 60 et 200 incluses)", async () => {
-    const { container } = render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
+  it("le champ de tempo garde son comportement d'édition (bornes 60 et 200 incluses)", async () => {
+    const { container } = await renderApp();
 
-    const badge = container.querySelector(".bpm-badge");
-    expect(badge).not.toBeNull();
-    expect(badge.textContent).toContain("120");
+    expect(tempoField(container).textContent).toContain("120");
+
+    // The field is a button until it is clicked, then an input (the same
+    // element id): read it again after each step.
+    const edit = async (value) => {
+      fireEvent.click(tempoField(container));
+      const input = tempoField(container);
+      fireEvent.change(input, { target: { value } });
+      fireEvent.keyDown(input, { key: "Enter" });
+      await new Promise((r) => setTimeout(r, 0));
+    };
 
     // Lower bound, inclusive: 60 must be accepted.
-    fireEvent.click(badge);
-    let input = badge.querySelector('input[type="number"]');
-    fireEvent.change(input, { target: { value: "60" } });
-    fireEvent.keyDown(input, { key: "Enter" });
-    await new Promise((r) => setTimeout(r, 0));
-    expect(badge.textContent).toContain("60");
+    await edit("60");
+    expect(tempoField(container).textContent).toContain("60");
 
     // Upper bound, inclusive: 200 must be accepted.
-    fireEvent.click(badge);
-    input = badge.querySelector('input[type="number"]');
-    fireEvent.change(input, { target: { value: "200" } });
-    fireEvent.keyDown(input, { key: "Enter" });
-    await new Promise((r) => setTimeout(r, 0));
-    expect(badge.textContent).toContain("200");
+    await edit("200");
+    expect(tempoField(container).textContent).toContain("200");
 
-    // Out of range: 201 is rejected, the badge reverts to the last valid value.
-    fireEvent.click(badge);
-    input = badge.querySelector('input[type="number"]');
-    fireEvent.change(input, { target: { value: "201" } });
-    fireEvent.keyDown(input, { key: "Enter" });
-    await new Promise((r) => setTimeout(r, 0));
-    expect(badge.textContent).toContain("200");
+    // Out of range: 201 is rejected, the field reverts to the last valid value.
+    await edit("201");
+    expect(tempoField(container).textContent).toContain("200");
   });
 
-  it("le bouton métronome et le badge de BPM sont indépendants : basculer le métronome ne change pas le BPM affiché", async () => {
-    const { container } = render(
-      <AppProvider>
-        <AppDesktop />
-      </AppProvider>
-    );
-    const badge = container.querySelector(".bpm-badge");
-    const btn = container.querySelector('[data-testid="btn-metronome-toggle"]');
+  it("le bouton métronome et le tempo sont indépendants : basculer le métronome ne change pas le BPM affiché", async () => {
+    const { container } = await renderApp();
+    const btn = metronomeButton(container);
 
     fireEvent.click(btn);
     await new Promise((r) => setTimeout(r, 0));
 
-    expect(badge.textContent).toContain("120");
+    expect(tempoField(container).textContent).toContain("120");
   });
 
   it("StrictMode : un seul clic ne planifie qu'une fois sur le transport (garde-fou du double montage)", async () => {
     const Tone = await import("tone");
-    const { container } = render(
-      <React.StrictMode>
-        <AppProvider>
-          <AppDesktop />
-        </AppProvider>
-      </React.StrictMode>
-    );
+    const { container } = await renderApp(true);
 
-    const btn = container.querySelector('[data-testid="btn-metronome-toggle"]');
+    const btn = metronomeButton(container);
     fireEvent.click(btn);
     await new Promise((r) => setTimeout(r, 0));
 
