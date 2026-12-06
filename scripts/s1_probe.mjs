@@ -246,6 +246,7 @@ import { S1_SCENARIOS, S1_LABEL_MODES, S1_EXTRA_STATES } from "../src/prototype/
 const MATRIX_LABEL_MODES = S1_LABEL_MODES.filter((m) => !m.degrees);
 import { A_PRIME_ACCESS } from "../src/prototype/aPrimeAccess.js";
 import { A_PRIME_MIN_WIDTH } from "../src/layout.js";
+import { FULLSCREEN_INVITE_KEY } from "../src/fullscreen.js";
 import { repoRootFrom } from "./lib/repoRoot.mjs";
 import { browserNameFromArgs, launchBrowser, engineIdentity, printEngineIdentity } from "./lib/browser.mjs";
 
@@ -309,7 +310,9 @@ const LANDSCAPE_ONLY = flag("landscape-only");
 // --tablet-only: S1-33 alone (VMU-031 lot 5, the tablet at 820 x 1180, 1180 x 820 touch and
 // 1280 x 800 mouse, and a rotation in the same page). --tablet-shots=DIR writes its screenshots.
 const TABLET_ONLY = flag("tablet-only");
-const ACCESS_ONLY = flag("access-only") || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
+// --fullscreen-only: S1-34 alone (VMU-256, the full-screen invitation and the live variant); --fullscreen-shots=DIR writes its screenshots.
+const FULLSCREEN_FLAG = flag("fullscreen-only");
+const ACCESS_ONLY = flag("access-only") || FULLSCREEN_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
 
 // S1-29 (C-103 Step 3a): the window below Gabriel's 2045px is measured at the
 // full height and at two shorter ones (a 2560 wide page, 1440 = a typical
@@ -4924,6 +4927,23 @@ if (!AS_JSON) {
 }
 
 const browser = await launchBrowser(BROWSER, { headless: !KEEP_OPEN });
+// VMU-256: the full-screen invitation would sit over what S1-1..S1-33 measure, so every
+// context of this probe carries « Ne plus proposer » — except S1-34's own (keepInvite: true).
+{
+  const rawNewContext = browser.newContext.bind(browser);
+  browser.newContext = async (opts = {}) => {
+    const { keepInvite, ...rest } = opts;
+    const context = await rawNewContext(rest);
+    if (!keepInvite) await context.addInitScript((key) => { try { window.localStorage.setItem(key, "never"); } catch { /* storage unreachable */ } }, FULLSCREEN_INVITE_KEY);
+    return context;
+  };
+  browser.newPage = async (opts) => {
+    const context = await browser.newContext(opts);
+    const page = await context.newPage();
+    page.once("close", () => { context.close().catch(() => {}); });
+    return page;
+  };
+}
 const ENGINE = await engineIdentity(browser);
 if (!AS_JSON) printEngineIdentity(ENGINE);
 const results = [];
@@ -5924,6 +5944,180 @@ async function runTablet(browser) {
   return { fails, rows, notes };
 }
 
+
+// ─── S1-34 (VMU-256): the full-screen invitation and the live variant ───────
+// At 1600 x 900 (mouse) the invitation shows; « Plein écran » calls
+// requestFullscreen from the click (a stub: real full screen cannot be entered
+// headless); « Plus tard » hides it for the visit only; « Ne plus proposer »
+// stores the one key and a reload no longer shows it. In the SAME page, resizing
+// 1600 x 900 -> 3840 x 2160 switches the tablet variant to the wide page with no
+// remount (a marker set on the page's root survives, the guitar chosen before
+// stays chosen). The probe's other contexts all carry the "never" key, so the
+// card never covers what S1-1..S1-33 measure (see the browser.newContext wrapper).
+const FULLSCREEN_ONLY = FULLSCREEN_FLAG;
+const FULLSCREEN_SHOT_DIR = (args.find((a) => a.startsWith("--fullscreen-shots=")) || "").slice("--fullscreen-shots=".length);
+const S1_34 = { hit: 44 };
+
+async function runFullscreen(browser) {
+  const fails = [];
+  const rows = [];
+  const notes = [];
+  const pageErrors = [];
+  const check = (cond, msg) => { if (!cond) fails.push(msg); return Boolean(cond); };
+  const step = (name, detail) => rows.push({ step: name, detail, pass: true });
+  const open = async (viewport, { touch = false } = {}) => {
+    const context = await browser.newContext({
+      keepInvite: true,
+      viewport,
+      hasTouch: touch,
+      isMobile: touch,
+      deviceScaleFactor: 1,
+    });
+    // A stand-in that records the call: the click handler is what is checked.
+    await context.addInitScript(() => {
+      window.__fsCalls = 0;
+      Element.prototype.requestFullscreen = function requestFullscreen() { window.__fsCalls += 1; return Promise.resolve(); };
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => pageErrors.push(String(e)));
+    return { context, page };
+  };
+  const load = async (page) => {
+    await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-prototype="a"]').waitFor({ state: "attached", timeout: 30_000 });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(500);
+  };
+  const invite = (page) => page.locator('[data-fn="fullscreen.invite"]');
+  const shot = async (page, name) => {
+    if (!FULLSCREEN_SHOT_DIR) return;
+    fs.mkdirSync(FULLSCREEN_SHOT_DIR, { recursive: true });
+    await page.screenshot({ path: path.join(FULLSCREEN_SHOT_DIR, `${name}.png`) });
+  };
+  const cardBox = (page) => page.evaluate(() => {
+    const el = document.querySelector('[data-fn="fullscreen.invite"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const buttons = [...el.querySelectorAll("button")].map((b) => { const q = b.getBoundingClientRect(); return { n: b.textContent.trim(), w: Math.round(q.width), h: Math.round(q.height) }; });
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, vw: window.innerWidth, vh: window.innerHeight, buttons, role: el.getAttribute("role") };
+  });
+  let cur = "loading";
+  try {
+    // 1) 1600 x 900: shown, in the window, readable; the click calls requestFullscreen.
+    cur = "1600x900 invitation";
+    {
+      const { context, page } = await open({ width: 1600, height: 900 });
+      try {
+        await load(page);
+        await invite(page).waitFor({ state: "visible", timeout: 10_000 });
+        const box = await cardBox(page);
+        check(box.left >= 0 && box.top >= 0 && box.right <= box.vw && box.bottom <= box.vh, `1600x900: the card is not inside the window (${JSON.stringify(box)})`);
+        for (const b of box.buttons) check(b.h >= S1_34.hit, `1600x900: « ${b.n} » is ${b.w}x${b.h}px (< ${S1_34.hit} high)`);
+        check(box.buttons.map((b) => b.n).join("|") === "Plein écran|Plus tard|Ne plus proposer", `1600x900: buttons ${box.buttons.map((b) => b.n).join("|")}`);
+        const variant = await page.evaluate(() => document.querySelector('[data-prototype="a"]').getAttribute("data-layout-variant"));
+        check(variant === "tablet", `1600x900: variant ${variant}, tablet expected`);
+        await shot(page, "desktop-1600x900-invitation");
+        step("1600x900 mouse: the invitation shows, tablet variant", `${box.buttons.map((b) => `${b.n} ${b.w}x${b.h}`).join(", ")}`);
+        // Not a modal: the page behind stays clickable (guitar tile) with the card up.
+        await page.locator('[data-fn="jouer.instrument-tuile-guitar"]').click();
+        await page.waitForTimeout(400);
+        check(await invite(page).isVisible(), "1600x900: the card vanished when the page behind was used (it must stay until a choice or ~10 s)");
+        await page.locator('[data-fn="fullscreen.invite.accept"]').click();
+        await page.waitForTimeout(300);
+        const calls = await page.evaluate(() => window.__fsCalls);
+        check(calls === 1, `« Plein écran » called requestFullscreen ${calls} time(s), 1 expected`);
+        check((await invite(page).count()) === 0, "the card is still there after « Plein écran »");
+        step("« Plein écran » calls requestFullscreen once, from the click, and hides the card", `${calls} call`);
+      } finally { await context.close(); }
+    }
+    // 2) « Plus tard » is for this visit; Escape too; « Ne plus proposer » sticks across a reload.
+    cur = "later / never";
+    {
+      const { context, page } = await open({ width: 1600, height: 900 });
+      try {
+        await load(page);
+        await invite(page).waitFor({ state: "visible", timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(200);
+        check((await invite(page).count()) === 0, "Escape did not hide the card");
+        await load(page);
+        await invite(page).waitFor({ state: "visible", timeout: 10_000 });
+        await page.locator('[data-fn="fullscreen.invite.later"]').click();
+        await page.waitForTimeout(200);
+        check((await invite(page).count()) === 0, "« Plus tard » did not hide the card");
+        await load(page);
+        check(await invite(page).isVisible(), "« Plus tard » must not outlive the visit: the card is gone after a reload");
+        await page.locator('[data-fn="fullscreen.invite.never"]').click();
+        await page.waitForTimeout(200);
+        const stored = await page.evaluate(() => window.localStorage.getItem("visualmusic.fullscreenInvite"));
+        check(stored === "never", `« Ne plus proposer » stored ${JSON.stringify(stored)} under visualmusic.fullscreenInvite, "never" expected`);
+        await load(page);
+        check((await invite(page).count()) === 0, "after « Ne plus proposer » and a reload the card still shows");
+        step("Escape and « Plus tard » hide it for the visit; « Ne plus proposer » stores visualmusic.fullscreenInvite=never and a reload shows nothing", "ok");
+      } finally { await context.close(); }
+    }
+    // 3) The phone: the card must not be a permanent cover (it goes on any choice, folds after ~10 s).
+    cur = "phone 390x844";
+    {
+      const { context, page } = await open({ width: 390, height: 844 }, { touch: true });
+      try {
+        await load(page);
+        await invite(page).waitFor({ state: "visible", timeout: 10_000 });
+        const box = await cardBox(page);
+        check(box.left >= 0 && box.right <= box.vw && box.bottom <= box.vh, `390x844: the card is past the window (${JSON.stringify(box)})`);
+        for (const b of box.buttons) check(b.h >= S1_34.hit, `390x844: « ${b.n} » is ${b.w}x${b.h}px (< ${S1_34.hit} high)`);
+        await shot(page, "phone-390x844-invitation");
+        await page.waitForTimeout(11_000);
+        check((await invite(page).count()) === 0, "390x844: the card is still up after ~10 s without interaction");
+        step("390x844 phone: the card fits, targets >= 44px, folds away after ~10 s", `${box.buttons.map((b) => `${b.n} ${b.w}x${b.h}`).join(", ")}`);
+      } finally { await context.close(); }
+    }
+    // 4) Live variant: 1600x900 -> 3840x2160 in the same page, no remount, state kept.
+    cur = "live variant";
+    {
+      const { context, page } = await open({ width: 1600, height: 900 });
+      try {
+        await context.addInitScript(() => { try { window.localStorage.setItem("visualmusic.fullscreenInvite", "never"); } catch { /* none */ } });
+        await load(page);
+        await page.locator('[data-fn="jouer.instrument-tuile-guitar"]').click();
+        await page.waitForTimeout(500);
+        const before = await page.evaluate(() => {
+          const root = document.querySelector('[data-prototype="a"]');
+          root.__vmu256 = "marker";
+          window.__vmu256 = "window-marker";
+          return { variant: root.getAttribute("data-layout-variant"), tablet: root.classList.contains("proto-a--tablet"), neck: Boolean(document.querySelector(".proto-a__neck")), tempo: document.querySelectorAll("[data-fn]").length };
+        });
+        check(before.variant === "tablet" && before.tablet, `before: variant ${before.variant}, tablet expected`);
+        await page.setViewportSize({ width: 3840, height: 2160 });
+        await page.waitForTimeout(900);
+        const wide = await page.evaluate(() => {
+          const root = document.querySelector('[data-prototype="a"]');
+          return { marker: root.__vmu256 || null, win: window.__vmu256 || null, variant: root.getAttribute("data-layout-variant"), tablet: root.classList.contains("proto-a--tablet"), phone: root.classList.contains("proto-a--phone"), columns: document.querySelectorAll(".proto-a__instrument").length, vw: window.innerWidth };
+        });
+        check(wide.marker === "marker", "3840x2160: the page's root was replaced (remount): the marker is gone");
+        check(wide.win === "window-marker", "3840x2160: the page was reloaded (window marker gone)");
+        check(!wide.variant && !wide.tablet && !wide.phone, `3840x2160: variant ${wide.variant} / tablet ${wide.tablet} / phone ${wide.phone}, the wide page expected`);
+        check(wide.columns === 3, `3840x2160: ${wide.columns} instrument column(s), 3 expected on the wide page`);
+        await shot(page, "live-3840x2160-wide");
+        await page.setViewportSize({ width: 1600, height: 900 });
+        await page.waitForTimeout(900);
+        const back = await page.evaluate(() => {
+          const root = document.querySelector('[data-prototype="a"]');
+          return { marker: root.__vmu256 || null, variant: root.getAttribute("data-layout-variant"), neck: Boolean(document.querySelector(".proto-a__neck")) };
+        });
+        check(back.marker === "marker" && back.variant === "tablet", `back to 1600x900: marker ${back.marker}, variant ${back.variant}`);
+        check(back.neck, "back to 1600x900: the guitar chosen before is no longer on the stage (state lost)");
+        step("1600x900 -> 3840x2160 -> 1600x900 in one page: tablet -> wide -> tablet, root marker survives, guitar still chosen", `wide: ${wide.columns} columns at ${wide.vw}px`);
+      } finally { await context.close(); }
+    }
+  } catch (e) {
+    fails.push(`${cur}: ${e && e.message ? e.message : e}`);
+  }
+  for (const e of pageErrors) fails.push(`page error: ${e}`);
+  return { fails, rows, notes };
+}
+
+const fullscreenChecks = {};
 const phoneChecks = {};
 const tabletChecks = {};
 const landscapeChecks = {};
@@ -5978,7 +6172,7 @@ try {
   }
   // S1-20 (A′-ACCÈS): Gabriel's page, at its own two heights (skipped by
   // --height-fit-only and --single-column-only, which run their own checks).
-  for (const viewport of HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY ? [] : ACCESS_VIEWPORTS) {
+  for (const viewport of HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY || FULLSCREEN_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY ? [] : ACCESS_VIEWPORTS) {
     if (CHORD_OCTAVE_ONLY) {
       await reportChordOctave(browser, viewport);
       continue;
@@ -6090,6 +6284,18 @@ try {
       if (land.fails.length) console.log(`${lead}   FAILED: ${land.fails.join(" | ")}`);
     }
   }
+  // S1-34 (VMU-256): the full-screen invitation and the live variant — alone on --fullscreen-only,
+  // and as part of the full run. Any engine (no touch emulation needed for the main steps).
+  if (FULLSCREEN_ONLY || !ACCESS_ONLY) {
+    const fsr = await runFullscreen(browser);
+    fullscreenChecks.all = fsr;
+    if (!AS_JSON) {
+      const lead = "S1-34 (fullscreen)";
+      for (const row of fsr.rows) console.log(`${lead} ${row.step} ${row.pass ? "PASS" : "FAIL"}  ${row.detail}`);
+      for (const n of fsr.notes) console.log(`${lead}   ${n}`);
+      if (fsr.fails.length) console.log(`${lead}   FAILED: ${fsr.fails.join(" | ")}`);
+    }
+  }
   // S1-33 (VMU-031 lot 5): the tablet — alone on --tablet-only, and as part of the full run.
   // Chromium only (isMobile), like S1-31 / S1-32.
   if ((TABLET_ONLY || !ACCESS_ONLY) && PHONE_SUPPORTED) {
@@ -6188,11 +6394,14 @@ const landscapeStepCount = Object.values(landscapeChecks).reduce((n, c) => n + c
 // S1-33 decides too (VMU-031 lot 5: the tablet).
 const tabletOk = Object.values(tabletChecks).every((c) => c.fails.length === 0);
 const tabletStepCount = Object.values(tabletChecks).reduce((n, c) => n + c.rows.length, 0);
-const decision = decisive.every((s) => s.pass) && phoneOk && landscapeOk && tabletOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
+// S1-34 decides too (VMU-256: the full-screen invitation, the live variant).
+const fullscreenOk = Object.values(fullscreenChecks).every((c) => c.fails.length === 0);
+const fullscreenStepCount = Object.values(fullscreenChecks).reduce((n, c) => n + c.rows.length, 0);
+const decision = decisive.every((s) => s.pass) && phoneOk && landscapeOk && tabletOk && fullscreenOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
 const anyPageError = results.some((r) => r.pageErrors.length);
 
 if (AS_JSON) {
-  console.log(JSON.stringify({ results, landscapeChecks, tabletChecks, drawerChecks, noBenchChecks, accessChecks, headsChecks, selectionChecks, chordOctaveChecks, confirmChecks, positionPanelChecks, mathWindowChecks, textSizeChecks, heightFitChecks, singleColumnChecks, singleColumnParity, singleColumnThreshold, summary, decision }, null, 2));
+  console.log(JSON.stringify({ results, landscapeChecks, tabletChecks, fullscreenChecks, drawerChecks, noBenchChecks, accessChecks, headsChecks, selectionChecks, chordOctaveChecks, confirmChecks, positionPanelChecks, mathWindowChecks, textSizeChecks, heightFitChecks, singleColumnChecks, singleColumnParity, singleColumnThreshold, summary, decision }, null, 2));
 } else {
   const nScen = STATES.filter((s) => !s.extra).length;
   const nExtra = STATES.filter((s) => s.extra).length;
@@ -6215,6 +6424,7 @@ if (AS_JSON) {
   console.log(`  S1-31 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : phoneOk ? "PASS" : "FAIL"} ${phoneStepCount} step(s)  VMU-031 lot 3 phone drawer, ${PHONE_VIEWPORT.label}: no horizontal scroll, no hidden element shown again, no native select, no visualiser, FR / EN segmented, sequencer 4 x 4, targets >= ${S1_31.hit}px, selected and focus ${S1_31.textContrast}:1, tooltip on tap / Enter`);
   console.log(`  S1-32 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : landscapeOk ? "PASS" : "FAIL"} ${landscapeStepCount} step(s) + rotation  VMU-031 lot 4 phone held sideways, ${LANDSCAPE_VIEWPORTS.map((v) => v.label).join(" / ")}: A′ served, instrument along x, ${S1_32.column}px column at the right, nothing past the edges, targets >= ${S1_32.hit}px, same functions as the upright drawer, rotation without reload`);
   console.log(`  S1-33 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : tabletOk ? "PASS" : "FAIL"} ${tabletStepCount} step(s) + rotation  VMU-031 lot 5 tablet, ${TABLET_VIEWPORTS.map((v) => v.label).join(" / ")}: A′ tablet variant served (not classic, not phone), one instrument, ${S1_33.column}px tools column always open at the right (every function of the phone drawer), nothing past the edges, targets >= ${S1_33.hit}px, rotation without reload`);
+  console.log(`  S1-34 ${fullscreenOk ? "PASS" : "FAIL"} ${fullscreenStepCount} step(s)  VMU-256 full-screen invitation at 1600x900 and 390x844 (targets >= ${S1_34.hit}px, inside the window, folds after ~10 s); « Plein écran » calls requestFullscreen from the click; Escape / « Plus tard » hide it for the visit; « Ne plus proposer » stores ${FULLSCREEN_INVITE_KEY}=never and a reload shows nothing; 1600x900 -> 3840x2160 in one page switches tablet -> wide with no remount (root marker and the guitar kept)`);
   if (ACCESS_ONLY) console.log("  (--access-only: S1-1..S1-19 not run)");
   console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-33 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}${PHONE_SUPPORTED ? "" : " (S1-31 NOT RUN on this engine: that part of the decision is vacuous)"}`);
   if (anyPageError) console.log("WARNING: page errors occurred (see lines above).");

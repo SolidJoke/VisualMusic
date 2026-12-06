@@ -107,38 +107,20 @@ export function isPhoneLandscape() {
   return matches(PHONE_LANDSCAPE_QUERY);
 }
 
+
 /**
- * C-109 / VMU-031 lot 4 — the viewport is a phone, read once at load: a phone in
- * landscape counts. Phone <-> non-phone is NOT live (a desktop window resized
- * across 768 px keeps the page it loaded with); the orientation inside the phone
- * page is (usePhoneLandscape).
+ * C-109 / VMU-031 lot 4 — the viewport is a phone AT LOAD: a phone in landscape
+ * counts. The page itself follows the viewport live (useLayoutVariant, VMU-256).
  */
 export const IS_PHONE = isPhoneViewport();
 
 /**
- * VMU-031 lot 4 — true while the phone is held sideways; re-renders on rotation
- * with no reload. Only meaningful on the phone page (false elsewhere).
+ * VMU-031 lot 4 — the « Plein écran » rule: the element-fullscreen API exists and
+ * the platform is not iOS (iOS Safari has no element fullscreen; iPadOS reports
+ * itself as a Mac with touch points). `phone` is kept for the phone's button
+ * (VMU-256: the invitation passes phone: true, it is offered on every variant).
  */
-export function usePhoneLandscape() {
-  const [landscape, setLandscape] = useState(() => IS_PHONE && isPhoneLandscape());
-  useEffect(() => {
-    if (!IS_PHONE || typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mql = window.matchMedia(PHONE_LANDSCAPE_QUERY);
-    if (!mql || typeof mql.addEventListener !== "function") return undefined;
-    const onChange = () => setLandscape(Boolean(window.matchMedia(PHONE_LANDSCAPE_QUERY).matches));
-    onChange();
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-  return landscape;
-}
-
-/**
- * VMU-031 lot 4 — the « Plein écran » button's rule: the phone layout is on,
- * the element-fullscreen API exists, and the platform is not iOS (iOS Safari
- * has no element fullscreen; iPadOS reports itself as a Mac with touch points).
- */
-export function canOfferFullscreen({ phone, doc, nav }) {
+export function canOfferFullscreen({ phone = true, doc, nav }) {
   if (!phone || !doc || !doc.documentElement) return false;
   if (typeof doc.documentElement.requestFullscreen !== "function") return false;
   const ua = (nav && nav.userAgent) || "";
@@ -147,39 +129,72 @@ export function canOfferFullscreen({ phone, doc, nav }) {
 }
 
 const SEARCH = typeof window === "undefined" ? "" : window.location.search;
+const ALIAS_A = new URLSearchParams(SEARCH).get("prototype") === "a";
 
 /**
- * VMU-031 lot 5 — the tablet variant of A′, read once at load: the width is
- * 768..1647, the viewport is not a phone and no ?prototype=a asks for the
- * compact page. Like IS_PHONE it is NOT live across the width thresholds; the
- * orientation inside the page is (useStageLandscape).
+ * VMU-031 lot 5 — the tablet variant AT LOAD: 768..1647 wide, not a phone, no
+ * ?prototype=a. The page reads useLayoutVariant (live); this is the load value.
  */
-export const IS_TABLET = (() => {
-  if (IS_PHONE) return false;
-  if (new URLSearchParams(SEARCH).get("prototype") === "a") return false;
-  return isTabletViewport();
-})();
+export const IS_TABLET = !IS_PHONE && !ALIAS_A && isTabletViewport();
 
 /** The tablet's orientation query: a tablet turned sideways is landscape. */
 export const TABLET_LANDSCAPE_QUERY = "(orientation: landscape)";
 
+/** The variant of the viewport right now: { phone, tablet } (both false = wide). ?prototype=a never gets the tablet. */
+export function currentVariant() {
+  const phone = isPhoneViewport();
+  return { phone, tablet: !phone && !ALIAS_A && isTabletViewport() };
+}
+
 /**
- * VMU-031 lot 5 — the instrument runs along the long side while the viewport is
- * landscape. The phone page keeps its own rule (PHONE_LANDSCAPE_QUERY), the
- * tablet page uses plain `orientation: landscape`; re-renders on rotation with
- * no reload and no remount. False on every other page.
+ * VMU-256 — the variant (phone / tablet / wide) follows the viewport live: a
+ * window that enters full screen, or is resized across 768 / 1648 px, changes
+ * layout with no reload and no remount (the hook only changes what PrototypeA
+ * renders; the component tree keeps its identity, so no state is lost).
+ */
+export function useLayoutVariant() {
+  const [variant, setVariant] = useState(currentVariant);
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const update = () => {
+      const next = currentVariant();
+      setVariant((prev) => (prev.phone === next.phone && prev.tablet === next.tablet ? prev : next));
+    };
+    update();
+    window.addEventListener("resize", update);
+    document.addEventListener("fullscreenchange", update);
+    const lists = typeof window.matchMedia === "function"
+      ? [PHONE_ANY_QUERY, TABLET_QUERY].map((q) => window.matchMedia(q)).filter((m) => m && typeof m.addEventListener === "function")
+      : [];
+    lists.forEach((m) => m.addEventListener("change", update));
+    return () => {
+      window.removeEventListener("resize", update);
+      document.removeEventListener("fullscreenchange", update);
+      lists.forEach((m) => m.removeEventListener("change", update));
+    };
+  }, []);
+  return variant;
+}
+
+/**
+ * The instrument runs along the long side while the viewport is landscape. The
+ * phone page keeps its own rule (PHONE_LANDSCAPE_QUERY), the tablet page plain
+ * `orientation: landscape`; re-renders on rotation and on a variant change, no
+ * reload, no remount. False on every other page.
  */
 export function useStageLandscape() {
-  const query = IS_TABLET ? TABLET_LANDSCAPE_QUERY : PHONE_LANDSCAPE_QUERY;
-  const [landscape, setLandscape] = useState(() => (IS_PHONE || IS_TABLET) && matches(query));
+  const { phone, tablet } = useLayoutVariant();
+  const stage = phone || tablet;
+  const query = tablet ? TABLET_LANDSCAPE_QUERY : PHONE_LANDSCAPE_QUERY;
+  const [landscape, setLandscape] = useState(() => stage && matches(query));
   useEffect(() => {
-    if (!(IS_PHONE || IS_TABLET) || typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    if (!stage || typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
     const mql = window.matchMedia(query);
     if (!mql || typeof mql.addEventListener !== "function") return undefined;
     const onChange = () => setLandscape(Boolean(window.matchMedia(query).matches));
     onChange();
     mql.addEventListener("change", onChange);
     return () => mql.removeEventListener("change", onChange);
-  }, [query]);
-  return landscape;
+  }, [query, stage]);
+  return stage && landscape;
 }

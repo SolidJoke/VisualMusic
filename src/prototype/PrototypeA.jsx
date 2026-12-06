@@ -20,13 +20,15 @@ import { chooseKeySize, chooseKeyboardOctaves, chooseFretWindow } from "../core/
 import { PHONE_PIANO_OCTAVES, PHONE_PIANO_KEY_MIN, PHONE_BLACK_RATIO, scrollToReveal } from "../core/pianoWindow";
 import { usePianoWindow } from "../hooks/usePianoWindow";
 import { translations } from "../i18n/translations";
-import { DESKTOP_QUERY, IS_PHONE, IS_TABLET, useStageLandscape, canOfferFullscreen } from "../layout";
+import { DESKTOP_QUERY, useLayoutVariant, useStageLandscape, canOfferFullscreen } from "../layout";
+import { toggleFullscreen } from "../fullscreen";
+import FullscreenInvite from "./FullscreenInvite";
 
 // VMU-031 lot 5: the phone and the tablet share one stage page — ONE instrument
 // on the stage, the centre (every tool) in a PhoneDrawer. The phone's is a bottom
 // sheet (a column when held sideways), the tablet's a column that is always open.
-// What only the phone does (short tab labels, « Plein écran ») still reads IS_PHONE.
-const STAGE_PAGE = IS_PHONE || IS_TABLET;
+// What only the phone does (short tab labels, « Plein écran ») reads `phone`.
+// VMU-256: the variant is live (useLayoutVariant) — read inside the component.
 import { useBpmEditor } from "../hooks/useBpmEditor";
 import { S1_SCENARIOS, S1_LABEL_MODES, S1_EXTRA_STATES } from "./s1Scenarios.js";
 import InstrumentHead from "./InstrumentHead";
@@ -394,6 +396,8 @@ export default function PrototypeA({
   // VMU-031 lot 4: the phone held sideways — follows the orientation live (no
   // reload); false everywhere but on the phone page. In landscape the stage is
   // the instrument's LENGTH along x (phoneRoom is then its width, not its height).
+  const { phone: IS_PHONE, tablet: IS_TABLET } = useLayoutVariant();
+  const STAGE_PAGE = IS_PHONE || IS_TABLET;
   const landscape = useStageLandscape();
   // « Plein écran » (Android only): the element-fullscreen API exists, the phone
   // layout is on, and the platform is not iOS. Follows the document's state.
@@ -409,15 +413,6 @@ export default function PrototypeA({
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, [fullscreenOffered]);
-  const toggleFullscreen = () => {
-    const root = document.documentElement;
-    if (document.fullscreenElement) {
-      if (typeof document.exitFullscreen === "function") document.exitFullscreen().catch(() => {});
-    } else {
-      // A refusal (the browser did not allow it) leaves the page as it was.
-      Promise.resolve(root.requestFullscreen()).catch(() => {});
-    }
-  };
   // Read here (not next to the column rendering below) because the measure
   // must know the chosen instrument as soon as the page mounts.
   const chosenInstrument = musicEngineContextValue?.playbackInstrument || "piano";
@@ -458,7 +453,7 @@ export default function PrototypeA({
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [appMode, chosenInstrument, landscape]);
+  }, [appMode, chosenInstrument, landscape, STAGE_PAGE]);
 
   // Escape closes the drawer, like the classic windows — but not when it
   // belongs to something on top of it: a window open over the drawer (it
@@ -675,7 +670,7 @@ export default function PrototypeA({
     };
 
     return { keyboard, keyPx, phonePianoKey, guitar: windowFor("guitar"), bass: windowFor("bass") };
-  }, [availableHeight, phoneRoom, engine, singleColumn, landscape]);
+  }, [availableHeight, phoneRoom, engine, singleColumn, landscape, STAGE_PAGE]);
 
   // VMU-031 lot 2 (phone): the piano's window — the two octaves that hold the
   // active notes (the piano's own realization, as the keyboard reads it), moved
@@ -710,7 +705,7 @@ export default function PrototypeA({
       { top: view.top, bottom: view.bottom },
     );
     if (delta !== 0) stage.scrollTop += delta;
-  }, [pianoWin.notesKey, pianoWin.startOctave, instrumentFit.phonePianoKey, phoneRoom, chosenInstrument, appMode]);
+  }, [pianoWin.notesKey, pianoWin.startOctave, instrumentFit.phonePianoKey, phoneRoom, chosenInstrument, appMode, STAGE_PAGE]);
   const isDictionary = appMode === "dictionary";
   // The classic words of a position (voicingOf, shapeLabel, positionDefault...)
   // live in the page's main table; the French one when `txt` has none.
@@ -1079,7 +1074,7 @@ export default function PrototypeA({
       type="button"
       className="proto-a__btn proto-a__fullscreen"
       data-fn="nav.plein-ecran"
-      onClick={toggleFullscreen}
+      onClick={() => toggleFullscreen(document)}
     >
       {isFullscreen ? T.fullscreenExit : T.fullscreen}
     </button>
@@ -1103,6 +1098,8 @@ export default function PrototypeA({
           data-phone-piano-key={STAGE_PAGE ? instrumentFit.phonePianoKey : undefined}
           data-phone-piano-window={STAGE_PAGE ? pianoWin.startOctave : undefined}
         >
+          {/* VMU-256: the full-screen invitation (self-hiding; fixed, no layout) */}
+          <FullscreenInvite T={T} />
           <header className="proto-a__header">
             {/* VMU-255: the page's only level-1 heading. Visually hidden (the
                 screen-reader-only pattern, see .visually-hidden in PrototypeA.css):
