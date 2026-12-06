@@ -3236,8 +3236,8 @@ async function reportPositionPanel(browser, viewport) {
 // four comp-mode-* recipes visible, texts = 14px / targets >= 32px, nothing
 // spilling out of the column, no page scroll, inside the centre column, beside
 // the dock (or stacked under it on a narrow centre). Phase B turns on phasing,
-// then iso, then poly: a slider thumb >= 24px (pixels), the isorhythm grid's
-// 64 cells fully visible, a .grid-led >= 32px. Screenshots go to probe.local/.
+// then iso, then poly: a slider thumb >= 24px (pixels), the isorhythm degree pills,
+// fully visible, a .grid-led >= 32px. Screenshots go to probe.local/.
 // Positive control: the same measure on a checkout of origin/main must fail.
 
 const S1_27 = { text: A_PRIME_FS, target: 32, button: 48, thumb: 24, cell: 32, stepper: 44, strip: 22 };
@@ -3433,15 +3433,15 @@ function recipesMeasure() {
     return { x: b.left, y: b.top, w: b.width, h: b.height };
   });
   const cells = [...col.querySelectorAll(".grid-led")].filter(shown).map((el) => Math.min(r(el).width, r(el).height));
-  // The isorhythm grid: 5 coups / 4 pitches / 16 cases -> 64 cells, all of them
-  // fully visible inside the column (the 320px cap is overridden in the column).
-  const isoGrid = col.querySelector(".isorhythm-steps-grid");
-  const isoCells = isoGrid ? [...isoGrid.querySelectorAll(".isorhythm-step-cell")] : [];
-  const iso = isoGrid
+  // VMU-257: the isorhythm's degrees are pills (1 · 3 · 5 · 7 and "+"), all of
+  // them fully visible inside the column.
+  const isoRow = col.querySelector('[data-testid="comp-iso-degrees"]');
+  const isoCells = isoRow ? [...isoRow.querySelectorAll("button")].filter(shown) : [];
+  const iso = isoRow
     ? {
-        count: isoCells.length,
+        count: isoRow.querySelectorAll('[data-testid="comp-iso-degree"]').length,
         minSide: isoCells.length ? Math.min(...isoCells.map((el) => Math.min(r(el).width, r(el).height))) : null,
-        scrolls: isoGrid.scrollHeight > isoGrid.clientHeight + 0.5 || isoGrid.scrollWidth > isoGrid.clientWidth + 0.5,
+        scrolls: isoRow.scrollHeight > isoRow.clientHeight + 0.5 || isoRow.scrollWidth > isoRow.clientWidth + 0.5,
         lastBottom: isoCells.length ? Math.max(...isoCells.map((el) => r(el).bottom)) : null,
       }
     : null;
@@ -3578,18 +3578,19 @@ async function advancedMathChecks(page, m, requireGridLed) {
   return { fails, notes };
 }
 
-/** The isorhythm check inside the recipes column: 64 cells, all fully visible. */
+/** The isorhythm check inside the recipes column: the degree pills, all fully visible. */
 function isoMathChecks(m) {
   const fails = [];
   const notes = [];
   if (!m.iso) {
-    fails.push(`[iso] no isorhythm grid in the recipes column`);
+    fails.push(`[iso] no degree pills in the recipes column`);
   } else {
-    if (m.iso.count !== 64) fails.push(`[iso] ${m.iso.count} isorhythm cell(s), 64 expected`);
-    if (m.iso.scrolls) fails.push(`[iso] the isorhythm grid scrolls/clips inside itself`);
-    if (m.iso.lastBottom !== null && m.column && m.iso.lastBottom > m.column.bottom + 6) fails.push(`[iso] the grid runs past the column's bottom (last cell y=${Math.round(m.iso.lastBottom)}, column bottom y=${m.column.bottom})`);
+    if (m.iso.count !== 4) fails.push(`[iso] ${m.iso.count} degree pill(s), 4 expected (1 · 3 · 5 · 7)`);
+    if (m.iso.minSide !== null && m.iso.minSide < S1_27.target - 0.5) fails.push(`[iso] a degree pill is ${round1(m.iso.minSide)}px, ${S1_27.target}px expected`);
+    if (m.iso.scrolls) fails.push(`[iso] the degree pills scroll/clip inside their row`);
+    if (m.iso.lastBottom !== null && m.column && m.iso.lastBottom > m.column.bottom + 6) fails.push(`[iso] the pills run past the column's bottom (last y=${Math.round(m.iso.lastBottom)}, column bottom y=${m.column.bottom})`);
   }
-  notes.push(`iso: ${m.iso ? `${m.iso.count} cells (smallest ${m.iso.minSide === null ? "-" : `${round1(m.iso.minSide)}px`}), ${m.iso.scrolls ? "scrolls" : "no scroll"}, last y=${m.iso && m.iso.lastBottom !== null ? Math.round(m.iso.lastBottom) : "-"}` : "absent"}`);
+  notes.push(`iso: ${m.iso ? `${m.iso.count} pills (smallest ${m.iso.minSide === null ? "-" : `${round1(m.iso.minSide)}px`}), ${m.iso.scrolls ? "scrolls" : "no scroll"}, last y=${m.iso && m.iso.lastBottom !== null ? Math.round(m.iso.lastBottom) : "-"}` : "absent"}`);
   return { fails, notes };
 }
 
@@ -3761,7 +3762,16 @@ async function reportMathWindow(browser, viewport) {
     // VMU-214: sending the iso recipe with 7 notes (a 112-step cycle) grows
     // the loop to 8 measures (128 steps); the sequencers switch to 64 steps on
     // two pages, and the page does not scroll (S1-12).
-    await page.locator('[data-testid="comp-iso-pitches"]').fill("C3, E3, G3, B3, D4, F4, A4");
+    // VMU-257: the pitches go with the bass (a drum plays none): three more degrees make 7 notes.
+    await page.locator('[data-testid="comp-target"]').selectOption("Bass");
+    for (let i = 0; i < 3; i += 1) {
+      await page.locator('[data-testid="comp-iso-add"]').click({ timeout: 4000 });
+      await page.locator('[data-testid="comp-iso-pick"]').first().click({ timeout: 4000 });
+    }
+    // Back on a drum with the bass row cleared (the state this check always
+    // measured): the 7 notes make a 112-step cycle.
+    await page.locator('[data-testid="comp-reset"]').click({ timeout: 4000 });
+    await page.locator('[data-testid="comp-target"]').selectOption("Snare");
     await page.waitForTimeout(300);
     const sequencerView = await page.evaluate(() => {
       const rolls = Array.from(document.querySelectorAll(".piano-roll"));
@@ -3813,7 +3823,7 @@ async function reportMathWindow(browser, viewport) {
   mathWindowChecks[viewport.label] = { fails, notes };
   if (AS_JSON) return;
   const lead = `${viewport.label} S1-27 (math dock)`;
-  console.log(`${lead} ${fails.length ? "FAIL" : "PASS"}  phase A: one title, texts >= ${S1_27.text}px, targets >= ${S1_27.target}px (buttons ${S1_27.button}px), strip cells >= ${S1_27.strip}px, 6 steppers >= ${S1_27.stepper}px, Écouter on top, recipes column open by default beside the dock; phase B: phasing slider thumb >= ${S1_27.thumb}px, iso 64 cells fully visible, poly grid-led >= ${S1_27.cell}px`);
+  console.log(`${lead} ${fails.length ? "FAIL" : "PASS"}  phase A: one title, texts >= ${S1_27.text}px, targets >= ${S1_27.target}px (buttons ${S1_27.button}px), strip cells >= ${S1_27.strip}px, 6 steppers >= ${S1_27.stepper}px, Écouter on top, recipes column open by default beside the dock; phase B: phasing slider thumb >= ${S1_27.thumb}px, iso degree pills fully visible, poly grid-led >= ${S1_27.cell}px`);
   for (const n of notes) console.log(`${lead}   ${n}`);
   if (fails.length) console.log(`${lead}   FAILED: ${fails.join(" | ")}`);
 }
@@ -6417,7 +6427,7 @@ if (AS_JSON) {
   console.log(`  S1-24 ${chordOctaveOk ? "PASS" : "FAIL"} ${chordOctavePassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-186 chord octave: Studio - no arrow on the piano head, "Octave des accords" in the selection row (48px, on top, tooltip says the loop and the MIDI export, › changes the label, EU / US); Dictionary - the pair stays on the piano head, nothing in the row`);
   console.log(`  S1-25 ${confirmOk ? "PASS" : "FAIL"} ${confirmPassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-126 / VMU-050: the box opens only with an edit (row, drawer menu, header tabs; never for a scenario), Garder keeps, Changer applies; the last selection survives a reload, a fresh context opens on the defaults, a damaged memory opens without error`);
   console.log(`  S1-26 ${positionPanelOk ? "PASS" : "FAIL"} ${positionPanelPassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  L1b-1c position panel: the label of a neck's position opens a panel over the neck (heads stay 100px, keyboard does not move), Mi / La / Ré with Do's fret, 48px targets on top, a root string changes the shape drawn, reset, Escape closes and returns the focus; no warning sign in the Studio (VMU-201)`);
-  console.log(`  S1-27 ${mathWindowOk ? "PASS" : "FAIL"} ${mathWindowPassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-195-C Math & Rythmes dock: phase A one title, every text = ${S1_27.text}px (+-0.5; SVG >= ${S1_27.text}px on screen), targets >= ${S1_27.target}px (buttons and selects ${S1_27.button}px), the cases strip's cells >= ${S1_27.strip}px (as many as comp-n-value), six steppers >= ${S1_27.stepper}px, six "?" buttons, "Écouter" on top, no page scroll, inside the centre column, clear of the sequencer and the instruments; the recipes column beside the dock (or stacked under it), open by default (toggle on, 4 recipes, texts ${S1_27.text}px, targets >= 32px, nothing spills out); phase B phasing slider thumb >= ${S1_27.thumb}px, iso 64 cells fully visible, poly grid-led >= ${S1_27.cell}px`);
+  console.log(`  S1-27 ${mathWindowOk ? "PASS" : "FAIL"} ${mathWindowPassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-195-C Math & Rythmes dock: phase A one title, every text = ${S1_27.text}px (+-0.5; SVG >= ${S1_27.text}px on screen), targets >= ${S1_27.target}px (buttons and selects ${S1_27.button}px), the cases strip's cells >= ${S1_27.strip}px (as many as comp-n-value), six steppers >= ${S1_27.stepper}px, six "?" buttons, "Écouter" on top, no page scroll, inside the centre column, clear of the sequencer and the instruments; the recipes column beside the dock (or stacked under it), open by default (toggle on, 4 recipes, texts ${S1_27.text}px, targets >= 32px, nothing spills out); phase B phasing slider thumb >= ${S1_27.thumb}px, iso degree pills fully visible, poly grid-led >= ${S1_27.cell}px`);
   console.log(`  S1-28 ${textSizeOk ? "PASS" : "FAIL"} ${textSizePassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-212 one text size: every A′ text ${S1_28.size}px (+-${S1_28.tolerance}), the instruments' frozen drawing excepted, SVG >= ${S1_28.svgFloor}px on screen; Studio / Math dock / Dictionary chord+scale / Assistant drawer / Instruments & Audio / Guide`);
   console.log(`  S1-29 ${heightFitOk ? "PASS" : "FAIL"} ${heightFitPassCount}/${HEIGHT_FIT_VIEWPORTS.length} viewport(s)  C-103 Step 3a / C-105 Step 3b height fit: at 2560+ the white key stays 61px; below 2560px it shrinks to min(61, max(--hit-min, floor((available-18)/15))) so the keyboard keeps 2 octaves. The keyboard shows the largest whole octave count that fits ((7k+1)*key+18 <= available), the necks the most frets whose full-neck rows (at that key) fit the keyboard's length, every row at its full-neck height, their bottom at/above the keyboard's by less than one row; no S1-4 overlap; the instruments end inside the window. 3840x2045 identical to today (4 octaves, frets 1-22)`);
   console.log(`  S1-30 ${SINGLE_COLUMN_ONLY ? (singleColumnOk ? "PASS" : "FAIL") : "not run"}${SINGLE_COLUMN_ONLY ? ` ${singleColumnPassCount}/${SINGLE_COLUMN_VIEWPORTS.length} viewport(s)` : " (--single-column-only: ~55 pages, more than the default run's ~2 min)"}  C-107 Step 3b single column, ${A_PRIME_MIN_WIDTH}..2559px: one instrument column inside the 24px right margin, the same data-fit-key in every state and the column inside the window at the top of the page, a 56px header without overflow and every button >= --hit-min, the sequencer's 16 cells of 48px per row uncut, no horizontal page scroll in Studio+piano / Studio+guitar / Dictionary+bass / Dictionary+scales+guitar; the three segments, the help menu (Escape returns the focus), the whole parity list at 1920x970, ${A_PRIME_MIN_WIDTH - 1}px tablet A′ (?layout=classic: classic) / ${A_PRIME_MIN_WIDTH}px A′; threshold 1440..${A_PRIME_MIN_WIDTH} informative${singleColumnThreshold.smallest ? ` (no scroll + cells >= 48px from ${singleColumnThreshold.smallest}px)` : ""}`);
