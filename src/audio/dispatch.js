@@ -37,6 +37,7 @@ import { realizeChord, realizeNote } from "../core/noteEngine";
 import { chordAt, DRUM_ROLES, loopSteps, MELODIC_ROLES, STEPS_PER_MEASURE } from "../core/timeline";
 import { noteNameToMidi } from "./measure/signalMetrics";
 import { eventGroove } from "../core/groove";
+import { degreeMidi, parseDegreePitch } from "./degreePitch";
 
 /** 16 sixteenth-note steps per measure. The loop's length is the document's (core/timeline.js `loopSteps`). */
 export { STEPS_PER_MEASURE };
@@ -181,8 +182,10 @@ function noteNameToMidiOrNull(pitch) {
 
 /**
  * The note of a bass row's cell on a step a chord covers: a `pitch` that
- * names a note with its octave plays exactly that note (the isorhythm's
- * melody), even on the chord's last step; otherwise the leading tone into the
+ * names a note with its octave plays exactly that note (kept for a document
+ * that still carries one: the isorhythm now writes degrees, VMU-257), even on
+ * the chord's last step; a degree pitch ("deg:3", degreePitch.js) is that
+ * degree of the cell's own chord; otherwise the leading tone into the
  * chord that follows in the document (the first one after the last) on the
  * chord's last step, when the chords ever change; otherwise the cell's
  * interval (`pitch`, the root by default) above the chord's root. VMU-244: a
@@ -198,6 +201,10 @@ function noteNameToMidiOrNull(pitch) {
  * @returns {number} MIDI
  */
 function bassNote(doc, track, cell, step, span, octave) {
+  // VMU-257: a degree of the chord that covers the cell ("deg:3": that chord's
+  // own third) — always played, never replaced by the leading tone.
+  const degree = parseDegreePitch(cell.pitch);
+  if (degree !== null) return degreeMidi(span.chord, degree, octave, doc.key);
   const named = noteNameToMidiOrNull(cell.pitch);
   if (named !== null) return named;
   if (step === span.endStep - 1 && leadsIntoNextChord(doc, track) && chordsChange(doc)) {

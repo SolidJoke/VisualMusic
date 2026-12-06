@@ -4,6 +4,7 @@ import './Chance.css';
 import './Groove.css';
 import './Vary.css';
 import { sequencerViewSize } from '../../core/loopWindow';
+import { pitchDisplayLabel } from '../../audio/degreePitch';
 import { chanceAt, densityOf } from '../../core/chance';
 
 /**
@@ -207,7 +208,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                 const isActive = cell !== null;
                                 const isLowVel = cell?.vel === 'ghost';
                                 const isCurrent = currentStep === stepIndex;
-                                const pitchLabel = cell?.pitch || null;
+                                const pitchLabel = cell?.pitch ? pitchDisplayLabel(cell.pitch) : null;
                                 const isDropped = Boolean(droppedSteps && droppedSteps.has(stepIndex));
                                 const isVaried = Boolean(variedSteps && variedSteps.has(stepIndex));
                                 const level = withChance && (isActive || isDropped) ? chanceAt(chance.settings, track.id, stepIndex) : 100;

@@ -23,6 +23,7 @@ import {
 import { MAX_STEPS } from "../../core/timeline";
 import { PHASING_EVERY_CHOICES, driftCopy, driftOffsetAtStep } from "../../core/phasingDrift";
 import { loopLengthForCycle } from "../../core/loopWindow";
+import { DEGREES, degreePitch } from "../../audio/degreePitch";
 import "./CompositionPanel.css";
 
 /* Grey stacked rhythms are told apart by their stroke, never by track colours. */
@@ -103,7 +104,9 @@ export default function CompositionPanel({
   const [phasingEvery, setPhasingEvery] = useState(0);
   const [phasingCopyTarget, setPhasingCopyTarget] = useState("Snare");
   const [showIsorhythm, setShowIsorhythm] = useState(false);
-  const [isorhythmPitches, setIsorhythmPitches] = useState("C3, E3, G3, B3");
+  // VMU-257: the melody's notes are degrees of the chord they fall on.
+  const [isorhythmDegrees, setIsorhythmDegrees] = useState([1, 3, 5, 7]);
+  const [degreePickerOpen, setDegreePickerOpen] = useState(false);
   const [showRealignment, setShowRealignment] = useState(false);
   const [realignmentBoundary, setRealignmentBoundary] = useState(16);
   const [selectedPreset, setSelectedPreset] = useState("");
@@ -170,9 +173,8 @@ export default function CompositionPanel({
 
   const isorhythmResult = useMemo(() => {
     if (!showIsorhythm) return null;
-    const colorArray = isorhythmPitches.split(",").map((s) => s.trim()).filter(Boolean);
-    return generateIsorhythm(pattern, colorArray);
-  }, [showIsorhythm, pattern, isorhythmPitches]);
+    return generateIsorhythm(pattern, isorhythmDegrees);
+  }, [showIsorhythm, pattern, isorhythmDegrees]);
 
   const realignedPattern = useMemo(() => {
     if (!showRealignment) return null;
@@ -294,7 +296,7 @@ export default function CompositionPanel({
       isorhythmResult.sequence.forEach((note, idx) => {
         if (note) {
           activeStepsToExport.push(idx);
-          pitchStepsToExport[idx] = note;
+          pitchStepsToExport[idx] = degreePitch(note);
         }
       });
     } else if (showRealignment && realignedPattern) {
@@ -331,7 +333,9 @@ export default function CompositionPanel({
         name: "Bass",
         activeSteps: activeStepsToExport,
         pitchSteps: pitchStepsToExport,
-        cycleLength
+        cycleLength,
+        // VMU-257: the isorhythm's degrees are the notes; no leading tone is forced on the line.
+        ...(showIsorhythm && isorhythmResult ? { leadingTone: false } : {}),
       });
     } else if (exportTarget === "Chords") {
       setCustomRhythm({ activeSteps: activeStepsToExport, cycleLength });
@@ -588,53 +592,70 @@ export default function CompositionPanel({
                       ? `${isorhythmResult.colorLength} ${txt.isoNotesOver} ${isorhythmResult.pulses} ${txt.hitsUnit} : ${txt.isoReturnsAfter} ${isoTurns} ${isoTurns > 1 ? txt.isoTurnsMany : txt.isoTurnsOne}.`
                       : ""}
                   </p>
-                  <div className="retro-input-container">
-                    <label className="input-label" htmlFor="comp-iso-pitches">{txt.pitchSeq}</label>
-                    <input
-                      id="comp-iso-pitches"
-                      data-testid="comp-iso-pitches"
-                      type="text"
-                      value={isorhythmPitches}
-                      onChange={(e) => setIsorhythmPitches(e.target.value)}
-                      className="retro-input-text"
-                      placeholder="C3, E3, G3, B3"
-                    />
-                  </div>
-
-                  {isorhythmResult && (
-                    <div className="isorhythm-display">
-                      <div className="isorhythm-lcd-row">
-                        <div className="lcd-panel">
-                          <span className="lcd-label">{txt.taleaPls}</span>
-                          <span className="lcd-value">{isorhythmResult.pulses}</span>
-                        </div>
-                        <div className="lcd-panel">
-                          <span className="lcd-label">{txt.colorLen}</span>
-                          <span className="lcd-value">{isorhythmResult.colorLength}</span>
-                        </div>
-                        <div className="lcd-panel">
-                          <span className="lcd-label">{txt.cycleSteps}</span>
-                          <span className="lcd-value">{isorhythmResult.totalSteps}</span>
-                        </div>
-                      </div>
-
-                      <div className="isorhythm-steps-grid">
-                        {isorhythmResult.sequence.map((note, idx) => {
-                          const isActive = activeStep >= 0 && (idx === activeStep % isorhythmResult.totalSteps);
-                          return (
-                            <div
-                              key={idx}
-                              className={`isorhythm-step-cell ${note ? "has-note" : "is-rest"} ${isActive ? "active-step" : ""}`}
-                            >
-                              <span className="step-idx">{idx + 1}</span>
-                              <span className="step-note">{note || txt.rest}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <p className="mode-hint">{txt.isoBassOnly}</p>
+                  <div className="iso-degrees" data-testid="comp-iso-degrees">
+                    <span className="input-label" id="comp-iso-degrees-label">{txt.pitchSeq}</span>
+                    <div
+                      className={`iso-degree-row ${exportTarget === "Bass" ? "" : "is-disabled"}`}
+                      role="group"
+                      aria-labelledby="comp-iso-degrees-label"
+                    >
+                      {isorhythmDegrees.map((degree, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          className="iso-degree-pill"
+                          data-testid="comp-iso-degree"
+                          data-degree={degree}
+                          disabled={exportTarget !== "Bass"}
+                          aria-label={`${txt.isoRemoveDegree} ${degree}`}
+                          title={txt.isoRemoveDegree}
+                          onClick={() => {
+                            if (isorhythmDegrees.length > 1) {
+                              setIsorhythmDegrees((prev) => prev.filter((_, i) => i !== idx));
+                            }
+                          }}
+                        >
+                          {degree}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        className="iso-degree-pill iso-degree-add"
+                        data-testid="comp-iso-add"
+                        disabled={exportTarget !== "Bass"}
+                        aria-expanded={degreePickerOpen}
+                        aria-label={txt.isoAddDegree}
+                        title={txt.isoAddDegree}
+                        onClick={() => setDegreePickerOpen((open) => !open)}
+                      >
+                        +
+                      </button>
                     </div>
-                  )}
+                    {degreePickerOpen && exportTarget === "Bass" && (
+                      <div className="iso-degree-row iso-degree-picker" role="group" aria-label={txt.isoAddDegree} data-testid="comp-iso-picker">
+                        {DEGREES.map((degree) => (
+                          <button
+                            key={degree}
+                            type="button"
+                            className="iso-degree-pill"
+                            data-testid="comp-iso-pick"
+                            data-degree={degree}
+                            onClick={() => {
+                              setIsorhythmDegrees((prev) => [...prev, degree]);
+                              setDegreePickerOpen(false);
+                            }}
+                          >
+                            {degree}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <p className="mode-hint" data-testid="comp-iso-hint">
+                      {exportTarget === "Bass"
+                        ? txt.isoDegreeHint
+                        : exportTarget === "Chords" ? txt.isoNotForChords : txt.isoNotForDrum}
+                    </p>
+                  </div>
                 </div>
               )}
 

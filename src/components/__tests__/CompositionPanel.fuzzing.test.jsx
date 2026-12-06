@@ -29,15 +29,18 @@ describe("CompositionPanel Crash Fuzzer (Gemini Flash Task)", () => {
     currentStep: 3
   };
 
-  it("should not crash when toggling Isorhythm Mode and changing color sequence during playback", () => {
+  it("should not crash when toggling Isorhythm Mode and changing the degree sequence during playback", () => {
     expect(() => {
       render(<CompositionPanel {...defaultProps} />);
       unfoldAdvanced();
       const isorhythmSwitch = screen.getByTestId("comp-mode-iso");
       fireEvent.click(isorhythmSwitch);
       
-      const pitchInput = screen.getByPlaceholderText("C3, E3, G3, B3");
-      fireEvent.change(pitchInput, { target: { value: "C3, D3" } });
+      // VMU-257: the melody is a row of degree pills (the text field is gone).
+      fireEvent.change(screen.getByTestId("comp-target"), { target: { value: "Bass" } });
+      fireEvent.click(screen.getByTestId("comp-iso-add"));
+      fireEvent.click(screen.getAllByTestId("comp-iso-pick")[1]);
+      fireEvent.click(screen.getAllByTestId("comp-iso-degree")[0]);
     }).not.toThrow();
   });
 

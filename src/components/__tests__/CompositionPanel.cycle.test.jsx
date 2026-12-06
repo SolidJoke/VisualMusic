@@ -91,18 +91,19 @@ describe("CompositionPanel — exports the whole pattern with its cycle length (
     fireEvent.click(screen.getByTestId("comp-mode-iso"));
     fireEvent.change(screen.getByTestId("comp-target"), { target: { value: "Bass" } });
 
-    const iso = generateIsorhythm(generateEuclideanRhythm(16, 5, 0).pattern, ["C3", "E3", "G3", "B3"]);
+    const iso = generateIsorhythm(generateEuclideanRhythm(16, 5, 0).pattern, [1, 3, 5, 7]);
     const activeSteps = [];
     const pitchSteps = {};
     iso.sequence.forEach((note, idx) => {
       if (note) {
         activeSteps.push(idx);
-        pitchSteps[idx] = note;
+        pitchSteps[idx] = `deg:${note}`;
       }
     });
 
     const sent = setSuggestedBassTrack.mock.calls[setSuggestedBassTrack.mock.calls.length - 1][0];
-    expect(sent).toEqual({ name: "Bass", activeSteps, pitchSteps, cycleLength: iso.sequence.length });
+    // VMU-257: the notes are degrees of the chord, and no leading tone is forced on the line.
+    expect(sent).toEqual({ name: "Bass", activeSteps, pitchSteps, cycleLength: iso.sequence.length, leadingTone: false });
     // The sequence is longer than one measure: it must keep steps >= 16.
     expect(iso.sequence.length).toBeGreaterThan(16);
     expect(activeSteps.some((step) => step >= 16)).toBe(true);
@@ -126,9 +127,11 @@ describe("CompositionPanel — the cycle-cut message (VMU-214)", () => {
     unfold();
     fireEvent.click(screen.getByTestId("comp-mode-iso"));
     // 9 notes over 5 hits = 144 steps, past the window.
-    fireEvent.change(screen.getByTestId("comp-iso-pitches"), {
-      target: { value: "C3, E3, G3, B3, D4, F4, A4, C4, E4" },
-    });
+    fireEvent.change(screen.getByTestId("comp-target"), { target: { value: "Bass" } });
+    for (let i = 0; i < 5; i += 1) {
+      fireEvent.click(screen.getByTestId("comp-iso-add"));
+      fireEvent.click(screen.getAllByTestId("comp-iso-pick")[0]);
+    }
 
     const message = screen.getByTestId("comp-cycle-cut");
     expect(message.textContent).toContain("144");
