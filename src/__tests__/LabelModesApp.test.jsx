@@ -3,7 +3,7 @@
 // the choice survives a reload (the same kept-settings mechanism as the
 // notation). Real page (A′), real necks.
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import { render, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import React, { Suspense } from "react";
 import AppDesktop from "../AppDesktop";
 import { AppProvider } from "../context/AppContext";
