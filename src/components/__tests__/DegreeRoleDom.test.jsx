@@ -24,7 +24,13 @@ import PianoKeyboard from "../Instruments/PianoKeyboard";
 import Fretboard from "../Instruments/Fretboard";
 import { BRICKS } from "../../core/bricks";
 
-afterEach(cleanup);
+// VMU-155: the piano shows a degree only in the "Degrés" label mode (names
+// otherwise), so the piano test below asks for it the way a visit does: the
+// kept setting (persistedState.js), read by AppProvider at mount.
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});
 
 const activeBrick = BRICKS[0]; // do majeur, scale_major (see file header)
 
@@ -83,7 +89,7 @@ function pianoNoteInfo(container, letter) {
     .filter((el) => el.getAttribute("title")?.startsWith(`${letter} /`))
     .map((el) => ({
       roleClasses: Array.from(el.classList).filter((c) => c.startsWith("role-")),
-      order: el.querySelector(".note-order")?.textContent?.replace(/[()]/g, "") ?? null,
+      order: el.querySelector(".note-degree")?.textContent ?? null,
     }))
     .filter((k) => k.roleClasses.length > 0);
 }
@@ -101,6 +107,7 @@ function guitarNoteInfo(container, letter) {
 
 describe("VMU-146 DOM probe — Studio arrival, nothing clicked, default triad (do mi sol)", () => {
   it("piano: do is role-root \"1\", mi is role-third \"3\" (not role-extension \"2\"), sol is role-fifth \"5\" (not role-third \"3\")", () => {
+    window.localStorage.setItem("visualmusic.state.v1", JSON.stringify({ v: 1, showDegrees: true }));
     const { container } = render(<Harness />);
 
     const doInfo = pianoNoteInfo(container, "C");

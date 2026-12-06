@@ -9,6 +9,7 @@ import { logPlayingMismatch } from "./debugScale";
 import { TUNINGS } from "./tunings";
 import { getRoleForDegreeLabel, getChordIntervalLabel } from "./harmonyEngine";
 import { placeNearShape } from "./loopNotePlace";
+import { labelModeOf, degreeLabel, resolveNoteLabel, LABEL_MODE_FINGERS } from "./labelRule";
 
 /**
  * Calculates the width of each fret in a logarithmic progression (Rule of 18).
@@ -189,7 +190,7 @@ function resolveScaleAnchorMask({ scaleAnchor }, fret, instrument, isActiveIn, i
 }
 
 function resolveRoleAndLabel(params, stringIndex, fret, noteValue, absoluteValue, isActive, isPlaying, activeNote, isScaleMode, noteInfo, actualFingering, isOutOfBox) {
-  const { contextualScaleAbsoluteValues, activePath, rootValue, targetValues = [], showFingerNumbers, notation } = params;
+  const { contextualScaleAbsoluteValues, activePath, rootValue, targetValues = [], showFingerNumbers, showDegrees, notation } = params;
   let roleClass = "";
   let orderToDisplay = null;
   let isSubtle = isOutOfBox || false;
@@ -253,22 +254,30 @@ function resolveRoleAndLabel(params, stringIndex, fret, noteValue, absoluteValue
     }
   }
 
-  // VMU-111 §5: the label defaults to the degree/note name. Finger numbers
-  // (1-4) are shown only when showFingerNumbers is explicitly on — a state
-  // separate from showFingering, which keeps gating the voicing mask above
-  // and the position selector (InstrumentView.jsx) exactly as before.
-  let label = orderToDisplay || noteInfo[notation];
-  if (showFingerNumbers && !isScaleMode && actualFingering) {
+  // VMU-155: ONE label rule (core/labelRule.js). Names mode: the note name,
+  // never a degree (a chord tone used to read "1"/"3"/"5" here by itself, a
+  // scale's root "1"). Degrees mode: the degree only. Finger numbers (1-4) only
+  // when showFingerNumbers is on and the chord has one for this cell — a state
+  // separate from showFingering, which keeps gating the voicing mask above and
+  // the position selector (InstrumentView.jsx) exactly as before; without a
+  // finger the cell reads its note name.
+  const mode = labelModeOf({ showDegrees, showFingerNumbers });
+  let finger = null;
+  if (mode === LABEL_MODE_FINGERS && !isScaleMode && actualFingering) {
     let fingerNum = null;
     if (actualFingering.status === 'played' && actualFingering.fret === fret) {
       fingerNum = actualFingering.finger;
     } else if (actualFingering[fret] !== undefined) {
       fingerNum = actualFingering[fret];
     }
-    if (fingerNum) {
-      label = FINGER_LABELS.numeric[fingerNum] ?? fingerNum;
-    }
+    if (fingerNum) finger = FINGER_LABELS.numeric[fingerNum] ?? fingerNum;
   }
+  const degree = degreeLabel({
+    semitone: noteValue - rootValue,
+    isScale: isScaleMode,
+    order: activeNote?.order,
+  });
+  const label = resolveNoteLabel({ mode, notation, noteInfo, degree, finger });
 
   return { roleClass, orderToDisplay, isSubtle, isTargetNote, label };
 }

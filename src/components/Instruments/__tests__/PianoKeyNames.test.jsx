@@ -105,7 +105,7 @@ function Session({ root, type, nothing, controls }) {
 }
 
 /** Mounts one state; `notation` and `harmonic` are applied through the app's own reducer. */
-function mount(state, { notation = "eu", harmonic = false } = {}) {
+function mount(state, { notation = "eu", harmonic = false, degrees = false } = {}) {
   const controls = { current: null };
   const { container } = render(
     <AppProvider>
@@ -115,6 +115,7 @@ function mount(state, { notation = "eu", harmonic = false } = {}) {
   act(() => {
     if (notation !== "eu") controls.current.dispatch({ type: "SET_NOTATION", payload: notation });
     if (harmonic) controls.current.dispatch({ type: "SET_HARMONIC_MODE", payload: true });
+    if (degrees) controls.current.dispatch({ type: "SET_UI_VALUE", payload: { key: "showDegrees", value: true } });
   });
   return container;
 }
@@ -189,10 +190,17 @@ describe.each(STATES)("PianoKeyboard vertical, $id: every key is named (L1b-1a)"
 });
 
 describe("PianoKeyboard vertical: a played key keeps its role colour and its label (L1b-1a)", () => {
-  it("Do majeur: C4 E4 G4 read Do(1) Mi(3) Sol(5), as before", () => {
+  it("Do majeur: C4 E4 G4 read Do Mi Sol (names only, VMU-155: no degree next to the name)", () => {
     const c = mount(STATES[1]);
-    expect(keysOf(c).filter(isLit).map((k) => text(labelOf(k))).sort()).toEqual(["Do(1)", "Mi(3)", "Sol(5)"]);
+    expect(keysOf(c).filter(isLit).map((k) => text(labelOf(k))).sort()).toEqual(["Do", "Mi", "Sol"]);
     expect(keysOf(c).filter(isLit).every((k) => !labelOf(k).classList.contains("note-label--unplayed"))).toBe(true);
+  });
+
+  it("VMU-155 Degrés: Do majeur reads 1 3 5 on the lit keys and nothing on the others (no name next to a degree)", () => {
+    const c = mount(STATES[1], { degrees: true });
+    expect(keysOf(c).filter(isLit).map((k) => text(labelOf(k))).sort()).toEqual(["1", "3", "5"]);
+    const unlit = keysOf(c).filter((k) => !isLit(k) && !k.querySelector(".piano-octave-name"));
+    expect(unlit.every((k) => text(labelOf(k)) === "")).toBe(true);
   });
 
   it("Sol#m7 in us notation: its four notes keep their labels", () => {

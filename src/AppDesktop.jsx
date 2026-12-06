@@ -47,6 +47,7 @@ function AppDesktop() {
     showTheory,
     showFingering,
     showFingerNumbers,
+    showDegrees,
     playbackInstrument,
     playbackInstrumentByMode,
     collapsedSections,
@@ -73,6 +74,7 @@ function AppDesktop() {
   const setShowAbout = useCallback((val) => dispatch({ type: 'SET_UI_VALUE', payload: { key: 'showAbout', value: val } }), [dispatch]);
   const setShowTheory = useCallback((val) => dispatch({ type: 'SET_UI_VALUE', payload: { key: 'showTheory', value: val } }), [dispatch]);
   const setShowFingering = useCallback((val) => dispatch({ type: 'SET_UI_VALUE', payload: { key: 'showFingering', value: val } }), [dispatch]);
+  const setShowDegrees = useCallback((val) => dispatch({ type: 'SET_UI_VALUE', payload: { key: 'showDegrees', value: val } }), [dispatch]);
   const setShowFingerNumbers = useCallback((val) => dispatch({ type: 'SET_UI_VALUE', payload: { key: 'showFingerNumbers', value: val } }), [dispatch]);
   const setPlaybackInstrument = useCallback((val) => dispatch({ type: 'SET_PLAYBACK_INSTRUMENT', payload: val }), [dispatch]);
   // VMU-112: replaces setLayoutMode/setActiveTab. Folding is independent of
@@ -464,9 +466,9 @@ function AppDesktop() {
   const brickId = styleBrick ? styleBrick.name.en : undefined;
   useEffect(() => {
     savePersisted({
-      appMode, lang, notation, playbackInstrumentByMode, brickId, chordOctaveOffset, dictRoot, dictType, dictOctave,
+      appMode, lang, notation, showDegrees, playbackInstrumentByMode, brickId, chordOctaveOffset, dictRoot, dictType, dictOctave,
     });
-  }, [appMode, lang, notation, playbackInstrumentByMode, brickId, chordOctaveOffset, dictRoot, dictType, dictOctave]);
+  }, [appMode, lang, notation, showDegrees, playbackInstrumentByMode, brickId, chordOctaveOffset, dictRoot, dictType, dictOctave]);
 
   // Handlers implemented via usePlaybackHandlers
 
@@ -789,6 +791,8 @@ function AppDesktop() {
       toggleMetronome={toggleMetronome}
       showFingerNumbers={showFingerNumbers}
       setShowFingerNumbers={setShowFingerNumbers}
+      showDegrees={showDegrees}
+      setShowDegrees={setShowDegrees}
       dictRoot={dictRoot}
       dictType={dictType}
       setDictRoot={setDictRoot}

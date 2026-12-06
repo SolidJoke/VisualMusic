@@ -461,7 +461,7 @@ export default {
     tabStudioShort: "Estúdio",
     tabDictionaryShort: "Dicionário",
     labelsCaption: "Nas notas",
-    labelModes: { eu: "Nomes Dó Ré Mi", us: "Nomes C D E", fingers: "Dedos" },
+    labelModes: { eu: "Nomes Dó Ré Mi", us: "Nomes C D E", fingers: "Dedos", degrees: "Graus" },
     assistant: "Assistente",
     studioHarmony: "Estúdio & Harmonia",
     dictionary: "Dicionário",

@@ -177,7 +177,7 @@ describe("VMU-031 lot 3: the phone render holds every A′ function", () => {
     await renderPhone();
     const settings = drawer().querySelector('[data-s1="phone-settings"]');
     expect(settings).not.toBeNull();
-    for (const id of ["aide.guide", "aide.theorie", "aide.a-propos", "nav.studio-harmonie", "nav.noms-notes-eu", "nav.noms-notes-us", "nav.etiquettes-doigts", "nav.langue"]) {
+    for (const id of ["aide.guide", "aide.theorie", "aide.a-propos", "nav.studio-harmonie", "nav.noms-notes-eu", "nav.noms-notes-us", "nav.etiquettes-doigts", "nav.degres", "nav.langue"]) {
       expect(settings.querySelector(`[data-fn="${id}"]`), id).not.toBeNull();
     }
     // The header keeps no label modes and no Assistant on the phone.

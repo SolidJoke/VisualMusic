@@ -227,7 +227,7 @@ describe("VMU-031 lot 5: the tablet page", () => {
     await renderPhone();
     const settings = drawer().querySelector('[data-s1="phone-settings"]');
     expect(settings).not.toBeNull();
-    for (const id of ["aide.guide", "aide.theorie", "aide.a-propos", "nav.studio-harmonie", "nav.noms-notes-eu", "nav.noms-notes-us", "nav.etiquettes-doigts", "nav.langue"]) {
+    for (const id of ["aide.guide", "aide.theorie", "aide.a-propos", "nav.studio-harmonie", "nav.noms-notes-eu", "nav.noms-notes-us", "nav.etiquettes-doigts", "nav.degres", "nav.langue"]) {
       expect(settings.querySelector(`[data-fn="${id}"]`), id).not.toBeNull();
     }
     expect(document.querySelector(".proto-a__header").querySelector('[data-fn="nav.studio-harmonie"], [data-fn="nav.noms-notes-eu"]')).toBeNull();

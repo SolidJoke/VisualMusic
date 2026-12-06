@@ -36,10 +36,15 @@ const BASE_PARAMS = {
 };
 
 describe('computeFretMetadata — note labels (VMU-111 §5)', () => {
-  it('by default (showFingerNumbers off) a fretted chord note carries its degree label, not a finger', () => {
+  it('by default (showFingerNumbers off) a fretted chord note carries its NAME (VMU-155), not a degree nor a finger', () => {
     const result = computeFretMetadata({ ...BASE_PARAMS, showFingering: true, showFingerNumbers: false });
     expect(result.isActive).toBe(true);
-    expect(result.label).toBe('3'); // degree, not finger '2'
+    expect(result.label).toBe('D#'); // name (us), not degree '3', not finger '2'
+  });
+
+  it('with showDegrees on, the same note carries its degree', () => {
+    const result = computeFretMetadata({ ...BASE_PARAMS, showFingering: true, showDegrees: true });
+    expect(result.label).toBe('3');
   });
 
   it('with showFingerNumbers on, the label switches to the finger number (1-4)', () => {
