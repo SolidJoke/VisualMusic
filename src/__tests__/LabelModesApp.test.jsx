@@ -60,12 +60,10 @@ const track = (spy) => {
   spies.push(spy);
   return spy;
 };
-let errorSpy;
-let warnSpy;
 beforeEach(() => {
   vi.clearAllMocks();
-  errorSpy = track(vi.spyOn(console, "error").mockImplementation(() => {}));
-  warnSpy = track(vi.spyOn(console, "warn").mockImplementation(() => {}));
+  track(vi.spyOn(console, "error").mockImplementation(() => {}));
+  track(vi.spyOn(console, "warn").mockImplementation(() => {}));
 });
 afterEach(() => {
   cleanup();
@@ -95,10 +93,7 @@ async function reload(view) {
 
 const plant = (value) => window.localStorage.setItem(STORAGE_KEY, typeof value === "string" ? value : JSON.stringify(value));
 const fn = (id) => document.querySelector(`[data-fn="${id}"]`);
-const modeIs = (name) => fn(`nav.mode-${name}`).getAttribute("aria-pressed") === "true";
 const stored = () => JSON.parse(window.localStorage.getItem(STORAGE_KEY));
-const openStudio = () => screen.getByTestId("studio-panel");
-const notationIs = (which) => fn(`nav.noms-notes-${which}`).getAttribute("aria-pressed") === "true";
 
 
 const pastilles = (instrument) =>
