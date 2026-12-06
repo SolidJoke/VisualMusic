@@ -45,8 +45,10 @@
   flex: 1 1 0;
   min-width: 44px;
   min-height: 44px;
-  /* "Noms Do Ré Mi" wraps rather than running into the segment's edge. */
-  padding: 4px 8px;
+  /* "Noms Do Ré Mi" wraps rather than running into the segment's edge. Four
+     segments (VMU-155) in the 248px sideways column: 4px keeps every word's
+     width + padding under a quarter of it. */
+  padding: 4px 4px;
   white-space: normal;
   line-height: 1.2;
   text-align: center;
