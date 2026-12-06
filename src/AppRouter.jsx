@@ -14,7 +14,7 @@ const LoadingFallback = () => (
 /**
  * AppRouter — mounts the one page, A′. Since VMU-191 there is no breakpoint
  * switch here: the phone, tablet and desktop variants are chosen inside A′
- * (src/layout.js, read once at load), so a resize never remounts the app.
+ * (src/layout.js, useLayoutVariant: live, VMU-256), so a resize or a switch to full screen never remounts the app.
  */
 export default function AppRouter() {
   // Start fetching and decoding the instrument samples as soon as the app is on

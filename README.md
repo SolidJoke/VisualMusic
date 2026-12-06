@@ -1,73 +1,35 @@
-# 🎛️ Vmu: VisualMusic Coach
+# VisualMusic — voir, entendre et composer la théorie musicale
 
-🌍 **[Jouer à Vmu en ligne (Live Demo)](https://visualmusiccoach.netlify.app)**
+🌍 **[Essayer en ligne](https://visualmusiccoach.netlify.app)** — rien à installer, tout se passe dans le navigateur (le plein écran est plus confortable).
 
-Vmu est une application web interactive conçue pour aider les musiciens (guitaristes, bassistes, pianistes et producteurs) à maîtriser la théorie musicale de manière visuelle et auditive. Apprenez l'improvisation, maîtrisez le manche de votre instrument, et composez sur des séquences intelligentes générées en temps réel.
+VisualMusic affiche la théorie musicale sur un **piano**, une **guitare** et une **basse**, et la fait sonner : chaque accord, chaque gamme, chaque position est dessiné sur l'instrument et joué en même temps. Un **Studio** génère des boucles dans 27 styles (pop, jazz, rock, urbain, monde, électro dont techno et psytrance) que l'on retouche, puis exporte en MIDI vers son logiciel de musique.
 
----
+**Pour qui ?** Les musiciens qui apprennent la théorie, les guitaristes, bassistes et pianistes qui veulent *voir* où sont les notes, et les producteurs de musique électronique (utilisateurs d'Ableton, propriétaires d'un Behringer TD-3) qui veulent partir d'une boucle juste.
 
-## 🚀 Fonctionnalités Clés
+## Ce que vous pouvez faire
 
-### 🎹 Intelligence Harmonique & NNS
-Vmu utilise le **Nashville Number System (NNS)** pour décoder la structure des progressions d'accords. Basculez instantanément entre notation standard (A, B, C) et analyse fonctionnelle (I, IV, vi) pour comprendre le rôle de chaque accord.
+- **Dictionnaire** : choisissez un accord ou une gamme, voyez-les sur le clavier et les manches, écoutez-les ; « Accords avec cette note » liste les accords qui contiennent une note donnée.
+- **Studio** : choisissez un style, la tonalité et le tempo ; la progression, la batterie et la basse se génèrent et se jouent en boucle.
+- **Composer** : enchaînez des sections, retouchez la progression, réglez la chance de chaque coup, le balancé et l'humanisation, et la batterie piste par piste (grosse caisse, caisse claire, charley…).
+- **Basse électro** : une ligne de basse techno ou psytrance générée, et sa **fiche TD-3** à saisir pas à pas sur un Behringer TD-3 (impression possible).
+- **Export MIDI** : un fichier par piste (batterie, accords, basse), à glisser dans Ableton Live ou tout autre logiciel.
+- **Partout** : une seule page qui s'adapte au téléphone, à la tablette et à l'ordinateur ; interface en français, anglais, portugais et chinois.
 
-### 🌊 Séquenceur Avancé (64 Steps)
-Le séquenceur supporte désormais des cycles de **64 pas**, permettant des progressions d'accords riches et évolutives (ex: loops de 4 mesures). Le rendu visuel adaptatif affiche les blocs de durée réelle pour chaque accord.
+## Pour les développeurs
 
-### 🎸 Doigtés Anatomiques & Voicings
-Visualisez vos gammes et accords sur Piano, Guitare (6 cordes) et Basse (4 cordes).
-*   **Guitare** : Support des formes ouvertes (CAGED) et des barrés avec visualisation du doigté (1-4 ou I-M-A-m).
-*   **Basse** : Patterns optimisés (Fondamentale-Quinte-Octave) adaptés aux genres musicaux.
-*   **Ancrage** : Choisissez la corde de départ de vos accords pour explorer différentes positions sur le manche.
-
-### 🧠 Psychologie des Modes & Genres
-Plus de 20 genres musicaux (Psytrance, Jazz, Metal, Lo-Fi, etc.) avec des presets audio dédiés. La logique mélodique gère désormais les **intervalles relatifs** (ex: basse Psytrance alternant octave et quinte) pour un rendu professionnel.
-
-### 💻 Export & Intégration DAW
-Le **DAW Helper** intégré fournit un glossaire complet et des instructions pour reproduire les séquences dans votre logiciel favori (Ableton, FL Studio, Logic). Supporte les notations de hauteur (Pitches) et de vélocité.
-
----
-
-## 🛠️ Stack Technique
-
-*   **Core :** React 19 (Vite)
-*   **Audio :** Tone.js (Moteur d'échantillonnage + Synthèse soustractive)
-*   **Qualité :** Vitest (Tests unitaires), Puppeteer (Stress tests E2E)
-*   **Stabilité :** Script d'intégrité custom contre la corruption de code.
-
-## 👨‍💻 Pour les Développeurs
-
-# Prérequis : Node.js 20+ | Navigateur avec Web Audio API (Chrome, Firefox, Safari récents)
+Node 22 (voir `.nvmrc`).
 
 ```bash
-# Installation
-npm install
-
-# Lancer en mode dev
-npm run dev
-
-# Lancer les tests unitaires
-npm test
-
-# Rapport de couverture HTML dans coverage/
-npm run test:coverage
-
-# Build de production
-npm run build
+npm ci          # installer
+npm run dev     # lancer en local
+npm test        # tests unitaires (Vitest)
 ```
 
----
+Pile : React, Vite, Tone.js, @tonejs/midi, Vitest ; Playwright pour les sondes de mesure (`npm run s1:probe`, `npm run audio:check`). L'architecture est décrite dans [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## 🤝 Crédits & Contribution
+## Crédits
 
-Créé et développé par **Gabriel Resende**.
-Ce projet est open-source. N'hésitez pas à forker, ouvrir une PR ou soumettre une *issue* !
+Créé et développé par **Gabriel Resende**. Projet open source : forks, PR et *issues* sont bienvenus.
+☕ [Soutenir le projet sur Ko-fi](https://ko-fi.com/gabrielgsdresende)
 
-☕ **[Soutenir le projet sur Ko-fi](https://ko-fi.com/gabrielgsdresende)**
-
-### 🎹 Crédits audio
-
-Le piano échantillonné est le **Salamander Grand Piano** d'**Alexander Holm**,
-distribué sous licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
-Les 19 fichiers sont hébergés par l'application elle-même
-(`public/samples/piano/`, voir `CREDITS.txt` dans ce dossier) et non par un tiers.
+Le piano échantillonné est le **Salamander Grand Piano** d'**Alexander Holm**, sous licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Les fichiers sont hébergés par l'application elle-même (`public/samples/piano/`, voir `CREDITS.txt` dans ce dossier).
