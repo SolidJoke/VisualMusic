@@ -12,15 +12,16 @@ export const S1_SCENARIOS = [
   { id: "apenta", label: "La pentatonique mineure", dictRoot: 9, dictType: "scale_pentatonic_minor" },
 ];
 
-// The label modes the app can actually show (S1 brief: "dis lesquels existent
-// vraiment"). There is no "degrees" switch in the app: a degree replaces the
-// name by itself wherever the engine knows one (chord tones, a scale's root),
-// see core/fretboardUtils.js resolveRoleAndLabel. Finger numbers are the
-// showFingerNumbers setting (ControlPanel.jsx), chords only.
+// The label modes the app shows (core/labelRule.js is the one rule, VMU-155):
+// names (EU / US) show note names only, "Degrés" degrees only (it keeps the
+// notation chosen, hence notation: null), "Doigts" finger numbers (the note
+// name where a cell has no finger). The probe's state matrix runs the first
+// three; the degrees mode has its own checks.
 export const S1_LABEL_MODES = [
   { id: "eu", label: "Noms Do Ré Mi", notation: "eu", fingers: false },
   { id: "us", label: "Noms C D E", notation: "us", fingers: false },
   { id: "fingers", label: "Doigts", notation: "eu", fingers: true },
+  { id: "degrees", label: "Degrés", notation: null, fingers: false, degrees: true },
 ];
 
 // L1a — states the four scenarios do not reach (L1 study, fact 0.4 and

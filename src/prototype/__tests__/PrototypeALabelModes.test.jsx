@@ -39,9 +39,10 @@ const FN = {
   eu: "nav.noms-notes-eu",
   us: "nav.noms-notes-us",
   fingers: "nav.etiquettes-doigts",
+  degrees: "nav.degres",
 };
 
-function renderAt(search, { notation = "eu", showFingerNumbers = false, setNotation = noop, setShowFingerNumbers = noop } = {}) {
+function renderAt(search, { notation = "eu", showFingerNumbers = false, setNotation = noop, setShowFingerNumbers = noop, showDegrees = false, setShowDegrees = noop } = {}) {
   window.history.replaceState({}, "", `/${search}`);
   return render(
     <PrototypeA
@@ -59,6 +60,8 @@ function renderAt(search, { notation = "eu", showFingerNumbers = false, setNotat
       toggleMetronome={noop}
       showFingerNumbers={showFingerNumbers}
       setShowFingerNumbers={setShowFingerNumbers}
+      showDegrees={showDegrees}
+      setShowDegrees={setShowDegrees}
       dictRoot={0}
       dictType="chord_major"
       setDictRoot={noop}
@@ -89,7 +92,7 @@ describe.each([
     const group = header.querySelector('[role="group"][aria-label="Sur les notes"]');
     expect(group).not.toBeNull();
     expect(group.textContent).toContain("Noms Do Ré Mi");
-    expect(group.querySelectorAll("button")).toHaveLength(3);
+    expect(group.querySelectorAll("button")).toHaveLength(4);
     for (const [id, fn] of Object.entries(FN)) {
       const btn = group.querySelector(`button[data-labels="${id}"]`);
       expect(btn, id).not.toBeNull();
@@ -98,12 +101,13 @@ describe.each([
     expect(group.querySelector('[data-labels="eu"]').textContent).toBe("Noms Do Ré Mi");
     expect(group.querySelector('[data-labels="us"]').textContent).toBe("Noms C D E");
     expect(group.querySelector('[data-labels="fingers"]').textContent).toBe("Doigts");
+    expect(group.querySelector('[data-labels="degrees"]').textContent).toBe("Degrés");
   });
 
   it("has each button once, and none inside the bench's fixtures block", () => {
     const page = renderAt(search);
     for (const id of Object.keys(FN)) expect(page.querySelectorAll(`[data-labels="${id}"]`), id).toHaveLength(1);
-    expect(page.querySelectorAll('[data-fn="nav.noms-notes-eu"], [data-fn="nav.noms-notes-us"], [data-fn="nav.etiquettes-doigts"]')).toHaveLength(3);
+    expect(page.querySelectorAll('[data-fn="nav.noms-notes-eu"], [data-fn="nav.noms-notes-us"], [data-fn="nav.etiquettes-doigts"], [data-fn="nav.degres"]')).toHaveLength(4);
     expect(page.querySelector('[data-s1="scenarios"] [data-labels]')).toBeNull();
     expect(page.querySelector('[data-s1="states"] [data-labels]')).toBeNull();
     expect(page.querySelector('[data-s1="center"] [data-labels]')).toBeNull();
@@ -130,6 +134,26 @@ describe.each([
     expect(setShowFingerNumbers).toHaveBeenLastCalledWith(false);
   });
 
+  it("VMU-155: 'Degrés' turns degrees on, fingers off, and leaves the notation alone; the others turn degrees off", () => {
+    const setNotation = vi.fn();
+    const setShowFingerNumbers = vi.fn();
+    const setShowDegrees = vi.fn();
+    const page = renderAt(search, { setNotation, setShowFingerNumbers, setShowDegrees });
+    setNotation.mockClear();
+    setShowFingerNumbers.mockClear();
+    setShowDegrees.mockClear();
+
+    fireEvent.click(page.querySelector('[data-labels="degrees"]'));
+    expect(setShowDegrees).toHaveBeenLastCalledWith(true);
+    expect(setShowFingerNumbers).toHaveBeenLastCalledWith(false);
+    expect(setNotation).not.toHaveBeenCalled();
+
+    for (const id of ["eu", "us", "fingers"]) {
+      fireEvent.click(page.querySelector(`[data-labels="${id}"]`));
+      expect(setShowDegrees, id).toHaveBeenLastCalledWith(false);
+    }
+  });
+
   it("marks the current label mode as pressed", () => {
     const eu = renderAt(search, { notation: "eu", showFingerNumbers: false });
     expect(eu.querySelector('[data-labels="eu"]').getAttribute("aria-pressed")).toBe("true");
@@ -143,6 +167,11 @@ describe.each([
     const fingers = renderAt(search, { notation: "eu", showFingerNumbers: true });
     expect(fingers.querySelector('[data-labels="fingers"]').getAttribute("aria-pressed")).toBe("true");
     expect(fingers.querySelector('[data-labels="eu"]').getAttribute("aria-pressed")).toBe("false");
+    cleanup();
+    const degrees = renderAt(search, { notation: "us", showDegrees: true });
+    expect(degrees.querySelector('[data-labels="degrees"]').getAttribute("aria-pressed")).toBe("true");
+    expect(degrees.querySelector('[data-labels="degrees"]').classList.contains("is-active")).toBe(true);
+    for (const id of ["eu", "us", "fingers"]) expect(degrees.querySelector(`[data-labels="${id}"]`).getAttribute("aria-pressed"), id).toBe("false");
   });
 });
 

@@ -129,6 +129,7 @@ const LABEL_MODE_FN = {
   eu: "nav.noms-notes-eu",
   us: "nav.noms-notes-us",
   fingers: "nav.etiquettes-doigts",
+  degrees: "nav.degres",
 };
 
 /**
@@ -212,6 +213,8 @@ export default function PrototypeA({
   toggleMetronome,
   showFingerNumbers,
   setShowFingerNumbers,
+  showDegrees = false,
+  setShowDegrees = () => {},
   dictRoot,
   dictType,
   setDictRoot,
@@ -502,8 +505,10 @@ export default function PrototypeA({
     if (setHarmonicMode) setHarmonicMode(harmonic);
   };
   const applyLabels = (m) => {
-    setNotation(m.notation);
+    // VMU-155: "Degrés" has no notation of its own: the one chosen stays.
+    if (m.notation) setNotation(m.notation);
     setShowFingerNumbers(m.fingers);
+    setShowDegrees(Boolean(m.degrees));
   };
   const applyExtraState = (x) => {
     if (x.studio) {
@@ -543,7 +548,8 @@ export default function PrototypeA({
 
   const currentScenario =
     appMode === "dictionary" ? S1_SCENARIOS.find((s) => s.dictRoot === Number(dictRoot) && s.dictType === dictType) : null;
-  const currentLabels = S1_LABEL_MODES.find((m) => m.notation === notation && m.fingers === Boolean(showFingerNumbers));
+  const currentLabels = S1_LABEL_MODES.find((m) =>
+    showDegrees ? m.degrees : !m.degrees && m.notation === notation && m.fingers === Boolean(showFingerNumbers));
   const isExtraStateActive = (x) => {
     if (x.studio) {
       const chord = progressionChords[x.studio.chordIndex];

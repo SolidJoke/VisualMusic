@@ -240,6 +240,10 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { S1_SCENARIOS, S1_LABEL_MODES, S1_EXTRA_STATES } from "../src/prototype/s1Scenarios.js";
+// VMU-155: the state matrix runs the three modes it always ran (names EU / US,
+// fingers); the degrees mode swaps the names for degrees by design, so S1-22's
+// "every key named" cannot apply to it. It has its own check (S1-19 + info).
+const MATRIX_LABEL_MODES = S1_LABEL_MODES.filter((m) => !m.degrees);
 import { A_PRIME_ACCESS } from "../src/prototype/aPrimeAccess.js";
 import { A_PRIME_MIN_WIDTH } from "../src/layout.js";
 import { repoRootFrom } from "./lib/repoRoot.mjs";
@@ -1034,7 +1038,7 @@ function measureInPage() {
   // header keeping its 56px (VMU-216), each button once (the probe waits on
   // [data-labels]) and none left in the centre column.
   {
-    const FNS = ["nav.noms-notes-eu", "nav.noms-notes-us", "nav.etiquettes-doigts"];
+    const FNS = ["nav.noms-notes-eu", "nav.noms-notes-us", "nav.etiquettes-doigts", "nav.degres"];
     const header = document.querySelector("header.proto-a__header");
     const hb = header ? r(header) : null;
     const group = header ? header.querySelector('[role="group"][aria-label="Sur les notes"]') : null;
@@ -1245,7 +1249,7 @@ const round1 = (n) => Math.round(n * 10) / 10;
 function labelModesVerdict(t) {
   const fails = [];
   if (!t.group) fails.push("no 'Sur les notes' group in the header");
-  const names = ["nav.noms-notes-eu", "nav.noms-notes-us", "nav.etiquettes-doigts"];
+  const names = ["nav.noms-notes-eu", "nav.noms-notes-us", "nav.etiquettes-doigts", "nav.degres"];
   t.present.forEach((p, i) => { if (!p) fails.push(`no button data-fn="${names[i]}" in the header`); });
   if (t.present.every(Boolean)) {
     if (t.heights.some((h) => !(h >= 48))) fails.push(`segment height ${t.heights.join(" / ")}px < 48px`);
@@ -1255,7 +1259,7 @@ function labelModesVerdict(t) {
   if (!t.afterTabs) fails.push("the control is not to the right of the mode tabs");
   if (!t.beforeDrawer) fails.push("the control is not to the left of the drawer button");
   if (!(Math.abs(t.headerHeight - A_PRIME_HEADER) <= 0.5)) fails.push(`the header is ${t.headerHeight}px high, ${A_PRIME_HEADER}px expected (no height added)`);
-  if (t.labelButtons !== 3) fails.push(`${t.labelButtons} [data-labels] buttons in the page, 3 expected (each once)`);
+  if (t.labelButtons !== 4) fails.push(`${t.labelButtons} [data-labels] buttons in the page, 4 expected (each once)`);
   if (t.inCentre !== 0) fails.push(`${t.inCentre} label button(s) left in the centre column`);
   const value =
     `segments ${t.widths.join(" / ")}px wide, ${t.heights.join(" / ")}px high; header ${t.headerHeight}px` +
@@ -1481,7 +1485,7 @@ async function runNoBench(browser, viewport) {
     );
     if (fixtures !== 0) fails.push(`${fixtures} scenario / state fixture(s) without bench=1`);
     const buttons = await page.evaluate(() => [...document.querySelectorAll("[data-labels]")].map((b) => `${b.getAttribute("data-labels")}:${b.getAttribute("data-fn")}`));
-    if (buttons.length !== 3) fails.push(`${buttons.length} label buttons without bench=1, 3 expected`);
+    if (buttons.length !== 4) fails.push(`${buttons.length} label buttons without bench=1, 4 expected`);
     const eu = await pianoTexts();
     await page.locator('[data-labels="us"]').click();
     await page.locator('[data-labels="us"].is-active').waitFor({ timeout: 10_000 });
@@ -1493,11 +1497,17 @@ async function runNoBench(browser, viewport) {
     const euStillActive = await page.locator('[data-labels="eu"].is-active').count();
     const usStillActive = await page.locator('[data-labels="us"].is-active').count();
     if (euStillActive || usStillActive) fails.push('"Doigts" left another segment pressed');
+    // VMU-155: "Degrés" shows degrees only on the lit keys, and "Noms" names only.
+    await page.locator('[data-labels="degrees"]').click();
+    await page.locator('[data-labels="degrees"].is-active').waitFor({ timeout: 10_000 });
+    const deg = await pianoTexts();
+    if (!(deg.length > 0 && deg.every((t) => /^[b#]{0,2}\d+$/.test(t)))) fails.push(`"Degrés": the lit piano keys do not read degrees only (${deg.join(" ")})`);
     await page.locator('[data-labels="eu"]').click();
     await page.locator('[data-labels="eu"].is-active').waitFor({ timeout: 10_000 });
     const back = await pianoTexts();
+    if (back.some((t) => /\d/.test(t))) fails.push(`"Noms Do Ré Mi": a lit piano key carries a degree (${back.join(" ")})`);
     if (back.join("|") !== eu.join("|")) fails.push(`back on "Noms Do Ré Mi" the names are ${back.join(" ")}, not ${eu.join(" ")}`);
-    return { fails, value: `no fixture; label buttons ${buttons.join(" ")}; piano names ${eu.join(" ")} -> ${us.join(" ")} -> (Doigts) -> ${back.join(" ")}` };
+    return { fails, value: `no fixture; label buttons ${buttons.join(" ")}; piano names ${eu.join(" ")} -> ${us.join(" ")} -> (Doigts) -> (Degrés) ${deg.join(" ")} -> ${back.join(" ")}` };
   } catch (err) {
     return { fails: [String(err && err.message ? err.message : err)], value: "" };
   } finally {
@@ -5936,7 +5946,7 @@ let singleColumnThreshold = { fails: [], results: [], smallest: null };
 try {
   for (const viewport of ACCESS_ONLY ? [] : VIEWPORTS) {
     for (const scenario of STATES) {
-      for (const labels of S1_LABEL_MODES) {
+      for (const labels of MATRIX_LABEL_MODES) {
         const { m, pageErrors } = await runState(browser, viewport, scenario, labels);
         const v = verdicts(m);
         const state = `${viewport.label} ${scenario.id.padEnd(14)} ${labels.id.padEnd(7)}`;
@@ -6186,7 +6196,7 @@ if (AS_JSON) {
 } else {
   const nScen = STATES.filter((s) => !s.extra).length;
   const nExtra = STATES.filter((s) => s.extra).length;
-  console.log(`\nSummary (all states: ${ACCESS_ONLY ? 0 : VIEWPORTS.length} viewports x (${nScen} scenarios + ${nExtra} L1a states) x ${S1_LABEL_MODES.length} label modes)`);
+  console.log(`\nSummary (all states: ${ACCESS_ONLY ? 0 : VIEWPORTS.length} viewports x (${nScen} scenarios + ${nExtra} L1a states) x ${MATRIX_LABEL_MODES.length} label modes)`);
   for (const s of ACCESS_ONLY ? [] : summary) {
     console.log(`  ${s.id.padEnd(5)} ${s.notMeasured ? "NOT MEASURED" : s.pass ? "PASS" : "FAIL"} ${String(s.passCount).padStart(2)}/${s.total}  ${s.what}${s.decides ? "" : "  [correction, not a decision criterion]"}${s.firstFail ? `\n        first fail: ${s.firstFail}` : ""}`);
   }

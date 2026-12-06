@@ -60,7 +60,9 @@ export function useFretboard(instrument) {
     activeBrick,
   } = useMusicEngineContext();
 
-  const { notation } = useAppContext();
+  const { notation, state: appState } = useAppContext();
+  // VMU-155: the global label mode's "degrees" flag (core/labelRule.js).
+  const showDegrees = Boolean(appState?.showDegrees);
 
   // ── Dérivations simples (pas de useMemo — calculs synchrones négligeables) ──
   // INST-A1 — this neck reads ITS OWN realization, whichever instrument is
@@ -166,6 +168,7 @@ export function useFretboard(instrument) {
     singlePlayContext,
     showFingering,
     showFingerNumbers,
+    showDegrees,
     scaleAnchor,
     appMode,
   };

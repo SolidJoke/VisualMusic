@@ -26,6 +26,10 @@ const initialState = {
   // its degree. Off by default — degree is the default label. The old
   // anatomic/classical label set (I/M/A/m) is removed entirely.
   showFingerNumbers: false,
+  // VMU-155: the label mode "Degrés" (core/labelRule.js): every pastille and key
+  // reads its degree, never a name. Exclusive with showFingerNumbers (the
+  // reducer below keeps one of the two), kept across visits (persistedState.js).
+  showDegrees: false,
   // VMU-209 — the instrument is remembered per mode: piano in both by default,
   // and choosing one in the Studio does not change the Dictionary's (nor vice
   // versa). `playbackInstrumentByMode` is what persists; `playbackInstrument`
@@ -54,7 +58,7 @@ const initialState = {
 // is validated; with nothing stored, or storage broken, it is the defaults
 // exactly as before.
 function initState() {
-  const { appMode, lang, notation, playbackInstrumentByMode } = loadPersisted();
+  const { appMode, lang, notation, showDegrees, playbackInstrumentByMode } = loadPersisted();
   const mode = appMode !== undefined ? appMode : initialState.appMode;
   const byMode = playbackInstrumentByMode !== undefined
     ? playbackInstrumentByMode
@@ -64,6 +68,7 @@ function initState() {
     ...(appMode !== undefined && { appMode: mode }),
     ...(lang !== undefined && { lang }),
     ...(notation !== undefined && { notation }),
+    ...(showDegrees !== undefined && { showDegrees }),
     ...(playbackInstrumentByMode !== undefined && { playbackInstrumentByMode: byMode }),
     playbackInstrument: byMode[mode],
   };
@@ -93,8 +98,14 @@ function appReducer(state, action) {
         },
       };
     }
-    case 'SET_UI_VALUE':
-      return { ...state, [action.payload.key]: action.payload.value };
+    case 'SET_UI_VALUE': {
+      const { key, value } = action.payload;
+      // VMU-155: degrees and finger numbers are two modes of ONE label
+      // control: turning one on turns the other off.
+      if (key === 'showDegrees' && value) return { ...state, showDegrees: true, showFingerNumbers: false };
+      if (key === 'showFingerNumbers' && value) return { ...state, showFingerNumbers: true, showDegrees: false };
+      return { ...state, [key]: value };
+    }
     case 'SET_HARMONIC_MODE':
       return { ...state, harmonicMode: action.payload };
     default:

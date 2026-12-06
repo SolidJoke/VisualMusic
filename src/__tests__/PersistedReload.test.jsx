@@ -218,6 +218,7 @@ describe("VMU-050 - what is kept, what is not", () => {
         "lang",
         "notation",
         "playbackInstrumentByMode",
+        "showDegrees",
         "v",
       ].sort(),
     );

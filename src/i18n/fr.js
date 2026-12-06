@@ -616,7 +616,7 @@ export default {
     tabStudioShort: "Studio",
     tabDictionaryShort: "Dictionnaire",
     labelsCaption: "Sur les notes",
-    labelModes: { eu: "Noms Do Ré Mi", us: "Noms C D E", fingers: "Doigts" },
+    labelModes: { eu: "Noms Do Ré Mi", us: "Noms C D E", fingers: "Doigts", degrees: "Degrés" },
     assistant: "Assistant",
     studioHarmony: "Studio & Harmonie",
     dictionary: "Dictionnaire",

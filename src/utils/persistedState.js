@@ -3,7 +3,7 @@
 //
 // ONE versioned key in localStorage holding ONE JSON object:
 //
-//   visualmusic.state.v1 = { v: 1, appMode, lang, notation,
+//   visualmusic.state.v1 = { v: 1, appMode, lang, notation, showDegrees,
 //                            playbackInstrumentByMode, brickId,
 //                            chordOctaveOffset, dictRoot, dictType, dictOctave }
 //
@@ -61,6 +61,7 @@ const FIELDS = {
   appMode: (v) => v === "studio" || v === "dictionary",
   lang: (v) => typeof v === "string" && has(translations, v),
   notation: (v) => v === "eu" || v === "us",
+  showDegrees: (v) => typeof v === "boolean",
   playbackInstrumentByMode: isPlaybackInstrumentByMode,
   brickId: (v) => typeof v === "string" && BRICKS.some((b) => b.name.en === v),
   chordOctaveOffset: (v) => isIntIn(v, -3, 3),

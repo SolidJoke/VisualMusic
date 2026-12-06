@@ -461,7 +461,7 @@ export default {
     tabStudioShort: "工作室",
     tabDictionaryShort: "词典",
     labelsCaption: "音符上显示",
-    labelModes: { eu: "唱名 Do Re Mi", us: "音名 C D E", fingers: "指法" },
+    labelModes: { eu: "唱名 Do Re Mi", us: "音名 C D E", fingers: "指法", degrees: "级数" },
     assistant: "助手",
     studioHarmony: "工作室与和声",
     dictionary: "字典",

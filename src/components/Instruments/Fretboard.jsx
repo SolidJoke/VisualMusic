@@ -56,6 +56,7 @@ function Fretboard({
     singlePlayContext,
     showFingering,
     showFingerNumbers,
+    showDegrees,
     scaleAnchor,
     appMode,
     isLoopRunning,
@@ -290,7 +291,7 @@ function Fretboard({
         stringIndex, fret, openStringAbsValue, activeNotes,
         currentlyPlayingNotes, contextualScaleAbsoluteValues,
         activePath, dictType, fingering, instrument,
-        rootValue, targetValues, showFingering, showFingerNumbers,
+        rootValue, targetValues, showFingering, showFingerNumbers, showDegrees,
         singlePlayContext, notation, scaleAnchor, appMode,
         shapeCells, tuning: strings, numFrets
       });
@@ -479,7 +480,7 @@ function Fretboard({
                     stringIndex, fret, openStringAbsValue, activeNotes,
                     currentlyPlayingNotes, contextualScaleAbsoluteValues,
                     activePath, dictType, fingering, instrument,
-                    rootValue, targetValues, showFingering, showFingerNumbers,
+                    rootValue, targetValues, showFingering, showFingerNumbers, showDegrees,
                     singlePlayContext, notation, scaleAnchor, appMode,
                     shapeCells, tuning: strings, numFrets
                   });
@@ -513,7 +514,7 @@ function Fretboard({
                     stringIndex, fret, openStringAbsValue, activeNotes,
                     currentlyPlayingNotes, contextualScaleAbsoluteValues,
                     activePath, dictType, fingering, instrument,
-                    rootValue, targetValues, showFingering, showFingerNumbers,
+                    rootValue, targetValues, showFingering, showFingerNumbers, showDegrees,
                     singlePlayContext, notation, scaleAnchor, appMode,
                     shapeCells, tuning: strings, numFrets
                   });

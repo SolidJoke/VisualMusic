@@ -4,6 +4,7 @@ import { NOTES, getAbsoluteNoteValue } from "../../core/theory";
 import { chooseKeyboardWindow, realizeNote } from "../../core/noteEngine";
 import { getHarmonicSeries } from "../../core/acousticEngine";
 import { getRoleForDegreeLabel, getChordIntervalLabel } from "../../core/harmonyEngine";
+import { degreeLabel } from "../../core/labelRule";
 import { useAppContext } from "../../context/AppContext";
 import { useMusicEngineContext } from "../../context/MusicEngineContext";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -73,6 +74,9 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
 
   const { notation, state } = useAppContext();
   const { harmonicMode } = state;
+  // VMU-155: the one label rule (core/labelRule.js). "Degrés": a lit key reads
+  // its degree only; every other mode: its note name only (no "(3)" next to it).
+  const showDegrees = Boolean(state.showDegrees);
   const keys = [];
 
   const scrubberRef = useRef(null);
@@ -159,17 +163,12 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
     // (and the flat equivalent of a black key) in the current notation and
     // nothing else. No degree, and no harmonic rank line: that line belongs to
     // the keys that sound, it stays on them (the harmonic block below).
-    if (nameOnly) return labelContent;
+    if (nameOnly) return showDegrees ? null : labelContent;
 
-    if (orderToDisplay) {
-      labelContent = (
-        <>
-          {labelContent}
-          <span className="note-order">({orderToDisplay})</span>
-        </>
-      );
-    } else if (isSubtle) {
-      // Do not show order, just basic label as defined above
+    if (showDegrees) {
+      // Degrees only: the degree on a key of the chord / scale, nothing on the
+      // others (a name there would put names and degrees on one keyboard).
+      labelContent = orderToDisplay ? <span className="note-degree">{orderToDisplay}</span> : null;
     }
 
     if (harmonicMode && harmonicMap[i]) {
@@ -281,23 +280,29 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
 
     let orderToDisplay = null;
     let isSubtle = false;
+    let inShape = false;
 
     if (hasContextualScale) {
       const ctxNote = contextualScaleAbsoluteValues.find(
         (n) => n.absoluteValue === absoluteValue,
       );
       if (ctxNote) {
-        orderToDisplay = ctxNote.order;
+        inShape = true;
       } else if (isActive) {
         isSubtle = true;
       }
-    } else if (isScaleMode) {
-      if (isActive) {
-        const interval = (i - rootValue + 12) % 12;
-        if (interval === 0) orderToDisplay = "1";
-      }
-    } else {
-      if (isActive && activeNote.order) orderToDisplay = activeNote.order;
+    } else if (isActive) {
+      inShape = true;
+    }
+    // VMU-155: the degree is read ONE way, relative to the root, for a chord
+    // and for a scale alike (core/labelRule.js); it is shown only in "Degrés".
+    // A scale's own `order` is a position (1..n), never a degree.
+    if (inShape && showDegrees) {
+      orderToDisplay = degreeLabel({
+        semitone: i - rootValue,
+        isScale: Boolean(isScaleMode),
+        order: activeNote?.order,
+      });
     }
 
     const subtleClass = isSubtle ? "subtle-highlight" : "";

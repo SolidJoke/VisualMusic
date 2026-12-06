@@ -58,6 +58,7 @@ export const A_PRIME_ACCESS = [
   { fn: "nav.noms-notes-eu", where: "header" },
   { fn: "nav.noms-notes-us", where: "header" },
   { fn: "nav.etiquettes-doigts", where: "header" },
+  { fn: "nav.degres", where: "header" },
   { fn: "aide.guide", where: "header", opens: "guide", compactNeeds: "menu" },
   { fn: "aide.theorie", where: "header", opens: "theory", compactNeeds: "menu" },
   { fn: "nav.langue", where: "header", opens: "language", compactNeeds: "menu" },
