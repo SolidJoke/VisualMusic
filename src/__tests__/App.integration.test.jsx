@@ -64,9 +64,9 @@ describe("App Integration Tests", () => {
 
   it("renders the page: A′'s root, its transport and its three instruments", async () => {
     await renderAPrime();
-    // This test used to look for the classic header's <h1> (the page title).
-    // A′ has no title heading (VMU-191 surprise, listed in the PR): the title
-    // lives in the document's <title>, so the test checks the page itself.
+    // The page title: the one visually hidden <h1> of A′ (VMU-255).
+    expect(document.querySelectorAll("h1")).toHaveLength(1);
+    expect(document.querySelector("h1").textContent).toBe("VisualMusic");
     expect(document.querySelector('[data-prototype="a"]')).not.toBeNull();
     expect(fn("jouer.lecture")).not.toBeNull();
     expect(fn("jouer.piano")).not.toBeNull();
