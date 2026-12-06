@@ -1098,6 +1098,10 @@ export default function PrototypeA({
           data-phone-piano-window={STAGE_PAGE ? pianoWin.startOctave : undefined}
         >
           <header className="proto-a__header">
+            {/* VMU-255: the page's only level-1 heading. Visually hidden (the
+                screen-reader-only pattern, see .visually-hidden in PrototypeA.css):
+                the visible title stays the div below, so nothing moves. */}
+            <h1 className="visually-hidden">{T.title}</h1>
             <div className="proto-a__title">{T.title}</div>
             {/* The mode switch (it was the left rail): two tabs, right after the title. */}
             <nav className="proto-a__tabs" aria-label={T.modesAria}>
