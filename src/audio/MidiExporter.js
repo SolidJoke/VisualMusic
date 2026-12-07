@@ -4,6 +4,7 @@ import { STEPS_PER_MEASURE, TIMELINE_LENGTHS, loopSteps, timelineFromSelection }
 import { offsetSeconds } from "../core/groove";
 import { drumGmKey } from "./trackMapping";
 import { SCALES } from "../core/theory";
+import { MELODY_ROW_NAME } from "../core/melodyRow";
 
 // T1 (VMU-137): what each file holds comes from stepEvents (dispatch.js), the
 // same function the playback loop plays. This module used to recompute each
@@ -348,7 +349,9 @@ export function midiFileName({ styleName, key, lang = "fr", bpm, variation = "A"
     fileNamePart(tonic),
     `${Math.round(bpm)}bpm`,
     variation === "B" ? "B" : "A",
-    fileNamePart([labels[part] || part, fileNamePart(row)].filter(Boolean).join("-")),
+    // VMU-259: the Studio's « Mélodie » row is the part itself; its data name
+    // ("Melody") is not written after the translated label.
+    fileNamePart([labels[part] || part, row === MELODY_ROW_NAME ? "" : fileNamePart(row)].filter(Boolean).join("-")),
   ].filter(Boolean);
   return `${parts.join("_")}.mid`;
 }
@@ -487,9 +490,12 @@ export function exportRows(doc) {
   doc.tracks.forEach((track) => {
     if (track.role === "kick" || track.role === "snare" || track.role === "hat") {
       if (!drums.some((row) => row.name === track.name)) drums.push({ name: track.name, key: drumExportKey(track.name, DRUM_FALLBACK_KEY[track.role]) });
-    } else if (track.role === "melody" && track.steps.some(Boolean) && !melody.some((row) => row.name === track.name)) {
+    } else if (track.role === "melody" && (track.steps.some(Boolean) || track.muted) && !melody.some((row) => row.name === track.name)) {
       // VMU-258: an empty melody row (the Studio's « Mélodie » row before
       // anything is sent to it) has nothing to write and is not offered.
+      // VMU-259: a muted row (withMutedTracks empties its cells) stays listed,
+      // like the drum rows: its file is silent, and another section of a chain
+      // may still play it.
       melody.push({ name: track.name });
     }
   });

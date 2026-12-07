@@ -466,6 +466,8 @@ export default {
     drumByTrack: "Piste par piste",
     drumRowsLegend: "Sons de batterie à exporter (note MIDI)",
     melodyRowsLegend: "Mélodie, un fichier par piste",
+    // VMU-259: the Studio's melody row, by its name in the interface language.
+    melodyRowName: "Mélodie",
   },
   // VMU-223: the swing and the humanisation (SequencerPanel, GrooveBar).
   vary: {
