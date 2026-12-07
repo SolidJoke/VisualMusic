@@ -312,7 +312,9 @@ const LANDSCAPE_ONLY = flag("landscape-only");
 const TABLET_ONLY = flag("tablet-only");
 // --fullscreen-only: S1-34 alone (VMU-256, the full-screen invitation and the live variant); --fullscreen-shots=DIR writes its screenshots.
 const FULLSCREEN_FLAG = flag("fullscreen-only");
-const ACCESS_ONLY = flag("access-only") || FULLSCREEN_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
+// --melody-only: S1-35 alone (VMU-258, the « Mélodie » row); --melody-shots=DIR writes its screenshots.
+const MELODY_FLAG = flag("melody-only");
+const ACCESS_ONLY = flag("access-only") || FULLSCREEN_FLAG || MELODY_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
 
 // S1-29 (C-103 Step 3a): the window below Gabriel's 2045px is measured at the
 // full height and at two shorter ones (a 2560 wide page, 1440 = a typical
@@ -6127,6 +6129,90 @@ async function runFullscreen(browser) {
   return { fails, rows, notes };
 }
 
+// ─── S1-35 (VMU-258): the « Mélodie » row ───────────────────────────────────
+// At 3840 x 2160 and 1366 x 768, in the Studio: the melodic sequencer holds a
+// « Mélodie » row under the bass (label, M / S), empty on opening. Turning
+// « Une mélodie qui tourne » on sends the phrase to « Mélodie » (the select
+// reads it), its degree pills are live, and the row lights cells that show
+// degree numbers (1 3 5 7).
+const MELODY_SHOT_DIR = (args.find((a) => a.startsWith("--melody-shots=")) || "").slice("--melody-shots=".length);
+const MELODY_VIEWPORTS = [
+  { width: 3840, height: 2160, label: "3840x2160" },
+  { width: 1366, height: 768, label: "1366x768" },
+];
+
+async function runMelodyRow(browser) {
+  const fails = [];
+  const rows = [];
+  const notes = [];
+  const pageErrors = [];
+  const check = (cond, msg) => { if (!cond) fails.push(msg); return Boolean(cond); };
+  const rowState = (page) => page.evaluate(() => {
+    const row = document.querySelector('.track-row[data-track="melody-row"]');
+    if (!row) return null;
+    const rows = [...document.querySelectorAll(".track-row")].map((r) => r.getAttribute("data-track"));
+    const r = row.getBoundingClientRect();
+    return {
+      label: row.querySelector(".track-name__label")?.textContent.trim(),
+      mute: Boolean(row.querySelector('[data-mute="melody-row"]')),
+      solo: Boolean(row.querySelector('[data-solo="melody-row"]')),
+      lit: row.querySelectorAll(".step-lamp.active").length,
+      degrees: [...row.querySelectorAll(".step__pitch-label")].slice(0, 4).map((e) => e.textContent.trim()),
+      afterBass: rows.indexOf("melody-row") > rows.findIndex((id) => /^melody-\d+$/.test(id || "")),
+      w: Math.round(r.width),
+      h: Math.round(r.height),
+    };
+  });
+  for (const viewport of MELODY_VIEWPORTS) {
+    let cur = `${viewport.label} loading`;
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => pageErrors.push(String(e)));
+    try {
+      await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-prototype="a"]').waitFor({ state: "attached", timeout: 30_000 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator('.track-row[data-track="melody-row"]').waitFor({ state: "attached", timeout: 10_000 });
+      cur = `${viewport.label} empty row`;
+      const empty = await rowState(page);
+      check(empty && empty.label === "Mélodie", `${viewport.label}: no « Mélodie » row (${JSON.stringify(empty)})`);
+      if (empty) {
+        check(empty.mute && empty.solo, `${viewport.label}: the row has no M / S`);
+        check(empty.afterBass, `${viewport.label}: the row is not under the bass`);
+        check(empty.lit === 0, `${viewport.label}: the row is not empty on opening (${empty.lit} lit)`);
+        check(empty.w > 0 && empty.h > 0, `${viewport.label}: the row is not drawn`);
+      }
+      rows.push({ step: `${viewport.label}: « Mélodie » row under the bass, empty, with M / S`, detail: empty ? `${empty.w}x${empty.h}px` : "missing", pass: true });
+
+      cur = `${viewport.label} isorhythm`;
+      const iso = page.locator('[data-testid="comp-mode-iso"]');
+      if ((await iso.count()) === 0) await page.locator('[data-testid="comp-advanced-toggle"]').click({ timeout: 4000 });
+      await iso.click({ timeout: 4000 });
+      await page.waitForTimeout(400);
+      const target = await page.locator('[data-testid="comp-target"]').inputValue();
+      const pills = await page.locator('[data-testid="comp-iso-degree"]').evaluateAll((els) => els.map((e) => ({ d: e.dataset.degree, off: e.disabled })));
+      const sent = await rowState(page);
+      check(target === "Melody", `${viewport.label}: the isorhythm opens on « ${target} », Melody expected`);
+      check(pills.length === 4 && pills.every((p) => !p.off), `${viewport.label}: degree pills ${JSON.stringify(pills)}`);
+      check(sent && sent.lit > 0, `${viewport.label}: the row lit no cell after the isorhythm`);
+      check(sent && sent.degrees.join(" ") === "1 3 5 7", `${viewport.label}: the row's cells show ${sent ? sent.degrees.join(" ") : "-"}, 1 3 5 7 expected`);
+      if (MELODY_SHOT_DIR) {
+        fs.mkdirSync(MELODY_SHOT_DIR, { recursive: true });
+        await page.locator('.track-row[data-track="melody-row"]').scrollIntoViewIfNeeded();
+        await page.screenshot({ path: path.join(MELODY_SHOT_DIR, `s1-35-${viewport.label}.png`) });
+      }
+      rows.push({ step: `${viewport.label}: « Une mélodie qui tourne » sends to « Mélodie », pills live, the row shows the degrees`, detail: `target ${target}, pills ${pills.map((p) => p.d).join("·")}, ${sent ? sent.lit : 0} lit, first ${sent ? sent.degrees.join(" ") : "-"}`, pass: true });
+    } catch (e) {
+      fails.push(`${cur}: ${e && e.message ? e.message : e}`);
+    } finally {
+      await context.close();
+    }
+  }
+  for (const e of pageErrors) fails.push(`page error: ${e}`);
+  return { fails, rows, notes };
+}
+
+const melodyChecks = {};
 const fullscreenChecks = {};
 const phoneChecks = {};
 const tabletChecks = {};
@@ -6306,6 +6392,17 @@ try {
       if (fsr.fails.length) console.log(`${lead}   FAILED: ${fsr.fails.join(" | ")}`);
     }
   }
+  // S1-35 (VMU-258): the « Mélodie » row — alone on --melody-only, and as part of the full run.
+  if (MELODY_FLAG || !ACCESS_ONLY) {
+    const mel = await runMelodyRow(browser);
+    melodyChecks.all = mel;
+    if (!AS_JSON) {
+      const lead = "S1-35 (melody row)";
+      for (const row of mel.rows) console.log(`${lead} ${row.step} ${mel.fails.length ? "-" : "PASS"}  ${row.detail}`);
+      for (const n of mel.notes) console.log(`${lead}   ${n}`);
+      if (mel.fails.length) console.log(`${lead}   FAILED: ${mel.fails.join(" | ")}`);
+    }
+  }
   // S1-33 (VMU-031 lot 5): the tablet — alone on --tablet-only, and as part of the full run.
   // Chromium only (isMobile), like S1-31 / S1-32.
   if ((TABLET_ONLY || !ACCESS_ONLY) && PHONE_SUPPORTED) {
@@ -6407,7 +6504,10 @@ const tabletStepCount = Object.values(tabletChecks).reduce((n, c) => n + c.rows.
 // S1-34 decides too (VMU-256: the full-screen invitation, the live variant).
 const fullscreenOk = Object.values(fullscreenChecks).every((c) => c.fails.length === 0);
 const fullscreenStepCount = Object.values(fullscreenChecks).reduce((n, c) => n + c.rows.length, 0);
-const decision = decisive.every((s) => s.pass) && phoneOk && landscapeOk && tabletOk && fullscreenOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
+// S1-35 decides too (VMU-258: the « Mélodie » row).
+const melodyOk = Object.values(melodyChecks).every((c) => c.fails.length === 0);
+const melodyStepCount = Object.values(melodyChecks).reduce((n, c) => n + c.rows.length, 0);
+const decision = decisive.every((s) => s.pass) && phoneOk && landscapeOk && tabletOk && fullscreenOk && melodyOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
 const anyPageError = results.some((r) => r.pageErrors.length);
 
 if (AS_JSON) {
@@ -6435,6 +6535,7 @@ if (AS_JSON) {
   console.log(`  S1-32 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : landscapeOk ? "PASS" : "FAIL"} ${landscapeStepCount} step(s) + rotation  VMU-031 lot 4 phone held sideways, ${LANDSCAPE_VIEWPORTS.map((v) => v.label).join(" / ")}: A′ served, instrument along x, ${S1_32.column}px column at the right, nothing past the edges, targets >= ${S1_32.hit}px, same functions as the upright drawer, rotation without reload`);
   console.log(`  S1-33 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : tabletOk ? "PASS" : "FAIL"} ${tabletStepCount} step(s) + rotation  VMU-031 lot 5 tablet, ${TABLET_VIEWPORTS.map((v) => v.label).join(" / ")}: A′ tablet variant served (not classic, not phone), one instrument, ${S1_33.column}px tools column always open at the right (every function of the phone drawer), nothing past the edges, targets >= ${S1_33.hit}px, rotation without reload`);
   console.log(`  S1-34 ${fullscreenOk ? "PASS" : "FAIL"} ${fullscreenStepCount} step(s)  VMU-256 full-screen invitation at 1600x900 and 390x844 (targets >= ${S1_34.hit}px, inside the window, folds after ~10 s); « Plein écran » calls requestFullscreen from the click; Escape / « Plus tard » hide it for the visit; « Ne plus proposer » stores ${FULLSCREEN_INVITE_KEY}=never and a reload shows nothing; 1600x900 -> 3840x2160 in one page switches tablet -> wide with no remount (root marker and the guitar kept)`);
+  console.log(`  S1-35 ${melodyOk ? "PASS" : "FAIL"} ${melodyStepCount} step(s)  VMU-258 « Mélodie » row at ${MELODY_VIEWPORTS.map((v) => v.label).join(" and ")}: under the bass, empty on opening, M / S; « Une mélodie qui tourne » opens on « Mélodie » with live degree pills and the row shows 1 3 5 7`);
   if (ACCESS_ONLY) console.log("  (--access-only: S1-1..S1-19 not run)");
   console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-33 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}${PHONE_SUPPORTED ? "" : " (S1-31 NOT RUN on this engine: that part of the decision is vacuous)"}`);
   if (anyPageError) console.log("WARNING: page errors occurred (see lines above).");

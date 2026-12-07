@@ -477,7 +477,7 @@ const DRUM_FALLBACK_KEY = { kick: 36, snare: 38, hat: 42 };
 /**
  * VMU-252: the rows of a document an export can write one by one - its drum
  * rows (with the GM key each is written on) and its melody rows, in row order,
- * one entry per name.
+ * one entry per name. VMU-258: a melody row with no cell is left out.
  * @param {import("../core/timeline").TimelineDoc} doc
  * @returns {{ drums: Array<{ name: string, key: number }>, melody: Array<{ name: string }> }}
  */
@@ -487,7 +487,9 @@ export function exportRows(doc) {
   doc.tracks.forEach((track) => {
     if (track.role === "kick" || track.role === "snare" || track.role === "hat") {
       if (!drums.some((row) => row.name === track.name)) drums.push({ name: track.name, key: drumExportKey(track.name, DRUM_FALLBACK_KEY[track.role]) });
-    } else if (track.role === "melody" && !melody.some((row) => row.name === track.name)) {
+    } else if (track.role === "melody" && track.steps.some(Boolean) && !melody.some((row) => row.name === track.name)) {
+      // VMU-258: an empty melody row (the Studio's « Mélodie » row before
+      // anything is sent to it) has nothing to write and is not offered.
       melody.push({ name: track.name });
     }
   });

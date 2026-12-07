@@ -101,7 +101,7 @@ describe("QA Testing Sessions - Integration Journeys", () => {
       fireEvent.click(fn("son.ouvrir"));
 
       const sliders = document.querySelectorAll('.modal-container input[type="range"][orient="vertical"]');
-      expect(sliders.length).toBe(6);
+      expect(sliders.length).toBe(7); // VMU-258: + the « Mélodie » fader
 
       // On teste qu'on peut changer la valeur d'un slider (ex: kick ou bass)
       fireEvent.change(sliders[3], { target: { value: "-10" } });

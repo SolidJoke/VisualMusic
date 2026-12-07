@@ -37,8 +37,12 @@ const SEQ_TOKEN = {
   Snare: "var(--seq-snare)",
   Hat: "var(--seq-hat)",
   Bass: "var(--seq-bass)",
+  Melody: "var(--seq-melody)",
   Chords: "var(--seq-chords)",
 };
+
+/* VMU-258: the destinations that play pitches (the degree pills are live). */
+const PITCHED_TARGETS = ["Bass", "Melody"];
 
 /* A small circle showing the preset's pattern (the "mini-cercle"). */
 function MiniCircle({ n, k, size = 22 }) {
@@ -74,6 +78,9 @@ export default function CompositionPanel({
   setSuggestedBassTrack,
   setCustomRhythm,
   setCustomDrums,
+  // VMU-258: the « Mélodie » row's writer (useStudioMode customMelody). Absent
+  // (a caller without the row) = the « Mélodie » destination writes nothing.
+  setCustomMelody,
   currentStep = -1,
   txt: txtProp = {},
   hideTitle = false,
@@ -119,6 +126,11 @@ export default function CompositionPanel({
   // 2. Export Destination State
   const [exportTarget, setExportTarget] = useState("Kick");
   const [showExportSuccess, setShowExportSuccess] = useState(false);
+  // VMU-258: « Une mélodie qui tourne » defaults to the « Mélodie » row. When
+  // turning it on moves the phrase off a drum or the chords, the destination
+  // it left is kept here, and given back when the recipe is turned off.
+  const isoLeftTarget = useRef(/** @type {string|null} */ (null));
+  const pitched = PITCHED_TARGETS.includes(exportTarget);
 
   // Keep pulses and rotation bound to subdivisions.
   useEffect(() => {
@@ -328,7 +340,20 @@ export default function CompositionPanel({
     const phasingCopySteps = phasingCopy ? phasingCopy.activeSteps : null;
     const phasingCopyCycle = phasingCopy ? phasingCopy.cycleLength : subdivisions;
 
-    if (exportTarget === "Bass") {
+    if (exportTarget === "Melody") {
+      // VMU-258: the « Mélodie » row plays degrees of the chord; a plain hit
+      // (no recipe's pitch) is the chord's root, degree 1.
+      const melodyPitches = {};
+      for (const [step, pitch] of Object.entries(pitchStepsToExport)) {
+        melodyPitches[step] = pitch === "R" ? degreePitch(1) : pitch;
+      }
+      setCustomMelody?.({
+        name: "Melody",
+        activeSteps: activeStepsToExport,
+        pitchSteps: melodyPitches,
+        cycleLength,
+      });
+    } else if (exportTarget === "Bass") {
       setSuggestedBassTrack({
         name: "Bass",
         activeSteps: activeStepsToExport,
@@ -352,7 +377,7 @@ export default function CompositionPanel({
 
     // The copy is a drum, so it still plays on its own drum when the phrase is
     // on the bass or the chords.
-    if (phasingCopySteps && (exportTarget === "Bass" || exportTarget === "Chords")) {
+    if (phasingCopySteps && (exportTarget === "Bass" || exportTarget === "Melody" || exportTarget === "Chords")) {
       setCustomDrums(prev => {
         const drums = prev ? { ...prev } : {};
         drums[phasingCopyTarget] = { activeSteps: phasingCopySteps, cycleLength: phasingCopyCycle };
@@ -394,6 +419,7 @@ export default function CompositionPanel({
     setSuggestedBassTrack(null);
     setCustomRhythm(null);
     setCustomDrums(null);
+    setCustomMelody?.(null);
   };
 
   const anyMode = showPhasing || showIsorhythm || showRealignment || showPolyrhythm;
@@ -414,6 +440,22 @@ export default function CompositionPanel({
   // VMU-210. handleExport's precedence can stay: it no longer meets two modes.
   const setMode = (id, on) => {
     const phasingWasOn = showPhasing;
+    const isoWasOn = showIsorhythm;
+    // VMU-258: « Une mélodie qui tourne » opens on the « Mélodie » row, so its
+    // degree pills are live at once; a pitched destination already chosen
+    // (the bass, the melody) is kept. Turned off, it gives the phrase back to
+    // where it was and takes its line out of the row (the row returns empty),
+    // the way turning phasing off takes its copy away.
+    if (on && id === "iso" && !isoWasOn && !PITCHED_TARGETS.includes(exportTarget)) {
+      isoLeftTarget.current = exportTarget;
+      setExportTarget("Melody");
+    } else if (isoWasOn && !(on && id === "iso") && isoLeftTarget.current) {
+      if (exportTarget === "Melody") {
+        setExportTarget(isoLeftTarget.current);
+        setCustomMelody?.(null);
+      }
+      isoLeftTarget.current = null;
+    }
     setShowPhasing(on && id === "phasing");
     setShowIsorhythm(on && id === "iso");
     setShowRealignment(on && id === "mesh");
@@ -595,7 +637,7 @@ export default function CompositionPanel({
                   <div className="iso-degrees" data-testid="comp-iso-degrees">
                     <span className="input-label" id="comp-iso-degrees-label">{txt.pitchSeq}</span>
                     <div
-                      className={`iso-degree-row ${exportTarget === "Bass" ? "" : "is-disabled"}`}
+                      className={`iso-degree-row ${pitched ? "" : "is-disabled"}`}
                       role="group"
                       aria-labelledby="comp-iso-degrees-label"
                     >
@@ -606,7 +648,7 @@ export default function CompositionPanel({
                           className="iso-degree-pill"
                           data-testid="comp-iso-degree"
                           data-degree={degree}
-                          disabled={exportTarget !== "Bass"}
+                          disabled={!pitched}
                           aria-label={`${txt.isoRemoveDegree} ${degree}`}
                           title={txt.isoRemoveDegree}
                           onClick={() => {
@@ -622,7 +664,7 @@ export default function CompositionPanel({
                         type="button"
                         className="iso-degree-pill iso-degree-add"
                         data-testid="comp-iso-add"
-                        disabled={exportTarget !== "Bass"}
+                        disabled={!pitched}
                         aria-expanded={degreePickerOpen}
                         aria-label={txt.isoAddDegree}
                         title={txt.isoAddDegree}
@@ -631,7 +673,7 @@ export default function CompositionPanel({
                         +
                       </button>
                     </div>
-                    {degreePickerOpen && exportTarget === "Bass" && (
+                    {degreePickerOpen && pitched && (
                       <div className="iso-degree-row iso-degree-picker" role="group" aria-label={txt.isoAddDegree} data-testid="comp-iso-picker">
                         {DEGREES.map((degree) => (
                           <button
@@ -651,7 +693,7 @@ export default function CompositionPanel({
                       </div>
                     )}
                     <p className="mode-hint" data-testid="comp-iso-hint">
-                      {exportTarget === "Bass"
+                      {pitched
                         ? txt.isoDegreeHint
                         : exportTarget === "Chords" ? txt.isoNotForChords : txt.isoNotForDrum}
                     </p>
@@ -761,6 +803,7 @@ export default function CompositionPanel({
               <option value="Snare">{txt.snare}</option>
               <option value="Hat">{txt.hat}</option>
               <option value="Bass">{txt.bass}</option>
+              <option value="Melody">{txt.melodyOut}</option>
               <option value="Chords">{txt.chordsOut}</option>
             </select>
           </div>

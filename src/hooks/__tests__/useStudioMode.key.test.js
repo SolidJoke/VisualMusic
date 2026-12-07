@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { useStudioMode } from "../useStudioMode";
 import { BRICKS } from "../../core/bricks";
 import { buildStudioTimeline } from "../../core/timeline";
+import { withMelodyRow } from "../../core/melodyRow";
 
 const D = 2;
 const F = 5;
@@ -22,7 +23,8 @@ describe("VMU-219: the Studio's effective key", () => {
     const style = result.current.activeBrick;
     expect(result.current.keyRoot).toBe(style.rootValue);
     expect(result.current.keyedBrick).toBe(style);
-    expect(result.current.timeline).toEqual(buildStudioTimeline({ brickIndex: 0, theme: "A" }));
+    // VMU-258: the style's document, plus the Studio's empty « Mélodie » row.
+    expect(result.current.timeline).toEqual(withMelodyRow(buildStudioTimeline({ brickIndex: 0, theme: "A" })));
   });
 
   it("a chosen tonic moves the document, the keyed brick and keyRoot — and not the style's brick", () => {

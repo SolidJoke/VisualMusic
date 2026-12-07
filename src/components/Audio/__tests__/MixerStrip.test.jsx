@@ -10,8 +10,9 @@ import MixerStrip from "../MixerStrip";
  * 1): the -1.5 default displayed, but the fader itself sat at a whole number
  * and could never be dragged back to -1.5.
  */
-const LEVELS = { kick: -3, snare: -3, hat: -3, bass: 0, piano: -3, guitar: -1.5 };
-const ORDER = ["kick", "snare", "hat", "bass", "piano", "guitar"];
+// VMU-258: the « Mélodie » row's channel joins the six, after the bass.
+const LEVELS = { kick: -3, snare: -3, hat: -3, bass: 0, piano: -3, guitar: -1.5, melody: -3 };
+const ORDER = ["kick", "snare", "hat", "bass", "melody", "piano", "guitar"];
 
 function faders(container) {
   return [...container.querySelectorAll('input[type="range"]')];
@@ -23,7 +24,7 @@ describe("mixer faders: 0.5 dB steps (VMU-171)", () => {
       <MixerStrip instrumentVolumes={LEVELS} handleInstrumentVolumeChange={vi.fn()} isPlaying={false} />,
     );
     const inputs = faders(container);
-    expect(inputs).toHaveLength(6);
+    expect(inputs).toHaveLength(7);
     for (const input of inputs) expect(input.getAttribute("step")).toBe("0.5");
   });
 

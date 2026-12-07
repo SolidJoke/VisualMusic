@@ -256,17 +256,20 @@ describe("the recipes are folded away (VMU-195-B)", () => {
   });
 
   it("a recipe switched on survives folding and unfolding, and is still what is sent", () => {
-    const { setCustomDrums } = setup({ txt: en });
+    // VMU-258: the iso recipe sends to the « Mélodie » row, its default destination.
+    const setCustomMelody = vi.fn();
+    setup({ txt: en, setCustomMelody });
+    const lastMelody = () => setCustomMelody.mock.calls[setCustomMelody.mock.calls.length - 1][0];
     expand();
     fireEvent.click(screen.getByTestId("comp-mode-iso"));
     expect(screen.getByTestId("comp-iso-section")).toBeTruthy();
-    const sentWhileOpen = lastKick(setCustomDrums);
+    const sentWhileOpen = lastMelody();
 
     expand(); // fold
     expect(screen.queryByTestId("comp-mode-iso")).toBeNull();
     expect(screen.getByTestId("comp-advanced-active")).toBeTruthy();
     fireEvent.click(screen.getByTestId("comp-k-plus"));
-    expect(lastKick(setCustomDrums)).not.toEqual(sentWhileOpen);
+    expect(lastMelody()).not.toEqual(sentWhileOpen);
 
     expand(); // unfold
     expect(screen.getByTestId("comp-mode-iso").getAttribute("aria-pressed")).toBe("true");

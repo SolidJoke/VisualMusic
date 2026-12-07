@@ -3,6 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import { useStudioMode } from '../useStudioMode';
 import { buildStudioTimeline } from '../../core/timeline';
+import { withMelodyRow } from '../../core/melodyRow';
 
 // Mock BRICKS if necessary, but we can probably use the real ones if they are simple
 describe('useStudioMode', () => {
@@ -25,7 +26,8 @@ describe('useStudioMode', () => {
   // T3: the hook builds the timeline document playback and the export read.
   it('hands over the timeline document of the current style and theme, at 4 measures', () => {
     const { result } = renderHook(() => useStudioMode());
-    expect(result.current.timeline).toEqual(buildStudioTimeline({ brickIndex: 0, theme: 'A' }));
+    // VMU-258: the style's document, plus the Studio's empty « Mélodie » row.
+    expect(result.current.timeline).toEqual(withMelodyRow(buildStudioTimeline({ brickIndex: 0, theme: 'A' })));
     expect(result.current.timeline.lengthMeasures).toBe(4);
 
     act(() => {
@@ -33,7 +35,7 @@ describe('useStudioMode', () => {
       result.current.setCurrentTheme('B');
     });
     expect(result.current.timeline.origin).toEqual({ brickIndex: 8, variation: 'B' });
-    expect(result.current.timeline).toEqual(buildStudioTimeline({ brickIndex: 8, theme: 'B' }));
+    expect(result.current.timeline).toEqual(withMelodyRow(buildStudioTimeline({ brickIndex: 8, theme: 'B' })));
   });
 
   it('rebuilds the document when an override changes, and keeps the selection the panels show', () => {

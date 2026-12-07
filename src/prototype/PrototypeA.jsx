@@ -260,6 +260,8 @@ export default function PrototypeA({
   setSuggestedBassTrack,
   setCustomRhythm,
   setCustomDrums,
+  // VMU-258: the « Mélodie » row's writer, for the same dock.
+  setCustomMelody,
   masterVolume = -12,
   setMasterVolume,
   // VMU-185: the direct selectors (SelectionRow.jsx) - the page's language and
@@ -1415,6 +1417,7 @@ export default function PrototypeA({
                     setSuggestedBassTrack={setSuggestedBassTrack}
                     setCustomRhythm={setCustomRhythm}
                     setCustomDrums={setCustomDrums}
+                    setCustomMelody={setCustomMelody}
                     currentStep={currentStep}
                     txt={txt && txt.comp ? txt.comp : undefined}
                     isPlaying={isPlaying}

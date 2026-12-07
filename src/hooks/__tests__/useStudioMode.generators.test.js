@@ -11,6 +11,7 @@ import { useStudioMode } from "../useStudioMode";
 import { BRICKS } from "../../core/bricks";
 import { replaceChord } from "../../core/progressionEdit";
 import { oldPlayed } from "../../core/generate/__tests__/oldStudioChain";
+import { withMelodyRow } from "../../core/melodyRow";
 
 beforeEach(() => window.localStorage.clear());
 
@@ -53,7 +54,9 @@ function stateOf(current) {
 
 function expectReference(current) {
   const ref = reference(current);
-  expect(JSON.stringify(current.timeline)).toBe(JSON.stringify(ref.timeline));
+  // VMU-258: the Studio's document carries the empty « Mélodie » row on top of
+  // what the code of before played; it adds no event.
+  expect(JSON.stringify(current.timeline)).toBe(JSON.stringify(withMelodyRow(ref.timeline)));
   expect(JSON.stringify(current.chanceDropped)).toBe(JSON.stringify(ref.chanceDropped));
   expect(current.hasEdits).toBe(ref.hasEdits);
   expect(current.isHearingOriginal).toBe(ref.isHearingOriginal);

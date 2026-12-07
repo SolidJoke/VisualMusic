@@ -60,12 +60,14 @@ export function settingsForNewStyle(settings, registry = GENERATORS) {
 }
 
 /**
- * Whether any of the four Math & Rythmes overrides is set.
+ * Whether any of the Math & Rythmes overrides is set (VMU-258: five, with
+ * the « Mélodie » row's pattern).
  *
- * @param {{ customDrums?: any, customRhythm?: any, customProgression?: any, suggestedBassTrack?: any }} overrides
+ * @param {{ customDrums?: any, customRhythm?: any, customProgression?: any, suggestedBassTrack?: any, customMelody?: any }} overrides
  */
 export function hasStyleOverrides(overrides) {
-  return Boolean(overrides.customDrums || overrides.customRhythm || overrides.customProgression || overrides.suggestedBassTrack);
+  // VMU-258: a pattern sent to the « Mélodie » row is an edit too.
+  return Boolean(overrides.customDrums || overrides.customRhythm || overrides.customProgression || overrides.suggestedBassTrack || overrides.customMelody);
 }
 
 /**

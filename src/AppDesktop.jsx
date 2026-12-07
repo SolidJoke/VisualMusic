@@ -109,6 +109,8 @@ function AppDesktop() {
     customProgression, setCustomProgression,
     customRhythm, setCustomRhythm,
     customDrums, setCustomDrums,
+    // VMU-258: the pattern sent to the « Mélodie » row.
+    setCustomMelody,
     // VMU-127: the progression edited chord by chord (one list per variation),
     // the list of the variation that plays, and the one editing entry point.
     customChords, editedChords, editChords,
@@ -458,7 +460,8 @@ function AppDesktop() {
     setCustomProgression(null);
     setCustomRhythm(null);
     setCustomDrums(null);
-  }, [consumeRestoredStyle, currentBrickIndex, appMode, styleBrick, setCurrentBpm, setSuggestedBassTrack, setCustomProgression, setClickedChord, setCurrentAbsoluteNotes, setCustomRhythm, setCustomDrums]);
+    setCustomMelody(null);
+  }, [consumeRestoredStyle, currentBrickIndex, appMode, styleBrick, setCurrentBpm, setSuggestedBassTrack, setCustomProgression, setClickedChord, setCurrentAbsoluteNotes, setCustomRhythm, setCustomDrums, setCustomMelody]);
 
   // VMU-050: what the next visit reopens on, written once, together, when one
   // of the kept values changes (persistedState.js says which and why). Not the
@@ -667,6 +670,7 @@ function AppDesktop() {
           setSuggestedBassTrack={setSuggestedBassTrack}
           setCustomRhythm={setCustomRhythm}
           setCustomDrums={setCustomDrums}
+          setCustomMelody={setCustomMelody}
           currentStep={currentStep}
           txt={txt.comp}
           hideTitle
@@ -756,6 +760,7 @@ function AppDesktop() {
       setSuggestedBassTrack={setSuggestedBassTrack}
       setCustomRhythm={setCustomRhythm}
       setCustomDrums={setCustomDrums}
+      setCustomMelody={setCustomMelody}
       masterVolume={masterVolume}
       setMasterVolume={setMasterVolume}
       txt={txt}

@@ -109,6 +109,7 @@
 .track-row--bass   { --lane: var(--seq-bass);   --lane-wash: var(--seq-bass-wash); }
 .track-row--rim    { --lane: var(--seq-rim);    --lane-wash: var(--seq-rim-wash); }
 .track-row--crash  { --lane: var(--seq-crash);  --lane-wash: var(--seq-crash-wash); }
+.track-row--melody { --lane: var(--seq-melody); --lane-wash: var(--seq-melody-wash); }
 
 .track-name {
     box-sizing: border-box;  /* the 12px inset below stays inside the 140px: no layout change */
@@ -255,6 +256,16 @@
 }
 .bg-crash.step--ghost {
     border-color: var(--seq-crash) !important;
+    background-color: var(--surface-2) !important;
+}
+
+/* VMU-258: the « Mélodie » row. */
+.bg-melody.active {
+    background-color: var(--seq-melody) !important;
+    border-color: var(--seq-melody) !important;
+}
+.bg-melody.step--ghost {
+    border-color: var(--seq-melody) !important;
     background-color: var(--surface-2) !important;
 }
 

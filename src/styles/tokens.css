@@ -66,6 +66,8 @@
      Ni l'un ni l'autre n'est mauve : --role-extension #b084dc reste réservé aux extensions d'accord (contraste 1,62 / 2,23:1 avec eux : teintes éloignées). */
   --seq-rim:    #22d3ee;  /* 11,62:1 sur --bg */
   --seq-crash:  #f5e27a;  /* 16,04:1 sur --bg */
+  /* VMU-258 : la rangée « Mélodie ». Rose, ni mauve (réservé : --role-extension, --tint-line) ni une teinte déjà prise. */
+  --seq-melody: #f472b6;  /* 7,9:1 sur le noir */
   /* Fond de rangée de piste (VMU-237) : la couleur à 14 % sur le noir, en aplat (ni dégradé ni ombre).
      Chaque ligne : nom de piste (--text-secondary #a8a8a8) dessus · case allumée (--seq-*) dessus.
      La case éteinte reste décorative (non porteuse d'information, comme avant) : mesuré à l'écran, son fond fait 1,01 à 1,13:1 et son bord --border-default #333 1,30 à 1,47:1 sur ces fonds (1,66:1 sur le noir avant). */
@@ -76,6 +78,7 @@
   --seq-bass-wash:   #071e12;  /* nom 7,34 · case 9,12:1 */
   --seq-rim-wash:    #051e21;  /* nom 7,27 · case 9,57:1 */
   --seq-crash-wash:  #222011;  /* nom 6,88 · case 12,51:1 */
+  --seq-melody-wash: #221019;  /* la couleur à 14 % sur le noir */
   /* Bouton « Assistant » d'A′ (VMU-184, Gabriel 2026-10-09) : dégradé mauve -> noir.
      Habillage de transition (l'Assistant sera dissous dans le dock) ; écart à la
      règle F1 « pas d'aplat de couleur » accepté par Gabriel (VMU-183).

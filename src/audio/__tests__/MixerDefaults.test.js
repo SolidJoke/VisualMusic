@@ -15,7 +15,8 @@ import { STUDIO_DEFAULTS, DICTIONARY_DEFAULTS } from "../measure/offlineRender.j
  * Same starting point in both modes; he refines with the sliders and his
  * values become the new defaults.
  */
-const EXPECTED = { kick: -3, snare: -3, hat: -3, bass: 0, piano: -3, guitar: -1.5 };
+// VMU-258: the « Mélodie » channel starts level with the piano.
+const EXPECTED = { kick: -3, snare: -3, hat: -3, bass: 0, piano: -3, guitar: -1.5, melody: -3 };
 
 describe("the relative balance is the one asked for (VMU-171)", () => {
   it("bass +3 dB and guitar +1.5 dB over the piano, drums level with it, in both modes", () => {
