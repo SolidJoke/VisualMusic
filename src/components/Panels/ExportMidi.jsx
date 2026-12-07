@@ -1,6 +1,7 @@
 // @ts-check
 import React, { useId, useMemo, useRef, useState } from "react";
 import Modal from "../Common/Modal";
+import { MELODY_ROW_NAME } from "../../core/melodyRow";
 import { PART_ORDER, exportMidiFiles, exportRows, midiFileName, tonicName, triggerMidiDownload } from "../../audio/MidiExporter";
 import { STEPS_PER_MEASURE, TIMELINE_LENGTHS } from "../../core/timeline";
 import "./ExportMidi.css";
@@ -297,7 +298,7 @@ export default function ExportMidi({
                         data-export-row={`melody:${row.name}`}
                         onChange={(e) => setRowsOff((o) => ({ ...o, [`melody:${row.name}`]: !e.target.checked }))}
                       />
-                      <span>{row.name}</span>
+                      <span>{row.name === MELODY_ROW_NAME ? T.melodyRowName ?? row.name : row.name}</span>
                     </label>
                   ))}
                 </div>

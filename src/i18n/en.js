@@ -458,6 +458,8 @@ export default {
     drumByTrack: "Track by track",
     drumRowsLegend: "Drum sounds to export (MIDI note)",
     melodyRowsLegend: "Melody, one file per track",
+    // VMU-259: the Studio's melody row, by its name in the interface language.
+    melodyRowName: "Melody",
   },
   // VMU-223: the swing and the humanisation (SequencerPanel, GrooveBar).
   vary: {

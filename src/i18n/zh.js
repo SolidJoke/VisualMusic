@@ -403,6 +403,8 @@ export default {
     drumByTrack: "逐轨导出",
     drumRowsLegend: "要导出的鼓音色（MIDI 音符）",
     melodyRowsLegend: "旋律，每轨一个文件",
+    // VMU-259: the Studio's melody row, by its name in the interface language.
+    melodyRowName: "旋律",
   },
   // VMU-223: the swing and the humanisation (SequencerPanel, GrooveBar).
   vary: {

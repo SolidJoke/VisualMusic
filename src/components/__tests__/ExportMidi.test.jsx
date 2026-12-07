@@ -15,6 +15,7 @@ import { translations } from "../../i18n/translations";
 import { buildStudioTimeline } from "../../core/timeline";
 import { BRICKS } from "../../core/bricks";
 import { midiKeySignature } from "../../audio/MidiExporter";
+import { withMelodyRow } from "../../core/melodyRow";
 
 afterEach(cleanup);
 
@@ -276,5 +277,31 @@ describe("VMU-252 — drums combined or track by track", () => {
     await waitFor(() => expect(download).toHaveBeenCalledTimes(4), { timeout: 4000 });
     const drumCalls = download.mock.calls.filter((c) => c[1].includes("_Batterie-"));
     expect(drumCalls.map((c) => [...new Set(read(c).tracks[0].notes.map((n) => n.midi))])).toEqual([[36], [38]]);
+  });
+});
+
+describe("VMU-259 the Mélodie row in the panel", () => {
+  const LINE = { name: "Melody", activeSteps: [0, 1, 2, 3], pitchSteps: { 0: "deg:1", 1: "deg:3", 2: "deg:5", 3: "deg:7" } };
+  const withRow = (pattern) => ({ documentFor: (variation) => withMelodyRow(buildStudioTimeline({ brickIndex: 0, theme: variation }), pattern) });
+
+  it("offered, by its French name, once filled; the file is counted and downloaded", async () => {
+    const { download } = setup(withRow(LINE));
+    open();
+    const rows = panel().querySelector('[data-export-midi="melody-rows"]');
+    expect(rows.textContent).toContain(T.melodyRowsLegend);
+    expect(rows.textContent).toContain("Mélodie");
+    expect(rows.textContent).not.toContain("Melody");
+    expect(goButton().textContent).toBe("Exporter 4 fichiers");
+    expect(names().filter((n) => n.endsWith("_A_Mélodie.mid"))).toHaveLength(1);
+    fireEvent.click(goButton());
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(4), { timeout: 6 * DOWNLOAD_GAP_MS + 1000 });
+    expect(download.mock.calls.map((c) => c[1]).some((n) => n.endsWith("_A_Mélodie.mid"))).toBe(true);
+  });
+
+  it("not offered while empty", () => {
+    setup(withRow(null));
+    open();
+    expect(panel().querySelector('[data-export-midi="melody-rows"]')).toBeNull();
+    expect(goButton().textContent).toBe("Exporter 3 fichiers");
   });
 });
