@@ -65,12 +65,13 @@ const CHORD_DURATION_STEPS = 4;
  *
  * @typedef {Object} StepEvent
  * @property {"drums"|"chords"|"melody"} voice the Studio layer it belongs to
- * @property {"kick"|"snare"|"hat"|"piano"|"bass"} instrument the Studio voice
- *   that plays it. Every melodic track plays on the bass synth, whatever its
- *   role — that is what playback has always done.
+ * @property {"kick"|"snare"|"hat"|"piano"|"bass"|"melody"} instrument the
+ *   Studio voice that plays it. VMU-258: a melody row's degree cell
+ *   (`deg:N`, the « Mélodie » row of core/melodyRow.js) plays on the melody
+ *   voice (audio/melodyVoice.js), its own mixer channel; every other melodic
+ *   cell plays on the bass synth, as playback always has.
  * @property {import("../core/timeline").TrackRole} role the role of the row
- *   it comes from, as the document stores it ("bass" and "melody" rows both
- *   play on the bass synth; the export keeps only the first, EXPORT-3).
+ *   it comes from, as the document stores it.
  * @property {number[]} midi MIDI numbers, C4 = 60. Chords: every note, root
  *   position. Melody: one note. Drums: the GM key (DRUM_GM_KEY), not a pitch.
  * @property {number} durationSteps how long it sounds, in 16th-note steps, as
@@ -97,8 +98,8 @@ const CHORD_DURATION_STEPS = 4;
  *   Playback holds the note a little past the next step's start (playStep.js),
  *   the export writes it so (MidiExporter.js SLIDE_OVERLAP_STEPS); no portamento.
  * @property {boolean} [tonicFallback] melody only: true when the note is the
- *   sequencer's tonic because no chord applies — the row is a melody, not a
- *   bass line, or the document has no chord at all (no progression, no
+ *   sequencer's tonic because no chord applies — a melody row's cell that is
+ *   not a degree, or the document has no chord at all (no progression, no
  *   style).
  */
 
@@ -242,6 +243,51 @@ function bassOctave(track) {
 }
 
 /**
+ * VMU-258: the octave a melody row's degrees are played in, before the
+ * Studio's chord octave setting: 5, one above the chords (resolveChordAt
+ * voices them from octave 4 + the setting). Degree 1 is then the chord's
+ * root an octave up, above every note of the chord's voicing (root position,
+ * whose top is at most 11 semitones over the root), and the line follows the
+ * chords when their octave setting moves them.
+ */
+export const MELODY_OCTAVE = 5;
+
+/**
+ * The note a melodic row's cell plays, and whether it is the tonic fallback.
+ *
+ * - A bass row on a step a chord covers: `bassNote` (degrees, named notes,
+ *   leading tone, intervals). Without a chord, the sequencer's tonic in the
+ *   bass octave (a document with no chord at all; a document with chords
+ *   plays no bass there — the caller checks it).
+ * - VMU-258: a melody row's degree cell (`deg:N`) on a step a chord covers:
+ *   that degree of the cell's chord (degreePitch.js), in MELODY_OCTAVE + the
+ *   chord octave setting. Never the leading tone.
+ * - Any other melody cell: the sequencer's tonic in octave 4, as melody rows
+ *   have always played.
+ *
+ * @param {import("../core/timeline").TimelineDoc} doc
+ * @param {import("../core/timeline").TimelineTrack} track
+ * @param {import("../core/timeline").TimelineCell} cell
+ * @param {number} step
+ * @param {ReturnType<typeof resolveChordAt>} span
+ * @param {PlayOptions} options
+ * @returns {{ note: number, tonicFallback: boolean, degree: boolean }} `degree`:
+ *   the note is a melody row's degree (it sounds on the melody voice).
+ */
+function melodicNote(doc, track, cell, step, span, options) {
+  if (track.role === "bass") {
+    const octave = bassOctave(track);
+    if (span) return { note: bassNote(doc, track, cell, step, span, octave), tonicFallback: false, degree: false };
+    return { note: realizeNote(Number(options.rootValue) % 12, octave), tonicFallback: true, degree: false };
+  }
+  const degree = parseDegreePitch(cell.pitch);
+  if (degree !== null && span) {
+    return { note: degreeMidi(span.chord, degree, MELODY_OCTAVE + (options.octaveOffset || 0), doc.key), tonicFallback: false, degree: true };
+  }
+  return { note: realizeNote(Number(options.rootValue) % 12, 4), tonicFallback: true, degree: false };
+}
+
+/**
  * VMU-244: whether the slide of a melodic cell holds — the next note of the row
  * (after this one's length, around the loop) exists and is not the same pitch.
  *
@@ -259,8 +305,7 @@ function slidesInto(doc, track, step, note, options) {
   const isBass = track.role === "bass";
   const span = resolveChordAt(doc, next, options.octaveOffset);
   if (isBass && !span && doc.chords.length > 0) return false;
-  const octave = isBass ? bassOctave(track) : 4;
-  const nextNote = !(isBass && span) ? realizeNote(Number(options.rootValue) % 12, octave) : bassNote(doc, track, nextCell, next, span, octave);
+  const { note: nextNote } = melodicNote(doc, track, nextCell, next, span, options);
   return !Object.is(nextNote, note);
 }
 
@@ -314,7 +359,7 @@ function withGroove(groove, track, step, event) {
  * @returns {StepEvent[]}
  */
 export function stepEvents(doc, step, options = {}) {
-  const { octaveOffset, rootValue } = options;
+  const { octaveOffset } = options;
   const span = resolveChordAt(doc, step, octaveOffset);
   const cellOf = (track) => track.steps[step] || null;
   const groove = grooveOfDoc(doc);
@@ -357,14 +402,12 @@ export function stepEvents(doc, step, options = {}) {
     if (!cell || !MELODIC_ROLES.includes(track.role)) return;
     const isBass = track.role === "bass";
     if (isBass && !span && doc.chords.length > 0) return; // decision 4: no chord, no bass
-    const octave = isBass ? bassOctave(track) : 4;
-    const tonicFallback = !(isBass && span);
-    const note = tonicFallback
-      ? realizeNote(Number(rootValue) % 12, octave)
-      : bassNote(doc, track, cell, step, span, octave);
+    const { note, tonicFallback, degree } = melodicNote(doc, track, cell, step, span, options);
     events.push(withGroove(groove, track, step, {
       voice: "melody",
-      instrument: "bass",
+      // VMU-258: a melody row's degree sounds on its own voice and channel;
+      // any other melodic cell keeps the bass synth it always played on.
+      instrument: degree ? "melody" : "bass",
       role: track.role,
       midi: [note],
       durationSteps: cell.len ?? MELODIC_DURATION_STEPS,

@@ -89,7 +89,9 @@ export const instrumentVols = {
   kick: new Tone.Volume(0).connect(masterAnalyser),
   snare: new Tone.Volume(0).connect(masterAnalyser),
   hat: new Tone.Volume(0).connect(masterAnalyser),
-  guitar: new Tone.Volume(0).connect(masterAnalyser)
+  guitar: new Tone.Volume(0).connect(masterAnalyser),
+  // VMU-258: the « Mélodie » row's own channel (audio/melodyVoice.js).
+  melody: new Tone.Volume(0).connect(masterAnalyser)
 };
 
 /**

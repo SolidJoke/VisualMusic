@@ -17,9 +17,15 @@ import { chordsInWindow, describeChord } from '../../core/timeline';
  * - lang: 'fr' | 'en' | 'pt' | 'zh'
  * - timeline: the timeline document the loop plays (core/timeline.js, T3) — its chords, in its key
  * - notation: 'eu' | 'us' — which chord-name notation to display (AppContext, VMU-100)
+ * - foldable: (VMU-258) the title becomes a button and the help starts folded —
+ *   one click opens it. A′'s wide page (>= 1648px) asks for it, to make room
+ *   for the « Mélodie » row; everywhere else it is open, as before. Not kept
+ *   across a reload (nothing of it was ever stored).
  */
-export default function DAWHelper({ drumTracks = [], melodyTracks = [], bpm, genreName, lang = 'fr', timeline = null, notation = 'eu' }) {
+export default function DAWHelper({ drumTracks = [], melodyTracks = [], bpm, genreName, lang = 'fr', timeline = null, notation = 'eu', foldable = false }) {
     const labels = LABELS[lang] || LABELS.fr;
+    const [open, setOpen] = useState(!foldable);
+    const shown = !foldable || open;
 
     // VMU-131 — one entry per chord the loop plays, in order. T3: the chords
     // of the timeline's window, as the document lays them out — the same
@@ -48,10 +54,23 @@ export default function DAWHelper({ drumTracks = [], melodyTracks = [], bpm, gen
     };
 
     return (
-        <div className="daw-helper">
-            <div className="daw-helper__title">
-                {labels.title}
-            </div>
+        <div className={`daw-helper${shown ? '' : ' daw-helper--folded'}`} data-testid="daw-helper">
+            {foldable ? (
+                <button
+                    type="button"
+                    className="daw-helper__title daw-helper__toggle"
+                    data-testid="daw-helper-toggle"
+                    aria-expanded={open}
+                    onClick={() => setOpen((o) => !o)}
+                >
+                    <span aria-hidden="true">{open ? '▾' : '▸'}</span> {labels.title}
+                </button>
+            ) : (
+                <div className="daw-helper__title">
+                    {labels.title}
+                </div>
+            )}
+            {shown && (<>
 
             {/* Chord-per-measure row (VMU-131) */}
             {measureChords.length > 0 && (
@@ -127,6 +146,7 @@ export default function DAWHelper({ drumTracks = [], melodyTracks = [], bpm, gen
             <div className="daw-helper__meta">
                 ⏱️ {bpm} BPM | 🎵 {genreName} | 📐 16 {labels.steps16th}
             </div>
+            </>)}
         </div>
     );
 }

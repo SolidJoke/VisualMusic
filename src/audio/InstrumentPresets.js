@@ -195,6 +195,22 @@ export const PIANO_PRESET = {
 };
 
 /**
+ * VMU-258 — the voice of the Studio's « Mélodie » row (audio/melodyVoice.js):
+ * a monophonic Tone.Synth, one note per cell, on its own mixer channel. A
+ * triangle, like the piano's fallback and the pop bass, but short and clear —
+ * a plucked lead that sits an octave above the chords without masking them:
+ * quick attack, a decay to a low sustain, a short release so a line of 16ths
+ * stays detached. The genre presets never touch it (one timbre whatever the
+ * style). Its level is set low (-10 dB) because it plays an octave above the
+ * chords, where a triangle reads louder than the same level in the bass.
+ */
+export const MELODY_PRESET = Object.freeze({
+  oscillator: "triangle",
+  envelope: Object.freeze({ attack: 0.008, decay: 0.18, sustain: 0.35, release: 0.25 }),
+  volume: -10,
+});
+
+/**
  * The mixer's levels on a cold start, one setting per mode (VMU-171), in dB
  * per `AudioEngine.instrumentVols` node — what each mode's mixer shows, what
  * useSequencer applies to the nodes while that mode is active (T2 /
@@ -212,9 +228,10 @@ export const PIANO_PRESET = {
  * the default progression to +2.69 dBFS, 185 samples above 0 dBFS, 8 large
  * sample jumps (none before). No fader above 0 dB by default; master volume
  * unchanged. Same starting point in both modes; his own slider values are
- * meant to replace these.
+ * meant to replace these. VMU-258 adds the « Mélodie » channel level with the
+ * piano (-3 dB): the melody voice's own level (MELODY_PRESET) does the rest.
  */
-const GABRIEL_START_LEVELS = { kick: -3, snare: -3, hat: -3, bass: 0, piano: -3, guitar: -1.5 };
+const GABRIEL_START_LEVELS = { kick: -3, snare: -3, hat: -3, bass: 0, piano: -3, guitar: -1.5, melody: -3 };
 
 export const DEFAULT_MIXER_LEVELS = Object.freeze({
   studio: Object.freeze({ ...GABRIEL_START_LEVELS }),

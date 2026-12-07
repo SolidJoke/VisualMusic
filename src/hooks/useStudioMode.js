@@ -2,6 +2,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { BRICKS } from "../core/bricks";
 import { buildStudioTimeline, studioSelection } from "../core/timeline";
+import { withMelodyRow } from "../core/melodyRow";
 import { loadPersisted, brickIndexOf } from "../utils/persistedState";
 import { loopLengthForCycle, maxCycleLength } from "../core/loopWindow";
 import { createHistory, record, undo as undoHistory, redo as redoHistory, canUndo as historyCanUndo, canRedo as historyCanRedo } from "../core/history";
@@ -42,6 +43,18 @@ import {
   updateGeneratorSettings,
 } from "../core/generate/studio";
 
+/**
+ * VMU-258 — the Studio's document: what core/timeline.js builds for the style
+ * and its overrides, plus the « Mélodie » row (core/melodyRow.js), filled by
+ * `overrides.customMelody` or empty. Every document the Studio plays, draws or
+ * exports comes from here, so each one has the row.
+ *
+ * @param {Parameters<typeof buildStudioTimeline>[0] & { overrides?: { customMelody?: any } }} options
+ */
+function buildStudioDocument(options) {
+  return withMelodyRow(buildStudioTimeline(options), options.overrides?.customMelody ?? null);
+}
+
 export function useStudioMode() {
   // VMU-050: the style the last visit left, found by its stable name (never by
   // an index, which moves when the list does); unknown or absent = the first.
@@ -63,6 +76,8 @@ export function useStudioMode() {
   const [customProgression, setCustomProgression] = useState(null);
   const [customRhythm, setCustomRhythm] = useState(null);
   const [customDrums, setCustomDrums] = useState(null);
+  // VMU-258: the pattern Math & Rythmes sends to the « Mélodie » row (null = the empty row).
+  const [customMelody, setCustomMelody] = useState(null);
 
   // VMU-234: the settings of every generator of the Studio, ONE state keyed by
   // generator id (core/generate/studio.js; the ordered registry is
@@ -151,8 +166,8 @@ export function useStudioMode() {
   );
 
   const overrides = useMemo(
-    () => ({ customDrums, customRhythm, customProgression, suggestedBassTrack }),
-    [customDrums, customRhythm, customProgression, suggestedBassTrack],
+    () => ({ customDrums, customRhythm, customProgression, suggestedBassTrack, customMelody }),
+    [customDrums, customRhythm, customProgression, suggestedBassTrack, customMelody],
   );
 
   // VMU-227 — undo / redo over what the user decides: the style, the
@@ -171,10 +186,11 @@ export function useStudioMode() {
       customRhythm,
       customProgression,
       suggestedBassTrack,
+      customMelody,
       generators,
       arrangement,
     }),
-    [currentBrickIndex, currentTheme, customDrums, customRhythm, customProgression, suggestedBassTrack, generators, arrangement],
+    [currentBrickIndex, currentTheme, customDrums, customRhythm, customProgression, suggestedBassTrack, customMelody, generators, arrangement],
   );
   // The history is state (what the buttons show); the ref beside it is what
   // the handlers read, written where the state is (never during a render).
@@ -212,6 +228,7 @@ export function useStudioMode() {
       setCustomProgression(null);
       setCustomRhythm(null);
       setCustomDrums(null);
+      setCustomMelody(null);
       // Each generator says what a change of style leaves of its settings
       // (the edited chords and the chances go; the seed, the key and the
       // groove stay).
@@ -240,6 +257,8 @@ export function useStudioMode() {
     setCustomRhythm(target.customRhythm);
     setCustomProgression(target.customProgression);
     setSuggestedBassTrack(target.suggestedBassTrack);
+    // VMU-258: a snapshot of before the row existed has no key: the empty row.
+    setCustomMelody(target.customMelody ?? null);
     setGenerators(target.generators);
     setArrangement(target.arrangement);
     // What was clicked was voiced in the loop of before.
@@ -307,14 +326,14 @@ export function useStudioMode() {
   // above (VMU-214); the document already holds all 8 measures.
   // The SOURCE of the chain: the style with its overrides, in its own key.
   const source = useMemo(
-    () => buildStudioTimeline({ brickIndex: currentBrickIndex, theme: currentTheme, overrides, lengthMeasures }),
+    () => buildStudioDocument({ brickIndex: currentBrickIndex, theme: currentTheme, overrides, lengthMeasures }),
     [currentBrickIndex, currentTheme, overrides, lengthMeasures],
   );
   // VMU-227: the style alone — its own window, no override. The key and the
   // groove still apply (the chain's "play" generators); the tempo is not the
   // document's.
   const original = useMemo(
-    () => (isHearingOriginal ? buildStudioTimeline({ brickIndex: currentBrickIndex, theme: currentTheme }) : null),
+    () => (isHearingOriginal ? buildStudioDocument({ brickIndex: currentBrickIndex, theme: currentTheme }) : null),
     [isHearingOriginal, currentBrickIndex, currentTheme],
   );
 
@@ -358,7 +377,7 @@ export function useStudioMode() {
       if (playing && !isHearingOriginal) return withMutedTracks(timeline, activeMuted);
       const start = playing
         ? source
-        : buildStudioTimeline({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
+        : buildStudioDocument({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
       return withMutedTracks(playedDocument(start, generators, { theme, styleRoot, cycleSteps }, { cache: editedCache }).doc, activeMuted);
     },
     [currentTheme, isHearingOriginal, timeline, activeMuted, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps, editedCache],
@@ -467,7 +486,7 @@ export function useStudioMode() {
       const start =
         theme === variationOf(currentTheme)
           ? source
-          : buildStudioTimeline({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
+          : buildStudioDocument({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
       const settings = { ...generators, progression: sectionChords(arrangement, generators.progression, id) };
       return playedDocument(start, settings, { theme, styleRoot, cycleSteps }).doc;
     },
@@ -511,9 +530,20 @@ export function useStudioMode() {
     // A new section starts from a proposal (core/progressionPropose.js, a new
     // seed each press) of the active section's length, so it sounds different
     // at once; "Dupliquer" copies the active one instead.
+    // VMU-258: about one draw in a hundred proposed the active section's very
+    // chords (on Pop, 1 · 5 · 6- · 4 is a likely proposal) — a new section that
+    // did not sound different, and a flaky test. The next seeds are drawn until
+    // the proposal differs (a handful of tries at most; the last one is kept if
+    // every one matched, which a key's pool of chords never allows).
     const proposeNew = () => {
       const length = editedChords ? chordsLength(editedChords) : source.lengthMeasures;
-      return { [variation]: proposeProgression({ key: source.key, length, seed: newSeed() }) };
+      const active = JSON.stringify((editedChords ?? progressionFromDoc(source)).map(({ nns, durationSteps }) => [nns, durationSteps]));
+      const first = newSeed();
+      let proposal = proposeProgression({ key: source.key, length, seed: first });
+      for (let i = 1; i < 16 && JSON.stringify(proposal.map(({ nns, durationSteps }) => [nns, durationSteps])) === active; i++) {
+        proposal = proposeProgression({ key: source.key, length, seed: (first + i) >>> 0 });
+      }
+      return { [variation]: proposal };
     };
     return {
       arrangement,
@@ -550,6 +580,7 @@ export function useStudioMode() {
     customProgression, setCustomProgression: setCustomProgressionAndDropEdits,
     customRhythm, setCustomRhythm,
     customDrums, setCustomDrums,
+    customMelody, setCustomMelody,
     customChords, editedChords, editChords,
     chance, chanceDropped, cycleCellChance, setTrackDensity, newChanceVersion,
     chanceActive: !isNeutral(chance),

@@ -153,13 +153,13 @@ describe("VMU-216 (a): the A′ drawer shows none of the nine duplicated control
 });
 
 describe("VMU-216 (b): Instruments & Audio shows none of the nine, and keeps the mixer", () => {
-  it("opens with the six faders and Shell Voicings, without the master volume or the played instrument", async () => {
+  it("opens with the seven faders and Shell Voicings, without the master volume or the played instrument", async () => {
     await renderApp();
     fireEvent.click(fn("son.ouvrir"));
     const modal = document.querySelector(".modal-container");
     expect(modal, "Instruments & Audio").not.toBeNull();
     expect(foundIn(modal), "no duplicated control in Instruments & Audio").toEqual([]);
-    expect(modal.querySelectorAll('input[type="range"][orient="vertical"]')).toHaveLength(6);
+    expect(modal.querySelectorAll('input[type="range"][orient="vertical"]')).toHaveLength(7); // VMU-258: + the « Mélodie » fader
     expect(modal.textContent).toContain("Shell Voicings");
     expect(modal.textContent).toContain("Étiquettes"); // Numéros de doigts stays
   });

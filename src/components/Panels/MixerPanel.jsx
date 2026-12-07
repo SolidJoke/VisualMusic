@@ -19,6 +19,7 @@ const MixerPanel = ({
         instrumentVolumes={instrumentVolumes}
         handleInstrumentVolumeChange={handleInstrumentVolumeChange}
         isPlaying={isPlaying}
+        melodyLabel={activeTxt?.melodyRow}
       />
     </div>
   );

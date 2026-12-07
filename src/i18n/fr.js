@@ -123,6 +123,8 @@ export default {
   posHigh: "Aiguë (10-14)",
   drumMachine: "🥁 Boîte à Rythmes",
   melodicSeq: "🎹 Séquenceur Mélodique",
+  // VMU-258: the « Mélodie » row of the melodic sequencer, and its mixer fader.
+  melodyRow: "Mélodie",
   labelRoot: "Fondamentale (1)",
   labelThird: "Tierce (3)",
   labelFifth: "Quinte (5)",
@@ -332,6 +334,8 @@ export default {
     hat: "Charley",
     bass: "Ligne de basse",
     chordsOut: "Rythme des accords",
+    // VMU-258: the phrase's destination « Mélodie » (the melody row).
+    melodyOut: "Mélodie",
     exportBtn: "Envoyer maintenant",
     exportSuccess: "Envoyé !",
     resetAll: "↺ Rythme du style",

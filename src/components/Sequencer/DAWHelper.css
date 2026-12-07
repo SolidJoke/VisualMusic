@@ -20,6 +20,24 @@
     font-family: inherit;
 }
 
+/* VMU-258: the foldable title (A′'s wide page) — the title's look, a full-size
+   target, flat (no fill, no shadow). Folded, the box is that one line. */
+.daw-helper__toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: var(--hit-min, 44px);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+}
+.daw-helper--folded { padding-top: 0; padding-bottom: 0; }
+.daw-helper--folded .daw-helper__toggle { margin-bottom: 0; }
+
 .daw-helper__line {
     display: flex;
     gap: 8px;

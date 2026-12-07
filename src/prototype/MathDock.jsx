@@ -26,6 +26,7 @@ export default function MathDock({
   setSuggestedBassTrack,
   setCustomRhythm,
   setCustomDrums,
+  setCustomMelody,
   currentStep,
   txt,
   isPlaying,
@@ -42,6 +43,7 @@ export default function MathDock({
           setSuggestedBassTrack={setSuggestedBassTrack}
           setCustomRhythm={setCustomRhythm}
           setCustomDrums={setCustomDrums}
+          setCustomMelody={setCustomMelody}
           currentStep={currentStep}
           txt={txt}
           hideTitle

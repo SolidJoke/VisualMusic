@@ -114,6 +114,8 @@ export default {
   posHigh: "高把位 (10-14)",
   drumMachine: "🥁 鼓机",
   melodicSeq: "🎹 旋律音序器",
+  // VMU-258: the « Mélodie » row of the melodic sequencer, and its mixer fader.
+  melodyRow: "旋律",
   labelRoot: "根音 (1)",
   labelThird: "三音 (3)",
   labelFifth: "五音 (5)",
@@ -270,6 +272,8 @@ export default {
     hat: "踩镲",
     bass: "贝斯线",
     chordsOut: "和弦节奏",
+    // VMU-258: the phrase's destination « Mélodie » (the melody row).
+    melodyOut: "旋律",
     exportBtn: "立即发送",
     exportSuccess: "已发送！",
     resetAll: "↺ 风格节奏",

@@ -56,7 +56,8 @@ export function loopLengthForCycle(cycleSteps) {
  * of them is a whole-circle override). Array-shaped overrides (one measure)
  * carry no cycle.
  *
- * @param {import("./timeline").StudioOverrides} [overrides]
+ * @param {import("./timeline").StudioOverrides & { customMelody?: any }} [overrides]
+ *   VMU-258: `customMelody`, the « Mélodie » row's pattern (core/melodyRow.js).
  * @returns {number}
  */
 export function maxCycleLength(overrides = {}) {
@@ -77,6 +78,8 @@ export function maxCycleLength(overrides = {}) {
   }
 
   if (overrides.suggestedBassTrack) push(overrides.suggestedBassTrack.cycleLength);
+  // VMU-258: the « Mélodie » row's pattern (core/melodyRow.js).
+  if (overrides.customMelody) push(overrides.customMelody.cycleLength);
 
   return lengths.reduce((max, n) => Math.max(max, n), 0);
 }

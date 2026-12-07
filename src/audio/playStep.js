@@ -27,6 +27,11 @@ import { extraDrumVoice } from "./trackMapping";
  * @property {any} hatSynth
  * @property {any} bassSynth
  * @property {Function} playDictionaryNote
+ * @property {(note: string, duration: string, time: number, velocity: number) => void} [playMelody]
+ *   VMU-258: plays a melody row's note on the melody voice (melodyVoice.js),
+ *   its own mixer channel. Absent in the audio harness, which renders no
+ *   melody row (no style has one): a melody note then sounds on the bass
+ *   synth, as every melodic row did before.
  * @property {(voice: string, duration: number, time: number, velocity: number) => boolean} [extraDrum]
  *   VMU-230: plays a rim, clap, open hat, crash, ride or tom on its own voice
  *   (drumVoices.js); false = not available, the row plays on its coarse synth.
@@ -62,7 +67,9 @@ export function toneDuration(steps) {
  *
  * @typedef {Object} PlayedNote
  * @property {number} absoluteValue MIDI note, C4 = 60
- * @property {"piano"|"bass"|"guitar"} instrument the synth that played it
+ * @property {"piano"|"bass"|"guitar"|"melody"} instrument the synth that played
+ *   it (VMU-258: "melody", the « Mélodie » row's voice, which no instrument
+ *   drawing lights yet)
  * @property {boolean} [nearShape] place this pitch near the drawn shape
  */
 
@@ -70,8 +77,9 @@ export function toneDuration(steps) {
  * Plays one step's events at `time`. Drums: the kick synth is pitched and
  * always plays C1; snare and hat are noise, unpitched. The chord goes through
  * `playDictionaryNote`, which takes no velocity — the piano sounds at Tone's
- * default, the `velocity: 1` the event already states. Every melodic track
- * plays on the bass synth. Durations are the event's, as Tone note values.
+ * default, the `velocity: 1` the event already states. A melody row's degree
+ * plays on the melody voice (VMU-258), every other melodic note on the bass
+ * synth. Durations are the event's, as Tone note values.
  *
  * @param {StepSynths} synths
  * @param {import("./dispatch").StepEvent[]} events
@@ -128,8 +136,14 @@ export function playStepEvents(synths, events, time, options = {}) {
     } else {
       // VMU-244: a slid note is held past the start of the next one.
       const held = event.slide ? `${duration} + ${SLIDE_OVERLAP}` : duration;
-      synths.bassSynth.triggerAttackRelease(midiToNoteName(event.midi[0]), held, at, event.velocity);
-      notes.push({ absoluteValue: event.midi[0], instrument: "bass", nearShape: true });
+      if (event.instrument === "melody" && synths.playMelody) {
+        // VMU-258: the « Mélodie » row, on its own voice.
+        synths.playMelody(midiToNoteName(event.midi[0]), held, at, event.velocity);
+        notes.push({ absoluteValue: event.midi[0], instrument: "melody" });
+      } else {
+        synths.bassSynth.triggerAttackRelease(midiToNoteName(event.midi[0]), held, at, event.velocity);
+        notes.push({ absoluteValue: event.midi[0], instrument: "bass", nearShape: true });
+      }
     }
   });
   return notes;

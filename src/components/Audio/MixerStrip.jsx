@@ -1,11 +1,14 @@
 import React from "react";
 
-export default function MixerStrip({ instrumentVolumes, handleInstrumentVolumeChange, isPlaying }) {
+// VMU-258: `melodyLabel` names the « Mélodie » row's fader in the page's
+// language (the other labels are the instruments' own names).
+export default function MixerStrip({ instrumentVolumes, handleInstrumentVolumeChange, isPlaying, melodyLabel = "Melody" }) {
   const instruments = [
     { id: "kick", label: "Kick" },
     { id: "snare", label: "Snare/Clap" },
     { id: "hat", label: "Hi-Hat" },
     { id: "bass", label: "Bass Synth" },
+    { id: "melody", label: melodyLabel },
     { id: "piano", label: "Piano" },
     { id: "guitar", label: "Guitar" },
   ];

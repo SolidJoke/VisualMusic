@@ -51,8 +51,8 @@ describe("one recipe at a time (owner's decision, 2026-11-05)", () => {
   }
 
   it("poly then iso: the export sends the melody's steps, and the wheel is not the stack", () => {
-    const setCustomDrums = vi.fn();
-    const { container } = renderOpen({ setCustomDrums });
+    const setCustomMelody = vi.fn();
+    const { container } = renderOpen({ setCustomMelody });
     click("poly");
     click("iso");
 
@@ -61,10 +61,11 @@ describe("one recipe at a time (owner's decision, 2026-11-05)", () => {
 
     // The export receives the iso melody's steps: 5 hits over 4 notes repeat
     // every LCM(5,4)/5 = 4 turns of the 16-step pattern -> a 64-step cycle,
-    // 20 sounded steps.
-    const kick = setCustomDrums.mock.calls[setCustomDrums.mock.calls.length - 1][0]({}).Kick;
-    expect(kick.cycleLength).toBe(64);
-    expect(kick.activeSteps).toHaveLength(20);
+    // 20 sounded steps. VMU-258: the melody goes to its default destination,
+    // the « Mélodie » row.
+    const melody = setCustomMelody.mock.calls[setCustomMelody.mock.calls.length - 1][0];
+    expect(melody.cycleLength).toBe(64);
+    expect(melody.activeSteps).toHaveLength(20);
 
     // The wheel is no longer the stack: no stacked polygon, and the strip keeps
     // the base 16-step pattern. (displayPattern does not follow iso — it returns

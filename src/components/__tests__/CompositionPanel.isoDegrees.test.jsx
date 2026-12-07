@@ -28,6 +28,8 @@ const setup = (txt = translations.en.comp) => {
 };
 
 const toBass = () => fireEvent.change(screen.getByTestId("comp-target"), { target: { value: "Bass" } });
+// VMU-258: the recipe opens on the « Mélodie » row; a drum is chosen by hand.
+const toKick = () => fireEvent.change(screen.getByTestId("comp-target"), { target: { value: "Kick" } });
 const degrees = () => screen.getAllByTestId("comp-iso-degree").map((b) => Number(b.dataset.degree));
 const lastBass = (fn) => fn.mock.calls[fn.mock.calls.length - 1][0];
 
@@ -90,7 +92,7 @@ describe("VMU-257 — the degree pills", () => {
 describe("VMU-257 — a drum destination greys the pitches", () => {
   it("the pills are disabled and one sentence says a drum plays no notes", () => {
     setup();
-    // The phrase starts on the kick.
+    toKick();
     for (const pill of screen.getAllByTestId("comp-iso-degree")) expect(pill.disabled).toBe(true);
     expect(screen.getByTestId("comp-iso-add").disabled).toBe(true);
     expect(screen.getByTestId("comp-iso-hint").textContent).toBe(translations.en.comp.isoNotForDrum);
@@ -101,6 +103,7 @@ describe("VMU-257 — a drum destination greys the pitches", () => {
 
   it("in French: « une caisse ne joue pas de notes »", () => {
     setup(fr);
+    toKick();
     expect(screen.getByTestId("comp-iso-hint").textContent.toLowerCase()).toContain("une caisse ne joue pas de notes");
   });
 });

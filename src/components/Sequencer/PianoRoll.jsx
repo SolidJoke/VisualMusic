@@ -12,7 +12,8 @@ import { chanceAt, densityOf } from '../../core/chance';
  *
  * Props:
  * - tracks: rows of the timeline document (core/timeline.js, T3):
- *   { name, steps } where `steps[i]` is the cell of absolute step i — null
+ *   { name, steps, label? } (VMU-258: `label`, when present, is what the row
+ *   shows instead of its name) where `steps[i]` is the cell of absolute step i — null
  *   (silent) or { vel: "normal"|"ghost", pitch? } — so a measure shows its
  *   own cells, not measure 1's again
  * - totalSteps: number (default 16) — the document's window
@@ -129,7 +130,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                     const value = densityOf(chance.settings, track.id);
                     return (
                         <label key={track.id} className="chance-density" title={chance.T.densityHint} data-chance="density" data-track={track.id}>
-                            <span className="chance-density__name">{chance.T.density} · {track.name}</span>
+                            <span className="chance-density__name">{chance.T.density} · {track.label || track.name}</span>
                             <input
                                 type="range"
                                 min="0"
@@ -137,7 +138,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                 step="5"
                                 className="proto-a__volume-slider chance-density__slider"
                                 value={value}
-                                aria-label={`${chance.T.density} — ${track.name}`}
+                                aria-label={`${chance.T.density} — ${track.label || track.name}`}
                                 aria-valuetext={`${value} %`}
                                 style={{ '--value': `${value}%` }}
                                 onChange={(e) => chance.onDensity(track.id, Number(e.target.value))}
@@ -167,12 +168,14 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
 
                 const isMuted = Boolean(mute && mute.muted.includes(track.id));
                 const isSolo = Boolean(mute && mute.soloId === track.id);
-                const fillWords = (/** @type {string} */ template) => template.replace('{t}', track.name).replace('{s}', mute?.section ?? '');
+                // VMU-258: a row may carry a translated `label` (the « Mélodie » row); its name stays the data.
+                const shownName = track.label || track.name;
+                const fillWords = (/** @type {string} */ template) => template.replace('{t}', shownName).replace('{s}', mute?.section ?? '');
 
                 return (
                     <div key={trackIndex} className={`track-row track-row--${lane}${isMuted ? ' track-row--muted' : ''}`} data-muted={isMuted ? '' : undefined} data-track={track.id}>
                         <div className="track-name">
-                            <span className="track-name__label">{track.name}</span>
+                            <span className="track-name__label" title={shownName}>{shownName}</span>
                             {mute ? (
                                 <span className="track-mute" role="group">
                                     <button

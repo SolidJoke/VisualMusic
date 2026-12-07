@@ -99,12 +99,13 @@ function renderSequencer(appMode = "studio") {
  * first attempt (+3 / +1.5 over 0 dB) pushed the chain input to +2.69 dBFS.
  * Same starting point in both modes.
  */
-const VMU171_DEFAULTS = { kick: -3, snare: -3, hat: -3, bass: 0, piano: -3, guitar: -1.5 };
+// VMU-258: with the « Mélodie » channel, level with the piano.
+const VMU171_DEFAULTS = { kick: -3, snare: -3, hat: -3, bass: 0, piano: -3, guitar: -1.5, melody: -3 };
 
 describe("mixer: displayed levels are applied levels (T2 / VMU-153)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    nodes = { kick: 0, snare: 0, hat: 0, bass: 0, piano: 0, guitar: 0 };
+    nodes = { kick: 0, snare: 0, hat: 0, bass: 0, piano: 0, guitar: 0, melody: 0 };
   });
 
   it("at the first Play, every mixer node holds the level the mixer displays", async () => {

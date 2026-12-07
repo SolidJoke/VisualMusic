@@ -10,6 +10,7 @@ import { translations } from "../../i18n/translations";
 import { formatSeed } from "../../core/random";
 import ExportMidi from "./ExportMidi";
 import { DRUM_ROLES, MELODIC_ROLES, loopSteps, measurePattern } from "../../core/timeline";
+import { MELODY_ROW_ID } from "../../core/melodyRow";
 import { useAppContext } from '../../context/AppContext';
 import { usePlaybackContext } from '../../context/PlaybackContext';
 
@@ -57,6 +58,9 @@ import { usePlaybackContext } from '../../context/PlaybackContext';
  * onMute(trackId), onSolo(trackId) } — the M / S buttons of every row, which
  * act on the section being edited. The row heard alone (`soloId`) is worked
  * out here from the rows and the mask.
+ *
+ * `dawFoldable` (VMU-258, A′'s wide page): the DAW helper starts folded, to
+ * make room for the « Mélodie » row.
  */
 const SequencerPanel = ({
   timeline,
@@ -71,6 +75,7 @@ const SequencerPanel = ({
   bassline = null,
   exportMidi = null,
   mute = null,
+  dawFoldable = false,
 }) => {
   const [chanceMode, setChanceMode] = useState(false);
   const sectionGap = tight ? "16px" : "30px";
@@ -103,6 +108,10 @@ const SequencerPanel = ({
   const drumRows = rows.filter((track) => DRUM_ROLES.includes(track.role));
   const chordRows = rows.filter((track) => track.role === "chordHits");
   const melodicRows = rows.filter((track) => MELODIC_ROLES.includes(track.role));
+  // VMU-258: the « Mélodie » row (core/melodyRow.js) shows its name in the page's language.
+  const melodicRollRows = melodicRows.map((track) =>
+    track.id === MELODY_ROW_ID ? { ...track, label: txt?.melodyRow ?? translations.fr.melodyRow } : track,
+  );
   const totalSteps = timeline ? loopSteps(timeline) : 0;
 
   // VMU-250: M / S in each row's header. The solo row is the only one heard.
@@ -241,7 +250,7 @@ const SequencerPanel = ({
       </div>
       <div className="scrollable-instrument">
         <PianoRoll
-          tracks={melodicRows}
+          tracks={melodicRollRows}
           totalSteps={totalSteps}
           currentStep={currentStep}
           viewRequest={viewRequest}
@@ -256,12 +265,16 @@ const SequencerPanel = ({
           an override copies one measure into all of them). */}
       <DAWHelper
         drumTracks={drumRows.map((track) => measurePattern(track, 0))}
-        melodyTracks={melodicRows.map((track) => measurePattern(track, 0))}
+        // VMU-258: the « Mélodie » row is described once something is in it.
+        melodyTracks={melodicRows
+          .filter((track) => track.id !== MELODY_ROW_ID || track.steps.some(Boolean))
+          .map((track) => measurePattern(track, 0))}
         bpm={currentBpm}
         genreName={activeBrick.name?.[lang] || activeBrick.name?.en || ""}
         lang={lang}
         timeline={timeline}
         notation={notation}
+        foldable={dawFoldable}
       />
     </div>
   );

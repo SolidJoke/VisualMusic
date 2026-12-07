@@ -12,7 +12,7 @@
 // What is asserted:
 //   (a) every data-fn of the shared list (src/prototype/aPrimeAccess.js) is in
 //       the page once, visible (jsdom: no hidden / display none);
-//   (b) "Instruments & Audio" opens a window holding the six mixer faders (the
+//   (b) "Instruments & Audio" opens a window holding the seven mixer faders (the
 //       master volume and the played instrument are the transport's and the
 //       heads', VMU-216); "Math & Rythmes" opens
 //       CompositionPanel (Studio) or its Dictionary warning; the Guide, the
@@ -195,7 +195,7 @@ describe("A′-ACCÈS (a): every function of the list is in the page, once, visi
 });
 
 describe("A′-ACCÈS (b): the classic windows open from A′, with the classic content, and close", () => {
-  it("'Instruments & Audio' opens the six mixer faders without the duplicated controls; Escape and ✕ close it", async () => {
+  it("'Instruments & Audio' opens the seven mixer faders without the duplicated controls; Escape and ✕ close it", async () => {
     await renderApp();
     fireEvent.click(fn("son.ouvrir"));
     const modal = document.querySelector(".modal-container");
@@ -206,7 +206,7 @@ describe("A′-ACCÈS (b): the classic windows open from A′, with the classic 
     expect(modal.querySelectorAll('input[type="range"][min="-40"][max="0"]')).toHaveLength(0);
     expect(modal.querySelector('[data-testid="select-master-volume"]')).toBeNull();
     expect(modal.querySelector('[data-testid="select-instrument"]')).toBeNull();
-    expect(modal.querySelectorAll('input[type="range"][orient="vertical"]')).toHaveLength(6);
+    expect(modal.querySelectorAll('input[type="range"][orient="vertical"]')).toHaveLength(7); // VMU-258: + the « Mélodie » fader
     for (const name of ["Kick", "Snare/Clap", "Hi-Hat", "Bass Synth", "Piano", "Guitar"]) {
       expect(modal.textContent, name).toContain(name);
     }

@@ -7,6 +7,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { useStudioMode } from "../useStudioMode";
 import { BRICKS } from "../../core/bricks";
 import { buildStudioTimeline } from "../../core/timeline";
+import { withMelodyRow } from "../../core/melodyRow";
 import { exportTimelineDrums, exportTimelineChords } from "../../audio/MidiExporter";
 
 // The Studio opens on the first style (nothing persisted): its tonic is the
@@ -116,7 +117,8 @@ describe("VMU-227: hold to hear the original", () => {
     act(() => result.current.setKeyRoot(F));
     act(() => result.current.setCustomDrums({ [drumName]: [0, 4, 8, 12] }));
     const edited = result.current.timeline;
-    const original = buildStudioTimeline({ brickIndex: result.current.currentBrickIndex, theme: "A" });
+    // VMU-258: with the Studio's empty « Mélodie » row.
+    const original = withMelodyRow(buildStudioTimeline({ brickIndex: result.current.currentBrickIndex, theme: "A" }));
     act(() => result.current.setListenOriginal(true));
     const heard = result.current.timeline;
     expect(result.current.isHearingOriginal).toBe(true);
