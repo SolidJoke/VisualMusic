@@ -1756,7 +1756,8 @@ async function runAccess(browser, viewport) {
           kick: [...modal.querySelectorAll("*")].some((el) => el.children.length === 0 && el.textContent.trim() === "Kick"),
         };
       });
-      if (m.master !== 0 || m.faders !== 6 || !m.kick) throw new Error(`window content: master volume ${m.master} (0 expected, the transport owns it), faders ${m.faders}, "Kick" ${m.kick}`);
+      // VMU-258: seven faders, the « Mélodie » channel with the six.
+      if (m.master !== 0 || m.faders !== 7 || !m.kick) throw new Error(`window content: master volume ${m.master} (0 expected, the transport owns it), faders ${m.faders}, "Kick" ${m.kick}`);
       const omitted = await page.evaluate((ids) => {
         const modal = document.querySelector(".modal-container");
         return ids.filter((id) => modal.querySelector(`[data-testid="${id}"]`));
@@ -2797,7 +2798,7 @@ async function runSelection(browser, viewport) {
     // the grids, [data-testid="daw-helper-chords"] .daw-helper__chord-name).
     await page.locator(sel("nav.mode-studio")).click({ timeout: T });
     await page.waitForTimeout(300);
-    const chordsShown = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="daw-helper-chords"] .daw-helper__chord-name')].map((e) => e.textContent.trim()));
+    const chordsShown = async () => { await openDawHelper(page); return page.evaluate(() => [...document.querySelectorAll('[data-testid="daw-helper-chords"] .daw-helper__chord-name')].map((e) => e.textContent.trim())); };
     const tempoShown = () => page.evaluate(() => document.querySelector('button[data-fn="jouer.tempo-saisie"]').textContent.trim());
     const seen = [];
     expectEq("style menu: every style of bricks.json, by index", (await optionValues("composer.style")).map(Number).sort((a, b) => a - b), theory.bricks.map((_, i) => i));
@@ -2885,7 +2886,7 @@ async function runConfirm(browser, viewport) {
     if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(`[function] ${what}: ${JSON.stringify(got)}, ${JSON.stringify(want)} expected`);
   };
   const shown = (fn) => page.evaluate((id) => document.querySelector(`[data-fn="${id}"] .current-value`).textContent.trim(), fn);
-  const chords = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="daw-helper-chords"] .daw-helper__chord-name')].map((e) => e.textContent.trim()).join(" "));
+  const chords = async () => { await openDawHelper(page); return page.evaluate(() => [...document.querySelectorAll('[data-testid="daw-helper-chords"] .daw-helper__chord-name')].map((e) => e.textContent.trim()).join(" ")); };
   const tempo = () => page.evaluate(() => document.querySelector('button[data-fn="jouer.tempo-saisie"]').textContent.trim());
   const mode = () => page.evaluate(() => (document.querySelector('[data-fn="nav.mode-studio"]').getAttribute("aria-pressed") === "true" ? "studio" : "dictionary"));
   const boxes = () => page.locator('[role="alertdialog"]').count();
@@ -6129,6 +6130,16 @@ async function runFullscreen(browser) {
   return { fails, rows, notes };
 }
 
+// VMU-258: on the wide page the DAW helper starts folded; what reads its chords
+// opens it first, with one click, as a user would (nothing when it is open).
+async function openDawHelper(page) {
+  const toggle = page.locator('[data-testid="daw-helper-toggle"]');
+  if ((await toggle.count()) && (await toggle.getAttribute("aria-expanded")) === "false") {
+    await toggle.click({ timeout: 4000 });
+    await page.waitForTimeout(100);
+  }
+}
+
 // ─── S1-35 (VMU-258): the « Mélodie » row ───────────────────────────────────
 // At 3840 x 2160 and 1366 x 768, in the Studio: the melodic sequencer holds a
 // « Mélodie » row under the bass (label, M / S), empty on opening. Turning
@@ -6200,6 +6211,23 @@ async function runMelodyRow(browser) {
         fs.mkdirSync(MELODY_SHOT_DIR, { recursive: true });
         await page.locator('.track-row[data-track="melody-row"]').scrollIntoViewIfNeeded();
         await page.screenshot({ path: path.join(MELODY_SHOT_DIR, `s1-35-${viewport.label}.png`) });
+      }
+      // The DAW helper starts folded on the wide page (the room the row takes); one click opens it,
+      // and opened it describes the « Mélodie » row too.
+      const toggle = page.locator('[data-testid="daw-helper-toggle"]');
+      if (viewport.width >= 1648) {
+        cur = `${viewport.label} DAW helper`;
+        check((await toggle.count()) === 1 && (await toggle.getAttribute("aria-expanded")) === "false", `${viewport.label}: the DAW helper does not start folded`);
+        const foldedLines = await page.locator(".daw-helper__line").count();
+        await toggle.click({ timeout: 4000 });
+        const daw = await page.evaluate(() => ({
+          lines: document.querySelectorAll(".daw-helper__line").length,
+          melody: [...document.querySelectorAll(".daw-helper__line")].some((l) => /Melody/.test(l.textContent)),
+          expanded: document.querySelector('[data-testid="daw-helper-toggle"]')?.getAttribute("aria-expanded"),
+        }));
+        check(foldedLines === 0 && daw.expanded === "true" && daw.lines > 0 && daw.melody, `${viewport.label}: the DAW helper did not open with the melody line (${JSON.stringify({ foldedLines, ...daw })})`);
+        await toggle.click({ timeout: 4000 });
+        rows.push({ step: `${viewport.label}: DAW helper folded by default, one click opens it (with the « Mélodie » line)`, detail: `${daw.lines} lines open`, pass: true });
       }
       rows.push({ step: `${viewport.label}: « Une mélodie qui tourne » sends to « Mélodie », pills live, the row shows the degrees`, detail: `target ${target}, pills ${pills.map((p) => p.d).join("·")}, ${sent ? sent.lit : 0} lit, first ${sent ? sent.degrees.join(" ") : "-"}`, pass: true });
     } catch (e) {
@@ -6535,7 +6563,7 @@ if (AS_JSON) {
   console.log(`  S1-32 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : landscapeOk ? "PASS" : "FAIL"} ${landscapeStepCount} step(s) + rotation  VMU-031 lot 4 phone held sideways, ${LANDSCAPE_VIEWPORTS.map((v) => v.label).join(" / ")}: A′ served, instrument along x, ${S1_32.column}px column at the right, nothing past the edges, targets >= ${S1_32.hit}px, same functions as the upright drawer, rotation without reload`);
   console.log(`  S1-33 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : tabletOk ? "PASS" : "FAIL"} ${tabletStepCount} step(s) + rotation  VMU-031 lot 5 tablet, ${TABLET_VIEWPORTS.map((v) => v.label).join(" / ")}: A′ tablet variant served (not classic, not phone), one instrument, ${S1_33.column}px tools column always open at the right (every function of the phone drawer), nothing past the edges, targets >= ${S1_33.hit}px, rotation without reload`);
   console.log(`  S1-34 ${fullscreenOk ? "PASS" : "FAIL"} ${fullscreenStepCount} step(s)  VMU-256 full-screen invitation at 1600x900 and 390x844 (targets >= ${S1_34.hit}px, inside the window, folds after ~10 s); « Plein écran » calls requestFullscreen from the click; Escape / « Plus tard » hide it for the visit; « Ne plus proposer » stores ${FULLSCREEN_INVITE_KEY}=never and a reload shows nothing; 1600x900 -> 3840x2160 in one page switches tablet -> wide with no remount (root marker and the guitar kept)`);
-  console.log(`  S1-35 ${melodyOk ? "PASS" : "FAIL"} ${melodyStepCount} step(s)  VMU-258 « Mélodie » row at ${MELODY_VIEWPORTS.map((v) => v.label).join(" and ")}: under the bass, empty on opening, M / S; « Une mélodie qui tourne » opens on « Mélodie » with live degree pills and the row shows 1 3 5 7`);
+  console.log(`  S1-35 ${melodyOk ? "PASS" : "FAIL"} ${melodyStepCount} step(s)  VMU-258 « Mélodie » row at ${MELODY_VIEWPORTS.map((v) => v.label).join(" and ")}: under the bass, empty on opening, M / S; « Une mélodie qui tourne » opens on « Mélodie » with live degree pills and the row shows 1 3 5 7; the DAW helper starts folded at >= 1648px and opens in one click`);
   if (ACCESS_ONLY) console.log("  (--access-only: S1-1..S1-19 not run)");
   console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-33 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}${PHONE_SUPPORTED ? "" : " (S1-31 NOT RUN on this engine: that part of the decision is vacuous)"}`);
   if (anyPageError) console.log("WARNING: page errors occurred (see lines above).");

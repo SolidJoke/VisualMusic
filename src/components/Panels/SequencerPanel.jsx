@@ -58,6 +58,9 @@ import { usePlaybackContext } from '../../context/PlaybackContext';
  * onMute(trackId), onSolo(trackId) } — the M / S buttons of every row, which
  * act on the section being edited. The row heard alone (`soloId`) is worked
  * out here from the rows and the mask.
+ *
+ * `dawFoldable` (VMU-258, A′'s wide page): the DAW helper starts folded, to
+ * make room for the « Mélodie » row.
  */
 const SequencerPanel = ({
   timeline,
@@ -72,6 +75,7 @@ const SequencerPanel = ({
   bassline = null,
   exportMidi = null,
   mute = null,
+  dawFoldable = false,
 }) => {
   const [chanceMode, setChanceMode] = useState(false);
   const sectionGap = tight ? "16px" : "30px";
@@ -270,6 +274,7 @@ const SequencerPanel = ({
         lang={lang}
         timeline={timeline}
         notation={notation}
+        foldable={dawFoldable}
       />
     </div>
   );

@@ -1026,6 +1026,9 @@ export default function PrototypeA({
         mute={appMode === "studio" && sections
           ? { T, section: sections.arrangement.active, muted: sections.mutedIds, onMute: sections.toggleMute, onSolo: sections.solo }
           : null}
+        // VMU-258: on the wide page (>= 1648px) the DAW helper starts folded,
+        // the room the « Mélodie » row takes; one click opens it.
+        dawFoldable={!STAGE_PAGE}
       />
     </section>
   );
