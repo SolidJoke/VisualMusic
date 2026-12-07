@@ -81,6 +81,9 @@ export default function CompositionPanel({
   // VMU-258: the « Mélodie » row's writer (useStudioMode customMelody). Absent
   // (a caller without the row) = the « Mélodie » destination writes nothing.
   setCustomMelody,
+  // VMU-225: told the circle (one turn: its hits, its length) whenever it
+  // changes — the melody proposal's « du cercle » rhythm. Absent = nobody asks.
+  onCircle,
   currentStep = -1,
   txt: txtProp = {},
   hideTitle = false,
@@ -182,6 +185,12 @@ export default function CompositionPanel({
   }, [subdivisions, pulses, rotation]);
 
   const { pattern, indices } = rhythmResult;
+
+  // VMU-225: the circle as the melody proposal reads it (the Studio keeps the
+  // same object while the circle does not change).
+  useEffect(() => {
+    onCircle?.({ activeSteps: indices, cycleLength: subdivisions });
+  }, [onCircle, indices, subdivisions]);
 
   const isorhythmResult = useMemo(() => {
     if (!showIsorhythm) return null;

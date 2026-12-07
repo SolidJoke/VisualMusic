@@ -5,6 +5,7 @@ import ChanceBar from "../Sequencer/ChanceBar";
 import GrooveBar from "../Sequencer/GrooveBar";
 import VaryBar from "../Sequencer/VaryBar";
 import BassLane from "../../prototype/BassLane";
+import MelodyLane from "../../prototype/MelodyLane";
 import { swingOffsetSteps } from "../../core/groove";
 import { translations } from "../../i18n/translations";
 import { formatSeed } from "../../core/random";
@@ -54,6 +55,10 @@ import { usePlaybackContext } from '../../context/PlaybackContext';
  * onChange, onFamily, onFreeze, onBegin, onEnd } — useStudioMode's « Basse
  * électro ». One button in the melodic sequencer's header opens the module.
  *
+ * `melody` (VMU-225, the A-prime page; absent = no proposal): { settings,
+ * circle, onChange, onToggle, onNewVersion, onFreeze } — useStudioMode's
+ * « Proposer une mélodie » for the « Mélodie » row, beside « Basse électro ».
+ *
  * `mute` (VMU-250, the Studio only; absent = no buttons): { T, section, muted,
  * onMute(trackId), onSolo(trackId) } — the M / S buttons of every row, which
  * act on the section being edited. The row heard alone (`soloId`) is worked
@@ -73,6 +78,7 @@ const SequencerPanel = ({
   groove = null,
   vary = null,
   bassline = null,
+  melody = null,
   exportMidi = null,
   mute = null,
   dawFoldable = false,
@@ -232,7 +238,7 @@ const SequencerPanel = ({
         />
       </div>
 
-      <div className={`module-header${bassline ? " module-header--chance" : ""}`} style={{ marginTop: sectionGap }}>
+      <div className={`module-header${bassline || melody ? " module-header--chance" : ""}`} style={{ marginTop: sectionGap }}>
         <span>{txt.melodicSeq}</span>
         {bassline && (
           <BassLane
@@ -245,6 +251,17 @@ const SequencerPanel = ({
             onEnd={bassline.onEnd}
             sheetT={txt?.td3Sheet ?? translations.fr.td3Sheet}
             sheet={bassline.sheet}
+          />
+        )}
+        {melody && (
+          <MelodyLane
+            T={txt?.melodyLane ?? translations.fr.melodyLane}
+            settings={melody.settings}
+            circle={melody.circle}
+            onChange={melody.onChange}
+            onToggle={melody.onToggle}
+            onNewVersion={melody.onNewVersion}
+            onFreeze={melody.onFreeze}
           />
         )}
       </div>

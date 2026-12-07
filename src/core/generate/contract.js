@@ -78,6 +78,8 @@
  * @property {number} styleRoot the style's own tonic (0-11)
  * @property {number} cycleSteps the longest active Math & Rythmes cycle (0 = none)
  * @property {number} seed the Studio's seed (core/chance.js ChanceSettings.seed)
+ * @property {{ activeSteps: number[], cycleLength: number }|null} [circle] VMU-225:
+ *   Math & Rythmes' current circle (one turn), the melody's « du cercle » rhythm
  */
 
 /**

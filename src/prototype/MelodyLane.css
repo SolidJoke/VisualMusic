@@ -1,0 +1,11 @@
+/* VMU-225 — « Proposer une mélodie ». Reuses « Basse électro »'s module
+   (BassLane.css): the same button, chips and panel over the page. Flat, the
+   page's tokens only. */
+.melody-lane .melody-lane__pop {
+  width: min(760px, 92vw);
+}
+
+.melody-lane__seed {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}

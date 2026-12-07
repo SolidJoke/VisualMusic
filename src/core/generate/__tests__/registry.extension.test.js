@@ -15,17 +15,18 @@ vi.mock("../registry", async (importOriginal) => {
   const dummy = defineGenerator({
     id: "dummy",
     kind: "edit",
-    reads: ["theme"],
+    // VMU-225: `circle` (Math & Rythmes' circle) is a context key like the theme.
+    reads: ["theme", "circle"],
     initial: () => 0,
     isActive: (n) => n > 0,
     forNewStyle: (n) => (n === 0 ? n : 0),
     // Removes the first n hits of the first drum track, and says so.
-    apply: (doc, n, { theme }) => {
+    apply: (doc, n, { theme, circle }) => {
       if (!n) return { doc };
       const track = doc.tracks.find((t) => t.role === "kick");
       const hits = track.steps.flatMap((cell, i) => (cell ? [i] : [])).slice(0, n);
       const steps = track.steps.map((cell, i) => (hits.includes(i) ? null : cell));
-      return { doc: { ...doc, dummyTheme: theme, tracks: doc.tracks.map((t) => (t === track ? { ...t, steps } : t)) }, dropped: { [track.id]: hits } };
+      return { doc: { ...doc, dummyTheme: theme, dummyCircle: circle, tracks: doc.tracks.map((t) => (t === track ? { ...t, steps } : t)) }, dropped: { [track.id]: hits } };
     },
   });
   // At the end of the chain: after the groove.
@@ -82,5 +83,17 @@ describe("VMU-234: a generator added to the registry, the hook unchanged", () =>
     expect(result.current.generators.dummy).toBe(0);
     act(() => result.current.undo());
     expect(result.current.generators.dummy).toBe(2);
+  });
+
+  it("VMU-225: reads Math & Rythmes' circle from the context, and is recomputed when it changes", () => {
+    const { result } = renderHook(() => useStudioMode());
+    act(() => result.current.updateGenerator("dummy", () => 1));
+    expect(/** @type {any} */ (result.current.timeline).dummyCircle.cycleLength).toBe(16);
+    act(() => result.current.setMathCircle({ activeSteps: [0, 2], cycleLength: 6 }));
+    expect(/** @type {any} */ (result.current.timeline).dummyCircle).toEqual({ activeSteps: [0, 2], cycleLength: 6 });
+    // The same circle again keeps the document (the stage is not recomputed).
+    const before = result.current.timeline;
+    act(() => result.current.setMathCircle({ activeSteps: [0, 2], cycleLength: 6 }));
+    expect(result.current.timeline).toBe(before);
   });
 });

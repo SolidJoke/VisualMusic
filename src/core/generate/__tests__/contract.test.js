@@ -14,9 +14,9 @@ const NO_OVERRIDES = { customDrums: null, customRhythm: null, customProgression:
 const fake = (id, kind, apply, reads = []) => defineGenerator({ id, kind, reads, initial: () => 0, isActive: (n) => n > 0, apply });
 
 describe("VMU-234: the registry", () => {
-  it("holds the order: progression, bassline, chance, vary, transpose, groove (VMU-244b put the bassline second)", () => {
-    expect(GENERATORS.map((g) => g.id)).toEqual(["progression", "bassline", "chance", "vary", "transpose", "groove"]);
-    expect(GENERATORS.map((g) => g.kind)).toEqual(["edit", "edit", "edit", "edit", "play", "play"]);
+  it("holds the order: progression, melody, bassline, chance, vary, transpose, groove (VMU-244b put the bassline second, VMU-225 the melody before it)", () => {
+    expect(GENERATORS.map((g) => g.id)).toEqual(["progression", "melody", "bassline", "chance", "vary", "transpose", "groove"]);
+    expect(GENERATORS.map((g) => g.kind)).toEqual(["edit", "edit", "edit", "edit", "edit", "play", "play"]);
     expect(Object.isFrozen(GENERATORS)).toBe(true);
   });
 

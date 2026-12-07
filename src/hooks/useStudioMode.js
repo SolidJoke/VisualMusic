@@ -28,6 +28,7 @@ import {
 } from "../core/sections";
 import { sameState } from "../core/history";
 import { withFamily } from "../core/bassline";
+import { DEFAULT_CIRCLE, isMelodyActive } from "../core/melody";
 import { cycleChance, isNeutral, setDensity, withSeed } from "../core/chance";
 import { newSeed } from "../core/random";
 import { clampAmount, doublePattern, isVaryActive, isVaryTrack, rotatePattern, tracksPatch, VARY_DEFAULT } from "../core/vary";
@@ -78,6 +79,20 @@ export function useStudioMode() {
   const [customDrums, setCustomDrums] = useState(null);
   // VMU-258: the pattern Math & Rythmes sends to the « Mélodie » row (null = the empty row).
   const [customMelody, setCustomMelody] = useState(null);
+  // VMU-225: Math & Rythmes' current circle (one turn: its hits and its
+  // length), the melody proposal's « du cercle » rhythm. Reported by the
+  // panel (CompositionPanel `onCircle`); E(5,16) until it is. Not an edit and
+  // not in the history: it is what the dock shows.
+  const [mathCircle, setMathCircleRaw] = useState(/** @type {{ activeSteps: number[], cycleLength: number }} */ (DEFAULT_CIRCLE));
+  const setMathCircle = useCallback((/** @type {{ activeSteps: number[], cycleLength: number }} */ circle) => {
+    if (!circle || !(circle.cycleLength > 0)) return;
+    // The same circle keeps its identity: the melody stage is not recomputed.
+    setMathCircleRaw((previous) =>
+      previous.cycleLength === circle.cycleLength && previous.activeSteps.join() === circle.activeSteps.join()
+        ? previous
+        : { activeSteps: [...circle.activeSteps], cycleLength: circle.cycleLength },
+    );
+  }, []);
 
   // VMU-234: the settings of every generator of the Studio, ONE state keyed by
   // generator id (core/generate/studio.js; the ordered registry is
@@ -351,9 +366,9 @@ export function useStudioMode() {
   const played = useMemo(
     () =>
       isHearingOriginal
-        ? playedDocument(original, generators, { theme: currentTheme, styleRoot, cycleSteps }, { hearOriginal: true, cache: originalCache })
-        : playedDocument(source, generators, { theme: currentTheme, styleRoot, cycleSteps }, { cache: editedCache }),
-    [isHearingOriginal, original, source, generators, currentTheme, styleRoot, cycleSteps, originalCache, editedCache],
+        ? playedDocument(original, generators, { theme: currentTheme, styleRoot, cycleSteps, circle: mathCircle }, { hearOriginal: true, cache: originalCache })
+        : playedDocument(source, generators, { theme: currentTheme, styleRoot, cycleSteps, circle: mathCircle }, { cache: editedCache }),
+    [isHearingOriginal, original, source, generators, currentTheme, styleRoot, cycleSteps, mathCircle, originalCache, editedCache],
   );
   const timeline = played.doc;
   const chanceDropped = played.dropped;
@@ -378,9 +393,9 @@ export function useStudioMode() {
       const start = playing
         ? source
         : buildStudioDocument({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
-      return withMutedTracks(playedDocument(start, generators, { theme, styleRoot, cycleSteps }, { cache: editedCache }).doc, activeMuted);
+      return withMutedTracks(playedDocument(start, generators, { theme, styleRoot, cycleSteps, circle: mathCircle }, { cache: editedCache }).doc, activeMuted);
     },
-    [currentTheme, isHearingOriginal, timeline, activeMuted, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps, editedCache],
+    [currentTheme, isHearingOriginal, timeline, activeMuted, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps, mathCircle, editedCache],
   );
   // What the loop plays when there is no chain: `timeline` without the muted
   // tracks. Held to hear the original, the mask is off like every edit.
@@ -431,6 +446,8 @@ export function useStudioMode() {
     if (patch.customDrums) setCustomDrums((previous) => ({ ...(previous || {}), ...patch.customDrums }));
     if (patch.suggestedBassTrack) setSuggestedBassTrack(patch.suggestedBassTrack);
     if (patch.customRhythm) setCustomRhythm(patch.customRhythm);
+    // VMU-225: Figer of the melody proposal writes the row's own cells.
+    if (/** @type {any} */ (patch).customMelody) setCustomMelody(/** @type {any} */ (patch).customMelody);
   }, []);
   const shiftTrack = useCallback(
     (/** @type {number} */ steps) => applyOverridePatch(tracksPatch(source, vary.track, (pattern) => rotatePattern(pattern, steps))),
@@ -441,11 +458,11 @@ export function useStudioMode() {
     [applyOverridePatch, source, vary.track],
   );
   const freezeVary = useCallback(() => {
-    const frozen = freezeGenerator(source, generators, "vary", { theme: currentTheme, styleRoot, cycleSteps });
+    const frozen = freezeGenerator(source, generators, "vary", { theme: currentTheme, styleRoot, cycleSteps, circle: mathCircle });
     if (!frozen) return;
     applyOverridePatch(frozen.overrides);
     setGenerators(frozen.settings);
-  }, [applyOverridePatch, source, generators, currentTheme, styleRoot, cycleSteps]);
+  }, [applyOverridePatch, source, generators, currentTheme, styleRoot, cycleSteps, mathCircle]);
   // VMU-244b: « Basse électro » — the generated bassline (core/bassline.js).
   /** @type {import("../core/bassline").BasslineSettings} */
   const bassline = generators.bassline;
@@ -464,11 +481,55 @@ export function useStudioMode() {
   );
   /** Figer: the line becomes the bass override (editable cell by cell), in one undo step. */
   const freezeBassline = useCallback(() => {
-    const frozen = freezeGenerator(source, generators, "bassline", { theme: currentTheme, styleRoot, cycleSteps });
+    const frozen = freezeGenerator(source, generators, "bassline", { theme: currentTheme, styleRoot, cycleSteps, circle: mathCircle });
     if (!frozen || !frozen.overrides.suggestedBassTrack) return;
     applyOverridePatch(frozen.overrides);
     setGenerators(frozen.settings);
-  }, [applyOverridePatch, source, generators, currentTheme, styleRoot, cycleSteps]);
+  }, [applyOverridePatch, source, generators, currentTheme, styleRoot, cycleSteps, mathCircle]);
+  // VMU-225 — « Proposer »: the melody proposal (core/melody.js) on the
+  // « Mélodie » row. The row has two writers, the proposal and Math & Rythmes
+  // (`customMelody`); the LAST action wins, visibly, never a mix: turning the
+  // proposal on (or « Une autre version ») clears what Math & Rythmes sent,
+  // and Math & Rythmes sending a line to the row turns the proposal off —
+  // each in ONE batch, one history step.
+  /** @type {import("../core/melody").MelodySettings} */
+  const melody = generators.melody;
+  /** Moves the proposal's settings by a patch; the same settings when nothing changes. */
+  const setMelody = useCallback(
+    (/** @type {Partial<import("../core/melody").MelodySettings>} */ change) =>
+      updateGenerator("melody", (m) => {
+        const next = { ...m, ...change };
+        return Object.keys(next).every((key) => next[key] === m[key]) ? m : next;
+      }),
+    [updateGenerator],
+  );
+  /** « Proposer »: the proposal on (or off), Math & Rythmes' line cleared when it goes on. */
+  const toggleMelody = useCallback(() => {
+    const on = !isMelodyActive(generators.melody);
+    if (on) setCustomMelody(null);
+    updateGenerator("melody", (m) => ({ ...m, on }));
+  }, [generators.melody, updateGenerator]);
+  /** « Une autre version »: a new seed, the proposal on. */
+  const newMelodyVersion = useCallback(() => {
+    setCustomMelody(null);
+    updateGenerator("melody", (m) => ({ ...m, on: true, seed: newSeed() }));
+  }, [updateGenerator]);
+  /** Figer: the line becomes the row's own cells (`customMelody`), the proposal off, in one undo step. */
+  const freezeMelody = useCallback(() => {
+    const frozen = freezeGenerator(source, generators, "melody", { theme: currentTheme, styleRoot, cycleSteps, circle: mathCircle });
+    if (!frozen || !(/** @type {any} */ (frozen.overrides).customMelody)) return;
+    applyOverridePatch(frozen.overrides);
+    setGenerators(frozen.settings);
+  }, [applyOverridePatch, source, generators, currentTheme, styleRoot, cycleSteps, mathCircle]);
+  /** Math & Rythmes' writer of the row: a line sent there turns the proposal off. */
+  const sendMelody = useCallback(
+    (/** @type {any} */ pattern) => {
+      setCustomMelody(pattern);
+      if (pattern) updateGenerator("melody", (m) => (m.on ? { ...m, on: false } : m));
+    },
+    [updateGenerator],
+  );
+
   const varyTracks = useMemo(
     () => source.tracks.filter(isVaryTrack).map((track) => ({ id: track.id, name: track.name })),
     [source],
@@ -488,9 +549,9 @@ export function useStudioMode() {
           ? source
           : buildStudioDocument({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
       const settings = { ...generators, progression: sectionChords(arrangement, generators.progression, id) };
-      return playedDocument(start, settings, { theme, styleRoot, cycleSteps }).doc;
+      return playedDocument(start, settings, { theme, styleRoot, cycleSteps, circle: mathCircle }).doc;
     },
-    [arrangement, documentFor, currentTheme, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps],
+    [arrangement, documentFor, currentTheme, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps, mathCircle],
   );
   /** The chain a variation plays, null when it is the one loop (one section, once). */
   const chainFor = useCallback(
@@ -565,6 +626,7 @@ export function useStudioMode() {
   return {
     arrangement, sections: sectionApi, chain, chainFor,
     bassline, setBassline, chooseBasslineFamily, freezeBassline,
+    melody, setMelody, toggleMelody, newMelodyVersion, freezeMelody, mathCircle, setMathCircle,
     vary, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary,
     currentBrickIndex, setCurrentBrickIndex,
     displayMode, setDisplayMode,
@@ -580,7 +642,7 @@ export function useStudioMode() {
     customProgression, setCustomProgression: setCustomProgressionAndDropEdits,
     customRhythm, setCustomRhythm,
     customDrums, setCustomDrums,
-    customMelody, setCustomMelody,
+    customMelody, setCustomMelody: sendMelody,
     customChords, editedChords, editChords,
     chance, chanceDropped, cycleCellChance, setTrackDensity, newChanceVersion,
     chanceActive: !isNeutral(chance),

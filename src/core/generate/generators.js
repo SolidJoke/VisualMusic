@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * generate/generators.js — the Studio's four generators, each one a thin
+ * generate/generators.js — the Studio's generators, each one a thin
  * adapter over the module that already holds its rules (VMU-234). The rules
  * themselves do not move: progressionEdit.js, chance.js, keyChoice.js and
  * groove.js stay the place to read them. The contract is generate/contract.js.
@@ -15,6 +15,7 @@ import { grooveOf, HUMANIZE_DEFAULT, SWING_DEFAULT } from "../groove";
 import { newSeed } from "../random";
 import { applyBassline, basslineAfterFreeze, emptyBassline, isBasslineActive, materializeBassline } from "../bassline";
 import { applyVary, emptyVary, isVaryActive, materializeVary } from "../vary";
+import { applyMelody, emptyMelody, isMelodyActive, materializeMelody } from "../melody";
 
 /** The variation a theme plays: "B", or "A" for anything else. */
 export function variationOf(theme) {
@@ -38,6 +39,28 @@ export const progressionGenerator = defineGenerator({
     const edited = customChords?.[variationOf(theme)] ?? null;
     return { doc: edited ? applyEditedChords(doc, edited, cycleSteps) : doc };
   },
+});
+
+/**
+ * VMU-225 — « Proposer »: a generated melody (core/melody.js) replaces the
+ * « Mélodie » row. An "edit" ("hear the original" skips it). AFTER the
+ * progression: the line follows the edited chords. BEFORE the bassline: a
+ * Figer runs every upstream generator's `afterFreeze`, and the bass's turns
+ * its line off — freezing the melody must leave the bass alone. Before the
+ * chance and Varier like the bass: both treat the row as any row. It reads
+ * Math & Rythmes' circle (`context.circle`) for its « du cercle » rhythm, and
+ * its own seed (« Une autre version » changes the melody only). Figer writes
+ * it as `customMelody`, the row's own cells.
+ */
+export const melodyGenerator = defineGenerator({
+  id: "melody",
+  kind: "edit",
+  reads: ["circle"],
+  initial: () => emptyMelody(newSeed()),
+  isActive: (melody) => isMelodyActive(melody),
+  // The line is drawn on the chords of whatever style plays: it carries over.
+  apply: (doc, melody, { circle }) => applyMelody(doc, melody, circle),
+  materialize: (doc, melody, context) => materializeMelody(doc, melody, context),
 });
 
 /**
