@@ -530,9 +530,20 @@ export function useStudioMode() {
     // A new section starts from a proposal (core/progressionPropose.js, a new
     // seed each press) of the active section's length, so it sounds different
     // at once; "Dupliquer" copies the active one instead.
+    // VMU-258: about one draw in a hundred proposed the active section's very
+    // chords (on Pop, 1 · 5 · 6- · 4 is a likely proposal) — a new section that
+    // did not sound different, and a flaky test. The next seeds are drawn until
+    // the proposal differs (a handful of tries at most; the last one is kept if
+    // every one matched, which a key's pool of chords never allows).
     const proposeNew = () => {
       const length = editedChords ? chordsLength(editedChords) : source.lengthMeasures;
-      return { [variation]: proposeProgression({ key: source.key, length, seed: newSeed() }) };
+      const active = JSON.stringify((editedChords ?? progressionFromDoc(source)).map(({ nns, durationSteps }) => [nns, durationSteps]));
+      const first = newSeed();
+      let proposal = proposeProgression({ key: source.key, length, seed: first });
+      for (let i = 1; i < 16 && JSON.stringify(proposal.map(({ nns, durationSteps }) => [nns, durationSteps])) === active; i++) {
+        proposal = proposeProgression({ key: source.key, length, seed: (first + i) >>> 0 });
+      }
+      return { [variation]: proposal };
     };
     return {
       arrangement,
