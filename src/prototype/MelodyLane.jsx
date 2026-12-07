@@ -1,0 +1,126 @@
+// @ts-check
+import React, { useState } from "react";
+import { MELODY_CHORD_TONES, MELODY_DENSITIES, MELODY_LEAPS, MELODY_RANGES, MELODY_RHYTHMS } from "../core/melody";
+import { formatSeed } from "../core/random";
+import "./BassLane.css";
+import "./MelodyLane.css";
+
+/** The label key of each value, per setting (translations `melodyLane`). */
+const WORDS = {
+  leaps: { small: "leapsSmall", medium: "leapsMedium", large: "leapsLarge" },
+  chordTones: { mostly: "chordTonesMostly", often: "chordTonesOften", sometimes: "chordTonesSometimes" },
+  range: { one: "rangeOne", oneHalf: "rangeOneHalf", two: "rangeTwo" },
+  rhythm: { circle: "rhythmCircle", kick: "rhythmKick", offKick: "rhythmOffKick", free: "rhythmFree" },
+  density: { few: "densityFew", some: "densitySome", many: "densityMany" },
+};
+
+/**
+ * VMU-225 — « Proposer une mélodie », in the melodic sequencer's header, beside
+ * « Basse électro »: one button that opens the panel over the page (the header
+ * keeps its height; the panel adds none to the page). The panel is the
+ * `melody` generator's (core/melody.js): three settings in words — « Sauts »,
+ * « Notes de l'accord », « Étendue » —, the rhythm (« du cercle » of Math &
+ * Rythmes, « avec la grosse caisse », « entre les grosses caisses », « libre »
+ * with its density), « Proposer » / « Retirer la mélodie », « Une autre
+ * version » with the version code, and « Figer ».
+ *
+ * Every target is --hit-min high (44px, 48px at 3840). Each click is one step
+ * of the undo history.
+ *
+ * @param {Object} props
+ * @param {any} props.T the labels (translations `melodyLane`)
+ * @param {import("../core/melody").MelodySettings} props.settings
+ * @param {{ activeSteps: number[], cycleLength: number }} props.circle Math & Rythmes' circle
+ * @param {(change: Partial<import("../core/melody").MelodySettings>) => void} props.onChange
+ * @param {() => void} props.onToggle « Proposer » / « Retirer la mélodie »
+ * @param {() => void} props.onNewVersion
+ * @param {() => void} props.onFreeze
+ */
+export default function MelodyLane({ T, settings, circle, onChange, onToggle, onNewVersion, onFreeze }) {
+  const [open, setOpen] = useState(false);
+  const on = settings.on;
+  /**
+   * @param {"leaps"|"chordTones"|"range"|"rhythm"|"density"} key
+   * @param {ReadonlyArray<string>} values
+   * @param {string} hint
+   */
+  const choice = (key, values, hint) => (
+    <div className="bass-lane__row" role="group" aria-label={T[key]} title={hint} data-melody={key}>
+      <span className="bass-lane__name">{T[key]}</span>
+      {values.map((value) => {
+        const pressed = settings[key] === value;
+        const label = T[WORDS[key][value]].replace("{k}", String(circle.activeSteps.length)).replace("{n}", String(circle.cycleLength));
+        return (
+          <button
+            key={value}
+            type="button"
+            className={`proto-a__btn bass-lane__chip ${pressed ? "is-active" : ""}`}
+            aria-pressed={pressed}
+            title={key === "rhythm" ? T[`${WORDS.rhythm[value]}Hint`] : hint}
+            data-melody={`${key}-${value}`}
+            onClick={() => onChange({ [key]: value })}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+  return (
+    <div className="bass-lane melody-lane" role="group" aria-label={T.group} data-melody="module">
+      <button
+        type="button"
+        className={`proto-a__btn bass-lane__open ${on || open ? "is-active" : ""}`}
+        aria-expanded={open}
+        aria-controls="melody-lane-panel"
+        title={T.openHint}
+        data-melody="open"
+        onClick={() => setOpen((value) => !value)}
+      >
+        {T.open}
+      </button>
+      {open && (
+        <div id="melody-lane-panel" className="bass-lane__pop melody-lane__pop" role="group" aria-label={T.group} data-melody="panel">
+          <div className="bass-lane__row">
+            <button
+              type="button"
+              className={`proto-a__btn ${on ? "is-active" : ""}`}
+              aria-pressed={on}
+              title={on ? T.removeHint : T.proposeHint}
+              data-melody="propose"
+              onClick={onToggle}
+            >
+              {on ? T.remove : T.propose}
+            </button>
+            <button type="button" className="proto-a__btn" title={T.newVersionHint} data-melody="new-version" onClick={onNewVersion}>
+              {T.newVersion}
+            </button>
+            <span className="melody-lane__seed" data-melody="seed">{T.version.replace("{seed}", formatSeed(settings.seed))}</span>
+          </div>
+          {choice("leaps", MELODY_LEAPS, T.leapsHint)}
+          {choice("chordTones", MELODY_CHORD_TONES, T.chordTonesHint)}
+          {choice("range", MELODY_RANGES, T.rangeHint)}
+          {choice("rhythm", MELODY_RHYTHMS, "")}
+          {settings.rhythm === "free" && choice("density", MELODY_DENSITIES, T.densityHint)}
+          <div className="bass-lane__row">
+            <button
+              type="button"
+              className="proto-a__btn"
+              disabled={!on}
+              title={on ? T.freezeHint : T.freezeNeeds}
+              aria-label={`${T.freeze}${on ? "" : ` — ${T.freezeNeeds}`}`}
+              data-melody="freeze"
+              onClick={onFreeze}
+            >
+              {T.freeze}
+            </button>
+            <button type="button" className="proto-a__btn" data-melody="close" onClick={() => setOpen(false)}>
+              {T.close}
+            </button>
+          </div>
+          <p className="bass-lane__help">{T.help}</p>
+        </div>
+      )}
+    </div>
+  );
+}

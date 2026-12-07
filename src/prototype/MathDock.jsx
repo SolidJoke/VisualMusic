@@ -27,6 +27,7 @@ export default function MathDock({
   setCustomRhythm,
   setCustomDrums,
   setCustomMelody,
+  onCircle,
   currentStep,
   txt,
   isPlaying,
@@ -44,6 +45,7 @@ export default function MathDock({
           setCustomRhythm={setCustomRhythm}
           setCustomDrums={setCustomDrums}
           setCustomMelody={setCustomMelody}
+          onCircle={onCircle}
           currentStep={currentStep}
           txt={txt}
           hideTitle

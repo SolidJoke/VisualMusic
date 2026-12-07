@@ -121,6 +121,8 @@ function AppDesktop() {
     // VMU-222: Varier, Décaler, Doubler, Figer.
     // VMU-244b: « Basse électro », the generated bassline and its Figer.
     bassline: basslineSettings, setBassline, chooseBasslineFamily, freezeBassline,
+    // VMU-225: « Proposer une mélodie » and Math & Rythmes' circle it may follow.
+    melody: melodySettings, setMelody, toggleMelody, newMelodyVersion, freezeMelody, mathCircle, setMathCircle,
     vary: varySettings, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary, beginGesture, endGesture,
     // VMU-219: `styleBrick` is the style itself (its identity is what the
     // "style changed" effect below watches); `activeBrick` is that style in
@@ -201,6 +203,19 @@ function AppDesktop() {
       },
     }),
     [basslineSettings, setBassline, chooseBasslineFamily, freezeBassline, beginGesture, endGesture, documentFor, chainFor, currentTheme, timeline.lengthMeasures],
+  );
+
+  // VMU-225: what the melodic sequencer's « Proposer une mélodie » shows and writes.
+  const melodyApi = useMemo(
+    () => ({
+      settings: melodySettings,
+      circle: mathCircle,
+      onChange: setMelody,
+      onToggle: toggleMelody,
+      onNewVersion: newMelodyVersion,
+      onFreeze: freezeMelody,
+    }),
+    [melodySettings, mathCircle, setMelody, toggleMelody, newMelodyVersion, freezeMelody],
   );
 
   // VMU-228: what the one "Exporter MIDI" panel reads (ExportMidi.jsx): the
@@ -671,6 +686,7 @@ function AppDesktop() {
           setCustomRhythm={setCustomRhythm}
           setCustomDrums={setCustomDrums}
           setCustomMelody={setCustomMelody}
+          onCircle={setMathCircle}
           currentStep={currentStep}
           txt={txt.comp}
           hideTitle
@@ -816,6 +832,8 @@ function AppDesktop() {
       groove={grooveApi}
       vary={varyApi}
       bassline={basslineApi}
+      melody={melodyApi}
+      onMathCircle={setMathCircle}
       viewRequest={viewRequest}
       onSendView={requestSequencerView}
       currentStep={currentStep}

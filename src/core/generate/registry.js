@@ -4,11 +4,20 @@
  * (VMU-234). The order is part of what plays:
  *
  *   1. progression  the edited chords, laid in the style's tonic;
- *   2. bassline     VMU-244b: the generated bass row (core/bassline.js);
- *   3. chance       thins the hits (never the chords);
- *   4. vary         VMU-222: unrolls the loop and varies its later cycles;
- *   5. transpose    moves the chords and the key to the chosen tonic;
- *   6. groove       rides on the finished document.
+ *   2. melody       VMU-225: the proposed « Mélodie » row (core/melody.js);
+ *   3. bassline     VMU-244b: the generated bass row (core/bassline.js);
+ *   4. chance       thins the hits (never the chords);
+ *   5. vary         VMU-222: unrolls the loop and varies its later cycles;
+ *   6. transpose    moves the chords and the key to the chosen tonic;
+ *   7. groove       rides on the finished document.
+ *
+ * Why melody sits there. AFTER the progression: the line follows the edited
+ * chords. BEFORE the bassline: Figer runs the `afterFreeze` of every UPSTREAM
+ * generator (contract.js § FREEZING), and the bassline's switches its line
+ * off; freezing the melody (one row) must not spend the bass. Neither reads
+ * the other's row, so their order changes nothing else. BEFORE the chance and
+ * Varier, for the bassline's reason below. BEFORE the transpose: its cells are
+ * degrees of the chords (degreePitch.js), so the key moves the line with them.
  *
  * Why bassline sits there. AFTER the progression: a line that follows the
  * chords reads the edited ones. BEFORE the chance and Varier: both then treat
@@ -42,7 +51,7 @@
  *
  * @module core/generate/registry
  */
-import { basslineGenerator, chanceGenerator, grooveGenerator, progressionGenerator, transposeGenerator, varyGenerator } from "./generators";
+import { basslineGenerator, chanceGenerator, grooveGenerator, melodyGenerator, progressionGenerator, transposeGenerator, varyGenerator } from "./generators";
 
 /** @type {ReadonlyArray<import("./contract").Generator>} */
-export const GENERATORS = Object.freeze([progressionGenerator, basslineGenerator, chanceGenerator, varyGenerator, transposeGenerator, grooveGenerator]);
+export const GENERATORS = Object.freeze([progressionGenerator, melodyGenerator, basslineGenerator, chanceGenerator, varyGenerator, transposeGenerator, grooveGenerator]);

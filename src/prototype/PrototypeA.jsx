@@ -290,6 +290,10 @@ export default function PrototypeA({
   vary = null,
   // VMU-244b: « Basse électro » (useStudioMode); absent = no generator.
   bassline = null,
+  // VMU-225: « Proposer une mélodie » (useStudioMode's melody proposal).
+  melody = null,
+  // VMU-225: Math & Rythmes reports its circle (the proposal's « du cercle »).
+  onMathCircle,
   // VMU-228: what the one "Exporter MIDI" panel reads (AppDesktop's exportMidi);
   // absent (the unit tests): no export button.
   exportMidi = null,
@@ -1022,6 +1026,7 @@ export default function PrototypeA({
         groove={appMode === "studio" ? groove : null}
         vary={appMode === "studio" ? vary : null}
         bassline={appMode === "studio" ? bassline : null}
+        melody={appMode === "studio" ? melody : null}
         // VMU-250: M / S in each row act on the section being edited.
         mute={appMode === "studio" && sections
           ? { T, section: sections.arrangement.active, muted: sections.mutedIds, onMute: sections.toggleMute, onSolo: sections.solo }
@@ -1421,6 +1426,7 @@ export default function PrototypeA({
                     setCustomRhythm={setCustomRhythm}
                     setCustomDrums={setCustomDrums}
                     setCustomMelody={setCustomMelody}
+                    onCircle={onMathCircle}
                     currentStep={currentStep}
                     txt={txt && txt.comp ? txt.comp : undefined}
                     isPlaying={isPlaying}

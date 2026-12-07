@@ -7,7 +7,7 @@
  *
  * The SETTINGS object maps each generator id to its settings:
  *
- *   { progression: CustomChords|null, chance: ChanceSettings,
+ *   { progression: CustomChords|null, melody: MelodySettings (VMU-225), chance: ChanceSettings,
  *     transpose: number|null, groove: { swing, humanize } }
  *
  * It is ONE state, so the history captures it in one piece and a gesture
@@ -95,16 +95,16 @@ export function hasModifications(overrides, settings, registry = GENERATORS) {
  * @param {import("../timeline").TimelineDoc} source the style with its overrides
  * @param {Object<string, any>} settings
  * @param {string} id the generator to freeze
- * @param {{ theme: string, styleRoot: number, cycleSteps: number }} where
+ * @param {{ theme: string, styleRoot: number, cycleSteps: number, circle?: any }} where
  * @param {ReadonlyArray<import("./contract").Generator>} [registry]
  * @returns {{ overrides: any, settings: Object<string, any> } | null}
  */
-export function freezeGenerator(source, settings, id, { theme, styleRoot, cycleSteps }, registry = GENERATORS) {
+export function freezeGenerator(source, settings, id, { theme, styleRoot, cycleSteps, circle = null }, registry = GENERATORS) {
   const index = registry.findIndex((generator) => generator.id === id);
   const generator = registry[index];
   if (!generator?.materialize) return null;
   const upstream = registry.slice(0, index);
-  const context = { theme, styleRoot, cycleSteps, seed: studioSeed(settings) };
+  const context = { theme, styleRoot, cycleSteps, seed: studioSeed(settings), circle };
   const { doc: input } = runGenerators(source, settings, context, { registry: upstream });
   const frozen = generator.materialize(input, settings[id], { ...context, source });
   let next = updateGeneratorSettings(settings, id, () => frozen.settings);
@@ -132,10 +132,11 @@ export function studioSeed(settings) {
  *
  * @param {import("../timeline").TimelineDoc} source
  * @param {Object<string, any>} settings
- * @param {{ theme: string, styleRoot: number, cycleSteps: number }} where
+ * @param {{ theme: string, styleRoot: number, cycleSteps: number, circle?: any }} where
+ *   `circle` (VMU-225): Math & Rythmes' current circle, null when unknown
  * @param {{ hearOriginal?: boolean, cache?: import("./contract").StageCache, registry?: ReadonlyArray<import("./contract").Generator> }} [options]
  */
-export function playedDocument(source, settings, { theme, styleRoot, cycleSteps }, { hearOriginal = false, cache, registry = GENERATORS } = {}) {
-  const context = { theme, styleRoot, cycleSteps, seed: studioSeed(settings) };
+export function playedDocument(source, settings, { theme, styleRoot, cycleSteps, circle = null }, { hearOriginal = false, cache, registry = GENERATORS } = {}) {
+  const context = { theme, styleRoot, cycleSteps, seed: studioSeed(settings), circle };
   return runGenerators(source, settings, context, { registry, skipEdits: hearOriginal, cache });
 }

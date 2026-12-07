@@ -111,8 +111,86 @@ export function degreeMidi(chord, n, octave, key = null) {
   return realizeNote(chord.rootPc % 12, octave) + degreeSemitones(chord.type, chord.rootPc % 12, n, key);
 }
 
-/** What a row cell shows for a pitch: the degree number, or the label as is. */
+// ─── VMU-225: a degree in an octave of the line ───────────────────────
+//
+// `deg:N` places degree N above the chord's root in a FIXED octave (the root
+// realized in MELODY_OCTAVE): N = 1..8 spans one octave above each root, and
+// that octave jumps at C (G's root is G5, C's is C5). A generated melody needs
+// a wider range (« Étendue » : up to two octaves) and a register that does not
+// jump from chord to chord, so it writes the LINE form:
+//
+//   `deg:N@o`  N = 1..7, o = an octave of the line (-2..2)
+//
+// The note is degree N (same semitones as `deg:N`, degreeSemitones) above the
+// chord's root placed nearest to the key's tonic, plus o octaves. The anchor
+// is the key's tonic between F#4 and F5 (C5 in C, as `deg:1` on C) + the
+// Studio's chord octave setting; the chord's root is laid within -6..+5
+// semitones of it. So the line moves with the key as a whole (the tonic and
+// every root shift together: a change of key transposes it exactly) and an
+// octave 0 note is near the tonic whatever the chord. Nothing else reads the
+// suffix: core/timeline.js carries the pitch as an opaque string.
+
+/** The lowest anchor: the key's tonic is laid in F#4..F5 (MIDI 66..77). */
+const LINE_ANCHOR_LOW = 66;
+
+/** The octaves a line note may be written in. */
+export const LINE_OCTAVES = [-2, -1, 0, 1, 2];
+
+/**
+ * @param {number} n degree, 1..7
+ * @param {number} octave -2..2
+ * @returns {string} `deg:N@o`
+ */
+export function lineDegreePitch(n, octave) {
+  return `${DEGREE_PREFIX}${n}@${octave}`;
+}
+
+/**
+ * @param {string|undefined} pitch
+ * @returns {{ degree: number, octave: number }|null} null when `pitch` is not a line degree
+ */
+export function parseLineDegreePitch(pitch) {
+  if (typeof pitch !== "string" || !pitch.startsWith(DEGREE_PREFIX)) return null;
+  const match = /^(\d)@(-?\d)$/.exec(pitch.slice(DEGREE_PREFIX.length));
+  if (!match) return null;
+  const degree = Number(match[1]);
+  const octave = Number(match[2]);
+  if (degree < 1 || degree > 7 || !LINE_OCTAVES.includes(octave)) return null;
+  return { degree, octave };
+}
+
+/**
+ * MIDI of the key's tonic the line is anchored on (F#4..F5), before the
+ * chord octave setting.
+ *
+ * @param {number} keyRootPc 0-11
+ */
+export function lineAnchorMidi(keyRootPc) {
+  return LINE_ANCHOR_LOW + ((((keyRootPc - 6) % 12) + 12) % 12);
+}
+
+/**
+ * MIDI of a line degree: degree `n` of `chord`, octave `octave` of the line.
+ *
+ * @param {{ type: string, rootPc: number }} chord
+ * @param {number} n 1..7
+ * @param {number} octave -2..2
+ * @param {{ rootValue: number, scaleKey: string }|null} key without a key, the chord's own root is the anchor
+ * @param {number} [octaveOffset] the Studio's chord octave setting
+ * @returns {number}
+ */
+export function lineDegreeMidi(chord, n, octave, key, octaveOffset = 0) {
+  const rootPc = ((chord.rootPc % 12) + 12) % 12;
+  const tonic = key ? ((key.rootValue % 12) + 12) % 12 : rootPc;
+  const fromTonic = ((((rootPc - tonic + 6) % 12) + 12) % 12) - 6;
+  const root = lineAnchorMidi(tonic) + 12 * (octaveOffset || 0) + fromTonic;
+  return root + degreeSemitones(chord.type, rootPc, n, key) + 12 * octave;
+}
+
+/** What a row cell shows for a pitch: the degree number (with ↑ / ↓ for a line octave), or the label as is. */
 export function pitchDisplayLabel(pitch) {
+  const line = parseLineDegreePitch(pitch);
+  if (line) return `${line.degree}${line.octave > 0 ? "↑".repeat(line.octave) : "↓".repeat(-line.octave)}`;
   const n = parseDegreePitch(pitch);
   return n === null ? pitch : String(n);
 }

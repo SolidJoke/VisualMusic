@@ -37,7 +37,7 @@ import { realizeChord, realizeNote } from "../core/noteEngine";
 import { chordAt, DRUM_ROLES, loopSteps, MELODIC_ROLES, STEPS_PER_MEASURE } from "../core/timeline";
 import { noteNameToMidi } from "./measure/signalMetrics";
 import { eventGroove } from "../core/groove";
-import { degreeMidi, parseDegreePitch } from "./degreePitch";
+import { degreeMidi, lineDegreeMidi, parseDegreePitch, parseLineDegreePitch } from "./degreePitch";
 
 /** 16 sixteenth-note steps per measure. The loop's length is the document's (core/timeline.js `loopSteps`). */
 export { STEPS_PER_MEASURE };
@@ -262,6 +262,8 @@ export const MELODY_OCTAVE = 5;
  * - VMU-258: a melody row's degree cell (`deg:N`) on a step a chord covers:
  *   that degree of the cell's chord (degreePitch.js), in MELODY_OCTAVE + the
  *   chord octave setting. Never the leading tone.
+ * - VMU-225: a line degree (`deg:N@o`, core/melody.js) on a step a chord
+ *   covers: degreePitch.js lineDegreeMidi, + the chord octave setting.
  * - Any other melody cell: the sequencer's tonic in octave 4, as melody rows
  *   have always played.
  *
@@ -279,6 +281,12 @@ function melodicNote(doc, track, cell, step, span, options) {
     const octave = bassOctave(track);
     if (span) return { note: bassNote(doc, track, cell, step, span, octave), tonicFallback: false, degree: false };
     return { note: realizeNote(Number(options.rootValue) % 12, octave), tonicFallback: true, degree: false };
+  }
+  // VMU-225: a line degree (`deg:N@o`, the generated melody) — degree N of the
+  // cell's chord in octave o of the line, anchored on the key's tonic.
+  const line = parseLineDegreePitch(cell.pitch);
+  if (line && span) {
+    return { note: lineDegreeMidi(span.chord, line.degree, line.octave, doc.key, options.octaveOffset), tonicFallback: false, degree: true };
   }
   const degree = parseDegreePitch(cell.pitch);
   if (degree !== null && span) {

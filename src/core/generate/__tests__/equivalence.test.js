@@ -21,8 +21,9 @@ import { emptyVary } from "../../vary";
 
 // VMU-222: Varier joined the registry after this reference was written. The
 // reference knows the four of before; Varier, off, must leave them as they
-// are (its own tests are vary.test.js and registry.order.test.js).
-const GENERATORS = Object.freeze(ALL_GENERATORS.filter((g) => g.id !== "vary" && g.id !== "bassline"));
+// are (its own tests are vary.test.js and registry.order.test.js). The same
+// for the bassline (VMU-244b) and the melody proposal (VMU-225).
+const GENERATORS = Object.freeze(ALL_GENERATORS.filter((g) => g.id !== "vary" && g.id !== "bassline" && g.id !== "melody"));
 import { defineGenerator } from "../contract";
 
 // ─── the new path: what useStudioMode now does ───────────────────────

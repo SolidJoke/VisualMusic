@@ -314,7 +314,9 @@ const TABLET_ONLY = flag("tablet-only");
 const FULLSCREEN_FLAG = flag("fullscreen-only");
 // --melody-only: S1-35 alone (VMU-258, the « Mélodie » row); --melody-shots=DIR writes its screenshots.
 const MELODY_FLAG = flag("melody-only");
-const ACCESS_ONLY = flag("access-only") || FULLSCREEN_FLAG || MELODY_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
+// --propose-only: S1-36 alone (VMU-225, « Proposer une mélodie »); --propose-shots=DIR writes its screenshots.
+const PROPOSE_FLAG = flag("propose-only");
+const ACCESS_ONLY = flag("access-only") || FULLSCREEN_FLAG || MELODY_FLAG || PROPOSE_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
 
 // S1-29 (C-103 Step 3a): the window below Gabriel's 2045px is measured at the
 // full height and at two shorter ones (a 2560 wide page, 1440 = a typical
@@ -6240,7 +6242,127 @@ async function runMelodyRow(browser) {
   return { fails, rows, notes };
 }
 
+// ─── S1-36 (VMU-225): « Proposer une mélodie » ─────────────────────────────
+// At 3840 x 2160 and 1366 x 768, in the Studio: the melodic sequencer's header
+// holds « Proposer une mélodie » (>= --hit-min, enabled); it opens its panel
+// inside the window horizontally (no horizontal page scroll); « Proposer »
+// fills the « Mélodie » row with degree cells; « Une autre version » changes
+// them; « Figer » keeps them with the proposal off. At 3840 x 2045 and
+// 3840 x 2160 the Studio does not scroll vertically with the row filled and the
+// panel closed (the panel is laid over the page; open, the height is reported).
+const PROPOSE_SHOT_DIR = (args.find((a) => a.startsWith("--propose-shots=")) || "").slice("--propose-shots=".length);
+const PROPOSE_VIEWPORTS = [
+  { width: 3840, height: 2160, label: "3840x2160" },
+  { width: 1366, height: 768, label: "1366x768" },
+  { width: 3840, height: 2045, label: "3840x2045", heightOnly: true },
+];
+
+async function runPropose(browser) {
+  const fails = [];
+  const rows = [];
+  const notes = [];
+  const pageErrors = [];
+  const check = (cond, msg) => { if (!cond) fails.push(msg); return Boolean(cond); };
+  const rowCells = (page) => page.evaluate(() => {
+    const row = document.querySelector('.track-row[data-track="melody-row"]');
+    if (!row) return null;
+    return {
+      lit: row.querySelectorAll(".step-lamp.active").length,
+      labels: [...row.querySelectorAll(".step__pitch-label")].map((e) => e.textContent.trim()),
+    };
+  });
+  const pageBox = (page) => page.evaluate(() => ({
+    scrollH: document.documentElement.scrollHeight,
+    scrollW: document.documentElement.scrollWidth,
+    innerH: window.innerHeight,
+    innerW: window.innerWidth,
+  }));
+  for (const viewport of PROPOSE_VIEWPORTS) {
+    let cur = `${viewport.label} loading`;
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => pageErrors.push(String(e)));
+    try {
+      await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-prototype="a"]').waitFor({ state: "attached", timeout: 30_000 });
+      await page.evaluate(() => document.fonts.ready);
+      const opener = page.locator('[data-melody="open"]');
+      await opener.waitFor({ state: "attached", timeout: 10_000 });
+      cur = `${viewport.label} opener`;
+      const box = await opener.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = parseFloat(getComputedStyle(el).getPropertyValue("--hit-min")) || 44;
+        return { w: Math.round(r.width), h: Math.round(r.height), hit, disabled: el.disabled, text: el.textContent.trim() };
+      });
+      check(box.text === "Proposer une mélodie", `${viewport.label}: opener says « ${box.text} »`);
+      check(box.h >= box.hit - 0.5 && !box.disabled, `${viewport.label}: opener ${box.w}x${box.h}px (--hit-min ${box.hit}), disabled ${box.disabled}`);
+      await opener.scrollIntoViewIfNeeded();
+      await opener.click({ timeout: 4000 });
+      const panel = page.locator('[data-melody="panel"]');
+      await panel.waitFor({ state: "visible", timeout: 4000 });
+      const pbox = await panel.evaluate((el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) }; });
+      const openPage = await pageBox(page);
+      check(pbox.left >= 0 && pbox.right <= openPage.innerW, `${viewport.label}: the panel is not inside the window horizontally (${pbox.left}..${pbox.right} of ${openPage.innerW})`);
+      check(openPage.scrollW <= openPage.innerW, `${viewport.label}: horizontal page scroll with the panel open (${openPage.scrollW} > ${openPage.innerW})`);
+      if (!viewport.heightOnly) rows.push({ step: `${viewport.label}: « Proposer une mélodie » in the melodic header, opens its panel inside the window`, detail: `opener ${box.w}x${box.h}px, panel ${pbox.w}x${pbox.h}px at x ${pbox.left}..${pbox.right}`, pass: true });
+
+      cur = `${viewport.label} propose`;
+      const before = await rowCells(page);
+      check(before && before.lit === 0, `${viewport.label}: the row is not empty before « Proposer » (${JSON.stringify(before)})`);
+      await page.locator('[data-melody="propose"]').click({ timeout: 4000 });
+      await page.waitForTimeout(300);
+      const proposed = await rowCells(page);
+      check(proposed && proposed.lit > 0, `${viewport.label}: « Proposer » lit no cell of the row`);
+      check(proposed && proposed.labels.length > 0 && proposed.labels.every((l) => /^[1-7][↑↓]*$/.test(l)), `${viewport.label}: the row's cells show ${proposed ? proposed.labels.slice(0, 8).join(" ") : "-"}, degrees expected`);
+      const opened = await pageBox(page);
+      if (PROPOSE_SHOT_DIR) {
+        fs.mkdirSync(PROPOSE_SHOT_DIR, { recursive: true });
+        await page.screenshot({ path: path.join(PROPOSE_SHOT_DIR, `s1-36-${viewport.label}-panel.png`) });
+      }
+      await page.locator('[data-melody="new-version"]').click({ timeout: 4000 });
+      await page.waitForTimeout(300);
+      const other = await rowCells(page);
+      // A new seed may, rarely, draw the same degrees on the same circle: twice before failing.
+      let changed = other && other.labels.join() !== proposed.labels.join();
+      if (!changed) {
+        await page.locator('[data-melody="new-version"]').click({ timeout: 4000 });
+        await page.waitForTimeout(300);
+        const third = await rowCells(page);
+        changed = third && third.labels.join() !== proposed.labels.join();
+      }
+      check(changed, `${viewport.label}: « Une autre version » did not change the row`);
+      const kept = await rowCells(page);
+      await page.locator('[data-melody="freeze"]').click({ timeout: 4000 });
+      await page.waitForTimeout(300);
+      const frozen = await rowCells(page);
+      const pressed = await page.locator('[data-melody="propose"]').getAttribute("aria-pressed");
+      check(frozen && frozen.labels.join() === kept.labels.join() && pressed === "false", `${viewport.label}: « Figer » did not keep the cells with the proposal off (pressed ${pressed})`);
+      if (!viewport.heightOnly) rows.push({ step: `${viewport.label}: « Proposer » fills the row with degrees, « Une autre version » changes it, « Figer » keeps it`, detail: `${proposed ? proposed.lit : 0} lit, first ${proposed ? proposed.labels.slice(0, 6).join(" ") : "-"}`, pass: true });
+
+      cur = `${viewport.label} height`;
+      await page.locator('[data-melody="close"]').click({ timeout: 4000 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(200);
+      const closed = await pageBox(page);
+      if (PROPOSE_SHOT_DIR) await page.screenshot({ path: path.join(PROPOSE_SHOT_DIR, `s1-36-${viewport.label}-filled.png`) });
+      if (viewport.width >= 3840) {
+        check(closed.scrollH <= closed.innerH, `${viewport.label}: the Studio scrolls with the row filled (${closed.scrollH} > ${closed.innerH})`);
+        rows.push({ step: `${viewport.label}: no vertical scroll with the row filled, panel closed`, detail: `page ${closed.scrollH}px for ${closed.innerH}px (panel open: ${opened.scrollH}px, informative)`, pass: true });
+      } else {
+        notes.push(`${viewport.label}: page ${closed.scrollH}px high for ${closed.innerH}px (informative)`);
+      }
+    } catch (e) {
+      fails.push(`${cur}: ${e && e.message ? e.message : e}`);
+    } finally {
+      await context.close();
+    }
+  }
+  for (const e of pageErrors) fails.push(`page error: ${e}`);
+  return { fails, rows, notes };
+}
+
 const melodyChecks = {};
+const proposeChecks = {};
 const fullscreenChecks = {};
 const phoneChecks = {};
 const tabletChecks = {};
@@ -6431,6 +6553,17 @@ try {
       if (mel.fails.length) console.log(`${lead}   FAILED: ${mel.fails.join(" | ")}`);
     }
   }
+  // S1-36 (VMU-225): « Proposer une mélodie » — alone on --propose-only, and as part of the full run.
+  if (PROPOSE_FLAG || !ACCESS_ONLY) {
+    const pro = await runPropose(browser);
+    proposeChecks.all = pro;
+    if (!AS_JSON) {
+      const lead = "S1-36 (propose)";
+      for (const row of pro.rows) console.log(`${lead} ${row.step} ${pro.fails.length ? "-" : "PASS"}  ${row.detail}`);
+      for (const n of pro.notes) console.log(`${lead}   ${n}`);
+      if (pro.fails.length) console.log(`${lead}   FAILED: ${pro.fails.join(" | ")}`);
+    }
+  }
   // S1-33 (VMU-031 lot 5): the tablet — alone on --tablet-only, and as part of the full run.
   // Chromium only (isMobile), like S1-31 / S1-32.
   if ((TABLET_ONLY || !ACCESS_ONLY) && PHONE_SUPPORTED) {
@@ -6535,7 +6668,10 @@ const fullscreenStepCount = Object.values(fullscreenChecks).reduce((n, c) => n +
 // S1-35 decides too (VMU-258: the « Mélodie » row).
 const melodyOk = Object.values(melodyChecks).every((c) => c.fails.length === 0);
 const melodyStepCount = Object.values(melodyChecks).reduce((n, c) => n + c.rows.length, 0);
-const decision = decisive.every((s) => s.pass) && phoneOk && landscapeOk && tabletOk && fullscreenOk && melodyOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
+// S1-36 decides too (VMU-225: « Proposer une mélodie »).
+const proposeOk = Object.values(proposeChecks).every((c) => c.fails.length === 0);
+const proposeStepCount = Object.values(proposeChecks).reduce((n, c) => n + c.rows.length, 0);
+const decision = decisive.every((s) => s.pass) && phoneOk && landscapeOk && tabletOk && fullscreenOk && melodyOk && proposeOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
 const anyPageError = results.some((r) => r.pageErrors.length);
 
 if (AS_JSON) {
@@ -6564,6 +6700,7 @@ if (AS_JSON) {
   console.log(`  S1-33 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : tabletOk ? "PASS" : "FAIL"} ${tabletStepCount} step(s) + rotation  VMU-031 lot 5 tablet, ${TABLET_VIEWPORTS.map((v) => v.label).join(" / ")}: A′ tablet variant served (not classic, not phone), one instrument, ${S1_33.column}px tools column always open at the right (every function of the phone drawer), nothing past the edges, targets >= ${S1_33.hit}px, rotation without reload`);
   console.log(`  S1-34 ${fullscreenOk ? "PASS" : "FAIL"} ${fullscreenStepCount} step(s)  VMU-256 full-screen invitation at 1600x900 and 390x844 (targets >= ${S1_34.hit}px, inside the window, folds after ~10 s); « Plein écran » calls requestFullscreen from the click; Escape / « Plus tard » hide it for the visit; « Ne plus proposer » stores ${FULLSCREEN_INVITE_KEY}=never and a reload shows nothing; 1600x900 -> 3840x2160 in one page switches tablet -> wide with no remount (root marker and the guitar kept)`);
   console.log(`  S1-35 ${melodyOk ? "PASS" : "FAIL"} ${melodyStepCount} step(s)  VMU-258 « Mélodie » row at ${MELODY_VIEWPORTS.map((v) => v.label).join(" and ")}: under the bass, empty on opening, M / S; « Une mélodie qui tourne » opens on « Mélodie » with live degree pills and the row shows 1 3 5 7; the DAW helper starts folded at >= 1648px and opens in one click`);
+  console.log(`  S1-36 ${proposeOk ? "PASS" : "FAIL"} ${proposeStepCount} step(s)  VMU-225 « Proposer une mélodie » at ${PROPOSE_VIEWPORTS.filter((v) => !v.heightOnly).map((v) => v.label).join(" and ")}: in the melodic header (>= --hit-min), its panel inside the window, « Proposer » fills the « Mélodie » row with degrees, « Une autre version » changes it, « Figer » keeps it; no vertical scroll at ${PROPOSE_VIEWPORTS.filter((v) => v.width >= 3840).map((v) => v.label).join(" / ")} with the row filled`);
   if (ACCESS_ONLY) console.log("  (--access-only: S1-1..S1-19 not run)");
   console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-33 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}${PHONE_SUPPORTED ? "" : " (S1-31 NOT RUN on this engine: that part of the decision is vacuous)"}`);
   if (anyPageError) console.log("WARNING: page errors occurred (see lines above).");
