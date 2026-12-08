@@ -239,6 +239,23 @@
     --instrument-ring: var(--seq-bass);
 }
 
+/* VMU-264 — the « Mélodie » row's note: the row's own colour (--seq-melody,
+   the lane colour, no new literal), drawn as a DASHED ring with a gap to the
+   pastille, so it reads by shape (a chord is a fill, the bass a solid ring)
+   and not by hue alone (WCAG 1.4.1). An outline, so a pastille the chord
+   shape already fills keeps its fill under it. The wash stands behind it on a
+   cell nothing else draws. */
+.note-marker.is-playing-melody {
+    outline: 3px dashed var(--seq-melody);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--seq-melody-wash);
+    z-index: 11 !important;
+}
+.note-marker.is-playing-melody:not(.is-playing):not(.is-playing-outside):not(.role-root):not(.role-third):not(.role-fifth):not(.role-extension):not(.role-target):not(.role-scale) {
+    background: var(--seq-melody-wash);
+    color: var(--text-primary);
+}
+
 .note-marker.role-root {
     background-color: var(--role-root) !important;
     color: var(--on-role) !important;

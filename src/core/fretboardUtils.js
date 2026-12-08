@@ -71,12 +71,23 @@ function resolveActiveState({ activeNotes, dictType, fingering }, noteValue, abs
 function resolvePlayingState({ currentlyPlayingNotes, singlePlayContext, shapeCells, tuning, numFrets }, stringIndex, fret, absoluteValue, instrument) {
   let isPlaying = false;
   let isPlayingOutside = false;
+  let isPlayingMelody = false;
   const hasInstrumentCoordinates = currentlyPlayingNotes.some(
     n => typeof n === 'object' && n !== null && n.instrument === instrument
   );
 
   for (const n of currentlyPlayingNotes) {
     if (typeof n === 'object' && n !== null) {
+      // VMU-264: the « Mélodie » row's note (tagged "melody") is lit on any
+      // neck that can sound it, at the ONE cell placeNearShape names, with its
+      // own mark (isPlayingMelody) — never the chord's fill nor the bass's
+      // ring. A pitch the neck cannot play (the bass neck, an octave 5 note)
+      // or a neck with no shape drawn lights nothing.
+      if (n.instrument === 'melody') {
+        const place = placeNearShape({ pitch: n.absoluteValue, shapeCells, tuning, numFrets });
+        if (place && place.stringIndex === stringIndex && place.fret === fret) isPlayingMelody = true;
+        continue;
+      }
       // VMU-200: the Studio loop's melodic notes are tagged with the bass and
       // ask to be placed near the chord shape the neck draws. The oracle
       // (core/loopNotePlace.js) names the ONE cell: a cell of the shape is
@@ -116,7 +127,7 @@ function resolvePlayingState({ currentlyPlayingNotes, singlePlayContext, shapeCe
   if (isPlaying && singlePlayContext?.instrument === instrument) {
     isPlaying = singlePlayContext.stringIndex === stringIndex && singlePlayContext.fret === fret;
   }
-  return { isPlaying, isPlayingOutside };
+  return { isPlaying, isPlayingOutside, isPlayingMelody };
 }
 
 function resolveVoicingMask({ fingering, currentlyPlayingNotes, showFingering, appMode }, stringIndex, fret, absoluteValue, instrument, isActiveIn, isPlayingIn) {
@@ -331,7 +342,7 @@ export function computeFretMetadata(params) {
   const { isActive: initialIsActive, activeNote } = resolveActiveState(params, noteValue, absoluteValue, isDictionaryMode);
 
   // 2. Playing state
-  const { isPlaying: initialIsPlaying, isPlayingOutside } = resolvePlayingState(params, stringIndex, fret, absoluteValue, instrument);
+  const { isPlaying: initialIsPlaying, isPlayingOutside, isPlayingMelody } = resolvePlayingState(params, stringIndex, fret, absoluteValue, instrument);
 
   // 3. Voicing Masking
   const voicingRes = resolveVoicingMask(params, stringIndex, fret, absoluteValue, instrument, initialIsActive, initialIsPlaying);
@@ -354,6 +365,7 @@ export function computeFretMetadata(params) {
     isActive,
     isPlaying,
     isPlayingOutside,
+    isPlayingMelody,
     isSubtle: roleRes.isSubtle,
     roleClass: roleRes.roleClass,
     label: roleRes.label,

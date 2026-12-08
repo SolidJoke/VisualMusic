@@ -273,6 +273,12 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
       return item === absoluteValue;
     });
 
+    // VMU-264: the « Mélodie » row's note (tagged "melody") marks its key with
+    // its own class, not the chord's is-playing look.
+    const isPlayingMelody = currentlyPlayingNotes.some(
+      (item) => item && typeof item === "object" && item.instrument === "melody" && item.absoluteValue === absoluteValue,
+    );
+
     const isScaleMode = dictType?.includes("scale");
     const hasContextualScale =
       contextualScaleAbsoluteValues &&
@@ -306,7 +312,7 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
     }
 
     const subtleClass = isSubtle ? "subtle-highlight" : "";
-    return { noteInfo, isBlack, noteName, absoluteValue, activeNote, isActive, isPlaying, orderToDisplay, isSubtle, subtleClass };
+    return { noteInfo, isBlack, noteName, absoluteValue, activeNote, isActive, isPlaying, isPlayingMelody, orderToDisplay, isSubtle, subtleClass };
   };
 
   if (orientation === "vertical") {
@@ -368,7 +374,7 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
       return (
         <div
           key={`v-${k.absoluteValue}`}
-          className={`piano-key ${k.isBlack ? "black-key" : "white-key"} ${getKeyRoleClass(k.i, k.isActive, k.activeNote, k.isPlaying)} ${k.subtleClass} ${k.isPlaying ? "is-playing" : ""}`}
+          className={`piano-key ${k.isBlack ? "black-key" : "white-key"} ${getKeyRoleClass(k.i, k.isActive, k.activeNote, k.isPlaying)} ${k.subtleClass} ${k.isPlaying ? "is-playing" : ""} ${k.isPlayingMelody ? "is-playing-melody" : ""}`}
           title={`${k.noteInfo.us} / ${k.noteInfo.eu}`}
           data-abs={k.absoluteValue}
           style={across ? { left: offset } : { top: offset }}
@@ -405,7 +411,7 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
 
   for (let octave = startOctave; octave <= endOctave; octave++) {
     for (let i = 0; i < 12; i++) {
-      const { noteInfo, isBlack, noteName, activeNote, isActive, isPlaying, orderToDisplay, isSubtle, subtleClass } = describeKey(octave, i);
+      const { noteInfo, isBlack, noteName, activeNote, isActive, isPlaying, isPlayingMelody, orderToDisplay, isSubtle, subtleClass } = describeKey(octave, i);
 
       if (isBlack) {
         // Render a 0-width wrapper that sits cleanly between the two adjacent white keys
@@ -415,7 +421,7 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
             className="black-key-wrapper"
           >
             <div
-              className={`piano-key black-key ${getKeyRoleClass(i, isActive, activeNote, isPlaying)} ${subtleClass} ${isPlaying ? "is-playing" : ""}`}
+              className={`piano-key black-key ${getKeyRoleClass(i, isActive, activeNote, isPlaying)} ${subtleClass} ${isPlaying ? "is-playing" : ""} ${isPlayingMelody ? "is-playing-melody" : ""}`}
               title={`${noteInfo.us} / ${noteInfo.eu}`}
               onClick={() =>
                 onNoteClick && onNoteClick(noteName, { instrument: "piano" })
@@ -438,7 +444,7 @@ function PianoKeyboard({ orientation = "horizontal", windowOctaves = VERTICAL_OC
         keys.push(
           <div
             key={`octave-${octave}-note-${i}`}
-            className={`piano-key white-key ${getKeyRoleClass(i, isActive, activeNote, isPlaying)} ${subtleClass} ${isPlaying ? "is-playing" : ""}`}
+            className={`piano-key white-key ${getKeyRoleClass(i, isActive, activeNote, isPlaying)} ${subtleClass} ${isPlaying ? "is-playing" : ""} ${isPlayingMelody ? "is-playing-melody" : ""}`}
             title={`${noteInfo.us} / ${noteInfo.eu}`}
             onClick={() => onNoteClick && onNoteClick(noteName, { instrument: "piano" })}
           >

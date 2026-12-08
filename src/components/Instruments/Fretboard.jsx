@@ -384,7 +384,7 @@ function Fretboard({
                 )}
                 {columns.map(({ raw, stringIndex }, col) => {
                   const meta = metaFor(stringIndex, fret, getAbsoluteNoteValue(raw));
-                  const showMarker = meta.isActive || meta.isPlaying || meta.isPlayingOutside;
+                  const showMarker = meta.isActive || meta.isPlaying || meta.isPlayingOutside || meta.isPlayingMelody;
                   return (
                     <div
                       key={`cell-${stringIndex}-${fret}`}
@@ -402,7 +402,7 @@ function Fretboard({
                       />
                       {showMarker && (
                         <div
-                          className={`note-marker ${meta.roleClass} ${meta.isPlaying ? "is-playing" : ""} ${meta.isPlayingOutside ? "is-playing-outside" : ""} ${meta.isTargetNote ? "is-target-note" : ""} ${meta.isSubtle ? "subtle-marker" : ""} ${showFingering ? "is-fingering" : ""} ${fret === 0 ? "open-marker" : ""} ${inZone ? "" : "is-out-of-zone"}`}
+                          className={`note-marker ${meta.roleClass} ${meta.isPlaying ? "is-playing" : ""} ${meta.isPlayingOutside ? "is-playing-outside" : ""} ${meta.isPlayingMelody ? "is-playing-melody" : ""} ${meta.isTargetNote ? "is-target-note" : ""} ${meta.isSubtle ? "subtle-marker" : ""} ${showFingering ? "is-fingering" : ""} ${fret === 0 ? "open-marker" : ""} ${inZone ? "" : "is-out-of-zone"}`}
                           title={`${meta.noteInfo.us} / ${meta.noteInfo.eu}`}
                         >
                           {meta.label}
@@ -498,8 +498,8 @@ function Fretboard({
                            <span className="open-string-name">{meta.noteName}</span>
 
                            {/* Note Marker for Open Strings */}
-                           {((meta.isActive && fret === 0) || meta.isPlaying || meta.isPlayingOutside) && (
-                             <span className={`note-marker ${meta.roleClass} ${meta.isPlaying ? "is-playing" : ""} ${meta.isPlayingOutside ? "is-playing-outside" : ""} ${meta.isTargetNote ? "is-target-note" : ""} open-marker`}>
+                           {((meta.isActive && fret === 0) || meta.isPlaying || meta.isPlayingOutside || meta.isPlayingMelody) && (
+                             <span className={`note-marker ${meta.roleClass} ${meta.isPlaying ? "is-playing" : ""} ${meta.isPlayingOutside ? "is-playing-outside" : ""} ${meta.isPlayingMelody ? "is-playing-melody" : ""} ${meta.isTargetNote ? "is-target-note" : ""} open-marker`}>
                                {meta.label}
                              </span>
                            )}
@@ -534,9 +534,9 @@ function Fretboard({
                       style={{ cursor: "pointer" }}
                     >
                       <div className="string-line"></div>
-                      {(meta.isActive || meta.isPlaying || meta.isPlayingOutside) && (
+                      {(meta.isActive || meta.isPlaying || meta.isPlayingOutside || meta.isPlayingMelody) && (
                         <div
-                          className={`note-marker ${meta.roleClass} ${meta.isPlaying ? "is-playing" : ""} ${meta.isPlayingOutside ? "is-playing-outside" : ""} ${meta.isTargetNote ? "is-target-note" : ""} ${meta.isSubtle ? "subtle-marker" : ""} ${showFingering ? "is-fingering" : ""} ${inZone ? "" : "is-out-of-zone"}`}
+                          className={`note-marker ${meta.roleClass} ${meta.isPlaying ? "is-playing" : ""} ${meta.isPlayingOutside ? "is-playing-outside" : ""} ${meta.isPlayingMelody ? "is-playing-melody" : ""} ${meta.isTargetNote ? "is-target-note" : ""} ${meta.isSubtle ? "subtle-marker" : ""} ${showFingering ? "is-fingering" : ""} ${inZone ? "" : "is-out-of-zone"}`}
                           title={`${meta.noteInfo.us} / ${meta.noteInfo.eu}`}
                         >
                           {meta.label}

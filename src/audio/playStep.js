@@ -68,8 +68,8 @@ export function toneDuration(steps) {
  * @typedef {Object} PlayedNote
  * @property {number} absoluteValue MIDI note, C4 = 60
  * @property {"piano"|"bass"|"guitar"|"melody"} instrument the synth that played
- *   it (VMU-258: "melody", the « Mélodie » row's voice, which no instrument
- *   drawing lights yet)
+ *   it (VMU-258: "melody", the « Mélodie » row's voice; VMU-264: the piano and
+ *   the necks mark it with their own class)
  * @property {boolean} [nearShape] place this pitch near the drawn shape
  */
 

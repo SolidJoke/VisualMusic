@@ -374,6 +374,11 @@
 .track-mute__btn:focus-visible { outline: 2px solid var(--select); outline-offset: 1px; }
 .track-row--muted .steps-container { opacity: 0.35; }
 .track-row--muted .track-name__label { text-decoration: line-through; }
+/* VMU-264: « Mélodie » (7 characters) is 5px wider than the label room the 140px
+   column leaves beside the M / S buttons at 14px (54px of 59px): tracked in by
+   0.06em (-0.84px a letter), it fits whole with no change to the column, the
+   buttons or the other rows. Only this row: the five other names fit. */
+.track-row--melody .track-name__label { letter-spacing: -0.06em; }
 @media (max-width: 768px) {
     /* The 48px label column: the name, then M and S under it. */
     .track-name { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding-right: 0; }

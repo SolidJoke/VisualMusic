@@ -23,6 +23,14 @@
     z-index: 60;
 }
 
+/* VMU-264: the « Mélodie » row's note — the lane colour, dashed (shape, not hue
+   alone), apart from the chord's scale + ring. */
+.piano-key.is-playing-melody {
+    outline: 3px dashed var(--seq-melody);
+    outline-offset: -4px;
+    z-index: 61;
+}
+
 .white-key {
     width: 50px;
     height: 200px;
