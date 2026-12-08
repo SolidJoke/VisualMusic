@@ -33,6 +33,8 @@ import {
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { isArrangementActive } from "./core/sections";
 import { td3SheetOfDocument } from "./audio/td3SheetDoc";
+import { MELODY_ROW_ID } from "./core/melodyRow";
+import { hearWrittenCell } from "./audio/melodyPreview";
 
 // A′ (VMU-135): layout with vertical instruments. Since VMU-191 it is the only
 // page, at every width (src/layout.js decides its phone / tablet / desktop
@@ -123,6 +125,8 @@ function AppDesktop() {
     bassline: basslineSettings, setBassline, chooseBasslineFamily, freezeBassline,
     // VMU-225: « Proposer une mélodie » and Math & Rythmes' circle it may follow.
     melody: melodySettings, setMelody, toggleMelody, newMelodyVersion, freezeMelody, mathCircle, setMathCircle,
+    // VMU-130: the « Mélodie » row written by hand, one note per cell.
+    writeMelodyCell,
     vary: varySettings, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary, beginGesture, endGesture,
     // VMU-219: `styleBrick` is the style itself (its identity is what the
     // "style changed" effect below watches); `activeBrick` is that style in
@@ -321,7 +325,9 @@ function AppDesktop() {
     togglePlayback,
     handleBpmChange,
     currentPlayingChord,
-    chainPosition
+    chainPosition,
+    previewMelodyNote,
+    previewMeasure
   } = useSequencer({
     appMode,
     activeBrick,
@@ -422,6 +428,42 @@ function AppDesktop() {
     dictOctave,
     useShellVoicings
   });
+
+  // VMU-130 — the « Mélodie » row written by hand: a choice writes the cell
+  // (useStudioMode, one undo step) and is heard at once — the note on the
+  // melody voice, then, with the loop stopped, its measure once
+  // (audio/melodyPreview.js). Silent when the row is muted in the section.
+  const melodyMuted = Boolean(sections?.mutedIds?.includes(MELODY_ROW_ID));
+  const hearMelodyCell = useCallback(
+    (/** @type {number} */ step, /** @type {string|null|undefined} */ pitch) =>
+      hearWrittenCell({
+        doc: playTimeline,
+        step,
+        pitch,
+        muted: melodyMuted,
+        octaveOffset: chordOctaveOffset,
+        ensureAudioReady,
+        playNote: previewMelodyNote,
+        playMeasure: previewMeasure,
+      }),
+    [melodyMuted, ensureAudioReady, playTimeline, chordOctaveOffset, previewMelodyNote, previewMeasure],
+  );
+  const melodyApiWithWrite = useMemo(
+    () => ({
+      ...melodyApi,
+      write: {
+        onChoose: (/** @type {number} */ step, /** @type {string|null} */ pitch) => {
+          const froze = writeMelodyCell(step, pitch);
+          if (pitch !== null) hearMelodyCell(step, pitch).catch((err) => console.error("melody preview:", err));
+          return froze;
+        },
+        onHear: (/** @type {number} */ step) => {
+          hearMelodyCell(step, undefined).catch((err) => console.error("melody preview:", err));
+        },
+      },
+    }),
+    [melodyApi, writeMelodyCell, hearMelodyCell],
+  );
 
   // --- Metronome (VMU-056) ---
   // Own on/off state; own scheduling lives in audio/metronome.js. Whether an
@@ -832,7 +874,7 @@ function AppDesktop() {
       groove={grooveApi}
       vary={varyApi}
       bassline={basslineApi}
-      melody={melodyApi}
+      melody={melodyApiWithWrite}
       onMathCircle={setMathCircle}
       viewRequest={viewRequest}
       onSendView={requestSequencerView}

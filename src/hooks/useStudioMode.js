@@ -2,7 +2,8 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { BRICKS } from "../core/bricks";
 import { buildStudioTimeline, studioSelection } from "../core/timeline";
-import { withMelodyRow } from "../core/melodyRow";
+import { MELODY_ROW_ID, melodyRowTrack, withMelodyRow } from "../core/melodyRow";
+import { isWrittenRow, writtenRow } from "../core/melodyWrite";
 import { loadPersisted, brickIndexOf } from "../utils/persistedState";
 import { loopLengthForCycle, maxCycleLength } from "../core/loopWindow";
 import { createHistory, record, undo as undoHistory, redo as redoHistory, canUndo as historyCanUndo, canRedo as historyCanRedo } from "../core/history";
@@ -521,6 +522,40 @@ export function useStudioMode() {
     applyOverridePatch(frozen.overrides);
     setGenerators(frozen.settings);
   }, [applyOverridePatch, source, generators, currentTheme, styleRoot, cycleSteps, mathCircle]);
+  // VMU-130 — writing the row by hand, one note per cell (core/melodyWrite.js).
+  // The row as it stands is frozen first — the proposal's line (as « Figer »
+  // does, the proposal then off) or Math & Rythmes' line, one window long —
+  // and that one cell changed: ONE batch, one undo step, never a mix. A later
+  // « Proposer », « Une autre version » or Math & Rythmes' send replaces the
+  // written line (the last action wins), undoable the same way.
+  /**
+   * Writes `pitch` (`deg:N@o`) on `step` of the « Mélodie » row, or empties
+   * the cell (null). Says what the edit froze: "proposal" (the proposal's
+   * line), "line" (a line the row was fed), "none" (the row was already
+   * hand-written or empty), or null when nothing changed.
+   *
+   * @param {number} step
+   * @param {string|null} pitch
+   * @returns {"proposal"|"line"|"none"|null}
+   */
+  const writeMelodyCell = useCallback(
+    (step, pitch) => {
+      const proposing = isMelodyActive(generators.melody);
+      const frozen = proposing
+        ? freezeGenerator(source, generators, "melody", { theme: currentTheme, styleRoot, cycleSteps, circle: mathCircle })
+        : null;
+      const frozenLine = /** @type {any} */ (frozen?.overrides)?.customMelody ?? null;
+      const track = frozenLine ? melodyRowTrack(frozenLine) : source.tracks.find((t) => t.id === MELODY_ROW_ID);
+      if (!track) return null;
+      const next = writtenRow(timeline, track, step, pitch);
+      if (!next) return null;
+      setCustomMelody(next);
+      if (frozen) setGenerators(frozen.settings);
+      if (frozenLine) return "proposal";
+      return customMelody && !isWrittenRow(customMelody) ? "line" : "none";
+    },
+    [generators, source, currentTheme, styleRoot, cycleSteps, mathCircle, timeline, customMelody],
+  );
   /** Math & Rythmes' writer of the row: a line sent there turns the proposal off. */
   const sendMelody = useCallback(
     (/** @type {any} */ pattern) => {
@@ -627,6 +662,7 @@ export function useStudioMode() {
     arrangement, sections: sectionApi, chain, chainFor,
     bassline, setBassline, chooseBasslineFamily, freezeBassline,
     melody, setMelody, toggleMelody, newMelodyVersion, freezeMelody, mathCircle, setMathCircle,
+    writeMelodyCell,
     vary, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary,
     currentBrickIndex, setCurrentBrickIndex,
     displayMode, setDisplayMode,

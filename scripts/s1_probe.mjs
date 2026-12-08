@@ -316,7 +316,9 @@ const FULLSCREEN_FLAG = flag("fullscreen-only");
 const MELODY_FLAG = flag("melody-only");
 // --propose-only: S1-36 alone (VMU-225, « Proposer une mélodie »); --propose-shots=DIR writes its screenshots.
 const PROPOSE_FLAG = flag("propose-only");
-const ACCESS_ONLY = flag("access-only") || FULLSCREEN_FLAG || MELODY_FLAG || PROPOSE_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
+// --write-only: S1-37 alone (VMU-130, writing the « Mélodie » row by hand); --write-shots=DIR writes its screenshots.
+const WRITE_FLAG = flag("write-only");
+const ACCESS_ONLY = flag("access-only") || FULLSCREEN_FLAG || MELODY_FLAG || PROPOSE_FLAG || WRITE_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
 
 // S1-29 (C-103 Step 3a): the window below Gabriel's 2045px is measured at the
 // full height and at two shorter ones (a 2560 wide page, 1440 = a typical
@@ -6361,8 +6363,115 @@ async function runPropose(browser) {
   return { fails, rows, notes };
 }
 
+// ─── S1-37 (VMU-130): writing the « Mélodie » row by hand ─────────────────────
+// At 3840 x 2160, 3840 x 2045 and 1366 x 768, in the Studio: a cell of the
+// « Mélodie » row is a button (aria-haspopup="dialog"); a click opens its note
+// picker, wholly inside the window, with the seven notes of the cell's chord
+// (the chord's filled, the key's others dotted; each >= --hit-min); the page
+// gains no scroll, vertical or horizontal, with the picker open; a pastille
+// writes its degree in the cell; Escape closes it and gives the focus back to
+// the cell.
+const WRITE_SHOT_DIR = (args.find((a) => a.startsWith("--write-shots=")) || "").slice("--write-shots=".length);
+const WRITE_VIEWPORTS = [
+  { width: 3840, height: 2160, label: "3840x2160" },
+  { width: 3840, height: 2045, label: "3840x2045" },
+  { width: 1366, height: 768, label: "1366x768" },
+];
+
+async function runWrite(browser) {
+  const fails = [];
+  const rows = [];
+  const notes = [];
+  const pageErrors = [];
+  const check = (cond, msg) => { if (!cond) fails.push(msg); return Boolean(cond); };
+  const pageBox = (page) => page.evaluate(() => ({
+    scrollH: document.documentElement.scrollHeight,
+    scrollW: document.documentElement.scrollWidth,
+    innerH: window.innerHeight,
+    innerW: window.innerWidth,
+  }));
+  const STEP = 2;
+  for (const viewport of WRITE_VIEWPORTS) {
+    let cur = `${viewport.label} loading`;
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => pageErrors.push(String(e)));
+    try {
+      await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-prototype="a"]').waitFor({ state: "attached", timeout: 30_000 });
+      await page.evaluate(() => document.fonts.ready);
+      const cell = page.locator(`.track-row[data-track="melody-row"] [data-write="${STEP}"]`);
+      await cell.waitFor({ state: "attached", timeout: 10_000 });
+      cur = `${viewport.label} cell`;
+      const cellInfo = await cell.evaluate((el) => ({ role: el.getAttribute("role"), popup: el.getAttribute("aria-haspopup"), tab: el.tabIndex }));
+      check(cellInfo.role === "button" && cellInfo.popup === "dialog", `${viewport.label}: the cell is not a button opening a dialog (${JSON.stringify(cellInfo)})`);
+      await cell.scrollIntoViewIfNeeded();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const before = await pageBox(page);
+      await cell.click({ timeout: 4000 });
+      const picker = page.locator("[data-melody-pick]");
+      await picker.waitFor({ state: "visible", timeout: 4000 });
+      await page.waitForTimeout(150);
+      cur = `${viewport.label} picker`;
+      const m = await page.evaluate(() => {
+        const box = document.querySelector("[data-melody-pick]");
+        const r = box.getBoundingClientRect();
+        const notes = [...box.querySelectorAll("[data-kind]")];
+        const hit = parseFloat(getComputedStyle(box).getPropertyValue("--hit-min")) || 44;
+        return {
+          left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom),
+          kinds: notes.map((n) => n.dataset.kind),
+          degrees: notes.map((n) => n.dataset.pick),
+          smallest: Math.min(...notes.map((n) => Math.min(n.getBoundingClientRect().width, n.getBoundingClientRect().height))),
+          dashed: notes.filter((n) => n.dataset.kind === "key").every((n) => getComputedStyle(n).borderTopStyle === "dashed"),
+          filled: notes.filter((n) => n.dataset.kind === "chord").every((n) => getComputedStyle(n).backgroundColor !== "rgba(0, 0, 0, 0)"),
+          hit,
+          focused: document.activeElement === notes[0],
+        };
+      });
+      const open = await pageBox(page);
+      check(m.left >= 0 && m.top >= 0 && m.right <= open.innerW && m.bottom <= open.innerH, `${viewport.label}: the picker is not inside the window (${m.left},${m.top}..${m.right},${m.bottom} of ${open.innerW}x${open.innerH})`);
+      check(m.kinds.filter((k) => k === "chord").length === 3 && m.kinds.filter((k) => k === "key").length === 4, `${viewport.label}: the picker offers ${m.kinds.join(",")} (3 chord + 4 key expected under the style's first chord)`);
+      check(m.dashed && m.filled, `${viewport.label}: chord notes filled ${m.filled}, key notes dashed ${m.dashed}`);
+      check(m.smallest >= m.hit - 0.5, `${viewport.label}: a pastille is ${m.smallest}px (--hit-min ${m.hit})`);
+      check(m.focused, `${viewport.label}: the focus is not on the first pastille`);
+      check(open.scrollH <= Math.max(before.scrollH, open.innerH) && open.scrollH === before.scrollH, `${viewport.label}: the page's height moved with the picker open (${before.scrollH} -> ${open.scrollH}, window ${open.innerH})`);
+      check(open.scrollW <= open.innerW, `${viewport.label}: horizontal page scroll with the picker open (${open.scrollW} > ${open.innerW})`);
+      if (viewport.width >= 3840) check(open.scrollH <= open.innerH, `${viewport.label}: the Studio scrolls with the picker open (${open.scrollH} > ${open.innerH})`);
+      else notes.push(`${viewport.label}: page ${open.scrollH}px high for ${open.innerH}px with the picker open (${before.scrollH}px closed)`);
+      rows.push({ step: `${viewport.label}: a « Mélodie » cell opens its note picker inside the window, no page scroll`, detail: `picker ${m.right - m.left}x${m.bottom - m.top}px at ${m.left},${m.top}; pastilles ${m.degrees.join(" ")} (${m.kinds.join(",")}), >= ${Math.round(m.smallest)}px; page ${open.scrollW}x${open.scrollH} for ${open.innerW}x${open.innerH}`, pass: true });
+      if (WRITE_SHOT_DIR) {
+        fs.mkdirSync(WRITE_SHOT_DIR, { recursive: true });
+        await page.screenshot({ path: path.join(WRITE_SHOT_DIR, `s1-37-${viewport.label}-picker.png`) });
+      }
+
+      cur = `${viewport.label} write`;
+      const degree = m.degrees[1];
+      await picker.locator(`[data-pick="${degree}"]`).click({ timeout: 4000 });
+      await page.waitForTimeout(200);
+      const label = await cell.evaluate((el) => el.querySelector(".step__pitch-label")?.textContent?.trim() ?? null);
+      check(label === degree, `${viewport.label}: the cell shows « ${label} » after choosing degree ${degree}`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(150);
+      const closed = await page.evaluate((step) => ({
+        gone: !document.querySelector("[data-melody-pick]"),
+        focus: document.activeElement?.getAttribute("data-write") === String(step),
+      }), STEP);
+      check(closed.gone && closed.focus, `${viewport.label}: Escape did not close the picker with the focus back on the cell (${JSON.stringify(closed)})`);
+      rows.push({ step: `${viewport.label}: a pastille writes its degree; Escape closes, the focus back on the cell`, detail: `cell ${STEP + 1} shows ${label}`, pass: true });
+    } catch (e) {
+      fails.push(`${cur}: ${e && e.message ? e.message : e}`);
+    } finally {
+      await context.close();
+    }
+  }
+  for (const e of pageErrors) fails.push(`page error: ${e}`);
+  return { fails, rows, notes };
+}
+
 const melodyChecks = {};
 const proposeChecks = {};
+const writeChecks = {};
 const fullscreenChecks = {};
 const phoneChecks = {};
 const tabletChecks = {};
@@ -6564,6 +6673,17 @@ try {
       if (pro.fails.length) console.log(`${lead}   FAILED: ${pro.fails.join(" | ")}`);
     }
   }
+  // S1-37 (VMU-130): writing the « Mélodie » row by hand — alone on --write-only, and as part of the full run.
+  if (WRITE_FLAG || !ACCESS_ONLY) {
+    const wr = await runWrite(browser);
+    writeChecks.all = wr;
+    if (!AS_JSON) {
+      const lead = "S1-37 (write)";
+      for (const row of wr.rows) console.log(`${lead} ${row.step} ${wr.fails.length ? "-" : "PASS"}  ${row.detail}`);
+      for (const n of wr.notes) console.log(`${lead}   ${n}`);
+      if (wr.fails.length) console.log(`${lead}   FAILED: ${wr.fails.join(" | ")}`);
+    }
+  }
   // S1-33 (VMU-031 lot 5): the tablet — alone on --tablet-only, and as part of the full run.
   // Chromium only (isMobile), like S1-31 / S1-32.
   if ((TABLET_ONLY || !ACCESS_ONLY) && PHONE_SUPPORTED) {
@@ -6671,7 +6791,10 @@ const melodyStepCount = Object.values(melodyChecks).reduce((n, c) => n + c.rows.
 // S1-36 decides too (VMU-225: « Proposer une mélodie »).
 const proposeOk = Object.values(proposeChecks).every((c) => c.fails.length === 0);
 const proposeStepCount = Object.values(proposeChecks).reduce((n, c) => n + c.rows.length, 0);
-const decision = decisive.every((s) => s.pass) && phoneOk && landscapeOk && tabletOk && fullscreenOk && melodyOk && proposeOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
+// S1-37 decides too (VMU-130: writing the « Mélodie » row by hand).
+const writeOk = Object.values(writeChecks).every((c) => c.fails.length === 0);
+const writeStepCount = Object.values(writeChecks).reduce((n, c) => n + c.rows.length, 0);
+const decision = decisive.every((s) => s.pass) && phoneOk && landscapeOk && tabletOk && fullscreenOk && melodyOk && proposeOk && writeOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
 const anyPageError = results.some((r) => r.pageErrors.length);
 
 if (AS_JSON) {
@@ -6701,6 +6824,7 @@ if (AS_JSON) {
   console.log(`  S1-34 ${fullscreenOk ? "PASS" : "FAIL"} ${fullscreenStepCount} step(s)  VMU-256 full-screen invitation at 1600x900 and 390x844 (targets >= ${S1_34.hit}px, inside the window, folds after ~10 s); « Plein écran » calls requestFullscreen from the click; Escape / « Plus tard » hide it for the visit; « Ne plus proposer » stores ${FULLSCREEN_INVITE_KEY}=never and a reload shows nothing; 1600x900 -> 3840x2160 in one page switches tablet -> wide with no remount (root marker and the guitar kept)`);
   console.log(`  S1-35 ${melodyOk ? "PASS" : "FAIL"} ${melodyStepCount} step(s)  VMU-258 « Mélodie » row at ${MELODY_VIEWPORTS.map((v) => v.label).join(" and ")}: under the bass, empty on opening, M / S; « Une mélodie qui tourne » opens on « Mélodie » with live degree pills and the row shows 1 3 5 7; the DAW helper starts folded at >= 1648px and opens in one click`);
   console.log(`  S1-36 ${proposeOk ? "PASS" : "FAIL"} ${proposeStepCount} step(s)  VMU-225 « Proposer une mélodie » at ${PROPOSE_VIEWPORTS.filter((v) => !v.heightOnly).map((v) => v.label).join(" and ")}: in the melodic header (>= --hit-min), its panel inside the window, « Proposer » fills the « Mélodie » row with degrees, « Une autre version » changes it, « Figer » keeps it; no vertical scroll at ${PROPOSE_VIEWPORTS.filter((v) => v.width >= 3840).map((v) => v.label).join(" / ")} with the row filled`);
+  console.log(`  S1-37 ${writeOk ? "PASS" : "FAIL"} ${writeStepCount} step(s)  VMU-130 writing the « Mélodie » row at ${WRITE_VIEWPORTS.map((v) => v.label).join(" / ")}: a cell is a button opening its note picker inside the window (3 chord notes filled, 4 key notes dotted, >= --hit-min), no page scroll with it open; a pastille writes its degree; Escape closes, the focus back on the cell`);
   if (ACCESS_ONLY) console.log("  (--access-only: S1-1..S1-19 not run)");
   console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-33 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}${PHONE_SUPPORTED ? "" : " (S1-31 NOT RUN on this engine: that part of the decision is vacuous)"}`);
   if (anyPageError) console.log("WARNING: page errors occurred (see lines above).");

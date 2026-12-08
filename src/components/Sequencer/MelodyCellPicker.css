@@ -1,0 +1,141 @@
+/* VMU-130 — the note picker of a « Mélodie » cell. Flat (no shadow, no
+   gradient), the page's tokens only. Over the page (position: fixed, placed by
+   the component inside the window): it adds no height to the Studio. Targets
+   are --hit-min (44px; 48px at 3840 and wider). Above A′'s drawer (z-index
+   100), where the sequencer lives below 2560px, under the full-screen
+   invitation (120). */
+.melody-pick {
+  position: fixed;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 16px));
+  overflow-y: auto;
+  padding: 10px 14px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--seq-melody);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.melody-pick__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.melody-pick__title {
+  font-weight: 600;
+}
+
+.proto-a .melody-pick__close,
+.melody-pick__close {
+  min-width: var(--hit-min);
+  padding: 0;
+}
+
+.melody-pick__group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.melody-pick__label,
+.melody-pick__help,
+.melody-pick__notice {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.melody-pick__notice:empty {
+  display: none;
+}
+
+.melody-pick__notes,
+.melody-pick__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.melody-pick__note {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--hit-min) + 8px);
+  height: calc(var(--hit-min) + 8px);
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.05;
+  cursor: pointer;
+}
+
+/* The chord's notes: filled. */
+.melody-pick__note--chord {
+  background: var(--seq-melody);
+  border: 2px solid var(--seq-melody);
+  color: var(--bg); /* black on the lane colour, 7.9:1 (tokens.css) */
+}
+
+/* The key's other notes: dotted. */
+.melody-pick__note--key {
+  border: 2px dashed var(--text-secondary);
+}
+
+/* A note in neither (a chord borrowed from outside the key): a thin plain ring. */
+.melody-pick__note--outside {
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+
+/* The note in the cell: a ring around the pastille (a shape, not a colour alone). */
+.melody-pick__note.is-chosen {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+.melody-pick__degree {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.melody-pick__name {
+  font-size: 11px;
+}
+
+.melody-pick__octave {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.melody-pick__octave-value {
+  min-width: 2em;
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+/* The cell whose picker is open. */
+.step-lamp.step--picking {
+  outline: 2px solid var(--seq-melody);
+  outline-offset: 1px;
+}
+
+.step-lamp.step--writable {
+  cursor: pointer;
+}
