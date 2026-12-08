@@ -60,8 +60,14 @@ export function parseDegreePitch(pitch) {
   return Number.isInteger(n) && n >= 1 && n <= 8 ? n : null;
 }
 
-/** Pitch classes (0-11) of the key's scale, or null without a (known) key. */
-function keyPitchClasses(key) {
+/**
+ * Pitch classes (0-11) of the key's scale, or null without a (known) key.
+ * VMU-130: also what the Mélodie row's note picker calls « notes de la tonalité ».
+ *
+ * @param {{ rootValue: number, scaleKey: string }|null|undefined} key
+ * @returns {Set<number>|null}
+ */
+export function keyPitchClasses(key) {
   const scale = key ? SCALES[key.scaleKey] : null;
   if (!scale) return null;
   const pcs = new Set();

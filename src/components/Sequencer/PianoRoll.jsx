@@ -6,6 +6,7 @@ import './Vary.css';
 import { sequencerViewSize } from '../../core/loopWindow';
 import { pitchDisplayLabel } from '../../audio/degreePitch';
 import { chanceAt, densityOf } from '../../core/chance';
+import MelodyCellPicker from './MelodyCellPicker';
 
 /**
  * PianoRoll — Step sequencer display with velocity & pitch indicators
@@ -36,14 +37,33 @@ import { chanceAt, densityOf } from '../../core/chance';
  *   swingOffsetSteps): the odd cells are drawn that much to the right, the way
  *   they sound; `note`: the short text the roll's bar shows ("Balancé 66 % ·
  *   Humanisation 40 %"), empty when nothing is set.
+ * - write: (VMU-130, the Studio's A′ page only; absent = nothing changes)
+ *   { trackId, T, notation, playing, muted, describe(step), onChoose(step,
+ *   pitch), onHear(step) } — the « Mélodie » row written by hand: each cell of
+ *   row `trackId` is a button that opens its note picker (MelodyCellPicker),
+ *   one tab stop for the row (the arrows move between its cells). `describe`
+ *   gives a cell's choices and its chord's name; `onChoose` writes (null
+ *   empties) and says what it froze. Off while « Chance » mode is on (a touch
+ *   then sets a chance).
  */
-export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = -1, viewRequest = 0, chance = null, groove = null, vary = null, mute = null }) {
+export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = -1, viewRequest = 0, chance = null, groove = null, vary = null, mute = null, write = null }) {
     const swingShift = groove?.swingShift || 0;
     const variedCount = vary ? tracks.reduce((n, t) => n + (t ? (vary.steps?.[t.id]?.length ?? 0) : 0), 0) : 0;
     const chanceTracks = chance ? tracks.filter((t) => t && t.role !== 'chordHits') : [];
     const [isZoomed, setIsZoomed] = React.useState(false);
     const [pageSize, setPageSize] = React.useState(16); // 16, 32, or 64 steps visible
     const [currentPage, setCurrentPage] = React.useState(0); // 0-indexed page
+    // VMU-130: the open note picker ({ step, anchor }), what the last choice
+    // froze, the row's focused cell (one tab stop) and its cells' elements.
+    const [picker, setPicker] = React.useState(/** @type {{ step: number, anchor: HTMLElement }|null} */ (null));
+    const [pickNotice, setPickNotice] = React.useState(/** @type {"proposal"|"line"|null} */ (null));
+    const [writeFocus, setWriteFocus] = React.useState(-1);
+    const writeCells = React.useRef(/** @type {Map<number, HTMLElement>} */ (new Map()));
+    const closePicker = (/** @type {boolean} */ returnFocus) => {
+        if (picker && returnFocus && picker.anchor.isConnected) picker.anchor.focus();
+        setPicker(null);
+        setPickNotice(null);
+    };
 
     // VMU-214: after a send, show the whole loop — the smallest of 16/32/64
     // that fits it, else 64, page 1. The user's own density choice holds until
@@ -76,6 +96,27 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
     const visibleStart = currentPage * pageSize;
     const visibleEnd = Math.min(visibleStart + pageSize, totalSteps);
     const totalPages = Math.ceil(totalSteps / pageSize);
+    const writeTrack = write ? tracks.find((t) => t && t.id === write.trackId) ?? null : null;
+    const writing = Boolean(writeTrack) && !(chance && chance.mode);
+    const focusStep = writeFocus >= visibleStart && writeFocus < visibleEnd ? writeFocus : visibleStart;
+    const openPicker = (/** @type {number} */ step, /** @type {HTMLElement} */ anchor) => {
+        setWriteFocus(step);
+        setPickNotice(null);
+        setPicker((open) => (open && open.step === step ? null : { step, anchor }));
+    };
+    const writeKeyDown = (/** @type {React.KeyboardEvent<HTMLElement>} */ e, /** @type {number} */ step) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPicker(step, e.currentTarget);
+            return;
+        }
+        const moves = { ArrowLeft: step - 1, ArrowRight: step + 1, Home: visibleStart, End: visibleEnd - 1 };
+        if (!(e.key in moves)) return;
+        e.preventDefault();
+        const next = Math.max(visibleStart, Math.min(visibleEnd - 1, moves[e.key]));
+        setWriteFocus(next);
+        writeCells.current.get(next)?.focus();
+    };
 
     return (
         <div
@@ -163,6 +204,8 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                 const lane = track.name.toLowerCase() === 'clap' ? 'snare' : track.name.toLowerCase();
                 // VMU-221: this row's chances and removed hits (none for the chord row).
                 const withChance = Boolean(chance) && track.role !== 'chordHits';
+                // VMU-130: the « Mélodie » row's cells open the note picker.
+                const writable = writing && track === writeTrack;
                 const variedSteps = vary ? new Set(vary.steps?.[track.id] ?? []) : null;
                 const droppedSteps = withChance ? new Set(chance.dropped?.[track.id] ?? []) : null;
 
@@ -216,6 +259,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                 const isVaried = Boolean(variedSteps && variedSteps.has(stepIndex));
                                 const level = withChance && (isActive || isDropped) ? chanceAt(chance.settings, track.id, stepIndex) : 100;
                                 const touchable = withChance && chance.mode && (isActive || isDropped);
+                                const isPicking = writable && picker?.step === stepIndex;
                                 // VMU-223: an odd step sounds late with the swing; a hit on it is drawn late
                                 // (an empty cell stays on the grid, so the grid is not blurred by overlaps).
                                 const isSwung = swingShift > 0 && stepIndex % 2 === 1 && (isActive || isDropped);
@@ -235,6 +279,8 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                     stepIndex % 4 === 0 ? 'step--beat' : '',
                                     stepIndex % 16 === 0 ? 'step--measure' : '',
                                     isZoomed ? 'zoomed' : '',
+                                    writable ? 'step--writable' : '',
+                                    isPicking ? 'step--picking' : '',
                                 ].filter(Boolean).join(' ');
 
                                 return (
@@ -267,6 +313,26 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                                 },
                                             }
                                             : null)}
+                                        {...(writable
+                                            ? {
+                                                ref: (/** @type {HTMLElement|null} */ el) => {
+                                                    if (el) writeCells.current.set(stepIndex, el);
+                                                    else writeCells.current.delete(stepIndex);
+                                                },
+                                                role: 'button',
+                                                tabIndex: stepIndex === focusStep ? 0 : -1,
+                                                'aria-haspopup': 'dialog',
+                                                'aria-expanded': isPicking,
+                                                'aria-label': (isActive ? write.T.cellNote : write.T.cellEmpty)
+                                                    .replace('{t}', shownName)
+                                                    .replace('{n}', String(stepIndex + 1))
+                                                    .replace('{note}', pitchLabel ?? ''),
+                                                'data-write': stepIndex,
+                                                onClick: (/** @type {React.MouseEvent<HTMLElement>} */ e) => openPicker(stepIndex, e.currentTarget),
+                                                onKeyDown: (/** @type {React.KeyboardEvent<HTMLElement>} */ e) => writeKeyDown(e, stepIndex),
+                                                onFocus: () => setWriteFocus(stepIndex),
+                                            }
+                                            : null)}
                                     >
                                         {level < 100 && (
                                             <>
@@ -288,6 +354,30 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                     </div>
                 );
             })}
+            {picker && writing ? (() => {
+                const { choices, chordName } = write.describe(picker.step);
+                return (
+                    <MelodyCellPicker
+                        key={picker.step}
+                        T={write.T}
+                        step={picker.step}
+                        cell={writeTrack.steps?.[picker.step] ?? null}
+                        choices={choices}
+                        chordName={chordName}
+                        notation={write.notation}
+                        anchor={picker.anchor}
+                        playing={write.playing}
+                        muted={write.muted}
+                        notice={pickNotice}
+                        onChoose={(pitch) => {
+                            const froze = write.onChoose(picker.step, pitch);
+                            if (froze === 'proposal' || froze === 'line') setPickNotice(froze);
+                        }}
+                        onHear={() => write.onHear(picker.step)}
+                        onClose={closePicker}
+                    />
+                );
+            })() : null}
         </div>
     );
 }

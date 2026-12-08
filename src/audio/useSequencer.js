@@ -20,7 +20,8 @@ import { offsetSeconds, stepOffsetSeconds } from "../core/groove";
 import { playStepEvents } from "./playStep";
 import { playExtraDrum } from "./drumVoices";
 import { playMelodyNote, releaseMelody } from "./melodyVoice";
-import { describeChord, loopSteps, timelineFromSelection } from "../core/timeline";
+import { STEPS_PER_MEASURE, describeChord, loopSteps, timelineFromSelection } from "../core/timeline";
+import { midiToNoteName } from "../core/theory";
 import { guitarGripCells } from "../core/guitarGrip";
 import { TUNINGS } from "../core/tunings";
 import { segmentAt } from "../core/sections";
@@ -347,7 +348,87 @@ export function useSequencer({
     };
   }, []);
 
+  // VMU-130 — « hear the measure » of a cell written by hand (the « Mélodie »
+  // row's note picker). Nothing is added to the transport: while the loop is
+  // stopped, the measure is played ONCE on the very synths and events the loop
+  // plays (stepEvents -> playStepEvents). Each step is handed to the synths a
+  // little ahead of its time by a timer, so a new preview — or Play — cancels
+  // the steps not handed over yet instead of piling a second measure on them.
+  const previewTimersRef = useRef(/** @type {ReturnType<typeof setTimeout>[]} */ ([]));
+  const cancelPreview = () => {
+    previewTimersRef.current.forEach((id) => clearTimeout(id));
+    previewTimersRef.current = [];
+  };
+  useEffect(() => cancelPreview, []);
+
+  /**
+   * Plays one melody note at once on the « Mélodie » row's voice.
+   *
+   * @param {number} midi
+   */
+  const previewMelodyNote = (midi) => {
+    try {
+      playMelodyNote(midiToNoteName(midi), "8n", Tone.now(), 0.9);
+    } catch (err) {
+      console.error("Error in melody preview:", err);
+    }
+  };
+
+  /**
+   * Plays the measure of `doc` that starts at `firstStep`, once, `delay`
+   * seconds from now. Refused (false) while the loop plays: the loop is
+   * already playing that measure.
+   *
+   * @param {import("../core/timeline").TimelineDoc} doc
+   * @param {number} firstStep
+   * @param {{ delay?: number }} [options]
+   * @returns {boolean}
+   */
+  const previewMeasure = (doc, firstStep, { delay = 0 } = {}) => {
+    cancelPreview();
+    if (getTransportState().musicPlaying) return false;
+    const bpm = getTransportState().bpm;
+    const stepSeconds = 60 / bpm / 4;
+    // How far ahead of its time a step is handed to the synths (seconds).
+    const handAhead = 0.1;
+    const start = Tone.now() + 0.05 + delay;
+    const octaveOffset = octaveRef.current;
+    const rootValue = rootRef.current;
+    for (let i = 0; i < STEPS_PER_MEASURE; i++) {
+      const step = firstStep + i;
+      const at = start + i * stepSeconds;
+      const wait = Math.max(0, (at - Tone.now() - handAhead) * 1000);
+      previewTimersRef.current.push(
+        setTimeout(() => {
+          try {
+            const events = stepEvents(doc, step, { octaveOffset, rootValue });
+            const guitar = instrumentRef.current === "guitar";
+            const playing = guitar ? resolveChordAt(doc, step, octaveOffset) : null;
+            const guitarNotes = playing
+              ? guitarGripCells({
+                  rootPc: playing.chord.rootPc,
+                  chordType: playing.chord.type,
+                  rootString: guitarRootStringRef.current,
+                  tuning: brickRef.current?.guitarStrings || TUNINGS.GUITAR_STANDARD,
+                })
+              : null;
+            playStepEvents(STUDIO_SYNTHS, events, Math.max(at, Tone.now()), {
+              chordInstrument: guitar ? "guitar" : "piano",
+              guitarNotes,
+              offsetSeconds: (event) => offsetSeconds(event, bpm),
+            });
+          } catch (err) {
+            console.error("Error in measure preview:", err);
+          }
+        }, wait),
+      );
+    }
+    return true;
+  };
+
   const togglePlayback = async () => {
+    // VMU-130: Play (or Stop) ends a measure preview still sounding.
+    cancelPreview();
     if (!isAudioReady) {
       // Unlocks the context and sets its lookAhead (transportOwner.js, the
       // only writer of either since T2, decision 2).
@@ -452,6 +533,9 @@ export function useSequencer({
     handleBpmChange,
     isPianoReady,
     currentPlayingChord,
-    chainPosition
+    chainPosition,
+    // VMU-130: the « Mélodie » row's note picker hears a note and its measure.
+    previewMelodyNote,
+    previewMeasure
   };
 }

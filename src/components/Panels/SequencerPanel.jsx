@@ -10,7 +10,8 @@ import { swingOffsetSteps } from "../../core/groove";
 import { translations } from "../../i18n/translations";
 import { formatSeed } from "../../core/random";
 import ExportMidi from "./ExportMidi";
-import { DRUM_ROLES, MELODIC_ROLES, loopSteps, measurePattern } from "../../core/timeline";
+import { DRUM_ROLES, MELODIC_ROLES, describeChord, loopSteps, measurePattern } from "../../core/timeline";
+import { cellChoices } from "../../core/melodyWrite";
 import { MELODY_ROW_ID } from "../../core/melodyRow";
 import { useAppContext } from '../../context/AppContext';
 import { usePlaybackContext } from '../../context/PlaybackContext';
@@ -58,6 +59,9 @@ import { usePlaybackContext } from '../../context/PlaybackContext';
  * `melody` (VMU-225, the A-prime page; absent = no proposal): { settings,
  * circle, onChange, onToggle, onNewVersion, onFreeze } — useStudioMode's
  * « Proposer une mélodie » for the « Mélodie » row, beside « Basse électro ».
+ * VMU-130: `melody.write` ({ onChoose(step, pitch), onHear(step) }, absent =
+ * no writing) makes each cell of the row open its note picker (PianoRoll
+ * `write`), the notes worked out here from the document the roll shows.
  *
  * `mute` (VMU-250, the Studio only; absent = no buttons): { T, section, muted,
  * onMute(trackId), onSolo(trackId) } — the M / S buttons of every row, which
@@ -127,6 +131,24 @@ const SequencerPanel = ({
         : null)
     : null;
   const rollMute = mute ? { ...mute, soloId } : null;
+
+  // VMU-130: the « Mélodie » row written by hand, cell by cell.
+  const rollWrite = melody?.write && timeline
+    ? {
+        trackId: MELODY_ROW_ID,
+        T: txt?.melodyWrite ?? translations.fr.melodyWrite,
+        notation,
+        playing: isPlaying,
+        muted: Boolean(mute?.muted.includes(MELODY_ROW_ID)),
+        describe: (/** @type {number} */ step) => {
+          const choices = cellChoices(timeline, step);
+          const names = choices ? describeChord(timeline.key, choices.chord) : null;
+          return { choices, chordName: names ? (notation === "us" ? names.chordNameUS : names.chordNameEU) : "" };
+        },
+        onChoose: melody.write.onChoose,
+        onHear: melody.write.onHear,
+      }
+    : null;
 
   return (
     <div
@@ -275,6 +297,7 @@ const SequencerPanel = ({
           groove={rollGroove}
           vary={rollVary}
           mute={rollMute}
+          write={rollWrite}
         />
       </div>
       {/* The DAW helper still describes each row one measure at a time: the
