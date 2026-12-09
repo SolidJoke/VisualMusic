@@ -8,6 +8,9 @@ import "./MelodyCellPicker.css";
 const MARGIN = 8;
 const GAP = 6;
 
+/** The parity registry's name of the pastilles' groups (the notes outside the key, rare, have none). */
+const GROUP_FN = { chord: "composer.melodie-notes-accord", key: "composer.melodie-notes-tonalite" };
+
 /** "+1", "0", "−1": the octave of the line, signed. */
 const signed = (/** @type {number} */ n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 
@@ -27,6 +30,11 @@ const signed = (/** @type {number} */ n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}
  * Drawn over the page (a portal into A′'s root, `position: fixed`), clamped
  * to the window: it never adds height to the Studio.
  *
+ * VMU-261, `sheet` (the upright phone, 390 px): not a popover by the cell but a
+ * bottom sheet anchored to the screen's foot, a part of the phone's drawer (the
+ * portal goes into it: no window over the instrument). The cell stays visible
+ * above it: the drawer's body scrolls the cell clear of the sheet when it opens.
+ *
  * @param {Object} props
  * @param {any} props.T the labels (translations `melodyWrite`)
  * @param {number} props.step the cell, absolute
@@ -35,6 +43,7 @@ const signed = (/** @type {number} */ n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}
  * @param {string} props.chordName the chord over the cell, in the page's notation
  * @param {string} props.notation "eu" | "us"
  * @param {HTMLElement} props.anchor the cell
+ * @param {boolean} [props.sheet] the upright phone: a bottom sheet of the screen
  * @param {boolean} props.playing the loop plays (the bar is heard in turn)
  * @param {boolean} props.muted the row is muted in the section
  * @param {"proposal"|"line"|null} props.notice what the last choice froze
@@ -42,7 +51,7 @@ const signed = (/** @type {number} */ n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}
  * @param {() => void} props.onHear
  * @param {(returnFocus: boolean) => void} props.onClose
  */
-export default function MelodyCellPicker({ T, step, cell, choices, chordName, notation, anchor, playing, muted, notice, onChoose, onHear, onClose }) {
+export default function MelodyCellPicker({ T, step, cell, choices, chordName, notation, anchor, sheet = false, playing, muted, notice, onChoose, onHear, onClose }) {
   const current = cellDegree(cell);
   const [octave, setOctave] = useState(current?.octave ?? 0);
   const rootRef = useRef(/** @type {HTMLDivElement|null} */ (null));
@@ -50,10 +59,25 @@ export default function MelodyCellPicker({ T, step, cell, choices, chordName, no
   const n = step + 1;
 
   // Under the cell, or over it when the window has no room below; always inside the window.
+  // The sheet has no place to find: it sits at the screen's foot. It only keeps the
+  // cell in view above it, by moving the drawer's body (never the page).
   useLayoutEffect(() => {
     const measure = () => {
       const box = rootRef.current;
       if (!box || !anchor.isConnected) return;
+      if (sheet) {
+        const scroller = /** @type {HTMLElement|null} */ (anchor.closest(".phone-drawer__body"));
+        if (scroller) {
+          const cellRect = anchor.getBoundingClientRect();
+          const clearTop = window.innerHeight - box.offsetHeight - GAP;
+          const roomTop = scroller.getBoundingClientRect().top + GAP;
+          // Down to the sheet's top edge, never so far that the cell leaves the body's top.
+          const delta = Math.min(cellRect.bottom - clearTop, cellRect.top - roomTop);
+          if (delta > 0) scroller.scrollTop += delta;
+        }
+        setPlace({ left: 0, top: 0, maxHeight: 0 });
+        return;
+      }
       const cellRect = anchor.getBoundingClientRect();
       const width = box.offsetWidth;
       const height = box.scrollHeight;
@@ -69,12 +93,12 @@ export default function MelodyCellPicker({ T, step, cell, choices, chordName, no
     };
     measure();
     window.addEventListener("resize", measure);
-    window.addEventListener("scroll", measure, true);
+    if (!sheet) window.addEventListener("scroll", measure, true);
     return () => {
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);
     };
-  }, [anchor]);
+  }, [anchor, sheet]);
 
   // Focus: the chosen pastille, else the first one, else « Fermer » — once,
   // when the picker is placed (hidden until then, it cannot take the focus);
@@ -134,15 +158,17 @@ export default function MelodyCellPicker({ T, step, cell, choices, chordName, no
     : [];
   const hearHint = muted ? T.hearMuted : playing ? T.hearPlaying : T.hearHint;
 
-  const host = /** @type {HTMLElement} */ (anchor.closest(".proto-a") ?? document.body);
+  // The sheet is a part of the phone's drawer (its registry names are the drawer's own).
+  const host = /** @type {HTMLElement} */ ((sheet ? anchor.closest(".phone-drawer") : null) ?? anchor.closest(".proto-a") ?? document.body);
   return createPortal(
     <div
       ref={rootRef}
-      className="melody-pick"
+      className={`melody-pick${sheet ? " melody-pick--sheet" : ""}`}
       role="dialog"
       aria-label={T.dialog.replace("{n}", String(n))}
       data-melody-pick={step}
-      style={place ? { left: place.left, top: place.top, maxHeight: place.maxHeight } : { visibility: "hidden" }}
+      data-fn="composer.melodie-ecrire"
+      style={!place ? { visibility: "hidden" } : sheet ? undefined : { left: place.left, top: place.top, maxHeight: place.maxHeight }}
       onKeyDown={onKeyDown}
     >
       <div className="melody-pick__head">
@@ -153,7 +179,7 @@ export default function MelodyCellPicker({ T, step, cell, choices, chordName, no
       </div>
       {!choices ? <p className="melody-pick__help">{T.noChord}</p> : null}
       {groups.map((group) => (
-        <div key={group.kind} className="melody-pick__group" role="group" aria-label={group.label}>
+        <div key={group.kind} className="melody-pick__group" role="group" aria-label={group.label} data-fn={GROUP_FN[group.kind]}>
           <span className="melody-pick__label">{group.label}</span>
           <div className="melody-pick__notes">
             {group.notes.map((note) => {
@@ -180,7 +206,7 @@ export default function MelodyCellPicker({ T, step, cell, choices, chordName, no
       ))}
       <div className="melody-pick__row">
         {choices ? (
-          <span className="melody-pick__octave" role="group" aria-label={T.octave}>
+          <span className="melody-pick__octave" role="group" aria-label={T.octave} data-fn="composer.melodie-octave">
             <span className="melody-pick__label">{T.octave}</span>
             <button type="button" className="proto-a__btn proto-a__btn--square" aria-label={T.octaveDown} title={T.octaveDown} disabled={!WRITE_OCTAVES.includes(octave - 1)} data-pick-octave="down" onClick={() => moveOctave(-1)}>
               ↓
@@ -197,12 +223,13 @@ export default function MelodyCellPicker({ T, step, cell, choices, chordName, no
           aria-pressed={!cell}
           title={T.silenceHint}
           data-pick="silence"
+          data-fn="composer.melodie-silence"
           onClick={() => onChoose(null)}
         >
           {T.silence}
         </button>
         {choices ? (
-          <button type="button" className="proto-a__btn" title={hearHint} aria-label={`${T.hear} — ${hearHint}`} disabled={playing || muted} data-pick-hear="" onClick={onHear}>
+          <button type="button" className="proto-a__btn" title={hearHint} aria-label={`${T.hear} — ${hearHint}`} disabled={playing || muted} data-pick-hear="" data-fn="composer.melodie-ecouter" onClick={onHear}>
             {T.hear}
           </button>
         ) : null}

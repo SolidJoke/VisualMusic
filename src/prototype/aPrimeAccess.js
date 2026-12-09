@@ -26,6 +26,11 @@
  *           VMU-185, the direct selectors (second row of the transport block),
  *           each only in the state where the control exists:
  *           "studio": only in the Studio (the style menu);
+ *           VMU-261, the « Mélodie » row, only where the real sequencer is drawn
+ *           (a reader that stubs it skips them): "melody" (there at once),
+ *           "melody:propose" (the « Proposer » panel is open),
+ *           "melody:propose-free" (and its rhythm is « Libre »), "melody:write"
+ *           (a cell was tapped: the note picker is open);
  *           "dictionary:chord" / "dictionary:scale": only in the Dictionary
  *           with the family Chords / Scales (their type menu; a single note
  *           has none); "dictionary:note": only with the family Note (VMU-124,
@@ -120,6 +125,32 @@ export const A_PRIME_ACCESS = [
   { fn: "nav.legende", where: "centre" },
   // VMU-213 (part 2): the recipes column, right of the sequencers, Studio only.
   { fn: "composer.recettes", where: "centre", needs: "studio" },
+  // VMU-261: the « Mélodie » row (VMU-258), « Proposer une mélodie » (VMU-225) and
+  // writing it by hand (VMU-130), on every page that draws the real sequencer
+  // (the phone's drawer included). Four states, so the readers that stub the
+  // sequencer never expect them: "melody" = there as soon as the Studio's
+  // sequencer is drawn (the row, its M / S, the button that opens « Proposer »);
+  // "melody:propose" = once that panel is open ("melody:propose-free" once its
+  // rhythm is « Libre », which adds the density); "melody:write" = once a cell of
+  // the row is tapped, the note picker (a bottom sheet on the phone).
+  { fn: "composer.melodie", where: "centre", needs: "melody" },
+  { fn: "composer.melodie-muet", where: "centre", needs: "melody" },
+  { fn: "composer.melodie-solo", where: "centre", needs: "melody" },
+  { fn: "composer.melodie-proposer", where: "centre", needs: "melody" },
+  { fn: "composer.melodie-proposer-lancer", where: "centre", needs: "melody:propose" },
+  { fn: "composer.melodie-autre-version", where: "centre", needs: "melody:propose" },
+  { fn: "composer.melodie-sauts", where: "centre", needs: "melody:propose" },
+  { fn: "composer.melodie-accord", where: "centre", needs: "melody:propose" },
+  { fn: "composer.melodie-etendue", where: "centre", needs: "melody:propose" },
+  { fn: "composer.melodie-rythme", where: "centre", needs: "melody:propose" },
+  { fn: "composer.melodie-densite", where: "centre", needs: "melody:propose-free" },
+  { fn: "composer.melodie-figer", where: "centre", needs: "melody:propose" },
+  { fn: "composer.melodie-ecrire", where: "centre", needs: "melody:write" },
+  { fn: "composer.melodie-notes-accord", where: "centre", needs: "melody:write" },
+  { fn: "composer.melodie-notes-tonalite", where: "centre", needs: "melody:write" },
+  { fn: "composer.melodie-octave", where: "centre", needs: "melody:write" },
+  { fn: "composer.melodie-silence", where: "centre", needs: "melody:write" },
+  { fn: "composer.melodie-ecouter", where: "centre", needs: "melody:write" },
   // Instruments
   // C-104 (Step 3b): below 2560 px only the chosen instrument's column exists,
   // so each of these carries the instrument it belongs to (compactNeeds).

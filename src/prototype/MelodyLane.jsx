@@ -14,6 +14,9 @@ const WORDS = {
   density: { few: "densityFew", some: "densitySome", many: "densityMany" },
 };
 
+/** The parity registry's name of each setting's group (src/prototype/aPrimeAccess.js). */
+const FN = { leaps: "composer.melodie-sauts", chordTones: "composer.melodie-accord", range: "composer.melodie-etendue", rhythm: "composer.melodie-rythme", density: "composer.melodie-densite" };
+
 /**
  * VMU-225 — « Proposer une mélodie », in the melodic sequencer's header, beside
  * « Basse électro »: one button that opens the panel over the page (the header
@@ -45,7 +48,7 @@ export default function MelodyLane({ T, settings, circle, onChange, onToggle, on
    * @param {string} hint
    */
   const choice = (key, values, hint) => (
-    <div className="bass-lane__row" role="group" aria-label={T[key]} title={hint} data-melody={key}>
+    <div className="bass-lane__row" role="group" aria-label={T[key]} title={hint} data-melody={key} data-fn={FN[key]}>
       <span className="bass-lane__name">{T[key]}</span>
       {values.map((value) => {
         const pressed = settings[key] === value;
@@ -75,6 +78,7 @@ export default function MelodyLane({ T, settings, circle, onChange, onToggle, on
         aria-controls="melody-lane-panel"
         title={T.openHint}
         data-melody="open"
+        data-fn="composer.melodie-proposer"
         onClick={() => setOpen((value) => !value)}
       >
         {T.open}
@@ -88,11 +92,12 @@ export default function MelodyLane({ T, settings, circle, onChange, onToggle, on
               aria-pressed={on}
               title={on ? T.removeHint : T.proposeHint}
               data-melody="propose"
+              data-fn="composer.melodie-proposer-lancer"
               onClick={onToggle}
             >
               {on ? T.remove : T.propose}
             </button>
-            <button type="button" className="proto-a__btn" title={T.newVersionHint} data-melody="new-version" onClick={onNewVersion}>
+            <button type="button" className="proto-a__btn" title={T.newVersionHint} data-melody="new-version" data-fn="composer.melodie-autre-version" onClick={onNewVersion}>
               {T.newVersion}
             </button>
             <span className="melody-lane__seed" data-melody="seed">{T.version.replace("{seed}", formatSeed(settings.seed))}</span>
@@ -110,6 +115,7 @@ export default function MelodyLane({ T, settings, circle, onChange, onToggle, on
               title={on ? T.freezeHint : T.freezeNeeds}
               aria-label={`${T.freeze}${on ? "" : ` — ${T.freezeNeeds}`}`}
               data-melody="freeze"
+              data-fn="composer.melodie-figer"
               onClick={onFreeze}
             >
               {T.freeze}

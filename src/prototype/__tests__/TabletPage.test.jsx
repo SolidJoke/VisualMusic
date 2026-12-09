@@ -131,6 +131,8 @@ function applicable(mode) {
   return A_PRIME_ACCESS.filter((f) => {
     if (f.compactOnly) return true; // nav.aide-reglages: the phone has it too
     if (f.needs === "panel" || f.needs === "drawer") return false;
+    // VMU-261: the « Mélodie » row's entries need the real sequencer (stubbed here).
+    if (f.needs && f.needs.startsWith("melody")) return false;
     if (f.needs === "dictionary:chord" || f.needs === "dictionary:scale") return false;
     if (f.needs === "studio" && mode !== "studio") return false;
     if (f.needs === "dictionary" && mode !== "dictionary") return false;

@@ -72,7 +72,8 @@ vi.mock("../../components/Instruments/PianoKeyboard", () => ({
   default: (props) => <div data-testid="piano-stub" data-window-start={props.windowStart} data-window-octaves={props.windowOctaves} />,
 }));
 vi.mock("../../components/Instruments/Fretboard", () => ({ default: () => <div data-testid="neck-stub" /> }));
-vi.mock("../../components/Panels/SequencerPanel", () => ({ default: () => <div data-testid="sequencer-stub" /> }));
+// VMU-261: the sequencer is NOT stubbed here — the « Mélodie » row, « Proposer » and
+// the note picker are registry entries (needs "melody*") that only exist in the real one.
 
 import React, { Suspense } from "react";
 import { render, cleanup, fireEvent, waitFor, act } from "@testing-library/react";
@@ -117,6 +118,9 @@ function applicable(mode) {
   return A_PRIME_ACCESS.filter((f) => {
     if (f.compactOnly) return true; // nav.aide-reglages: the phone has it too
     if (f.needs === "panel" || f.needs === "drawer") return false;
+    // VMU-261: « Mélodie » is a Studio row; « Proposer »'s panel and the note picker are states (tests below).
+    if (f.needs === "melody" && mode !== "studio") return false;
+    if (f.needs && f.needs.startsWith("melody:")) return false;
     if (f.needs === "dictionary:chord" || f.needs === "dictionary:scale") return false;
     if (f.needs === "studio" && mode !== "studio") return false;
     if (f.needs === "dictionary" && mode !== "dictionary") return false;
@@ -220,5 +224,63 @@ describe("VMU-031 lot 3: the phone render holds every A′ function", () => {
     const hidden = [...document.querySelectorAll('select[style*="display: none"]')];
     expect(hidden.length).toBeGreaterThan(0);
     for (const el of hidden) expect(getComputedStyle(el).display, "hidden select").toBe("none");
+  });
+});
+
+// VMU-261 — the « Mélodie » row on the phone, through the same registry: the row,
+// its M / S and the button of « Proposer » are there at once (the loop above); the
+// panel and the note picker are states, each entry once and inside the sheet — the
+// DOM of the drawer: « no new modal over the instrument » (VMU-040).
+describe("VMU-261: the « Mélodie » row, « Proposer » and writing by hand are in the sheet, by the registry", () => {
+  const entriesOf = (needs) => A_PRIME_ACCESS.filter((f) => f.needs === needs);
+  const inSheet = (list) => {
+    const problems = [];
+    for (const f of list) {
+      const found = all(f.fn);
+      if (found.length !== 1) problems.push(`${f.fn}: ${found.length} in the page`);
+      else if (!found[0].closest(".phone-drawer")) problems.push(`${f.fn}: not in the sheet`);
+    }
+    return problems;
+  };
+
+  it("the registry carries the four states and the row's entries", () => {
+    expect(entriesOf("melody").map((f) => f.fn)).toEqual(["composer.melodie", "composer.melodie-muet", "composer.melodie-solo", "composer.melodie-proposer"]);
+    expect(entriesOf("melody:propose").length).toBe(7);
+    expect(entriesOf("melody:propose-free").map((f) => f.fn)).toEqual(["composer.melodie-densite"]);
+    expect(entriesOf("melody:write").length).toBe(6);
+  });
+
+  it("the Dictionary has no « Mélodie » row (a Studio row)", async () => {
+    await renderPhone();
+    fireEvent.click(document.querySelectorAll(".proto-a__tab")[1]);
+    await settle();
+    for (const f of entriesOf("melody")) expect(all(f.fn), f.fn).toHaveLength(0);
+  });
+
+  it("« Proposer » opens inside the sheet (no portal, no window), with every setting of the desktop panel", async () => {
+    await renderPhone();
+    expect(all("composer.melodie-proposer")).toHaveLength(1);
+    // Closed: none of the panel's entries exists.
+    for (const f of entriesOf("melody:propose")) expect(all(f.fn), f.fn).toHaveLength(0);
+    fireEvent.click(fn("composer.melodie-proposer"));
+    await settle();
+    expect(inSheet(entriesOf("melody:propose"))).toEqual([]);
+    // « Libre » adds the density; it is in the sheet too.
+    expect(all("composer.melodie-densite")).toHaveLength(0);
+    fireEvent.click(document.querySelector('[data-melody="rhythm-free"]'));
+    await settle();
+    expect(inSheet(entriesOf("melody:propose-free"))).toEqual([]);
+    expect(fn("composer.melodie-proposer-lancer").closest("[data-melody='panel']").closest(".phone-drawer")).not.toBeNull();
+  });
+
+  it("a « Mélodie » cell opens its note picker as a bottom sheet of the drawer, with the registry's entries", async () => {
+    await renderPhone();
+    expect(all("composer.melodie-ecrire")).toHaveLength(0);
+    fireEvent.click(document.querySelector('[data-track="melody-row"] [data-write="0"]'));
+    await settle();
+    expect(inSheet(entriesOf("melody:write"))).toEqual([]);
+    const sheet = fn("composer.melodie-ecrire");
+    expect(sheet.classList.contains("melody-pick--sheet")).toBe(true);
+    expect(sheet.parentElement).toBe(drawer());
   });
 });
