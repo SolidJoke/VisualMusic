@@ -70,6 +70,9 @@ import { usePlaybackContext } from '../../context/PlaybackContext';
  *
  * `dawFoldable` (VMU-258, A′'s wide page): the DAW helper starts folded, to
  * make room for the « Mélodie » row.
+ *
+ * `melodySheet` (VMU-261, the upright phone): the note picker of a « Mélodie »
+ * cell is a bottom sheet of the drawer, not a popover by the cell.
  */
 const SequencerPanel = ({
   timeline,
@@ -86,6 +89,7 @@ const SequencerPanel = ({
   exportMidi = null,
   mute = null,
   dawFoldable = false,
+  melodySheet = false,
 }) => {
   const [chanceMode, setChanceMode] = useState(false);
   const sectionGap = tight ? "16px" : "30px";
@@ -139,6 +143,7 @@ const SequencerPanel = ({
         T: txt?.melodyWrite ?? translations.fr.melodyWrite,
         notation,
         playing: isPlaying,
+        sheet: melodySheet,
         muted: Boolean(mute?.muted.includes(MELODY_ROW_ID)),
         describe: (/** @type {number} */ step) => {
           const choices = cellChoices(timeline, step);

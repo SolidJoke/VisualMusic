@@ -318,7 +318,9 @@ const MELODY_FLAG = flag("melody-only");
 const PROPOSE_FLAG = flag("propose-only");
 // --write-only: S1-37 alone (VMU-130, writing the « Mélodie » row by hand); --write-shots=DIR writes its screenshots.
 const WRITE_FLAG = flag("write-only");
-const ACCESS_ONLY = flag("access-only") || FULLSCREEN_FLAG || MELODY_FLAG || PROPOSE_FLAG || WRITE_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
+// --melody-phone-only: S1-38 alone (VMU-261, the « Mélodie » row, « Proposer » and hand writing on the phone, 390 x 844 / 412 x 915); --melody-phone-shots=DIR writes its screenshots.
+const MELODY_PHONE_FLAG = flag("melody-phone-only");
+const ACCESS_ONLY = flag("access-only") || FULLSCREEN_FLAG || MELODY_FLAG || PROPOSE_FLAG || WRITE_FLAG || MELODY_PHONE_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
 
 // S1-29 (C-103 Step 3a): the window below Gabriel's 2045px is measured at the
 // full height and at two shorter ones (a 2560 wide page, 1440 = a typical
@@ -352,7 +354,8 @@ const SINGLE_COLUMN_TIGHTEST = SINGLE_COLUMN_VIEWPORTS[0].label;
 // position panel's own (needs "panel"), which S1-26 walks at 3840. Grouped by
 // the state the compact page must be in for them to exist — one page, one
 // setup per state, never one reload per entry.
-const SINGLE_COLUMN_PARITY = A_PRIME_ACCESS.filter((f) => !f.devOnly && f.needs !== "panel");
+// VMU-261: the « Mélodie » panel and picker states (needs "melody:*") are S1-36 / 37 / 38's.
+const SINGLE_COLUMN_PARITY = A_PRIME_ACCESS.filter((f) => !f.devOnly && f.needs !== "panel" && !(f.needs && f.needs.startsWith("melody:")));
 
 /** The state in which one registry entry exists on the compact page. */
 function parityStateOf(f) {
@@ -6469,7 +6472,255 @@ async function runWrite(browser) {
   return { fails, rows, notes };
 }
 
+// ─── S1-38 (VMU-261): the « Mélodie » row, « Proposer » and hand writing on the phone ──
+// At 390 x 844 and 412 x 915 (touch, isMobile), the Studio, the drawer at half: the
+// « Mélodie » row is in the drawer with its M / S and 16 cells (4 x 4, each >= --hit-min);
+// « Proposer » opens from the drawer as a section OF it (position: static, inside it,
+// not a window over the screen), with the desktop's settings, every target >= --hit-min,
+// and works (« Proposer » fills the row, « Une autre version » changes the version,
+// « Figer » keeps the line); a tap on a cell opens the note picker as a bottom sheet
+// of the screen (fixed, full width, its foot on the screen's, a part of the drawer), the cell
+// kept visible above it, every target >= --hit-min, three chord notes filled and four
+// key notes dotted, a pastille writes its degree, Escape closes it with the focus back on
+// the cell and the drawer where it was. The page never scrolls sideways, and its height
+// does not move with the panel or the sheet open. The registry's `melody*` entries
+// (src/prototype/aPrimeAccess.js) are each there once, in the drawer, visible.
+const MELODY_PHONE_SHOT_DIR = (args.find((a) => a.startsWith("--melody-phone-shots=")) || "").slice("--melody-phone-shots=".length);
+const MELODY_PHONE_VIEWPORTS = [
+  { width: 390, height: 844, label: "390x844" },
+  { width: 412, height: 915, label: "412x915" },
+];
+
+async function runMelodyPhone(browser) {
+  const fails = [];
+  const rows = [];
+  const notes = [];
+  const pageErrors = [];
+  const check = (cond, msg) => { if (!cond) fails.push(msg); return Boolean(cond); };
+  const fnsOf = (needs) => A_PRIME_ACCESS.filter((f) => f.needs === needs).map((f) => f.fn);
+  for (const viewport of MELODY_PHONE_VIEWPORTS) {
+    const L = viewport.label;
+    let cur = `${L} loading`;
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => pageErrors.push(String(e)));
+    const shot = async (name) => {
+      if (!MELODY_PHONE_SHOT_DIR) return;
+      fs.mkdirSync(MELODY_PHONE_SHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(MELODY_PHONE_SHOT_DIR, `s1-38-${L}-${name}.png`) });
+    };
+    const pageBox = () => page.evaluate(() => {
+      const body = document.querySelector(".phone-drawer__body");
+      return {
+        scrollH: document.documentElement.scrollHeight,
+        scrollW: document.documentElement.scrollWidth,
+        innerW: window.innerWidth,
+        innerH: window.innerHeight,
+        bodySW: body ? body.scrollWidth : 0,
+        bodyCW: body ? body.clientWidth : 0,
+        hit: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hit-min")) || 44,
+      };
+    });
+    const noSideways = (b, what) => {
+      check(b.scrollW <= b.innerW, `${L}: ${what}: the page scrolls sideways (${b.scrollW}px in ${b.innerW}px)`);
+      check(b.bodySW <= b.bodyCW, `${L}: ${what}: the drawer's body scrolls sideways (${b.bodySW}px in ${b.bodyCW}px)`);
+    };
+    /** Each registry name once, inside the drawer, visible. */
+    const registry = async (fns, what) => {
+      const located = await page.evaluate((list) => list.map((fn) => {
+        const els = [...document.querySelectorAll(`[data-fn="${fn}"]`)];
+        const el = els[0];
+        const r = el ? el.getBoundingClientRect() : null;
+        return { fn, count: els.length, inDrawer: Boolean(el && el.closest(".phone-drawer")), shown: Boolean(r && r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" && getComputedStyle(el).display !== "none") };
+      }), fns);
+      for (const row of located) {
+        check(row.count === 1, `${L}: ${what}: ${row.fn} is ${row.count} time(s) in the page`);
+        if (row.count === 1) {
+          check(row.inDrawer, `${L}: ${what}: ${row.fn} is not inside the drawer`);
+          check(row.shown, `${L}: ${what}: ${row.fn} is not shown`);
+        }
+      }
+      return located.length;
+    };
+    const smallTargets = (selector, hit) => page.evaluate(({ selector, hit }) => [...document.querySelectorAll(selector)]
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; })
+      .map((el) => { const r = el.getBoundingClientRect(); return { n: (el.getAttribute("data-fn") || el.getAttribute("data-melody") || el.getAttribute("data-pick") || el.textContent.trim().slice(0, 16)), w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 }; })
+      .filter((t) => t.w < hit - 0.5 || t.h < hit - 0.5), { selector, hit });
+    const height = async (target) => {
+      for (let i = 0; i < 3; i++) {
+        const h = await page.locator('[data-s1="phone-drawer"]').getAttribute("data-drawer-height");
+        if (h === target) return;
+        await page.locator('[data-fn="nav.tiroir-poignee"]').click();
+        await page.waitForTimeout(350);
+      }
+    };
+    try {
+      await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-s1="phone-drawer"]').waitFor({ state: "visible", timeout: 30_000 });
+      if (INJECT_CSS) await page.addStyleTag({ content: INJECT_CSS });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(600);
+      await height("half");
+      const ROW = '.track-row[data-track="melody-row"]';
+
+      // 1. The row, in the drawer, with its M / S.
+      cur = `${L} row`;
+      await page.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: "center" }), ROW);
+      await page.waitForTimeout(250);
+      const r1 = await page.evaluate((sel) => {
+        const row = document.querySelector(sel);
+        const rect = row.getBoundingClientRect();
+        const cells = [...row.querySelectorAll("[data-write]")].map((c) => c.getBoundingClientRect());
+        const hit = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hit-min")) || 44;
+        const ms = [...row.querySelectorAll("[data-mute], [data-solo]")].map((b) => b.getBoundingClientRect());
+        return {
+          inDrawer: Boolean(row.closest(".phone-drawer")),
+          left: Math.round(rect.left), right: Math.round(rect.right),
+          label: row.querySelector(".track-name__label")?.textContent?.trim() ?? "",
+          groups: row.querySelectorAll(".steps-group").length,
+          cells: cells.length,
+          minCell: Math.round(Math.min(...cells.map((c) => Math.min(c.width, c.height))) * 10) / 10,
+          ms: ms.length,
+          minMS: Math.round(Math.min(...ms.map((b) => Math.min(b.width, b.height))) * 10) / 10,
+          hit,
+        };
+      }, ROW);
+      const b1 = await pageBox();
+      check(r1.inDrawer && r1.label === "Mélodie", `${L}: the row is not « Mélodie » inside the drawer (${JSON.stringify(r1)})`);
+      check(r1.cells === 16 && r1.groups === 4, `${L}: the row has ${r1.cells} cells in ${r1.groups} groups (16 in 4 expected)`);
+      check(r1.minCell >= r1.hit - 0.5, `${L}: a cell of the row is ${r1.minCell}px (--hit-min ${r1.hit})`);
+      check(r1.ms === 2 && r1.minMS >= r1.hit - 0.5, `${L}: M / S: ${r1.ms} button(s), smallest ${r1.minMS}px`);
+      check(r1.left >= 0 && r1.right <= b1.innerW, `${L}: the row runs past the window (${r1.left}..${r1.right} of ${b1.innerW})`);
+      noSideways(b1, "the row");
+      const nRow = await registry(fnsOf("melody"), "row");
+      await shot("row");
+      rows.push({ step: `${L}: the « Mélodie » row in the drawer`, detail: `"${r1.label}", ${r1.cells} cells in ${r1.groups} beats >= ${r1.minCell}px, M / S >= ${r1.minMS}px, ${nRow} registry name(s) once in the drawer`, pass: true });
+
+      // 2. « Proposer »: a section of the drawer, the desktop's settings.
+      cur = `${L} propose`;
+      const opener = page.locator('[data-fn="composer.melodie-proposer"]');
+      await opener.scrollIntoViewIfNeeded();
+      const before = await pageBox();
+      await opener.tap({ timeout: 6000 });
+      await page.waitForTimeout(250);
+      const panel = page.locator('[data-melody="panel"]');
+      await panel.waitFor({ state: "visible", timeout: 4000 });
+      const p2 = await page.evaluate(() => {
+        const el = document.querySelector('[data-melody="panel"]');
+        const r = el.getBoundingClientRect();
+        return { position: getComputedStyle(el).position, inDrawer: Boolean(el.closest(".phone-drawer")), left: Math.round(r.left), right: Math.round(r.right), groups: [...el.querySelectorAll("[data-melody]")].map((n) => n.getAttribute("data-melody")).join(",") };
+      });
+      const b2 = await pageBox();
+      check(p2.position === "static", `${L}: « Proposer »'s panel is ${p2.position}, a section of the drawer (static) expected: a window over the screen`);
+      check(p2.inDrawer, `${L}: « Proposer »'s panel is not inside the drawer`);
+      check(p2.left >= 0 && p2.right <= b2.innerW, `${L}: the panel runs past the window (${p2.left}..${p2.right} of ${b2.innerW})`);
+      check(b2.scrollH === before.scrollH, `${L}: the page's height moved with the panel open (${before.scrollH} -> ${b2.scrollH})`);
+      noSideways(b2, "the panel");
+      const nProp = await registry(fnsOf("melody:propose"), "panel");
+      const small = await smallTargets('[data-melody="panel"] button', b2.hit);
+      check(small.length === 0, `${L}: ${small.length} target(s) of the panel under ${b2.hit}px: ${small.slice(0, 4).map((t) => `${t.n} ${t.w}x${t.h}`).join(", ")}`);
+      for (const key of ["leaps", "chordTones", "range", "rhythm"]) check(p2.groups.includes(`${key},`) || p2.groups.endsWith(key) || p2.groups.includes(key), `${L}: the panel has no « ${key} » setting`);
+      await shot("proposer");
+
+      // « Proposer » fills the row; « Une autre version » changes it; « Figer » keeps it.
+      const filled = () => page.evaluate((sel) => [...document.querySelectorAll(`${sel} .step-lamp.active`)].length, ROW);
+      const cellsText = () => page.evaluate((sel) => [...document.querySelectorAll(`${sel} .step-lamp`)].map((c) => c.querySelector(".step__pitch-label")?.textContent ?? "-").join(" "), ROW);
+      check((await filled()) === 0, `${L}: the row is not empty on opening`);
+      await page.locator('[data-fn="composer.melodie-proposer-lancer"]').tap({ timeout: 6000 });
+      await page.waitForTimeout(250);
+      const first = await cellsText();
+      check((await filled()) > 0, `${L}: « Proposer » filled nothing`);
+      const seed1 = await page.locator('[data-melody="seed"]').textContent();
+      await page.locator('[data-fn="composer.melodie-autre-version"]').tap({ timeout: 6000 });
+      await page.waitForTimeout(250);
+      const seed2 = await page.locator('[data-melody="seed"]').textContent();
+      const second = await cellsText();
+      check(seed1 !== seed2, `${L}: « Une autre version » kept the version code (${seed1})`);
+      check(first !== second, `${L}: « Une autre version » left the line as it was`);
+      await page.locator('[data-melody="rhythm-free"]').tap({ timeout: 6000 });
+      await page.waitForTimeout(200);
+      const nFree = await registry(fnsOf("melody:propose-free"), "panel, rhythm « Libre »");
+      await page.locator('[data-melody="rhythm-circle"]').tap({ timeout: 6000 });
+      const line = await cellsText();
+      await page.locator('[data-fn="composer.melodie-figer"]').tap({ timeout: 6000 });
+      await page.waitForTimeout(250);
+      const after = await page.evaluate(() => document.querySelector('[data-melody="propose"]').getAttribute("aria-pressed"));
+      check(after === "false" && (await cellsText()) === line, `${L}: « Figer » did not keep the line with the proposal off (aria-pressed ${after})`);
+      await page.locator('[data-melody="close"]').tap({ timeout: 6000 });
+      await page.waitForTimeout(150);
+      check((await page.locator('[data-melody="panel"]').count()) === 0, `${L}: « Fermer » left the panel open`);
+      rows.push({ step: `${L}: « Proposer » opens from the drawer, a section of it`, detail: `panel static, inside the drawer, ${p2.left}..${p2.right} of ${b2.innerW}px; ${nProp}+${nFree} registry names once; every target >= ${b2.hit}px; « Proposer » filled the row, « Une autre version » ${seed1.trim()} -> ${seed2.trim()}, « Figer » kept the line; page height ${b2.scrollH}px unchanged`, pass: true });
+
+      // 3. A cell: the note picker as a bottom sheet.
+      for (const level of ["half", "full"]) {
+        cur = `${L} sheet (${level})`;
+        await height(level);
+        await page.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: "center" }), ROW);
+        await page.waitForTimeout(250);
+        const STEP = 2;
+        const cell = page.locator(`${ROW} [data-write="${STEP}"]`);
+        const b3 = await pageBox();
+        await cell.tap({ timeout: 6000 });
+        const sheet = page.locator("[data-melody-pick]");
+        await sheet.waitFor({ state: "visible", timeout: 4000 });
+        await page.waitForTimeout(250);
+        const s3 = await page.evaluate((sel) => {
+          const box = document.querySelector("[data-melody-pick]");
+          const r = box.getBoundingClientRect();
+          const cs = getComputedStyle(box);
+          const c = document.querySelector(`${sel} [data-write="2"]`).getBoundingClientRect();
+          const body = document.querySelector(".phone-drawer__body").getBoundingClientRect();
+          const notes = [...box.querySelectorAll("[data-kind]")];
+          return {
+            position: cs.position, sheetClass: box.classList.contains("melody-pick--sheet"),
+            inDrawer: box.parentElement === document.querySelector(".phone-drawer"),
+            left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom),
+            cellTop: Math.round(c.top), cellBottom: Math.round(c.bottom), bodyTop: Math.round(body.top),
+            kinds: notes.map((n) => n.dataset.kind), degrees: notes.map((n) => n.dataset.pick),
+            dashed: notes.filter((n) => n.dataset.kind === "key").every((n) => getComputedStyle(n).borderTopStyle === "dashed"),
+            filled: notes.filter((n) => n.dataset.kind === "chord").every((n) => getComputedStyle(n).backgroundColor !== "rgba(0, 0, 0, 0)"),
+            focused: notes.includes(document.activeElement),
+            drawer: document.querySelector(".phone-drawer").getAttribute("data-drawer-height"),
+          };
+        }, ROW);
+        const o3 = await pageBox();
+        check(s3.position === "fixed" && s3.sheetClass && s3.inDrawer, `${L}/${level}: the picker is not a bottom sheet of the drawer (position ${s3.position}, class ${s3.sheetClass}, in the drawer ${s3.inDrawer})`);
+        check(s3.left === 0 && s3.right === o3.innerW && Math.abs(s3.bottom - o3.innerH) <= 1, `${L}/${level}: the sheet is not anchored to the screen's foot, full width (${s3.left},${s3.top}..${s3.right},${s3.bottom} of ${o3.innerW}x${o3.innerH})`);
+        check(s3.bottom - s3.top <= o3.innerH * 0.62 + 1, `${L}/${level}: the sheet is ${s3.bottom - s3.top}px high, over 62% of the screen`);
+        check(s3.cellBottom <= s3.top + 0.5 && s3.cellTop >= s3.bodyTop - 0.5, `${L}/${level}: the cell is not kept visible above the sheet (cell ${s3.cellTop}..${s3.cellBottom}, sheet from ${s3.top}, drawer body from ${s3.bodyTop})`);
+        check(s3.kinds.filter((k) => k === "chord").length === 3 && s3.kinds.filter((k) => k === "key").length === 4, `${L}/${level}: the sheet offers ${s3.kinds.join(",")} (3 chord + 4 key expected under the first chord)`);
+        check(s3.dashed && s3.filled, `${L}/${level}: chord notes filled ${s3.filled}, key notes dashed ${s3.dashed}`);
+        check(s3.focused, `${L}/${level}: the focus is not on a pastille`);
+        check(o3.scrollH === b3.scrollH, `${L}/${level}: the page's height moved with the sheet open (${b3.scrollH} -> ${o3.scrollH})`);
+        noSideways(o3, `the sheet (${level})`);
+        const nWrite = await registry(fnsOf("melody:write"), `sheet (${level})`);
+        const smallSheet = await smallTargets("[data-melody-pick] button", o3.hit);
+        check(smallSheet.length === 0, `${L}/${level}: ${smallSheet.length} target(s) of the sheet under ${o3.hit}px: ${smallSheet.slice(0, 4).map((t) => `${t.n} ${t.w}x${t.h}`).join(", ")}`);
+        await shot(`sheet-${level}`);
+        // A pastille writes its degree; Escape closes, the focus back on the cell, the drawer where it was.
+        const degree = s3.degrees[1];
+        await sheet.locator(`[data-pick="${degree}"]`).tap({ timeout: 4000 });
+        await page.waitForTimeout(200);
+        const label = await cell.evaluate((el) => el.querySelector(".step__pitch-label")?.textContent?.trim() ?? null);
+        check(label === degree, `${L}/${level}: the cell shows « ${label} » after choosing degree ${degree}`);
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(200);
+        const closed = await page.evaluate((s) => ({ gone: !document.querySelector("[data-melody-pick]"), focus: document.activeElement?.getAttribute("data-write") === String(s), drawer: document.querySelector(".phone-drawer").getAttribute("data-drawer-height") }), STEP);
+        check(closed.gone && closed.focus && closed.drawer === level, `${L}/${level}: Escape: ${JSON.stringify(closed)} (sheet closed, the focus on the cell, drawer ${level} expected)`);
+        rows.push({ step: `${L}: a cell tap opens the note picker as a bottom sheet (drawer ${level})`, detail: `fixed, ${s3.left}..${s3.right} x ${s3.top}..${s3.bottom} of ${o3.innerW}x${o3.innerH}, a part of the drawer; cell ${s3.cellTop}..${s3.cellBottom} above it; pastilles ${s3.degrees.join(" ")} (${s3.kinds.join(",")}) and ${nWrite} registry names once, every target >= ${o3.hit}px; the page ${o3.scrollW}x${o3.scrollH} unchanged; cell shows ${label}; Escape closes`, pass: true });
+      }
+    } catch (e) {
+      fails.push(`${cur}: ${e && e.message ? String(e.message).split("\n")[0] : e}`);
+    } finally {
+      await context.close();
+    }
+  }
+  for (const e of pageErrors) fails.push(`page error: ${e}`);
+  return { fails, rows, notes };
+}
+
 const melodyChecks = {};
+const melodyPhoneChecks = {};
 const proposeChecks = {};
 const writeChecks = {};
 const fullscreenChecks = {};
@@ -6527,7 +6778,7 @@ try {
   }
   // S1-20 (A′-ACCÈS): Gabriel's page, at its own two heights (skipped by
   // --height-fit-only and --single-column-only, which run their own checks).
-  for (const viewport of HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY || FULLSCREEN_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY ? [] : ACCESS_VIEWPORTS) {
+  for (const viewport of HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY || FULLSCREEN_FLAG || MELODY_PHONE_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY ? [] : ACCESS_VIEWPORTS) {
     if (CHORD_OCTAVE_ONLY) {
       await reportChordOctave(browser, viewport);
       continue;
@@ -6684,6 +6935,18 @@ try {
       if (wr.fails.length) console.log(`${lead}   FAILED: ${wr.fails.join(" | ")}`);
     }
   }
+  // S1-38 (VMU-261): the « Mélodie » row, « Proposer » and hand writing on the phone — alone on
+  // --melody-phone-only, and as part of the full run. Chromium only (isMobile), like S1-31.
+  if ((MELODY_PHONE_FLAG || !ACCESS_ONLY) && PHONE_SUPPORTED) {
+    const mp = await runMelodyPhone(browser);
+    melodyPhoneChecks.all = mp;
+    if (!AS_JSON) {
+      const lead = "S1-38 (melody phone)";
+      for (const row of mp.rows) console.log(`${lead} ${row.step} ${mp.fails.length ? "-" : "PASS"}  ${row.detail}`);
+      for (const n of mp.notes) console.log(`${lead}   ${n}`);
+      if (mp.fails.length) console.log(`${lead}   FAILED: ${mp.fails.join(" | ")}`);
+    }
+  }
   // S1-33 (VMU-031 lot 5): the tablet — alone on --tablet-only, and as part of the full run.
   // Chromium only (isMobile), like S1-31 / S1-32.
   if ((TABLET_ONLY || !ACCESS_ONLY) && PHONE_SUPPORTED) {
@@ -6794,11 +7057,14 @@ const proposeStepCount = Object.values(proposeChecks).reduce((n, c) => n + c.row
 // S1-37 decides too (VMU-130: writing the « Mélodie » row by hand).
 const writeOk = Object.values(writeChecks).every((c) => c.fails.length === 0);
 const writeStepCount = Object.values(writeChecks).reduce((n, c) => n + c.rows.length, 0);
-const decision = decisive.every((s) => s.pass) && phoneOk && landscapeOk && tabletOk && fullscreenOk && melodyOk && proposeOk && writeOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
+// S1-38 decides too (VMU-261: the « Mélodie » row on the phone).
+const melodyPhoneOk = Object.values(melodyPhoneChecks).every((c) => c.fails.length === 0);
+const melodyPhoneStepCount = Object.values(melodyPhoneChecks).reduce((n, c) => n + c.rows.length, 0);
+const decision = decisive.every((s) => s.pass) && phoneOk && melodyPhoneOk && landscapeOk && tabletOk && fullscreenOk && melodyOk && proposeOk && writeOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
 const anyPageError = results.some((r) => r.pageErrors.length);
 
 if (AS_JSON) {
-  console.log(JSON.stringify({ results, landscapeChecks, tabletChecks, fullscreenChecks, drawerChecks, noBenchChecks, accessChecks, headsChecks, selectionChecks, chordOctaveChecks, confirmChecks, positionPanelChecks, mathWindowChecks, textSizeChecks, heightFitChecks, singleColumnChecks, singleColumnParity, singleColumnThreshold, summary, decision }, null, 2));
+  console.log(JSON.stringify({ results, melodyPhoneChecks, landscapeChecks, tabletChecks, fullscreenChecks, drawerChecks, noBenchChecks, accessChecks, headsChecks, selectionChecks, chordOctaveChecks, confirmChecks, positionPanelChecks, mathWindowChecks, textSizeChecks, heightFitChecks, singleColumnChecks, singleColumnParity, singleColumnThreshold, summary, decision }, null, 2));
 } else {
   const nScen = STATES.filter((s) => !s.extra).length;
   const nExtra = STATES.filter((s) => s.extra).length;
@@ -6825,6 +7091,7 @@ if (AS_JSON) {
   console.log(`  S1-35 ${melodyOk ? "PASS" : "FAIL"} ${melodyStepCount} step(s)  VMU-258 « Mélodie » row at ${MELODY_VIEWPORTS.map((v) => v.label).join(" and ")}: under the bass, empty on opening, M / S; « Une mélodie qui tourne » opens on « Mélodie » with live degree pills and the row shows 1 3 5 7; the DAW helper starts folded at >= 1648px and opens in one click`);
   console.log(`  S1-36 ${proposeOk ? "PASS" : "FAIL"} ${proposeStepCount} step(s)  VMU-225 « Proposer une mélodie » at ${PROPOSE_VIEWPORTS.filter((v) => !v.heightOnly).map((v) => v.label).join(" and ")}: in the melodic header (>= --hit-min), its panel inside the window, « Proposer » fills the « Mélodie » row with degrees, « Une autre version » changes it, « Figer » keeps it; no vertical scroll at ${PROPOSE_VIEWPORTS.filter((v) => v.width >= 3840).map((v) => v.label).join(" / ")} with the row filled`);
   console.log(`  S1-37 ${writeOk ? "PASS" : "FAIL"} ${writeStepCount} step(s)  VMU-130 writing the « Mélodie » row at ${WRITE_VIEWPORTS.map((v) => v.label).join(" / ")}: a cell is a button opening its note picker inside the window (3 chord notes filled, 4 key notes dotted, >= --hit-min), no page scroll with it open; a pastille writes its degree; Escape closes, the focus back on the cell`);
+  console.log(`  S1-38 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : melodyPhoneOk ? "PASS" : "FAIL"} ${melodyPhoneStepCount} step(s)  VMU-261 « Mélodie » on the phone, ${MELODY_PHONE_VIEWPORTS.map((v) => v.label).join(" / ")}: the row in the drawer with its M / S, « Proposer » opened from the drawer as a section of it (not a window over the screen) with the desktop's settings, a cell tap opening the note picker as a bottom sheet of the screen (the cell kept above it, every target >= --hit-min, pastilles chord filled / key dotted), a pastille writing its degree, no page scroll and no horizontal overflow`);
   if (ACCESS_ONLY) console.log("  (--access-only: S1-1..S1-19 not run)");
   console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-33 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}${PHONE_SUPPORTED ? "" : " (S1-31 NOT RUN on this engine: that part of the decision is vacuous)"}`);
   if (anyPageError) console.log("WARNING: page errors occurred (see lines above).");

@@ -339,3 +339,53 @@
   min-width: var(--hit-min);
   min-height: var(--hit-min);
 }
+
+/* ─── VMU-261 (phone) — the « Mélodie » row, « Proposer une mélodie » ─────────
+   The panel is a section of the drawer, in the flow under the header's buttons
+   (the way Chance, Groove and Varier open on a phone), not a window laid over the
+   screen: the instrument stays where it is and the drawer scrolls. The header
+   wraps without the negative margins the one-line bars use. Flat, tokens only. */
+.proto-a--phone .module-header--chance {
+  row-gap: 8px;
+}
+
+.proto-a--phone .module-header--chance .bass-lane {
+  margin: 0;
+}
+
+.proto-a--phone .melody-lane {
+  flex-wrap: wrap;
+  margin-left: 0;
+}
+
+.proto-a--phone .melody-lane:has(.melody-lane__pop) {
+  flex: 1 1 100%;
+}
+
+.proto-a--phone .melody-lane .melody-lane__pop {
+  position: static;
+  flex: 1 1 100%;
+  width: 100%;
+  max-height: none;
+  margin-top: 8px;
+  overflow: visible;
+}
+
+/* A roll's density slider ("Densité · Mélodie 100 %") wraps under its name instead of
+   running past the roll's right edge. */
+.proto-a--phone .chance-density {
+  flex-wrap: wrap;
+  white-space: normal;
+  row-gap: 0;
+}
+
+/* The panel's settings: the name on its own line, the choices under it (three on a
+   line), so the panel stays short in the drawer. */
+.proto-a--phone .melody-lane .melody-lane__pop {
+  padding: 12px;
+}
+
+.proto-a--phone .melody-lane .bass-lane__name {
+  flex: 1 1 100%;
+  min-width: 0;
+}

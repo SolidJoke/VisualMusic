@@ -1034,6 +1034,9 @@ export default function PrototypeA({
         // VMU-258: on the wide page (>= 1648px) the DAW helper starts folded,
         // the room the « Mélodie » row takes; one click opens it.
         dawFoldable={!STAGE_PAGE}
+        // VMU-261: on the upright phone a « Mélodie » cell opens its note picker as
+        // a bottom sheet of the drawer (sideways, the picker stays a popover).
+        melodySheet={IS_PHONE && !landscape}
       />
     </section>
   );

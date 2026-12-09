@@ -43,7 +43,8 @@ import MelodyCellPicker from './MelodyCellPicker';
  *   row `trackId` is a button that opens its note picker (MelodyCellPicker),
  *   one tab stop for the row (the arrows move between its cells). `describe`
  *   gives a cell's choices and its chord's name; `onChoose` writes (null
- *   empties) and says what it froze. Off while « Chance » mode is on (a touch
+ *   empties) and says what it froze. `sheet` (VMU-261, the upright phone): the
+ *   picker is a bottom sheet of the screen, not a popover by the cell. Off while « Chance » mode is on (a touch
  *   then sets a chance).
  */
 export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = -1, viewRequest = 0, chance = null, groove = null, vary = null, mute = null, write = null }) {
@@ -206,6 +207,8 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                 const withChance = Boolean(chance) && track.role !== 'chordHits';
                 // VMU-130: the « Mélodie » row's cells open the note picker.
                 const writable = writing && track === writeTrack;
+                // VMU-261: the parity registry names the « Mélodie » row, whatever its state.
+                const isWriteRow = Boolean(writeTrack) && track === writeTrack;
                 const variedSteps = vary ? new Set(vary.steps?.[track.id] ?? []) : null;
                 const droppedSteps = withChance ? new Set(chance.dropped?.[track.id] ?? []) : null;
 
@@ -216,7 +219,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                 const fillWords = (/** @type {string} */ template) => template.replace('{t}', shownName).replace('{s}', mute?.section ?? '');
 
                 return (
-                    <div key={trackIndex} className={`track-row track-row--${lane}${isMuted ? ' track-row--muted' : ''}`} data-muted={isMuted ? '' : undefined} data-track={track.id}>
+                    <div key={trackIndex} className={`track-row track-row--${lane}${isMuted ? ' track-row--muted' : ''}`} data-muted={isMuted ? '' : undefined} data-track={track.id} data-fn={isWriteRow ? 'composer.melodie' : undefined}>
                         <div className="track-name">
                             <span className="track-name__label" title={shownName}>{shownName}</span>
                             {mute ? (
@@ -228,6 +231,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                         aria-label={fillWords(isMuted ? mute.T.unmuteTrack : mute.T.muteTrack)}
                                         title={fillWords(isMuted ? mute.T.unmuteTrack : mute.T.muteTrack)}
                                         data-mute={track.id}
+                                        data-fn={isWriteRow ? 'composer.melodie-muet' : undefined}
                                         onClick={() => mute.onMute(track.id)}
                                     >
                                         {mute.T.muteLetter}
@@ -239,6 +243,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                                         aria-label={fillWords(isSolo ? mute.T.unsoloTrack : mute.T.soloTrack)}
                                         title={fillWords(isSolo ? mute.T.unsoloTrack : mute.T.soloTrack)}
                                         data-solo={track.id}
+                                        data-fn={isWriteRow ? 'composer.melodie-solo' : undefined}
                                         onClick={() => mute.onSolo(track.id)}
                                     >
                                         {mute.T.soloLetter}
@@ -366,6 +371,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                         chordName={chordName}
                         notation={write.notation}
                         anchor={picker.anchor}
+                        sheet={Boolean(write.sheet)}
                         playing={write.playing}
                         muted={write.muted}
                         notice={pickNotice}

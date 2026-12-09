@@ -139,3 +139,22 @@
 .step-lamp.step--writable {
   cursor: pointer;
 }
+
+/* VMU-261 — the upright phone (390 px): the picker is a bottom sheet of the
+   screen, a part of the drawer (MelodyCellPicker.jsx puts it inside .phone-drawer,
+   whose stacking context is above the page). Anchored to the screen's foot, the
+   drawer's body having scrolled the cell clear above it; flat, no shadow. It is
+   fixed, so it adds no height to the page. Its targets are the drawer's: 44px
+   at least (PhoneDrawer.css), the pastilles --hit-min + 8. */
+.melody-pick--sheet {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  width: auto;
+  max-width: none;
+  max-height: 62dvh;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-width: 1px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
