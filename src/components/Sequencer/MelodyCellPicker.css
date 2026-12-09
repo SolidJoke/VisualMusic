@@ -68,6 +68,12 @@
   gap: 8px;
 }
 
+/* Room for the target ring between neighbours (6px out, 2px thick). */
+.melody-pick__notes {
+  gap: 14px;
+  padding: 6px;
+}
+
 .melody-pick__note {
   display: inline-flex;
   flex-direction: column;
@@ -104,6 +110,43 @@
 }
 
 /* The note in the cell: a ring around the pastille (a shape, not a colour alone). */
+/* VMU-260 — « Notes à viser »: the instruments' mark, a dashed ring in
+   --role-target (a shape, not a hue), drawn outside the pastille. */
+.melody-pick__note {
+  position: relative;
+}
+
+.melody-pick__note.is-target::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 2px dashed var(--role-target);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.melody-pick__note.is-target.is-chosen {
+  outline-offset: 9px;
+}
+
+.melody-pick__legend {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.melody-pick__legend::before {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border: 2px dashed var(--role-target);
+  border-radius: 50%;
+}
+
 .melody-pick__note.is-chosen {
   outline: 3px solid var(--text-primary);
   outline-offset: 3px;
@@ -157,4 +200,17 @@
   padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
   border-width: 1px 0 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+/* VMU-260: the sheet has little height to spare (its cell must stay visible above
+   it, S1-38): the ring's room comes from the row gap, not from extra padding, and
+   the legend sits tight under the notes. */
+.melody-pick--sheet .melody-pick__notes {
+  gap: 8px 14px;
+  padding: 0 6px;
+}
+
+.melody-pick--sheet .melody-pick__legend {
+  font-size: 12px;
+  line-height: 1.2;
 }

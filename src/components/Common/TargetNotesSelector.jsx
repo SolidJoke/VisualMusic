@@ -25,16 +25,16 @@ const PRESET_FALLBACK_LABELS = {
   skeleton: "The skeleton",
 };
 
-export default function TargetNotesSelector({ preset, onChange }) {
+export default function TargetNotesSelector({ preset, onChange, fn, disabled = false, hint }) {
   const { txt } = useAppContext();
 
   return (
-    <div className="select-group" data-testid="target-notes-selector">
+    <div className="select-group" data-testid="target-notes-selector" data-fn={fn} title={hint}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "4px" }}>
-        <label className="field-label">{txt.targetNotesLabel || "Target Notes"}</label>
+        <label className="field-label">{txt.targetNotesLabel || "Target notes"}</label>
         <InfoTooltip text={txt.tooltip?.targetNotes} />
       </div>
-      <div className="btn-segment-group" role="group" aria-label={txt.targetNotesLabel || "Target Notes"}>
+      <div className="btn-segment-group" role="group" aria-label={txt.targetNotesLabel || "Target notes"}>
         {TARGET_NOTES_PRESETS.map((key) => (
           <button
             key={key}
@@ -42,6 +42,7 @@ export default function TargetNotesSelector({ preset, onChange }) {
             onClick={() => onChange(key)}
             className={`btn-segment${preset === key ? " btn-segment--active" : ""}`}
             aria-pressed={preset === key}
+            disabled={disabled}
           >
             {txt[PRESET_LABEL_KEYS[key]] || PRESET_FALLBACK_LABELS[key]}
           </button>

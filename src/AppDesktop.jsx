@@ -691,6 +691,7 @@ function AppDesktop() {
       setCustomRhythm={setCustomRhythm}
       targetNotesPreset={targetNotesPreset}
       setTargetNotesPreset={setTargetNotesPreset}
+      omitTargetNotes
       omitDirect
     />
   ) : (
@@ -712,6 +713,7 @@ function AppDesktop() {
       setPlacementIndex={setPlacementIndex}
       targetNotesPreset={targetNotesPreset}
       setTargetNotesPreset={setTargetNotesPreset}
+      omitTargetNotes
       omitDirect
     />
   );
@@ -884,6 +886,8 @@ function AppDesktop() {
       musicEngineContextValue={musicEngineContextValue}
       playbackContextValue={playbackContextValue}
       drawerPanel={studioHarmonyPanel}
+      targetNotesPreset={targetNotesPreset}
+      setTargetNotesPreset={setTargetNotesPreset}
       // L1a states (octave +3, Studio octave +2, harmonic mode): the same
       // setters the drawer's Dictionary and Studio panels use.
       dictOctave={dictOctave}

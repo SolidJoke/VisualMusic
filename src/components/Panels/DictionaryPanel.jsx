@@ -41,7 +41,9 @@ export default function DictionaryPanel({
   // VMU-216: A′ reaches the root, the family, the octave and the type directly
   // (the selection row, the piano head), so its drawer omits the four
   // duplicates here. The classic page still shows them (default false).
-  omitDirect = false
+  omitDirect = false,
+  // VMU-260: A′ carries « Notes à viser » by the instruments (and in the phone's sheet).
+  omitTargetNotes = false
 }) {
   const { lang, txt, notation } = useAppContext();
   // Derive family from dictType
@@ -167,7 +169,7 @@ export default function DictionaryPanel({
             concept at all — Accord (the chord's own notes) and Gamme (falls
             back to the mode's characteristic note, no chord) — never for
             Note, which VMU-123 decision #3 excludes entirely. */}
-        {(family === "chord" || family === "scale") && (
+        {!omitTargetNotes && (family === "chord" || family === "scale") && (
           <TargetNotesSelector preset={targetNotesPreset} onChange={setTargetNotesPreset} />
         )}
 

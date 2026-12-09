@@ -13,6 +13,7 @@ import ExportMidi from "./ExportMidi";
 import { DRUM_ROLES, MELODIC_ROLES, describeChord, loopSteps, measurePattern } from "../../core/timeline";
 import { cellChoices } from "../../core/melodyWrite";
 import { MELODY_ROW_ID } from "../../core/melodyRow";
+import { getChordTargetNotes } from "../../core/targetNotes";
 import { useAppContext } from '../../context/AppContext';
 import { usePlaybackContext } from '../../context/PlaybackContext';
 
@@ -93,7 +94,8 @@ const SequencerPanel = ({
 }) => {
   const [chanceMode, setChanceMode] = useState(false);
   const sectionGap = tight ? "16px" : "30px";
-  const { lang, txt, notation } = useAppContext();
+  const { lang, txt, notation, state } = useAppContext();
+  const targetNotesPreset = state?.targetNotesPreset ?? "off";
   const { isPlaying, togglePlayback, handleBpmChange } = usePlaybackContext();
 
   const C = txt?.chance ?? translations.fr.chance;
@@ -148,7 +150,10 @@ const SequencerPanel = ({
         describe: (/** @type {number} */ step) => {
           const choices = cellChoices(timeline, step);
           const names = choices ? describeChord(timeline.key, choices.chord) : null;
-          return { choices, chordName: names ? (notation === "us" ? names.chordNameUS : names.chordNameEU) : "" };
+          // VMU-260: the « Notes à viser » of the chord over the cell, from the same core
+          // function the instruments' marks use (« Aucune » = none).
+          const targets = choices ? getChordTargetNotes(choices.chord.rootPc, choices.chord.type, targetNotesPreset) : [];
+          return { choices, chordName: names ? (notation === "us" ? names.chordNameUS : names.chordNameEU) : "", targets };
         },
         onChoose: melody.write.onChoose,
         onHear: melody.write.onHear,

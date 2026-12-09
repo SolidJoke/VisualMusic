@@ -68,11 +68,12 @@ export default {
   familyScale: "🎹 Scales",
   // --- Target notes selector (VMU-123) — presets named by intent, never
   // by theory jargon (VMU-136's anti-jargon rule).
-  targetNotesLabel: "Target Notes",
+  targetNotesLabel: "Target notes",
   targetNotesOff: "None",
   targetNotesMajorMinor: "What says major or minor",
   targetNotesColor: "The color notes",
   targetNotesSkeleton: "The skeleton",
+  targetNotesSingle: "A single note has no target notes.",
   // --- Scale category labels ---
   scaleCatClassical: "Classical Scales",
   scaleCatModes: "Modes",
@@ -548,6 +549,8 @@ export default {
     noteChord: "{d} — {name}, a note of the chord",
     noteKey: "{d} — {name}, a note of the key",
     noteOutside: "{d} — {name}, outside the key",
+    noteTarget: "target note on this chord",
+    targetLegend: "Dashed ring: target note on this chord.",
     octave: "Octave",
     octaveDown: "One octave lower",
     octaveUp: "One octave higher",

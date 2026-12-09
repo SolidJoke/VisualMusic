@@ -49,7 +49,8 @@ const StudioPanel = ({
   // VMU-216: A′ reaches the style and the base octave directly (the selection
   // row, SelectionRow.jsx), so its drawer omits the two duplicates here. The
   // classic page still shows them (default false).
-  omitDirect = false
+  omitDirect = false,
+  omitTargetNotes = false
 }) => {
   const RHYTHM_PATTERNS = [
     { id: 'default', name: 'Original', steps: null },
@@ -490,9 +491,11 @@ const StudioPanel = ({
         {/* VMU-123 — rendered unconditionally (not gated on clickedChord):
             with no chord clicked, the targets fall back to the mode's
             characteristic note, so the selector already has an effect. */}
-        <div style={{ marginTop: "15px" }}>
-          <TargetNotesSelector preset={targetNotesPreset} onChange={setTargetNotesPreset} />
-        </div>
+        {!omitTargetNotes && (
+          <div style={{ marginTop: "15px" }}>
+            <TargetNotesSelector preset={targetNotesPreset} onChange={setTargetNotesPreset} />
+          </div>
+        )}
         {inversionText && (
           <div
             style={{

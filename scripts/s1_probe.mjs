@@ -2138,7 +2138,7 @@ function headsMeasure() {
 /** The head controls a mode must show, from the shared list (aPrimeAccess.js). */
 function headFnsFor(mode) {
   return A_PRIME_ACCESS.filter(
-    (f) => f.where === "instruments" && /^jouer\.(instrument-|octave-|position-)/.test(f.fn) && (!f.needs || (f.needs === "dictionary" && mode === "dictionary"))
+    (f) => f.where === "instruments" && /^jouer\.(instrument-|octave-|position-|notes-a-viser)/.test(f.fn) && (!f.needs || (f.needs === "dictionary" && mode === "dictionary"))
       // VMU-186: in the Studio the octave pair left the piano head for the selection row (S1-24).
       && !(mode === "studio" && f.fn.startsWith("jouer.octave-"))
   ).map((f) => f.fn);
@@ -5824,8 +5824,8 @@ async function runTablet(browser) {
       await context.close();
     }
     const parity = (step, fns) => {
-      // The one declared difference: « Plein écran » is the phone's (Android) only.
-      const missing = phoneFns.filter((f) => !fns.includes(f) && f !== "nav.plein-ecran");
+      // The declared differences: « Plein écran » is the phone's (Android) only; VMU-260: « Notes à viser » is in the sheet on the phone, in the instrument's head on the tablet (by the instrument).
+      const missing = phoneFns.filter((f) => !fns.includes(f) && f !== "nav.plein-ecran" && f !== "jouer.notes-a-viser");
       const extra = fns.filter((f) => !phoneFns.includes(f));
       if (missing.length || extra.length) fails.push(`${step}: the tablet column and the phone drawer differ (missing: ${missing.join(", ") || "none"}; extra: ${extra.join(", ") || "none"})`);
     };

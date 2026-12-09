@@ -47,6 +47,7 @@ import { PlayGlyph } from "../components/Instruments/InstrumentBar";
  *   next?: {fn: string, label: string, disabled?: boolean, onClick: () => void},
  *   panel?: {fn: string, title: string, alert: {kind: string, text: string}|null, content: React.ReactNode}|null,
  * }|null} [props.setting] row 2, or an empty row
+ * @param {React.ReactNode} [props.targetControl] VMU-260: « Notes à viser », one button at the end of row 1 of the lead instrument's head
  * @param {{
  *   groupLabel: string,
  *   prev: {fn: string, label: string, disabled?: boolean, onClick: () => void},
@@ -55,7 +56,7 @@ import { PlayGlyph } from "../components/Instruments/InstrumentBar";
  *   of row 1, which move the octaves the stage shows. Not the setting's ‹ ›: those
  *   change the notes' octave, these only change which octaves are drawn.
  */
-export default function InstrumentHead({ id, name, chooseTitle, selected, onSelect, choices = null, play = null, setting = null, windowNav = null }) {
+export default function InstrumentHead({ id, name, chooseTitle, selected, onSelect, choices = null, play = null, setting = null, windowNav = null, targetControl = null }) {
   const panel = (setting && setting.panel) || null;
   const hasPanel = Boolean(panel);
   const [open, setOpen] = useState(false);
@@ -148,6 +149,7 @@ export default function InstrumentHead({ id, name, chooseTitle, selected, onSele
             <PlayGlyph />
           </button>
         )}
+        {targetControl}
       </div>
       <div
         ref={rowRef}

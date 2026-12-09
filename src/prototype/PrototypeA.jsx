@@ -32,6 +32,7 @@ import FullscreenInvite from "./FullscreenInvite";
 import { useBpmEditor } from "../hooks/useBpmEditor";
 import { S1_SCENARIOS, S1_LABEL_MODES, S1_EXTRA_STATES } from "./s1Scenarios.js";
 import InstrumentHead from "./InstrumentHead";
+import TargetNotesControl from "./TargetNotesControl";
 import PositionPanel from "./PositionPanel";
 import PositionRail from "./PositionRail";
 import { positionPanelView } from "../components/Instruments/positionPanel";
@@ -239,6 +240,9 @@ export default function PrototypeA({
   musicEngineContextValue,
   playbackContextValue,
   drawerPanel,
+  // VMU-260: « Notes à viser », out of the drawer (the same state and setter the drawer's panels had).
+  targetNotesPreset = "off",
+  setTargetNotesPreset,
   // L1a states (S1_EXTRA_STATES): the same setters the drawer's panels use.
   dictOctave = 0,
   setDictOctave,
@@ -855,6 +859,13 @@ export default function PrototypeA({
     { id: "guitar", name: T.guitar, selected: chosenInstrument === "guitar", onSelect: () => selectInstrument("guitar") },
     { id: "bass", name: T.bass, selected: chosenInstrument === "bass", onSelect: () => selectInstrument("bass") },
   ];
+  // VMU-260: « Notes à viser » is one button, in the head of the lead instrument —
+  // the piano's at three columns, the chosen one's otherwise; the phone has it
+  // in the sheet instead (inline, below the selection row).
+  // A single note has no target notes (VMU-123 decision #3): the button stays, off.
+  const hasTargetNotes = Boolean(setTargetNotesPreset);
+  const targetNotesIdle = isDictionary && dictFamily(dictType) === "note";
+  const targetLead = singleColumn ? chosenInstrument : "piano";
   const head = (id, name, setting, choices = null, windowNav = null) => (
     <InstrumentHead
       id={id}
@@ -866,6 +877,11 @@ export default function PrototypeA({
       play={isDictionary ? { label: `${T.play} — ${name}`, onPlay: () => engine.playInstrument && engine.playInstrument(id) } : null}
       setting={setting}
       windowNav={windowNav}
+      targetControl={
+        hasTargetNotes && !IS_PHONE && id === (instrumentView[targetLead] ? targetLead : "piano") ? (
+          <TargetNotesControl preset={targetNotesPreset} onChange={setTargetNotesPreset} idle={targetNotesIdle} />
+        ) : null
+      }
     />
   );
 
@@ -1348,6 +1364,9 @@ export default function PrototypeA({
                   keySetting={keySetting}
                   keyChords={keyChords}
                 />
+                {IS_PHONE && hasTargetNotes && (
+                  <TargetNotesControl variant="inline" preset={targetNotesPreset} onChange={setTargetNotesPreset} idle={targetNotesIdle} />
+                )}
               </section>
 
               {/* VMU-124: a single note selected -> the chords that contain it. A

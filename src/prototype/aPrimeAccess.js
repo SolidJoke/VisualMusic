@@ -151,6 +151,9 @@ export const A_PRIME_ACCESS = [
   { fn: "composer.melodie-octave", where: "centre", needs: "melody:write" },
   { fn: "composer.melodie-silence", where: "centre", needs: "melody:write" },
   { fn: "composer.melodie-ecouter", where: "centre", needs: "melody:write" },
+  // VMU-260: « Notes à viser », one button in the lead instrument's head (the piano's at
+  // three columns, the chosen one's otherwise); on the phone the selector is in the sheet.
+  { fn: "jouer.notes-a-viser", where: "instruments" },
   // Instruments
   // C-104 (Step 3b): below 2560 px only the chosen instrument's column exists,
   // so each of these carries the instrument it belongs to (compactNeeds).

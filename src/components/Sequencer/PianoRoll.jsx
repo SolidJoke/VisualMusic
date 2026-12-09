@@ -360,7 +360,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                 );
             })}
             {picker && writing ? (() => {
-                const { choices, chordName } = write.describe(picker.step);
+                const { choices, chordName, targets } = write.describe(picker.step);
                 return (
                     <MelodyCellPicker
                         key={picker.step}
@@ -369,6 +369,7 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                         cell={writeTrack.steps?.[picker.step] ?? null}
                         choices={choices}
                         chordName={chordName}
+                        targets={targets}
                         notation={write.notation}
                         anchor={picker.anchor}
                         sheet={Boolean(write.sheet)}
