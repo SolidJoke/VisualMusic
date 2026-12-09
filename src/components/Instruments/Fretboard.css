@@ -239,6 +239,35 @@
     --instrument-ring: var(--seq-bass);
 }
 
+/* VMU-264 — the « Mélodie » row's note: a lane-coloured DIAMOND badge on the
+   pastille's corner (--seq-melody, the row's colour; no new literal). A shape
+   no other state draws (the target note is a dashed outline, the bass a solid
+   ring, the chord a fill), so it reads by shape and not by hue alone
+   (WCAG 1.4.1) and sits beside any of them: a cell that is both target and
+   melody shows the dashed outline AND the diamond. A cell nothing else draws
+   gets the lane wash behind it. */
+.note-marker.is-playing-melody::after {
+    content: "";
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 12px;
+    height: 12px;
+    background: var(--seq-melody);
+    border: 2px solid var(--bg);
+    box-sizing: content-box;
+    transform: rotate(45deg);
+    z-index: 12;
+}
+.note-marker.is-playing-melody {
+    z-index: 11 !important;
+}
+.note-marker.is-playing-melody:not(.is-playing):not(.is-playing-outside):not(.role-root):not(.role-third):not(.role-fifth):not(.role-extension):not(.role-target):not(.role-scale) {
+    background: var(--seq-melody-wash);
+    color: var(--text-primary);
+    border: 2px solid var(--seq-melody);
+}
+
 .note-marker.role-root {
     background-color: var(--role-root) !important;
     color: var(--on-role) !important;

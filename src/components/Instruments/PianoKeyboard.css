@@ -23,6 +23,25 @@
     z-index: 60;
 }
 
+/* VMU-264: the « Mélodie » row's note — a lane-coloured DIAMOND on the key's
+   left edge (--seq-melody). A shape no other state draws (target: dashed
+   outline; chord: fill + scale), so it holds beside them and not by hue
+   alone. */
+.piano-key.is-playing-melody::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin-top: -8px;
+    background: var(--seq-melody);
+    border: 2px solid var(--bg);
+    box-sizing: content-box;
+    transform: rotate(45deg);
+    z-index: 2;
+}
+
 .white-key {
     width: 50px;
     height: 200px;

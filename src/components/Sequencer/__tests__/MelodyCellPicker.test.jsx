@@ -145,7 +145,12 @@ describe("VMU-130 the note picker of a « Mélodie » cell", () => {
     const step = studio.timeline.tracks.find((t) => t.id === MELODY_ROW_ID).steps.findIndex(Boolean);
     fireEvent.click(cell(step));
     const current = rowPitch(step);
-    const other = [...picker().querySelectorAll("[data-kind]")].find((b) => `deg:${b.dataset.pick}@0` !== current);
+    // The picker opens on the cell's own octave and writes there: another note
+    // is another DEGREE. (Comparing against `deg:N@0` picked the cell's own
+    // degree whenever the seeded line sat at octave +1 / -1, a no-op the row
+    // rightly does not freeze for: a random-seed failure of ~1 in 4.)
+    const currentDegree = /^deg:(\d+)@/.exec(current)[1];
+    const other = [...picker().querySelectorAll("[data-kind]")].find((b) => b.dataset.pick !== currentDegree);
     fireEvent.click(other);
     expect(studio.melody.on).toBe(false);
     expect(picker().querySelector("[data-pick-notice]").textContent).toBe(T.frozeProposal);
