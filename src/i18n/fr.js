@@ -76,6 +76,7 @@ export default {
   targetNotesMajorMinor: "Ce qui dit majeur ou mineur",
   targetNotesColor: "Les notes de couleur",
   targetNotesSkeleton: "Le squelette",
+  targetNotesSingle: "Une note seule n'a pas de notes à viser.",
   // --- Scale category labels ---
   scaleCatClassical: "Gammes Classiques",
   scaleCatModes: "Modes",
@@ -555,6 +556,8 @@ export default {
     noteChord: "{d} — {name}, note de l'accord",
     noteKey: "{d} — {name}, note de la tonalité",
     noteOutside: "{d} — {name}, hors tonalité",
+    noteTarget: "à viser sur cet accord",
+    targetLegend: "Anneau en tirets : note à viser sur cet accord.",
     octave: "Octave",
     octaveDown: "Une octave plus bas",
     octaveUp: "Une octave plus haut",

@@ -119,10 +119,10 @@ describe("VMU-216 (a): the A′ drawer shows none of the nine duplicated control
     const drawer = document.querySelector('[data-s1="drawer"]');
     expect(drawer, "the Assistant drawer").not.toBeNull();
     expect(foundIn(drawer), "no duplicated control in the Studio drawer").toEqual([]);
-    // What must stay: the panel, its target-notes selector, and the drawer's
-    // header controls (the Assistant button opens it, Fermer closes it).
+    // What must stay: the panel and the drawer's header controls (the Assistant
+    // button opens it, Fermer closes it). VMU-260: « Notes à viser » left the drawer.
     expect(drawer.querySelector('[data-testid="studio-panel"]')).not.toBeNull();
-    expect(drawer.querySelector('[data-testid="target-notes-selector"]')).not.toBeNull();
+    expect(drawer.querySelector('[data-testid="target-notes-selector"]'), "« Notes à viser » is by the instruments now").toBeNull();
     expect(drawer.querySelector('[data-fn="nav.fermer-fenetres"]')).not.toBeNull();
     expect(fn("nav.studio-harmonie")).not.toBeNull();
   });
@@ -133,7 +133,7 @@ describe("VMU-216 (a): the A′ drawer shows none of the nine duplicated control
     expect(drawer, "the Assistant drawer").not.toBeNull();
     expect(foundIn(drawer), "no duplicated control in the Chords drawer").toEqual([]);
     expect(drawer.querySelector('[data-testid="dictionary-panel"]')).not.toBeNull();
-    expect(drawer.querySelector('[data-testid="target-notes-selector"]')).not.toBeNull();
+    expect(drawer.querySelector('[data-testid="target-notes-selector"]'), "« Notes à viser » is by the instruments now").toBeNull();
     expect(drawer.querySelector(".dict-panel__recommended"), "Gammes recommandées").not.toBeNull();
     expect(drawer.querySelector(".dict-panel__substitutions"), "Substitutions").not.toBeNull();
     expect(drawer.querySelector(".dict-panel__positions"), "the drawer's position selectors").not.toBeNull();
@@ -146,7 +146,7 @@ describe("VMU-216 (a): the A′ drawer shows none of the nine duplicated control
     expect(drawer, "the Assistant drawer").not.toBeNull();
     expect(foundIn(drawer), "no duplicated control in the Scales drawer").toEqual([]);
     expect(drawer.querySelector('[data-testid="dictionary-panel"]')).not.toBeNull();
-    expect(drawer.querySelector('[data-testid="target-notes-selector"]')).not.toBeNull();
+    expect(drawer.querySelector('[data-testid="target-notes-selector"]'), "« Notes à viser » is by the instruments now").toBeNull();
     expect(drawer.querySelector(".dict-panel__positions"), "the drawer's position selectors").not.toBeNull();
     expect(drawer.textContent).toContain(FR.harmonicModeToggle);
   });
@@ -162,5 +162,36 @@ describe("VMU-216 (b): Instruments & Audio shows none of the nine, and keeps the
     expect(modal.querySelectorAll('input[type="range"][orient="vertical"]')).toHaveLength(7); // VMU-258: + the « Mélodie » fader
     expect(modal.textContent).toContain("Shell Voicings");
     expect(modal.textContent).toContain("Étiquettes"); // Numéros de doigts stays
+  });
+});
+
+// VMU-260 — « Notes à viser » left the drawer for the instruments' head.
+describe("VMU-260: « Notes à viser » is one button in the lead instrument's head, not in the drawer", () => {
+  it("desktop: the button is in the piano's head, once; its panel drives the same state; Escape closes it", async () => {
+    await renderApp("?prototype=a");
+    const button = fn("jouer.notes-a-viser");
+    expect(document.querySelectorAll('[data-fn="jouer.notes-a-viser"]')).toHaveLength(1);
+    expect(button.closest('[data-head="piano"]'), "in the head of the lead instrument").not.toBeNull();
+    expect(button.closest('[data-s1="drawer"]')).toBeNull();
+    expect(button.getAttribute("aria-label")).toBe(`${FR.targetNotesLabel} — ${FR.targetNotesMajorMinor}`);
+    expect(document.querySelector('[data-testid="target-notes-selector"]')).toBeNull();
+
+    fireEvent.click(button);
+    const group = document.querySelector('[data-testid="target-notes-selector"]');
+    expect(group).not.toBeNull();
+    const presets = [...group.querySelectorAll("[data-target-preset]")];
+    expect(presets.map((b) => b.textContent)).toEqual([FR.targetNotesOff, FR.targetNotesMajorMinor, FR.targetNotesColor, FR.targetNotesSkeleton]);
+    expect(presets.map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "true", "false", "false"]);
+    fireEvent.click(presets[3]);
+    expect(fn("jouer.notes-a-viser").getAttribute("aria-label")).toBe(`${FR.targetNotesLabel} — ${FR.targetNotesSkeleton}`);
+    expect(document.querySelector('[data-target-preset="skeleton"]').getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(document.querySelector('[data-testid="target-notes-selector"]')).toBeNull();
+  });
+
+  it("no English in fr, « Target notes » in en (sentence case)", () => {
+    expect(FR.targetNotesLabel).toBe("Notes à viser");
+    expect([FR.targetNotesOff, FR.targetNotesMajorMinor, FR.targetNotesColor, FR.targetNotesSkeleton, FR.targetNotesSingle].join(" ")).not.toMatch(/target|none|skeleton|color notes/i);
+    expect(translations.en.targetNotesLabel).toBe("Target notes");
   });
 });

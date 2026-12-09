@@ -137,6 +137,8 @@ function placeOf(entry, mode) {
   // selection row of the sheet (e5: "Studio : mi"); in the Dictionary it is the head's.
   if (mode === "studio" && entry.fn.startsWith("jouer.octave-piano-")) return "sheet";
   if (entry.fn === "nav.mode-studio" || entry.fn === "nav.mode-dictionnaire" || entry.fn === "nav.aide-reglages") return "header";
+  // VMU-260: « Notes à viser » is one button in the head on desktop and tablet; on the phone, the selector is in the sheet.
+  if (entry.fn === "jouer.notes-a-viser") return "sheet";
   if (entry.where === "instruments") return "stage";
   return "sheet";
 }

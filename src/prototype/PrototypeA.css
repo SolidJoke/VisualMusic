@@ -2480,3 +2480,72 @@
   width: auto;
   bottom: calc(var(--phone-drawer-folded, 150px) + 8px);
 }
+
+/* VMU-260 — « Notes à viser », out of the drawer: one 48px square button at the
+   end of row 1 of the lead instrument's head, drawn with the mark it controls
+   (a dashed ring in --role-target: a shape, not a hue). Lit while a preset other
+   than « Aucune » is on. Its panel is out of the flow (as the position panel),
+   under the head, so the head keeps its 100px and the Studio gains no height. */
+.proto-a__inst-head {
+  position: relative;
+}
+
+.proto-a__target {
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.proto-a .proto-a__target-btn.is-on {
+  border-color: var(--select);
+  background: var(--surface-3);
+}
+
+.proto-a__target-ring {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px dashed var(--role-target);
+  border-radius: 50%;
+}
+
+.proto-a .proto-a__target-btn[aria-expanded="true"] {
+  background: var(--surface-3);
+  border-color: var(--select);
+}
+
+.proto-a .proto-a__target-panel {
+  left: 0;
+  right: auto;
+  width: max-content;
+  min-width: 260px;
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+.proto-a__target-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* VMU-260 (phone): the sheet's « Notes à viser » is the same four presets, in a
+   2 x 2 grid so that nothing runs past the 248px column of a phone held sideways;
+   every target stays --hit-min. */
+.phone-drawer [data-fn="jouer.notes-a-viser"] .btn-segment-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  overflow: visible;
+  border: 0;
+}
+
+.phone-drawer [data-fn="jouer.notes-a-viser"] .btn-segment {
+  min-height: var(--hit-min);
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+  font-size: 13px;
+  line-height: 1.15;
+  white-space: normal;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}

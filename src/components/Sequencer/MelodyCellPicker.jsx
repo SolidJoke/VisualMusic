@@ -41,6 +41,7 @@ const signed = (/** @type {number} */ n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}
  * @param {import("../../core/timeline").TimelineCell|null} props.cell what it holds
  * @param {import("../../core/melodyWrite").CellChoices|null} props.choices
  * @param {string} props.chordName the chord over the cell, in the page's notation
+ * @param {number[]} [props.targets] VMU-260: the pitch classes « Notes à viser » marks on that chord (none with « Aucune »)
  * @param {string} props.notation "eu" | "us"
  * @param {HTMLElement} props.anchor the cell
  * @param {boolean} [props.sheet] the upright phone: a bottom sheet of the screen
@@ -51,7 +52,7 @@ const signed = (/** @type {number} */ n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}
  * @param {() => void} props.onHear
  * @param {(returnFocus: boolean) => void} props.onClose
  */
-export default function MelodyCellPicker({ T, step, cell, choices, chordName, notation, anchor, sheet = false, playing, muted, notice, onChoose, onHear, onClose }) {
+export default function MelodyCellPicker({ T, step, cell, choices, chordName, targets = [], notation, anchor, sheet = false, playing, muted, notice, onChoose, onHear, onClose }) {
   const current = cellDegree(cell);
   const [octave, setOctave] = useState(current?.octave ?? 0);
   const rootRef = useRef(/** @type {HTMLDivElement|null} */ (null));
@@ -156,6 +157,8 @@ export default function MelodyCellPicker({ T, step, cell, choices, chordName, no
         { kind: "outside", label: T.outsideNotes, aria: T.noteOutside },
       ].map((group) => ({ ...group, notes: choices.notes.filter((note) => note.kind === group.kind) })).filter((group) => group.notes.length > 0)
     : [];
+  const isTarget = (/** @type {number} */ pc) => targets.includes(pc);
+  const hasTargets = groups.some((group) => group.notes.some((note) => isTarget(note.pc)));
   const hearHint = muted ? T.hearMuted : playing ? T.hearPlaying : T.hearHint;
 
   // The sheet is a part of the phone's drawer (its registry names are the drawer's own).
@@ -189,9 +192,10 @@ export default function MelodyCellPicker({ T, step, cell, choices, chordName, no
                 <button
                   key={note.degree}
                   type="button"
-                  className={`melody-pick__note melody-pick__note--${note.kind}${chosen ? " is-chosen" : ""}`}
+                  className={`melody-pick__note melody-pick__note--${note.kind}${chosen ? " is-chosen" : ""}${isTarget(note.pc) ? " is-target" : ""}`}
                   aria-pressed={chosen}
-                  aria-label={group.aria.replace("{d}", String(note.degree)).replace("{name}", name)}
+                  aria-label={group.aria.replace("{d}", String(note.degree)).replace("{name}", name) + (isTarget(note.pc) ? `, ${T.noteTarget}` : "")}
+                  data-target={isTarget(note.pc) ? "" : undefined}
                   data-pick={note.degree}
                   data-kind={note.kind}
                   onClick={() => onChoose(writtenPitch(note.degree, octave))}
@@ -204,6 +208,7 @@ export default function MelodyCellPicker({ T, step, cell, choices, chordName, no
           </div>
         </div>
       ))}
+      {hasTargets ? <p className="melody-pick__legend" data-pick-legend="">{T.targetLegend}</p> : null}
       <div className="melody-pick__row">
         {choices ? (
           <span className="melody-pick__octave" role="group" aria-label={T.octave} data-fn="composer.melodie-octave">
