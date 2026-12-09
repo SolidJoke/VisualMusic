@@ -5,6 +5,7 @@
 // isPlayingOutside (the bass ring). Chord and bass lighting stay what
 // loopNoteShapeNeck.test.js pins.
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
 import { computeFretMetadata } from '../fretboardUtils';
 import { getGuitarFingering, getBassFingering } from '../fingeringLogic';
 import { TUNINGS } from '../tunings';
@@ -68,5 +69,34 @@ describe('computeFretMetadata — a melody-tagged note', () => {
     expect(cellsWith(withMelody, 'isPlaying')).toEqual(cellsWith(alone, 'isPlaying'));
     expect(cellsWith(withMelody, 'isPlayingOutside')).toEqual(cellsWith(alone, 'isPlayingOutside'));
     expect(cellsWith(alone, 'isPlaying')).toHaveLength(1);
+  });
+});
+
+describe('the melody mark is a shape no other state uses', () => {
+  const strip = (f) => fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = (css, selector) => {
+    const at = css.indexOf(selector);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
+  };
+
+  it('neck and key: a diamond badge in the lane colour, no outline (the target note owns the dashed outline)', () => {
+    for (const [file, sel] of [
+      ['src/components/Instruments/Fretboard.css', '.note-marker.is-playing-melody::after'],
+      ['src/components/Instruments/PianoKeyboard.css', '.piano-key.is-playing-melody::after'],
+    ]) {
+      const body = rule(strip(file), sel);
+      expect(body).toMatch(/rotate\(45deg\)/);
+      expect(body).toMatch(/var\(--seq-melody\)/);
+      expect(body).not.toMatch(/outline/);
+    }
+  });
+
+  it('the target note keeps its dashed outline, which the melody mark does not replace', () => {
+    // Every block whose selector is exactly `sel` (a rule may be split in two).
+    const blocks = (file, sel) =>
+      strip(file).split('}').filter((b) => b.trim().startsWith(`${sel} {`));
+    expect(blocks('src/components/Instruments/Fretboard.css', '.note-marker.role-target').join('')).toMatch(/outline: 2px dashed/);
+    expect(blocks('src/components/Instruments/PianoKeyboard.css', '.piano-key.role-target').join('')).toMatch(/outline: 2px dashed/);
   });
 });
