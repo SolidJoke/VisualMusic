@@ -70,7 +70,9 @@ import { usePlaybackContext } from '../../context/PlaybackContext';
  * out here from the rows and the mask.
  *
  * `dawFoldable` (VMU-258, A′'s wide page): the DAW helper starts folded, to
- * make room for the « Mélodie » row.
+ * make room for the « Mélodie » row. `dawOpenAtStart` (VMU-262, 3840px and up,
+ * where the Math & Rythmes band stands beside the grids): it starts open again,
+ * in the height the band no longer takes; the fold stays.
  *
  * `melodySheet` (VMU-261, the upright phone): the note picker of a « Mélodie »
  * cell is a bottom sheet of the drawer, not a popover by the cell.
@@ -90,6 +92,7 @@ const SequencerPanel = ({
   exportMidi = null,
   mute = null,
   dawFoldable = false,
+  dawOpenAtStart = false,
   melodySheet = false,
 }) => {
   const [chanceMode, setChanceMode] = useState(false);
@@ -325,6 +328,7 @@ const SequencerPanel = ({
         timeline={timeline}
         notation={notation}
         foldable={dawFoldable}
+        defaultOpen={dawOpenAtStart}
       />
     </div>
   );

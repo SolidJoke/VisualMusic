@@ -146,7 +146,8 @@ describe("the phrase and its plain words (VMU-195-B)", () => {
 describe("the title tooltip stays beside the drawn ? (VMU-195-B)", () => {
   it("each label still carries its help sentence as a title", () => {
     setup({ txt: en });
-    expect(screen.getByText(en.circle).getAttribute("title")).toBe(en.helpCircle);
+    // VMU-262: the symmetry badge is worded in the circle's help (5 over 16 is asymmetric).
+    expect(screen.getByText(en.circle).getAttribute("title")).toBe(`${en.helpCircle} ${en.symHelpAsym}`);
     expect(screen.getByText(en.tryLabel).getAttribute("title")).toBe(en.helpPresets);
     expect(screen.getByTestId("comp-k-value").parentElement.getAttribute("title")).toBe(en.helpPulses);
     expect(screen.getByTestId("comp-n-value").parentElement.getAttribute("title")).toBe(en.helpSubdivisions);
@@ -169,7 +170,9 @@ describe("short help on click (VMU-195-A)", () => {
 
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByTestId(`comp-help-text-${id}`).textContent).toBe(en[helpKey[id]]);
+    expect(screen.getByTestId(`comp-help-text-${id}`).textContent).toBe(
+      id === "circle" ? `${en.helpCircle} ${en.symHelpAsym}` : en[helpKey[id]],
+    );
 
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("false");
@@ -227,30 +230,51 @@ describe("short help on click (VMU-195-A)", () => {
   });
 });
 
+describe("the symmetry, in words (VMU-262)", () => {
+  it("the circle's help says whether hits and rests draw the same figure, and follows the pattern", () => {
+    setup({ txt: en });
+    fireEvent.click(screen.getByTestId("comp-help-circle"));
+    expect(screen.getByTestId("comp-help-text-circle").textContent).toContain(en.symHelpAsym);
+    // 8 hits over 16 steps: the rests are the hits shifted by one step.
+    for (let i = 0; i < 3; i += 1) fireEvent.click(screen.getByTestId("comp-k-plus"));
+    expect(screen.getByTestId("comp-help-text-circle").textContent).toContain(en.symHelpSame);
+  });
+
+  it("is said in French too", () => {
+    setup({ txt: fr });
+    fireEvent.click(screen.getByTestId("comp-help-circle"));
+    expect(screen.getByTestId("comp-help-text-circle").textContent).toContain(fr.symHelpAsym);
+  });
+});
+
 describe("the recipes are folded away (VMU-195-B)", () => {
-  it("'Go further' is closed by default and holds the four recipes", () => {
+  it("'Go further' is closed by default and holds the three recipes; « Fit to a bar » stays in the sentence (VMU-262)", () => {
     setup({ txt: en });
     expect(advancedToggle().getAttribute("aria-expanded")).toBe("false");
-    for (const mode of ["phasing", "iso", "mesh", "poly"]) {
+    for (const mode of ["phasing", "iso", "poly"]) {
       expect(screen.queryByTestId(`comp-mode-${mode}`)).toBeNull();
     }
+    expect(within(screen.getByTestId("comp-phrase")).getByTestId("comp-mode-mesh")).toBeTruthy();
 
     expand();
     expect(advancedToggle().getAttribute("aria-expanded")).toBe("true");
     const body = screen.getByTestId("comp-advanced");
-    for (const mode of ["phasing", "iso", "mesh", "poly"]) {
+    for (const mode of ["phasing", "iso", "poly"]) {
       expect(within(body).getByTestId(`comp-mode-${mode}`).getAttribute("aria-pressed")).toBe("false");
     }
+    expect(within(body).queryByTestId("comp-mode-mesh")).toBeNull();
 
     expand();
     expect(screen.queryByTestId("comp-advanced")).toBeNull();
   });
 
-  it("while folded, the phrase, the circle, the strip and the send stay visible", () => {
+  it("while folded, the phrase, the circle and the send stay visible; the strip of cells and the symmetry badge are gone (VMU-262)", () => {
     const { container } = setup({ txt: en });
     for (const id of ["k", "n", "r"]) expect(screen.getByTestId(`comp-${id}-value`)).toBeTruthy();
     expect(container.querySelector(".euclidean-svg")).not.toBeNull();
-    expect(container.querySelector(".euclidean-strip")).not.toBeNull();
+    expect(container.querySelector(".euclidean-strip")).toBeNull();
+    expect(screen.queryByTestId("comp-grid")).toBeNull();
+    expect(screen.queryByTestId("comp-symmetry")).toBeNull();
     expect(screen.getByTestId("comp-send")).toBeTruthy();
     expect(screen.getByTestId("comp-target")).toBeTruthy();
   });

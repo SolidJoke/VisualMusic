@@ -67,11 +67,11 @@ describe("one recipe at a time (owner's decision, 2026-11-05)", () => {
     expect(melody.cycleLength).toBe(64);
     expect(melody.activeSteps).toHaveLength(20);
 
-    // The wheel is no longer the stack: no stacked polygon, and the strip keeps
-    // the base 16-step pattern. (displayPattern does not follow iso — it returns
+    // The wheel is no longer the stack: no stacked polygon, and it keeps the base
+    // 16-step pattern (VMU-262: the strip of cells is gone, the wheel says it). (displayPattern does not follow iso — it returns
     // the base `pattern`, so the wheel and the export do NOT fully agree; this is
     // reported, not changed, per the brief.)
     expect(container.querySelector(".euclidean-polygon-stacked")).toBeNull();
-    expect(screen.getByTestId("comp-grid").style.gridTemplateColumns).toBe("repeat(16, 1fr)");
+    expect(container.querySelectorAll(".euclidean-node")).toHaveLength(16);
   });
 });

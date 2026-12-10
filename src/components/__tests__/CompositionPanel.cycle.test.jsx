@@ -59,9 +59,11 @@ describe("CompositionPanel — exports the whole pattern with its cycle length (
     const setCustomDrums = vi.fn();
     render(<CompositionPanel {...props({ setCustomDrums })} />);
 
-    unfold();
+    // VMU-262: « Caler sur une mesure » is a choice of the sentence: its toggle,
+    // then the length's − / + (16 -> 8 in eight clicks).
     fireEvent.click(screen.getByTestId("comp-mode-mesh"));
-    fireEvent.change(screen.getByTestId("comp-slider-bound"), { target: { value: "8" } });
+    for (let i = 0; i < 8; i += 1) fireEvent.click(screen.getByTestId("comp-bound-minus"));
+    expect(screen.getByTestId("comp-bound-value").textContent).toBe("8");
 
     const expected = forcedRealignment(generateEuclideanRhythm(16, 5, 0).pattern, 8);
     const indices = expected.flatMap((v, i) => (v === 1 ? [i] : []));

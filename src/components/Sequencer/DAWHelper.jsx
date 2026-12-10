@@ -21,10 +21,11 @@ import { chordsInWindow, describeChord } from '../../core/timeline';
  *   one click opens it. A′'s wide page (>= 1648px) asks for it, to make room
  *   for the « Mélodie » row; everywhere else it is open, as before. Not kept
  *   across a reload (nothing of it was ever stored).
+ * - defaultOpen: (VMU-262) with `foldable`, starts open (3840px and up).
  */
-export default function DAWHelper({ drumTracks = [], melodyTracks = [], bpm, genreName, lang = 'fr', timeline = null, notation = 'eu', foldable = false }) {
+export default function DAWHelper({ drumTracks = [], melodyTracks = [], bpm, genreName, lang = 'fr', timeline = null, notation = 'eu', foldable = false, defaultOpen = false }) {
     const labels = LABELS[lang] || LABELS.fr;
-    const [open, setOpen] = useState(!foldable);
+    const [open, setOpen] = useState(!foldable || defaultOpen);
     const shown = !foldable || open;
 
     // VMU-131 — one entry per chord the loop plays, in order. T3: the chords

@@ -29,6 +29,7 @@ const phraseParts = () => {
   const phrase = screen.getByTestId("comp-phrase");
   return [...phrase.children].map((el) => {
     if (el.matches("select")) return "select";
+    if (el.classList.contains("phrase-fit")) return "fit";
     if (el.classList.contains("help-btn")) return `?${el.getAttribute("data-testid")}`;
     if (el.classList.contains("phrase-unit")) {
       const help = el.querySelector(".help-btn");
@@ -90,7 +91,7 @@ describe("the phrase order (VMU-195-D)", () => {
       "stepper-k", "coups", "?comp-help-pulses", "sur",
       "stepper-n", "cases", "?comp-help-subdivisions,",
       "départ décalé de", "stepper-r", "?comp-help-rotation,",
-      "joués par", "select",
+      "joués par", "select", "fit",
     ]);
   });
 
@@ -100,7 +101,7 @@ describe("the phrase order (VMU-195-D)", () => {
       "stepper-k", "hits", "?comp-help-pulses", "over",
       "stepper-n", "steps", "?comp-help-subdivisions,",
       "start moved by", "stepper-r", "?comp-help-rotation,",
-      "played by", "select",
+      "played by", "select", "fit",
     ]);
   });
 
@@ -168,13 +169,21 @@ describe("the replaced words (VMU-195-B)", () => {
 });
 
 describe("the recipes are reachable (VMU-195-B)", () => {
-  it("offers the four recipes, each with its one-line explanation", () => {
+  it("offers the three recipes as pills and « Caler sur une mesure » in the sentence, each with its one-line explanation (VMU-262)", () => {
     render(<CompositionPanel {...props()} />);
     fireEvent.click(screen.getByTestId("comp-advanced-toggle"));
-    for (const id of ["phasing", "iso", "mesh", "poly"]) {
+    for (const id of ["phasing", "iso", "poly"]) {
       const btn = screen.getByTestId(`comp-mode-${id}`);
       expect(btn.getAttribute("aria-pressed")).toBe("false");
       expect(btn.textContent.length).toBeGreaterThan(0);
+      expect(btn.getAttribute("title").length).toBeGreaterThan(0);
+      expect(screen.getByTestId("comp-advanced").contains(btn)).toBe(true);
     }
+    // The fourth is no recipe: it sits in the sentence, not among the pills.
+    const mesh = screen.getByTestId("comp-mode-mesh");
+    expect(mesh.getAttribute("aria-pressed")).toBe("false");
+    expect(mesh.getAttribute("title").length).toBeGreaterThan(0);
+    expect(screen.getByTestId("comp-phrase").contains(mesh)).toBe(true);
+    expect(screen.getByTestId("comp-advanced").contains(mesh)).toBe(false);
   });
 });
