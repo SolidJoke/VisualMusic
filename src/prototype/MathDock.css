@@ -114,7 +114,7 @@
   .math-dock .composition-panel .phrase-body {
     --wheel: 160px;
     display: grid;
-    grid-template-columns: max(var(--wheel), 200px) minmax(0, 1fr);
+    grid-template-columns: max(var(--wheel, 160px), 200px) minmax(0, 1fr);
     grid-template-areas:
       "wheel phrase"
       "wheel try"
@@ -131,7 +131,7 @@
   .math-dock .phrase-body > .advanced-section { grid-area: recipes; }
   .math-dock .phrase-body > .export-section { grid-area: footer; align-self: end; }
   .math-dock .viz-section > .circle-container {
-    width: var(--wheel);
+    width: var(--wheel, 160px);
     max-width: none;
     padding: 0;
     border: none;
