@@ -3225,32 +3225,35 @@ async function reportPositionPanel(browser, viewport) {
   if (fails.length) console.log(`${lead}   FAILED: ${fails.join(" | ")}`);
 }
 
-// ─── S1-27 (VMU-195-A/C): the "Math & Rythmes" dock, readable on a 4K screen ──
+// ─── S1-27 (VMU-195-A/C, VMU-262): the "Math & Rythmes" band, readable on a 4K screen ──
 //
-// VMU-195 C turned the window into a dock: opened from A′ (data-fn=
-// "composer.math-ouvrir"), Studio, as a band in the centre column. PR #172
+// VMU-195 C turned the window into a dock, always there in the Studio. PR #172
 // (VMU-195-B) rebuilt the content as a sentence ("5 coups sur 16 cases, départ
-// décalé de 0, joués par …") with − / + steppers, a wheel and a strip of cases;
-// the sliders and the LED grid left the main view. VMU-213 (part 2): the dock
-// is ALWAYS there in the Studio (no opener, no ✕), and "Pour aller plus loin"
-// left the dock for A′'s recipes column (".proto-a__recipes"), portaled there,
-// open by default. Phase A, the dock on arrival: ONE title (the dock's; no inner
-// header, no second h3); every rendered HTML text = 14px (+-0.5, VMU-212) and
-// every SVG text >= 14px on screen; every visible clickable thing >= 32px on
-// both sides, the buttons and the selects >= 48px high; the cases strip
-// [data-testid=comp-grid] visible with as many .strip-cell as
-// [data-testid=comp-n-value] shows, each cell >= 22px high; six button.sbtn
-// steppers (comp-k/n/r-minus/plus) each >= 44px on both sides; six "?" buttons
-// (the advanced title's moved to the column); the "Écouter" button on top. The
-// recipes column: the toggle aria-expanded=true, the advanced body shown, its
-// four comp-mode-* recipes visible, texts = 14px / targets >= 32px, nothing
-// spilling out of the column, no page scroll, inside the centre column, beside
-// the dock (or stacked under it on a narrow centre). Phase B turns on phasing,
-// then iso, then poly: a slider thumb >= 24px (pixels), the isorhythm degree pills,
-// fully visible, a .grid-led >= 32px. Screenshots go to probe.local/.
-// Positive control: the same measure on a checkout of origin/main must fail.
+// décalé de 0, joués par …") with − / + steppers, a wheel and "Essayer :".
+// VMU-262 (lot 1): ONE band. The recipes ("Pour aller plus loin") are pills
+// inside it, always shown (no fold), the lit one opening its settings under
+// the pills; the right-hand column ".proto-a__recipes" no longer exists; the
+// strip of cells under the wheel is gone (the wheel and the sequencer show the
+// pattern) and « Caler sur une mesure » is a choice of the sentence. From 3840px
+// the band stands BESIDE the grids (the old column's place); under it (1366px)
+// it sits under the grids with a 160px wheel.
+// Phase A, the band on arrival: ONE title (the dock's; no inner header, no
+// second h3); every rendered HTML text = 14px (+-0.5, VMU-212) and every SVG
+// text >= 14px on screen; every visible clickable thing >= 32px on both sides,
+// the buttons and the selects >= 48px high; no cases strip; six button.sbtn
+// steppers (comp-k/n/r-minus/plus) each >= 44px on both sides; seven "?" buttons
+// (the recipes' title carries one); the "Écouter" button on top; the three
+// comp-mode-* pills visible, open by default (no toggle), nothing spilling out
+// of the band, no page scroll, inside the centre column, beside the sequencer
+// (3840) and clear of it and of the instruments. Phase B turns on phasing, then
+// iso, then poly, then the sentence's fit choice: a slider thumb >= 24px
+// (pixels), the isorhythm degree pills, fully visible, a .grid-led >= 32px, a
+// fourth stepper (the bar's length) >= 44px. Screenshots go to probe.local/.
+// Plus (VMU-262) at 1366 x 768 on /?prototype=a (the desktop layout): the wheel
+// and at least two sequencer rows are on the screen together, no horizontal
+// scroll. Positive control: the same measure on a checkout of origin/main must fail.
 
-const S1_27 = { text: A_PRIME_FS, target: 32, button: 48, thumb: 24, cell: 32, stepper: 44, strip: 22 };
+const S1_27 = { text: A_PRIME_FS, target: 32, button: 48, thumb: 24, cell: 32, stepper: 44 };
 
 /** In page: what S1-27 reads off the open Math & Rythmes dock. */
 function mathWindowMeasure() {
@@ -3311,19 +3314,8 @@ function mathWindowMeasure() {
     return { x: b.left, y: b.top, w: b.width, h: b.height };
   });
   const cells = [...dock.querySelectorAll(".grid-led")].filter(shown).map((el) => Math.min(r(el).width, r(el).height));
-  // The cases strip (PR #172's replacement for the LED grid in the folded window):
-  // visible, as many .strip-cell as the n stepper shows, each >= 22px high.
-  const stripEl = dock.querySelector('[data-testid="comp-grid"]');
-  const stripCells = stripEl ? [...stripEl.querySelectorAll(".strip-cell")] : [];
-  const stripHeights = stripCells.map((el) => r(el).height);
-  const nValueEl = dock.querySelector('[data-testid="comp-n-value"]');
-  const nValue = nValueEl ? parseInt(nValueEl.textContent.trim(), 10) : NaN;
-  const strip = {
-    visible: stripEl ? shown(stripEl) : false,
-    count: stripCells.length,
-    minH: stripHeights.length ? Math.min(...stripHeights) : null,
-    nValue: Number.isFinite(nValue) ? nValue : null,
-  };
+  // VMU-262: the strip of cases is gone; it must not come back.
+  const strip = { present: Boolean(dock.querySelector('[data-testid="comp-grid"], .euclidean-strip')) };
   // The six − / + buttons of the k / n / r steppers.
   const steppers = [...dock.querySelectorAll("button.sbtn")].filter(shown).map((el) => ({
     id: el.getAttribute("data-testid") || "",
@@ -3342,6 +3334,7 @@ function mathWindowMeasure() {
     wheel: dock.querySelector(".phrase-body > .viz-section"),
     phrase: dock.querySelector(".phrase-body > .phrase-section"),
     try: dock.querySelector(".phrase-body > .try-section"),
+    recipes: dock.querySelector(".phrase-body > .advanced-section"),
     footer: dock.querySelector(".phrase-body > .export-section"),
   };
   const zones = {};
@@ -3372,6 +3365,7 @@ function mathWindowMeasure() {
       scrolls: de.scrollHeight > window.innerHeight + 0.5 || de.scrollWidth > window.innerWidth + 0.5,
       insideCentre,
       coversSequencer: overlaps(m, sequencerBox),
+      besideSequencer: Boolean(sequencerBox) && m.left >= sequencerBox.right - 1,
       overlapsInstruments: instrumentBoxes.filter((b) => overlaps(m, b)).length,
     },
     titles: titles.map((el) => `${name(el)} "${el.textContent.trim().slice(0, 30)}"`),
@@ -3389,11 +3383,11 @@ function mathWindowMeasure() {
   };
 }
 
-/** In page: what S1-27 reads off A′'s recipes column (".proto-a__recipes"), the
- *  "Pour aller plus loin" section the CompositionPanel portals there. Open by
- *  default: the toggle is on, the four recipes and their texts are there. */
+/** In page: what S1-27 reads off the band's recipes (".math-dock .advanced-section"),
+ *  the "Pour aller plus loin" pills. Always shown (no fold): the three recipes and
+ *  their texts are there on arrival. */
 function recipesMeasure() {
-  const col = document.querySelector(".proto-a__recipes");
+  const col = document.querySelector(".math-dock .advanced-section");
   if (!col) return { open: false };
   const r = (el) => el.getBoundingClientRect();
   const shown = (el) => {
@@ -3470,10 +3464,9 @@ function recipesMeasure() {
   // few pixels. Tolerance 6px: the active cell's transform scale(1.08) widens
   // its painted box by ~2.5px without being an overflow.
   const spills = (b) => b.width > 0 && b.height > 0 && (b.left < c.left - 6 || b.right > c.right + 6 || b.top < c.top - 6 || b.bottom > c.bottom + 6);
-  const advanced = col.querySelector(".advanced-section");
+  // The section is its own frame now: what sticks out of it (or out of the dock) counts.
   let spilled = 0;
-  if (advanced && spills(r(advanced))) spilled++;
-  if (advanced) for (const el of advanced.querySelectorAll("*")) if (spills(r(el))) spilled++;
+  for (const el of col.querySelectorAll("*")) if (spills(r(el)) || (dockBox && r(el).width > 0 && r(el).right > dockBox.right + 6)) spilled++;
   const besideDock = dockBox && c && c.left >= dockBox.right - 1 && !overlaps(c, dockBox);
   const de = document.documentElement;
   return {
@@ -3481,6 +3474,7 @@ function recipesMeasure() {
     column: { w: Math.round(c.width), h: Math.round(c.height), left: Math.round(c.left), right: Math.round(c.right), top: Math.round(c.top), bottom: Math.round(c.bottom) },
     toggle: toggle ? toggle.getAttribute("aria-expanded") : null,
     toggleOnTop: Boolean(toggleHit && toggleHit === toggle),
+    inDock: Boolean(dockBox) && c.left >= dockBox.left - 0.5 && c.right <= dockBox.right + 0.5 && c.top >= dockBox.top - 0.5 && c.bottom <= dockBox.bottom + 0.5,
     advancedBody: Boolean(col.querySelector('[data-testid="comp-advanced"]')),
     modeButtons: [...col.querySelectorAll('[data-testid^="comp-mode-"]')].filter(shown).length,
     helpButtons: col.querySelectorAll("button.help-btn").length,
@@ -3500,7 +3494,6 @@ function recipesMeasure() {
       scrolls: de.scrollHeight > window.innerHeight + 0.5 || de.scrollWidth > window.innerWidth + 0.5,
       insideCentre,
       besideDock,
-      coversDock: overlaps(c, dockBox),
       coversSequencer: overlaps(c, sequencerBox),
       overlapsInstruments: instrumentBoxes.filter((b) => overlaps(c, b)).length,
       spilled,
@@ -3561,12 +3554,12 @@ async function advancedMathChecks(page, m, requireGridLed) {
   // (the absolute position changed).
   for (let i = 0; i < m.sliderBoxes.length; i++) {
     await page.evaluate((idx) => {
-      const slider = document.querySelectorAll(".proto-a__recipes input[type=range]")[idx];
+      const slider = document.querySelectorAll(".math-dock .advanced-section input[type=range]")[idx];
       if (slider) slider.scrollIntoView({ block: "center" });
     }, i);
     await page.waitForTimeout(120);
     const box = await page.evaluate((idx) => {
-      const slider = document.querySelectorAll(".proto-a__recipes input[type=range]")[idx];
+      const slider = document.querySelectorAll(".math-dock .advanced-section input[type=range]")[idx];
       if (!slider) return null;
       const b = slider.getBoundingClientRect();
       return { x: b.left, y: b.top, w: b.width, h: b.height };
@@ -3607,7 +3600,7 @@ function isoMathChecks(m) {
 /** [overflow] / [overlap] for S1-27 (VMU-195 C, PR 1): the band's phrase-body
  *  must not overflow its container and its four zones must be disjoint and
  *  inside the dock's box (+-1px). `phase` names the check in the notes. */
-const S1_27_ZONES = ["wheel", "phrase", "try", "footer"];
+const S1_27_ZONES = ["wheel", "phrase", "try", "recipes", "footer"];
 const fmtBox = (b) => (b ? `x${Math.round(b.left)}-${Math.round(b.right)} y${Math.round(b.top)}-${Math.round(b.bottom)}` : "-");
 function dockLayoutChecks(m, phase) {
   const fails = [];
@@ -3663,12 +3656,14 @@ async function reportMathWindow(browser, viewport) {
     // VMU-213: the dock is always there on arrival in the Studio, and the
     // recipes column is open by default — no opener button, nothing to fold.
     await page.locator(".math-dock").waitFor({ state: "visible", timeout: 5000 });
-    await page.locator(".proto-a__recipes").waitFor({ state: "visible", timeout: 5000 });
+    await page.locator(".math-dock .advanced-section").waitFor({ state: "visible", timeout: 5000 });
     await page.waitForTimeout(500);
     m = await page.evaluate(mathWindowMeasure);
     r0 = await page.evaluate(recipesMeasure);
     if (!m.open) throw new Error("the dock did not open");
-    if (!r0.open) throw new Error("the recipes column did not open");
+    if (!r0.open) throw new Error("the recipes pills are not in the band");
+    if ((await page.locator(".proto-a__recipes, [data-s1='math-recipes']").count()) > 0) fails.push(`[band] the recipes column still exists (.proto-a__recipes / data-s1=math-recipes)`);
+    if (viewport.w >= 3840 && !m.page.besideSequencer) fails.push(`[band] at ${viewport.w}px the band is not beside the grids (dock x=${m.dock.left}..${m.dock.right})`);
     if (m.page.scrolls) fails.push(`[page] the page scrolls with the dock open (${m.page.scrollWidth}x${m.page.scrollHeight} in ${m.page.innerWidth}x${m.page.innerHeight})`);
     if (!m.page.insideCentre) fails.push(`[page] the dock is outside the centre column`);
     if (m.page.coversSequencer) fails.push(`[page] the dock covers the sequencer`);
@@ -3703,36 +3698,30 @@ async function reportMathWindow(browser, viewport) {
     }
     const thumbMin = thumbSizes.length ? Math.min(...thumbSizes) : null;
     if (m.sliderBoxes.length && (thumbMin === null || !(thumbMin >= S1_27.thumb))) fails.push(`[thumb] slider thumb ${thumbMin === null ? "not found on the pixels (no --select coloured thumb)" : `${thumbMin}px`}, >= ${S1_27.thumb}px expected`);
-    // The cases strip replaces the LED grid in the folded window: as many cells
-    // as the n stepper shows, each >= 22px high.
-    if (!m.strip.visible) fails.push(`[strip] the cases strip (comp-grid) is not visible`);
-    else {
-      if (m.strip.count !== m.strip.nValue) fails.push(`[strip] ${m.strip.count} strip cell(s) but the phrase shows ${m.strip.nValue === null ? "no" : m.strip.nValue} case(s) (comp-n-value); equal expected`);
-      if (m.strip.minH === null || m.strip.minH < S1_27.strip - 0.5) fails.push(`[strip] strip cell ${m.strip.minH === null ? "none" : `${round1(m.strip.minH)}px`}, >= ${S1_27.strip}px high expected`);
-    }
+    // VMU-262: the strip of cells (and the symmetry badge) are merged into the wheel's « ? ».
+    if (m.strip.present) fails.push(`[strip] the cases strip is back (comp-grid / .euclidean-strip): the wheel and the sequencer already show the pattern`);
     if (m.steppers.length !== 6) fails.push(`[stepper] ${m.steppers.length} stepper button(s) in the phrase (comp-k/n/r-minus/plus), 6 expected`);
     else if (m.steppers.some((s) => s.w < S1_27.stepper - 0.5 || s.h < S1_27.stepper - 0.5)) {
       const under = m.steppers.filter((s) => s.w < S1_27.stepper - 0.5 || s.h < S1_27.stepper - 0.5).map((s) => `${s.id} ${s.w}x${s.h}`).join(", ");
       fails.push(`[stepper] stepper(s) under ${S1_27.stepper}px on a side: ${under}`);
     }
     if (!m.listen || !m.listen.onTop) fails.push(`[listen] ${m.listen ? "the Écouter button is covered" : "no Écouter button in the window"}`);
-    if (m.helpButtons !== 6) fails.push(`[help] ${m.helpButtons} "?" button(s) in the dock, 6 expected`);
+    if (m.helpButtons !== 7) fails.push(`[help] ${m.helpButtons} "?" button(s) in the band, 7 expected (circle, pulses, cases, start, Essayer, recipes, send)`);
     const layoutA = dockLayoutChecks(m, "phase A");
     fails.push(...layoutA.fails);
     notes.push(...layoutA.notes);
 
-    // ── Phase A: the recipes column, open by default ──
-    if (r0.toggle !== "true") fails.push(`[recipes] "Pour aller plus loin" toggle aria-expanded=${r0.toggle}, open by default expected`);
-    if (r0.toggleOnTop !== true) fails.push(`[recipes] the "Pour aller plus loin" toggle is not on top (${r0.toggleOnTop === null ? "not found" : "covered"})`);
+    // ── Phase A: the recipes, pills inside the band, always shown ──
+    if (r0.toggle !== null) fails.push(`[recipes] a fold toggle (comp-advanced-toggle) is in the band: the recipes are always shown`);
     if (!r0.advancedBody) fails.push(`[recipes] the advanced body is not shown`);
-    if (r0.modeButtons !== 4) fails.push(`[recipes] ${r0.modeButtons} visible recipe button(s), 4 expected`);
-    if (r0.helpButtons !== 1) fails.push(`[recipes] ${r0.helpButtons} "?" button(s) in the column, 1 expected`);
-    if (r0.page.scrolls) fails.push(`[recipes] the page scrolls with the recipes column (${r0.page.scrollWidth}x${r0.page.scrollHeight} in ${r0.page.innerWidth}x${r0.page.innerHeight})`);
-    if (!r0.page.insideCentre) fails.push(`[recipes] the recipes column is outside the centre column`);
-    if (r0.page.coversDock) fails.push(`[recipes] the recipes column covers the dock`);
-    if (r0.page.coversSequencer) fails.push(`[recipes] the recipes column covers the sequencer`);
-    if (r0.page.overlapsInstruments) fails.push(`[recipes] the recipes column covers ${r0.page.overlapsInstruments} instrument column(s)`);
-    if (r0.page.spilled) fails.push(`[recipes] ${r0.page.spilled} descendant(s) stick out of the column`);
+    if (r0.modeButtons !== 3) fails.push(`[recipes] ${r0.modeButtons} visible recipe pill(s), 3 expected`);
+    if (r0.helpButtons !== 1) fails.push(`[recipes] ${r0.helpButtons} "?" button(s) in the recipes, 1 expected`);
+    if (r0.page.scrolls) fails.push(`[recipes] the page scrolls with the recipes in the band (${r0.page.scrollWidth}x${r0.page.scrollHeight} in ${r0.page.innerWidth}x${r0.page.innerHeight})`);
+    if (!r0.inDock) fails.push(`[recipes] the recipes are outside the band`);
+    if (!r0.page.insideCentre) fails.push(`[recipes] the recipes are outside the centre column`);
+    if (r0.page.coversSequencer) fails.push(`[recipes] the recipes cover the sequencer`);
+    if (r0.page.overlapsInstruments) fails.push(`[recipes] the recipes cover ${r0.page.overlapsInstruments} instrument column(s)`);
+    if (r0.page.spilled) fails.push(`[recipes] ${r0.page.spilled} descendant(s) stick out of the band`);
     const rTexts = r0.texts || [];
     const rHtmlOff = rTexts.filter((t) => !t.svg && Math.abs(t.size - S1_27.text) > 0.5);
     const rSvgOff = rTexts.filter((t) => t.svg && t.size < S1_27.text - 0.5);
@@ -3742,12 +3731,9 @@ async function reportMathWindow(browser, viewport) {
     if (rSmall.length) fails.push(`[recipes] ${rSmall.length} clickable thing(s) under ${S1_27.target}px: ${rSmall.slice(0, 3).map((t) => `${t.what} ${t.w}x${t.h}`).join(", ")}`);
     const rCovered = r0.targets.filter((t) => t.inView && !t.onTop);
     if (rCovered.length) fails.push(`[recipes] ${rCovered.length} control(s) covered: ${rCovered.slice(0, 3).map((t) => `${t.what} (by ${t.hitName || "?"})`).join(", ")}`);
-    const shotR = path.join(ROOT, "probe.local", `s1-27-recipes-${viewport.label}.png`);
-    await page.locator(".proto-a__recipes").screenshot({ path: shotR });
-    notes.push(`screenshot ${path.relative(ROOT, shotR).replace(/\\/g, "/")}`);
     notes.push(`dock ${m.dock.w}x${m.dock.h} at y=${m.dock.top}..${m.dock.bottom}; page ${m.page.scrollWidth}x${m.page.scrollHeight} in ${m.page.innerWidth}x${m.page.innerHeight} (${m.page.scrolls ? "scrolls" : "no scroll"}, ${m.page.insideCentre ? "inside centre" : "outside centre"}, ${m.page.coversSequencer ? "covers sequencer" : "clear of sequencer"}, ${m.page.overlapsInstruments} instrument overlap(s)); ${m.textCount} texts, smallest ${m.smallestText.map((t) => `${round1(t.size)}px ${t.what}`).join(" | ")}`);
-    notes.push(`dock: ${m.targets.length} targets, smallest ${m.targets.length ? Math.min(...m.targets.map((t) => Math.min(t.w, t.h))) : "-"}px; strip ${m.strip.count} cell(s) x ${m.strip.minH === null ? "-" : round1(m.strip.minH)}px (n=${m.strip.nValue}); steppers ${m.steppers.length}; thumbs ${thumbMin === null ? "none" : `${thumbMin}px`}; titles ${JSON.stringify(m.titles)}; help buttons ${m.helpButtons}; Écouter ${m.listen ? JSON.stringify(m.listen) : "absent"}`);
-    notes.push(`recipes ${r0.column.w}x${r0.column.h} at x=${r0.column.left}..${r0.column.right}, y=${r0.column.top}..${r0.column.bottom} (${r0.page.insideCentre ? "inside centre" : "outside centre"}, ${r0.page.besideDock ? "beside the dock" : r0.page.coversDock ? "covers the dock" : "stacked under the dock"}, ${r0.page.overlapsInstruments} instrument overlap(s), ${r0.page.spilled} spilled); toggle ${r0.toggle}, ${r0.modeButtons} recipes, ${r0.helpButtons} "?"; ${r0.textCount} texts, ${r0.targets.length} targets`);
+    notes.push(`dock: ${m.targets.length} targets, smallest ${m.targets.length ? Math.min(...m.targets.map((t) => Math.min(t.w, t.h))) : "-"}px; strip ${m.strip.present ? "PRESENT" : "none"}; steppers ${m.steppers.length}; thumbs ${thumbMin === null ? "none" : `${thumbMin}px`}; titles ${JSON.stringify(m.titles)}; help buttons ${m.helpButtons}; Écouter ${m.listen ? JSON.stringify(m.listen) : "absent"}`);
+    notes.push(`recipes ${r0.column.w}x${r0.column.h} at x=${r0.column.left}..${r0.column.right}, y=${r0.column.top}..${r0.column.bottom} (${r0.inDock ? "inside the band" : "outside the band"}, ${r0.page.insideCentre ? "inside centre" : "outside centre"}, ${r0.page.overlapsInstruments} instrument overlap(s), ${r0.page.spilled} spilled); fold toggle ${r0.toggle === null ? "none" : r0.toggle}, ${r0.modeButtons} recipe pills, ${r0.helpButtons} "?"; ${r0.textCount} texts, ${r0.targets.length} targets; band ${m.page.besideSequencer ? "beside the grids" : "under the grids"}`);
 
     // ── Phase B — one recipe at a time, in the column ──
     await page.locator('[data-testid="comp-mode-phasing"]').click({ timeout: 4000 });
@@ -3820,9 +3806,37 @@ async function reportMathWindow(browser, viewport) {
     if (rPoly.page.spilled) fails.push(`[recipes] poly: ${rPoly.page.spilled} descendant(s) stick out of the column`);
     if (rPoly.page.scrolls) fails.push(`[recipes] poly: the page scrolls`);
 
+    // VMU-262: « Caler sur une mesure », a choice of the sentence (no fourth recipe): turned on it
+    // shows the bar's length as a fourth − / + inside the sentence, the band still fits.
+    await page.locator('[data-testid="comp-mode-mesh"]').click({ timeout: 4000 });
+    await page.waitForTimeout(300);
+    const fit = await page.evaluate(() => {
+      const dock = document.querySelector(".math-dock");
+      const sec = dock.querySelector('[data-testid="comp-realign-section"]');
+      const btn = (id) => { const e = dock.querySelector(`[data-testid="${id}"]`); if (!e) return null; const b = e.getBoundingClientRect(); return { w: b.width, h: b.height }; };
+      const body = dock.querySelector(".phrase-body");
+      const de = document.documentElement;
+      return {
+        inSentence: Boolean(sec && sec.closest('[data-testid="comp-phrase"]')),
+        minus: btn("comp-bound-minus"), plus: btn("comp-bound-plus"),
+        value: dock.querySelector('[data-testid="comp-bound-value"]')?.textContent.trim(),
+        pill: dock.querySelector('[data-testid="comp-mode-mesh"]')?.getAttribute("aria-pressed"),
+        recipesLit: dock.querySelectorAll('.recipes [aria-pressed="true"]').length,
+        bodyOverflow: body ? body.scrollWidth - body.clientWidth : null,
+        scrolls: de.scrollHeight > innerHeight + 0.5 || de.scrollWidth > innerWidth + 0.5,
+      };
+    });
+    if (!fit.inSentence) fails.push(`[fit] the bar's length is not inside the sentence`);
+    if (fit.pill !== "true") fails.push(`[fit] the fit choice is not pressed (${fit.pill})`);
+    if (fit.recipesLit !== 0) fails.push(`[fit] ${fit.recipesLit} recipe(s) still lit with the fit choice on (one at a time)`);
+    for (const k of ["minus", "plus"]) if (!fit[k] || fit[k].w < S1_27.stepper - 0.5 || fit[k].h < S1_27.stepper - 0.5) fails.push(`[fit] the length's ${k} is ${fit[k] ? `${round1(fit[k].w)}x${round1(fit[k].h)}` : "absent"}px, ${S1_27.stepper}px expected`);
+    if (fit.bodyOverflow > 1) fails.push(`[fit] the band overflows by ${fit.bodyOverflow}px with the fit choice on`);
+    if (fit.scrolls) fails.push(`[fit] the page scrolls with the fit choice on`);
+    notes.push(`fit: length ${fit.value} with − / + ${fit.minus ? `${round1(fit.minus.w)}x${round1(fit.minus.h)}` : "-"}px, in the sentence, no page scroll ${fit.scrolls ? "(SCROLLS)" : "ok"}`);
+
     const advShot = path.join(ROOT, "probe.local", `s1-27-recipes-advanced-${viewport.label}.png`);
     fs.mkdirSync(path.dirname(advShot), { recursive: true });
-    await page.locator(".proto-a__recipes").screenshot({ path: advShot });
+    await page.locator(".math-dock").screenshot({ path: advShot });
     notes.push(`screenshot ${path.relative(ROOT, advShot).replace(/\\/g, "/")}`);
   } catch (err) {
     fails.push(String(err && err.message ? err.message : err).split("\n")[0]);
@@ -3833,7 +3847,83 @@ async function reportMathWindow(browser, viewport) {
   mathWindowChecks[viewport.label] = { fails, notes };
   if (AS_JSON) return;
   const lead = `${viewport.label} S1-27 (math dock)`;
-  console.log(`${lead} ${fails.length ? "FAIL" : "PASS"}  phase A: one title, texts >= ${S1_27.text}px, targets >= ${S1_27.target}px (buttons ${S1_27.button}px), strip cells >= ${S1_27.strip}px, 6 steppers >= ${S1_27.stepper}px, Écouter on top, recipes column open by default beside the dock; phase B: phasing slider thumb >= ${S1_27.thumb}px, iso degree pills fully visible, poly grid-led >= ${S1_27.cell}px`);
+  console.log(`${lead} ${fails.length ? "FAIL" : "PASS"}  phase A: one title, texts >= ${S1_27.text}px, targets >= ${S1_27.target}px (buttons ${S1_27.button}px), no strip, 6 steppers >= ${S1_27.stepper}px, Écouter on top, 3 recipe pills in the band beside the grids; phase B: phasing slider thumb >= ${S1_27.thumb}px, iso degree pills fully visible, poly grid-led >= ${S1_27.cell}px`);
+  for (const n of notes) console.log(`${lead}   ${n}`);
+  if (fails.length) console.log(`${lead}   FAILED: ${fails.join(" | ")}`);
+}
+
+/** S1-27 at 1366 x 768 (VMU-262), on /?prototype=a (the desktop layout; the default route at that
+ *  width is the tablet drawer): the band sits under the grids with a ~160px wheel, so that the wheel
+ *  and at least two sequencer rows are on one screen. Found by scrolling to the best place, then
+ *  read back from the screen (getBoundingClientRect), not computed. */
+const MATH_BAND_SMALL = { w: 1366, h: 768, label: "1366x768" };
+async function reportMathBand1366(browser) {
+  const viewport = MATH_BAND_SMALL;
+  const fails = [];
+  const notes = [];
+  const pageErrors = [];
+  const page = await browser.newPage({ viewport: { width: viewport.w, height: viewport.h } });
+  page.on("pageerror", (e) => pageErrors.push(String(e)));
+  try {
+    await page.goto(`${ORIGIN}/?prototype=a`, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-s1="piano"] .piano-vertical, [data-s1="piano"]').first().waitFor({ state: "attached", timeout: 20_000 });
+    await page.evaluate(() => document.fonts.ready);
+    const studio = page.locator('[data-fn="nav.mode-studio"]');
+    if (await studio.count()) await studio.click({ timeout: 4000 });
+    await page.locator(".math-dock").waitFor({ state: "visible", timeout: 8000 });
+    await page.waitForTimeout(500);
+    const layout = await page.evaluate(() => {
+      const wheel = document.querySelector(".math-dock .circle-container");
+      const rows = [...document.querySelectorAll('[data-s1="sequencer"] .track-row')];
+      const de = document.documentElement;
+      const doc = (e) => { const b = e.getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY, w: b.width, h: b.height }; };
+      return { wheel: wheel ? doc(wheel) : null, rows: rows.map(doc), pageH: de.scrollHeight, innerH: innerHeight, scrollW: de.scrollWidth, innerW: innerWidth };
+    });
+    if (!layout.wheel) throw new Error("no wheel in the band");
+    // The best scroll position: the wheel whole in the window, the most rows whole with it.
+    const lo = Math.max(0, layout.wheel.bottom - layout.innerH);
+    const hi = Math.min(layout.wheel.top, Math.max(0, layout.pageH - layout.innerH));
+    let best = { s: lo, n: -1 };
+    const candidates = new Set([lo, hi, ...layout.rows.flatMap((r) => [r.top, r.bottom - layout.innerH])]);
+    for (const s of candidates) {
+      if (s < lo - 0.5 || s > hi + 0.5) continue;
+      const n = layout.rows.filter((r) => r.top >= s - 0.5 && r.bottom <= s + layout.innerH + 0.5).length;
+      if (n > best.n) best = { s, n };
+    }
+    await page.evaluate((y) => window.scrollTo(0, y), Math.max(0, best.s));
+    await page.waitForTimeout(250);
+    const seen = await page.evaluate(() => {
+      const wheel = document.querySelector(".math-dock .circle-container").getBoundingClientRect();
+      const whole = (b) => b.top >= -0.5 && b.bottom <= innerHeight + 0.5 && b.left >= -0.5 && b.right <= innerWidth + 0.5;
+      const rows = [...document.querySelectorAll('[data-s1="sequencer"] .track-row')].filter((e) => whole(e.getBoundingClientRect()));
+      const mid = document.elementFromPoint(wheel.left + wheel.width / 2, wheel.top + wheel.height / 2);
+      return {
+        wheel: { w: Math.round(wheel.width), h: Math.round(wheel.height), whole: whole(wheel), top: Math.round(wheel.top), bottom: Math.round(wheel.bottom) },
+        rows: rows.map((e) => ({ id: e.getAttribute("data-track"), top: Math.round(e.getBoundingClientRect().top), bottom: Math.round(e.getBoundingClientRect().bottom) })),
+        wheelOnTop: Boolean(mid && mid.closest(".math-dock")),
+        scrollY: Math.round(scrollY), hScroll: document.documentElement.scrollWidth > innerWidth + 0.5,
+      };
+    });
+    if (!seen.wheel.whole) fails.push(`[1366] the wheel is not whole on the screen (y ${seen.wheel.top}..${seen.wheel.bottom} in ${viewport.h})`);
+    if (seen.rows.length < 2) fails.push(`[1366] ${seen.rows.length} sequencer row(s) on the screen with the wheel, 2 expected at least`);
+    if (seen.wheel.w < 150 || seen.wheel.w > 200) fails.push(`[1366] the wheel is ${seen.wheel.w}px wide, about 160 expected`);
+    if (!seen.wheelOnTop) fails.push(`[1366] the wheel is covered by something outside the band`);
+    if (seen.hScroll) fails.push(`[1366] horizontal scroll at ${viewport.w}px`);
+    notes.push(`wheel ${seen.wheel.w}x${seen.wheel.h}px at y=${seen.wheel.top}..${seen.wheel.bottom} with ${seen.rows.length} whole sequencer row(s) on the same ${viewport.w}x${viewport.h} screen (${seen.rows.map((r) => `${r.id} y=${r.top}..${r.bottom}`).join(", ")}) at scrollY ${seen.scrollY} of ${layout.pageH - layout.innerH}`);
+    const shot = path.join(ROOT, "probe.local", `s1-27-math-band-${viewport.label}.png`);
+    fs.mkdirSync(path.dirname(shot), { recursive: true });
+    await page.screenshot({ path: shot });
+    notes.push(`screenshot ${path.relative(ROOT, shot).replace(/\\/g, "/")}`);
+  } catch (err) {
+    fails.push(String(err && err.message ? err.message : err).split("\n")[0]);
+  } finally {
+    await page.close();
+  }
+  if (pageErrors.length) fails.push(`page errors: ${pageErrors.slice(0, 3).join(" | ")}`);
+  mathWindowChecks[viewport.label] = { fails, notes };
+  if (AS_JSON) return;
+  const lead = `${viewport.label} S1-27 (math band)`;
+  console.log(`${lead} ${fails.length ? "FAIL" : "PASS"}  the wheel (~160px) and >= 2 sequencer rows on one screen`);
   for (const n of notes) console.log(`${lead}   ${n}`);
   if (fails.length) console.log(`${lead}   FAILED: ${fails.join(" | ")}`);
 }
@@ -6223,8 +6313,12 @@ async function runMelodyRow(browser) {
       // and opened it describes the « Mélodie » row too.
       const toggle = page.locator('[data-testid="daw-helper-toggle"]');
       if (viewport.width >= 1648) {
+        // VMU-262: from 3840px the Math & Rythmes band stands beside the grids, so the helper starts OPEN there
+        // (the fold stays); from 1648 to 3839px it starts folded, as before.
         cur = `${viewport.label} DAW helper`;
-        check((await toggle.count()) === 1 && (await toggle.getAttribute("aria-expanded")) === "false", `${viewport.label}: the DAW helper does not start folded`);
+        const startsOpen = viewport.width >= 3840;
+        check((await toggle.count()) === 1 && (await toggle.getAttribute("aria-expanded")) === (startsOpen ? "true" : "false"), `${viewport.label}: the DAW helper does not start ${startsOpen ? "open" : "folded"}`);
+        if (startsOpen) await toggle.click({ timeout: 4000 });
         const foldedLines = await page.locator(".daw-helper__line").count();
         await toggle.click({ timeout: 4000 });
         const daw = await page.evaluate(() => ({
@@ -6233,8 +6327,8 @@ async function runMelodyRow(browser) {
           expanded: document.querySelector('[data-testid="daw-helper-toggle"]')?.getAttribute("aria-expanded"),
         }));
         check(foldedLines === 0 && daw.expanded === "true" && daw.lines > 0 && daw.melody, `${viewport.label}: the DAW helper did not open with the melody line (${JSON.stringify({ foldedLines, ...daw })})`);
-        await toggle.click({ timeout: 4000 });
-        rows.push({ step: `${viewport.label}: DAW helper folded by default, one click opens it (with the « Mélodie » line)`, detail: `${daw.lines} lines open`, pass: true });
+        if (!startsOpen) await toggle.click({ timeout: 4000 });
+        rows.push({ step: `${viewport.label}: DAW helper ${startsOpen ? "open" : "folded"} by default, one click ${startsOpen ? "folds" : "opens"} it (open: with the « Mélodie » line)`, detail: `${daw.lines} lines open`, pass: true });
       }
       rows.push({ step: `${viewport.label}: « Une mélodie qui tourne » sends to « Mélodie », pills live, the row shows the degrees`, detail: `target ${target}, pills ${pills.map((p) => p.d).join("·")}, ${sent ? sent.lit : 0} lit, first ${sent ? sent.degrees.join(" ") : "-"}`, pass: true });
     } catch (e) {
@@ -6856,6 +6950,8 @@ try {
     // S1-28 (VMU-212): one text size, 14px everywhere except the frozen drawing.
     await reportTextSize(browser, viewport);
   }
+  // S1-27 at 1366 x 768 (VMU-262): the wheel and two sequencer rows on one screen.
+  if (MATH_WINDOW_ONLY || !ACCESS_ONLY) await reportMathBand1366(browser);
   // S1-29 (C-103 Step 3a): the height fit, on its own three sizes — alone on
   // --height-fit-only, and as part of the full run (not of the other --*-only
   // flags).
@@ -7080,7 +7176,7 @@ if (AS_JSON) {
   console.log(`  S1-24 ${chordOctaveOk ? "PASS" : "FAIL"} ${chordOctavePassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-186 chord octave: Studio - no arrow on the piano head, "Octave des accords" in the selection row (48px, on top, tooltip says the loop and the MIDI export, › changes the label, EU / US); Dictionary - the pair stays on the piano head, nothing in the row`);
   console.log(`  S1-25 ${confirmOk ? "PASS" : "FAIL"} ${confirmPassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-126 / VMU-050: the box opens only with an edit (row, drawer menu, header tabs; never for a scenario), Garder keeps, Changer applies; the last selection survives a reload, a fresh context opens on the defaults, a damaged memory opens without error`);
   console.log(`  S1-26 ${positionPanelOk ? "PASS" : "FAIL"} ${positionPanelPassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  L1b-1c position panel: the label of a neck's position opens a panel over the neck (heads stay 100px, keyboard does not move), Mi / La / Ré with Do's fret, 48px targets on top, a root string changes the shape drawn, reset, Escape closes and returns the focus; no warning sign in the Studio (VMU-201)`);
-  console.log(`  S1-27 ${mathWindowOk ? "PASS" : "FAIL"} ${mathWindowPassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-195-C Math & Rythmes dock: phase A one title, every text = ${S1_27.text}px (+-0.5; SVG >= ${S1_27.text}px on screen), targets >= ${S1_27.target}px (buttons and selects ${S1_27.button}px), the cases strip's cells >= ${S1_27.strip}px (as many as comp-n-value), six steppers >= ${S1_27.stepper}px, six "?" buttons, "Écouter" on top, no page scroll, inside the centre column, clear of the sequencer and the instruments; the recipes column beside the dock (or stacked under it), open by default (toggle on, 4 recipes, texts ${S1_27.text}px, targets >= 32px, nothing spills out); phase B phasing slider thumb >= ${S1_27.thumb}px, iso degree pills fully visible, poly grid-led >= ${S1_27.cell}px`);
+  console.log(`  S1-27 ${mathWindowOk ? "PASS" : "FAIL"} ${mathWindowPassCount}/${Object.keys(mathWindowChecks).length} viewport(s)  VMU-195-C Math & Rythmes dock: phase A one title, every text = ${S1_27.text}px (+-0.5; SVG >= ${S1_27.text}px on screen), targets >= ${S1_27.target}px (buttons and selects ${S1_27.button}px), no cases strip, six steppers >= ${S1_27.stepper}px, seven "?" buttons, "Écouter" on top, no page scroll, inside the centre column, beside the grids at 3840 and clear of the sequencer and the instruments; the recipes are 3 pills inside the band, no fold, no recipes column (texts ${S1_27.text}px, targets >= 32px, nothing spills out); phase B phasing slider thumb >= ${S1_27.thumb}px, iso degree pills fully visible, poly grid-led >= ${S1_27.cell}px, the fit choice in the sentence; 1366 x 768 (/?prototype=a): the ~160px wheel and >= 2 sequencer rows on one screen`);
   console.log(`  S1-28 ${textSizeOk ? "PASS" : "FAIL"} ${textSizePassCount}/${ACCESS_VIEWPORTS.length} viewport(s)  VMU-212 one text size: every A′ text ${S1_28.size}px (+-${S1_28.tolerance}), the instruments' frozen drawing excepted, SVG >= ${S1_28.svgFloor}px on screen; Studio / Math dock / Dictionary chord+scale / Assistant drawer / Instruments & Audio / Guide`);
   console.log(`  S1-29 ${heightFitOk ? "PASS" : "FAIL"} ${heightFitPassCount}/${HEIGHT_FIT_VIEWPORTS.length} viewport(s)  C-103 Step 3a / C-105 Step 3b height fit: at 2560+ the white key stays 61px; below 2560px it shrinks to min(61, max(--hit-min, floor((available-18)/15))) so the keyboard keeps 2 octaves. The keyboard shows the largest whole octave count that fits ((7k+1)*key+18 <= available), the necks the most frets whose full-neck rows (at that key) fit the keyboard's length, every row at its full-neck height, their bottom at/above the keyboard's by less than one row; no S1-4 overlap; the instruments end inside the window. 3840x2045 identical to today (4 octaves, frets 1-22)`);
   console.log(`  S1-30 ${SINGLE_COLUMN_ONLY ? (singleColumnOk ? "PASS" : "FAIL") : "not run"}${SINGLE_COLUMN_ONLY ? ` ${singleColumnPassCount}/${SINGLE_COLUMN_VIEWPORTS.length} viewport(s)` : " (--single-column-only: ~55 pages, more than the default run's ~2 min)"}  C-107 Step 3b single column, ${A_PRIME_MIN_WIDTH}..2559px: one instrument column inside the 24px right margin, the same data-fit-key in every state and the column inside the window at the top of the page, a 56px header without overflow and every button >= --hit-min, the sequencer's 16 cells of 48px per row uncut, no horizontal page scroll in Studio+piano / Studio+guitar / Dictionary+bass / Dictionary+scales+guitar; the three segments, the help menu (Escape returns the focus), the whole parity list at 1920x970, ${A_PRIME_MIN_WIDTH - 1}px tablet A′ (?layout=classic: classic) / ${A_PRIME_MIN_WIDTH}px A′; threshold 1440..${A_PRIME_MIN_WIDTH} informative${singleColumnThreshold.smallest ? ` (no scroll + cells >= 48px from ${singleColumnThreshold.smallest}px)` : ""}`);
@@ -7088,7 +7184,7 @@ if (AS_JSON) {
   console.log(`  S1-32 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : landscapeOk ? "PASS" : "FAIL"} ${landscapeStepCount} step(s) + rotation  VMU-031 lot 4 phone held sideways, ${LANDSCAPE_VIEWPORTS.map((v) => v.label).join(" / ")}: A′ served, instrument along x, ${S1_32.column}px column at the right, nothing past the edges, targets >= ${S1_32.hit}px, same functions as the upright drawer, rotation without reload`);
   console.log(`  S1-33 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : tabletOk ? "PASS" : "FAIL"} ${tabletStepCount} step(s) + rotation  VMU-031 lot 5 tablet, ${TABLET_VIEWPORTS.map((v) => v.label).join(" / ")}: A′ tablet variant served (not classic, not phone), one instrument, ${S1_33.column}px tools column always open at the right (every function of the phone drawer), nothing past the edges, targets >= ${S1_33.hit}px, rotation without reload`);
   console.log(`  S1-34 ${fullscreenOk ? "PASS" : "FAIL"} ${fullscreenStepCount} step(s)  VMU-256 full-screen invitation at 1600x900 and 390x844 (targets >= ${S1_34.hit}px, inside the window, folds after ~10 s); « Plein écran » calls requestFullscreen from the click; Escape / « Plus tard » hide it for the visit; « Ne plus proposer » stores ${FULLSCREEN_INVITE_KEY}=never and a reload shows nothing; 1600x900 -> 3840x2160 in one page switches tablet -> wide with no remount (root marker and the guitar kept)`);
-  console.log(`  S1-35 ${melodyOk ? "PASS" : "FAIL"} ${melodyStepCount} step(s)  VMU-258 « Mélodie » row at ${MELODY_VIEWPORTS.map((v) => v.label).join(" and ")}: under the bass, empty on opening, M / S; « Une mélodie qui tourne » opens on « Mélodie » with live degree pills and the row shows 1 3 5 7; the DAW helper starts folded at >= 1648px and opens in one click`);
+  console.log(`  S1-35 ${melodyOk ? "PASS" : "FAIL"} ${melodyStepCount} step(s)  VMU-258 « Mélodie » row at ${MELODY_VIEWPORTS.map((v) => v.label).join(" and ")}: under the bass, empty on opening, M / S; « Une mélodie qui tourne » opens on « Mélodie » with live degree pills and the row shows 1 3 5 7; the DAW helper starts folded from 1648 to 3839px (open at 3840px, where the Math & Rythmes band stands beside the grids) and the fold is one click`);
   console.log(`  S1-36 ${proposeOk ? "PASS" : "FAIL"} ${proposeStepCount} step(s)  VMU-225 « Proposer une mélodie » at ${PROPOSE_VIEWPORTS.filter((v) => !v.heightOnly).map((v) => v.label).join(" and ")}: in the melodic header (>= --hit-min), its panel inside the window, « Proposer » fills the « Mélodie » row with degrees, « Une autre version » changes it, « Figer » keeps it; no vertical scroll at ${PROPOSE_VIEWPORTS.filter((v) => v.width >= 3840).map((v) => v.label).join(" / ")} with the row filled`);
   console.log(`  S1-37 ${writeOk ? "PASS" : "FAIL"} ${writeStepCount} step(s)  VMU-130 writing the « Mélodie » row at ${WRITE_VIEWPORTS.map((v) => v.label).join(" / ")}: a cell is a button opening its note picker inside the window (3 chord notes filled, 4 key notes dotted, >= --hit-min), no page scroll with it open; a pastille writes its degree; Escape closes, the focus back on the cell`);
   console.log(`  S1-38 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : melodyPhoneOk ? "PASS" : "FAIL"} ${melodyPhoneStepCount} step(s)  VMU-261 « Mélodie » on the phone, ${MELODY_PHONE_VIEWPORTS.map((v) => v.label).join(" / ")}: the row in the drawer with its M / S, « Proposer » opened from the drawer as a section of it (not a window over the screen) with the desktop's settings, a cell tap opening the note picker as a bottom sheet of the screen (the cell kept above it, every target >= --hit-min, pastilles chord filled / key dotted), a pastille writing its degree, no page scroll and no horizontal overflow`);

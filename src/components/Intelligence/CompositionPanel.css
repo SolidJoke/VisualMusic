@@ -887,32 +887,6 @@
 .empty-toggle {
   min-height: var(--hit-min);
 }
-.badge-sym {
-  font-size: var(--fs-read);
-  color: var(--text-secondary);
-}
-
-/* The strip of cases under the wheel: one column per case, hits in the
-   track colour, the current case ringed. */
-.euclidean-strip {
-  display: grid;
-  gap: 3px;
-  margin-top: 4px;
-}
-.strip-cell {
-  height: 22px;
-  border-radius: 3px;
-  border: 1px solid var(--border-default);
-  background: var(--surface-3);
-  display: block;
-}
-.strip-cell.hit {
-  background: var(--c, var(--select));
-  border-color: var(--c, var(--select));
-}
-.strip-cell.now {
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--select);
-}
 
 /* ---- "Essayer :" the world-rhythm pills ---- */
 .trychips {
@@ -953,47 +927,46 @@
   fill: var(--select);
 }
 
-/* ---- the recipes : 520 × 56, title + one line ---- */
+/* ---- the recipes : pills (VMU-262), the lit one opens its panel ---- */
 .recipes {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 6px;
 }
-.recipe-btn {
-  min-height: 56px;
-  max-width: 520px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 12px;
-  border-radius: var(--radius-md);
+.recipe-pill {
+  min-height: var(--hit-min);
+  padding: 0 16px;
+  border-radius: 22px;
   border: 1px solid var(--border-default);
   background: var(--bg);
-  cursor: pointer;
-  text-align: left;
   font-size: var(--fs-read);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
   color: var(--text-primary);
+  font-family: inherit;
 }
-.recipe-btn[aria-pressed="true"] {
+.recipe-pill[aria-pressed="true"] {
   border-color: var(--select);
   background: var(--surface-3);
 }
-.recipe-btn:focus-visible {
+.recipe-pill:focus-visible {
   outline: 2px solid var(--select);
   outline-offset: 2px;
 }
-.recipe-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.recipe-text b {
-  font-weight: 600;
+.advanced-label {
   font-size: var(--fs-read);
+  font-weight: 700;
+  color: var(--text-secondary);
 }
-.recipe-text small {
-  color: var(--text-muted);
-  font-size: var(--fs-read);
+
+/* « Caler sur une mesure », a choice of the sentence: a pill, then its length. */
+.phrase-fit,
+.phrase-fit-on {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ---- a recipe open : one panel under its button ---- */

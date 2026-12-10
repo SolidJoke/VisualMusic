@@ -260,54 +260,46 @@ describe("A′-ACCÈS (b): the classic windows open from A′, with the classic 
     await waitFor(() => expect(dock.querySelector('[data-testid="comp-listen"]').textContent).toBe(FR.comp.listen), { timeout: 5000 });
   });
 
-  describe("A′-ACCÈS (b bis): the recipes column (VMU-213, part 2)", () => {
-    it("is there in the Studio, open by default, holding the advanced section portaled out of the dock", async () => {
+  describe("A′-ACCÈS (b bis): the recipes in the band (VMU-213 part 2, VMU-262)", () => {
+    it("are pills inside the dock, shown at once; there is no recipes column any more", async () => {
       await renderApp();
-      const col = document.querySelector(".proto-a__recipes");
-      expect(col).not.toBeNull();
-      expect(col.getAttribute("data-fn")).toBe("composer.recettes");
-      expect(isVisible(col)).toBe(true);
-      // The advanced section ("Pour aller plus loin") lives IN the column, open
-      // by default, with its four recipes — never inline in the dock. The portal
-      // rides a callback ref, so it settles a render after the column mounts.
-      await waitFor(() => expect(col.querySelector(".advanced-section")).not.toBeNull());
-      await waitFor(() => expect(col.querySelector('[data-testid="comp-advanced-toggle"]').getAttribute("aria-expanded")).toBe("true"));
-      expect(col.querySelector('[data-testid="comp-advanced"]')).not.toBeNull();
-      expect(col.querySelectorAll('[data-testid^="comp-mode-"]')).toHaveLength(4);
-      expect(document.querySelector(".math-dock .advanced-section")).toBeNull();
-    });
-
-    it("leaves the dock without the tools: no advanced section and no comp-mode-* inside it", async () => {
-      await renderApp();
+      expect(document.querySelector(".proto-a__recipes")).toBeNull();
+      expect(document.querySelector('[data-s1="math-recipes"]')).toBeNull();
       const dock = document.querySelector(".math-dock");
-      expect(dock.querySelector(".advanced-section")).toBeNull();
-      expect(dock.querySelectorAll('[data-testid^="comp-mode-"]')).toHaveLength(0);
+      const section = dock.querySelector(".advanced-section");
+      expect(section).not.toBeNull();
+      expect(section.getAttribute("data-fn")).toBe("composer.recettes");
+      expect(isVisible(section)).toBe(true);
+      // No fold: the section is open on arrival, with its three recipes; the
+      // fourth choice (« Caler sur une mesure ») sits in the sentence.
+      expect(dock.querySelector('[data-testid="comp-advanced-toggle"]')).toBeNull();
+      expect(section.querySelector('[data-testid="comp-advanced"]')).not.toBeNull();
+      expect(section.querySelectorAll('[data-testid^="comp-mode-"]')).toHaveLength(3);
+      expect(dock.querySelector('[data-testid="comp-phrase"] [data-testid="comp-mode-mesh"]')).not.toBeNull();
     });
 
     it("does not appear in the Dictionary (Studio only)", async () => {
       await renderApp();
       fireEvent.click(fn("nav.mode-dictionnaire"));
-      expect(document.querySelector(".proto-a__recipes")).toBeNull();
       expect(document.querySelector(".math-dock")).toBeNull();
     });
 
-    it("Escape does not remove the dock nor the column", async () => {
+    it("Escape does not remove the dock nor its recipes", async () => {
       await renderApp();
       fireEvent.click(fn("nav.mode-studio"));
-      await waitFor(() => expect(document.querySelector(".proto-a__recipes .advanced-section")).not.toBeNull());
-      expect(document.querySelector(".math-dock")).not.toBeNull();
+      await waitFor(() => expect(document.querySelector(".math-dock .advanced-section")).not.toBeNull());
 
       escape();
       escape();
       expect(document.querySelector(".math-dock")).not.toBeNull();
-      expect(document.querySelector(".proto-a__recipes .advanced-section")).not.toBeNull();
+      expect(document.querySelector(".math-dock .advanced-section")).not.toBeNull();
 
       fireEvent.click(fn("son.ouvrir"));
       expect(document.querySelector(".modal-container")).not.toBeNull();
       escape();
       expect(document.querySelector(".modal-container")).toBeNull();
       expect(document.querySelector(".math-dock")).not.toBeNull();
-      expect(document.querySelector(".proto-a__recipes .advanced-section")).not.toBeNull();
+      expect(document.querySelector(".math-dock .advanced-section")).not.toBeNull();
     });
   });
 

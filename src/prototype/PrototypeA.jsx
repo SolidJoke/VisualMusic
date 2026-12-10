@@ -30,6 +30,7 @@ import FullscreenInvite from "./FullscreenInvite";
 // What only the phone does (short tab labels, « Plein écran ») reads `phone`.
 // VMU-256: the variant is live (useLayoutVariant) — read inside the component.
 import { useBpmEditor } from "../hooks/useBpmEditor";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { S1_SCENARIOS, S1_LABEL_MODES, S1_EXTRA_STATES } from "./s1Scenarios.js";
 import InstrumentHead from "./InstrumentHead";
 import TargetNotesControl from "./TargetNotesControl";
@@ -333,11 +334,6 @@ export default function PrototypeA({
   const foldPhoneDrawer = () => {
     if (phoneDrawerHeight !== "folded") phoneDrawerRef.current?.fold();
   };
-  // VMU-213 (part 2): the recipes column ("Pour aller plus loin", right of the
-  // sequencers) — an empty <aside> whose node the CompositionPanel portals its
-  // advanced section into. A callback ref into state, so the portaled section
-  // re-renders once the node exists.
-  const [recipesNode, setRecipesNode] = useState(null);
   const bpmEditor = useBpmEditor({ currentBpm, onCommit: handleBpmChange });
 
   // C-106 (Step 3b, part 2) — below 2560px the header is compact: the mode tabs
@@ -408,6 +404,7 @@ export default function PrototypeA({
   // the instrument's LENGTH along x (phoneRoom is then its width, not its height).
   const { phone: IS_PHONE, tablet: IS_TABLET } = useLayoutVariant();
   const STAGE_PAGE = IS_PHONE || IS_TABLET;
+  const IS_4K = useMediaQuery("(min-width: 3840px)");
   const landscape = useStageLandscape();
   // « Plein écran » (Android only): the element-fullscreen API exists, the phone
   // layout is on, and the platform is not iOS. Follows the document's state.
@@ -1050,6 +1047,9 @@ export default function PrototypeA({
         // VMU-258: on the wide page (>= 1648px) the DAW helper starts folded,
         // the room the « Mélodie » row takes; one click opens it.
         dawFoldable={!STAGE_PAGE}
+        // VMU-262: from 3840px the Math & Rythmes band stands beside the grids, so the
+        // height it took under them goes back to the helper: open at the start.
+        dawOpenAtStart={IS_4K}
         // VMU-261: on the upright phone a « Mélodie » cell opens its note picker as
         // a bottom sheet of the drawer (sideways, the picker stays a popover).
         melodySheet={IS_PHONE && !landscape}
@@ -1439,11 +1439,10 @@ export default function PrototypeA({
                 <div className="proto-a__studio">
                   {sequencer}
                   {/* VMU-213 (part 2): the dock is always there — no transport
-                      button, no ✕, no Escape closes it — and the recipes leave
-                      the band for the column to its right. */}
+                      button, no ✕, no Escape closes it. VMU-262: ONE band,
+                      the recipes are pills inside it (no column of their own). */}
                   <MathDock
                     title={T.mathRhythms}
-                    advancedContainer={recipesNode}
                     setSuggestedBassTrack={setSuggestedBassTrack}
                     setCustomRhythm={setCustomRhythm}
                     setCustomDrums={setCustomDrums}
@@ -1454,15 +1453,6 @@ export default function PrototypeA({
                     isPlaying={isPlaying}
                     togglePlayback={togglePlayback}
                     onSendView={onSendView}
-                  />
-                  {/* The recipes column: "Pour aller plus loin", portaled here by
-                      the CompositionPanel through MathDock. */}
-                  <aside
-                    className="proto-a__recipes"
-                    data-s1="math-recipes"
-                    data-fn="composer.recettes"
-                    aria-label={T.mathRhythms}
-                    ref={setRecipesNode}
                   />
                 </div>
               ) : (

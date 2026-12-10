@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { createPortal } from "react-dom";
 import { EuclideanCircle } from "./EuclideanCircle";
 import { PhasingVisualizer } from "./PhasingVisualizer";
 import PolyrhythmAlgebraPanel from "./PolyrhythmAlgebraPanel";
@@ -73,6 +72,13 @@ function MiniCircle({ n, k, size = 22 }) {
  * the circle becomes a wheel under a fixed marker; the preset dropdown becomes
  * "Essayer :" pills; the composer tools become four recipes; the footer says
  * "↺ Rythme du style · Envoyer maintenant · ● en direct sur …".
+ *
+ * VMU-262 (lot 1): in the Studio's dock (`recipesInBand`) the panel is ONE band:
+ * the wheel, the sentence, "Essayer :", the footer and the recipes as pills
+ * (a lit recipe opens its settings beside the pills). The strip of cells under
+ * the wheel and the symmetry badge are gone (the wheel and the sequencer show
+ * the same pattern; the symmetry is worded in the wheel's « ? ») and « Caler
+ * sur une mesure » is a choice inside the sentence, no longer a recipe.
  */
 export default function CompositionPanel({
   setSuggestedBassTrack,
@@ -89,11 +95,10 @@ export default function CompositionPanel({
   hideTitle = false,
   isPlaying = false,
   togglePlayback,
-  // VMU-213 (part 2): a DOM node to render "Pour aller plus loin" into (A′'s
-  // recipes column). When set, the section is portaled there and open by
-  // default; when absent (the classic Modal and every existing test), nothing
-  // changes: the section stays inline, folded by default.
-  advancedContainer = null,
+  // VMU-262: the Studio's dock shows the recipes as pills inside the band, always
+  // open (no fold). Without it (the classic Modal, most tests) "Pour aller plus
+  // loin" keeps its fold, closed by default.
+  recipesInBand = false,
   // VMU-214: called after a send so the sequencers show the whole loop.
   onSendView,
 }) {
@@ -145,13 +150,9 @@ export default function CompositionPanel({
     }
   }, [subdivisions]);
 
-  // VMU-213 (part 2): portaled into the A′ recipes column, the recipes are open
-  // by default (the toggle stays so they can be folded). The container arrives
-  // a render after the mount (a callback ref into the parent's state), so the
-  // effect opens them once it is there.
-  useEffect(() => {
-    if (advancedContainer) setAdvancedOpen(true);
-  }, [advancedContainer]);
+  // VMU-262: in the band the recipes are always shown; the fold exists only in
+  // the classic Modal.
+  const advancedShown = recipesInBand || advancedOpen;
 
   // The phrase's − / + : one number each, clamped, and a manual change leaves
   // the "Essayer" pills (back to "mon rythme").
@@ -279,6 +280,13 @@ export default function CompositionPanel({
   const isSelfComp = useMemo(() => {
     return isSelfComplementary(pattern);
   }, [pattern]);
+
+  // VMU-262: the symmetry badge ("Forme : asymétrique") is folded into the wheel's
+  // « ? », in words: do the hits and the rests draw the same figure? (Not said
+  // while rhythms are stacked: the wheel then shows their sum.)
+  const circleHelp = showPolyrhythm
+    ? txt.helpCircle
+    : `${txt.helpCircle} ${isSelfComp ? txt.symHelpSame : txt.symHelpAsym}`;
 
   // The phrase's instrument ("joués par"): when it moves onto the copy's drum,
   // the copy moves to the default rule's drum (Snare, or Kick when the phrase
@@ -433,11 +441,12 @@ export default function CompositionPanel({
 
   const anyMode = showPhasing || showIsorhythm || showRealignment || showPolyrhythm;
 
-  // The four recipes, in order, with their one-line explanation.
+  // The three recipes, in order, with their one-line explanation. VMU-262:
+  // « Caler sur une mesure » (id "mesh") is a choice of the sentence now, not a
+  // recipe; it still takes part in "one at a time" (setMode).
   const RECIPES = [
     { id: "phasing", title: txt.recipePhase, say: txt.recipePhaseSay },
     { id: "iso", title: txt.recipeIso, say: txt.recipeIsoSay },
-    { id: "mesh", title: txt.recipeMesh, say: txt.recipeMeshSay },
     { id: "poly", title: txt.recipePoly, say: txt.recipePolySay },
   ];
 
@@ -527,44 +536,46 @@ export default function CompositionPanel({
     </div>
   );
 
-  // "Pour aller plus loin" — the composers' tools. VMU-213 (part 2): when A′
-  // hands a container (the recipes column), this whole section is portaled
-  // there and open by default; without one (the classic Modal and every
-  // existing test) it stays inline, folded by default.
+  // "Pour aller plus loin" — the composers' tools. VMU-262: in the Studio's
+  // band (`recipesInBand`) the recipes are pills, always shown, and a lit
+  // recipe opens its settings beside them; in the classic Modal the section
+  // keeps its fold, closed by default.
   const advancedSection = (
-        <div className="panel-section advanced-section">
+        <div className={`panel-section advanced-section${recipesInBand ? " in-band" : ""}`} data-fn={recipesInBand ? "composer.recettes" : undefined}>
           <SectionTitle id="advanced" name={txt.advanced} Tag="div" className="advanced-title" title={txt.helpAdvanced} help={txt.helpAdvanced} helpLabel={txt.help}>
-            <button
-              type="button"
-              className="retro-btn advanced-toggle"
-              data-testid="comp-advanced-toggle"
-              aria-expanded={advancedOpen}
-              aria-controls="comp-advanced"
-              onClick={() => setAdvancedOpen((v) => !v)}
-            >
-              <span aria-hidden="true">{advancedOpen ? "▾" : "▸"}</span> {txt.advanced}
-              {anyMode && !advancedOpen && (
-                <span className="advanced-on" data-testid="comp-advanced-active"> {txt.advancedOn}</span>
-              )}
-            </button>
+            {recipesInBand ? (
+              <span className="advanced-label">{txt.advanced}</span>
+            ) : (
+              <button
+                type="button"
+                className="retro-btn advanced-toggle"
+                data-testid="comp-advanced-toggle"
+                aria-expanded={advancedOpen}
+                aria-controls="comp-advanced"
+                onClick={() => setAdvancedOpen((v) => !v)}
+              >
+                <span aria-hidden="true">{advancedOpen ? "▾" : "▸"}</span> {txt.advanced}
+                {anyMode && !advancedOpen && (
+                  <span className="advanced-on" data-testid="comp-advanced-active"> {txt.advancedOn}</span>
+                )}
+              </button>
+            )}
           </SectionTitle>
 
-          {advancedOpen && (
+          {advancedShown && (
             <div id="comp-advanced" data-testid="comp-advanced" className="advanced-body">
-              <div className="recipes">
+              <div className="recipes" role="group" aria-label={txt.advanced}>
                 {RECIPES.map(({ id, title, say }) => (
                   <button
                     key={id}
                     type="button"
-                    className="recipe-btn"
+                    className="recipe-pill"
                     data-testid={`comp-mode-${id}`}
                     aria-pressed={modeActive[id]}
+                    title={say}
                     onClick={() => toggleMode(id)}
                   >
-                    <span className="recipe-text">
-                      <b>{title}</b>
-                      <small>{say}</small>
-                    </span>
+                    {title}
                   </button>
                 ))}
               </div>
@@ -710,49 +721,6 @@ export default function CompositionPanel({
                 </div>
               )}
 
-              {showRealignment && (
-                <div className="mode-panel realignment-section" data-testid="comp-realign-section">
-                  <p className="mode-say">{txt.recipeMeshSay}</p>
-                  <div className="slider-group">
-                    <div className="section-head">
-                      <label className="slider-title" htmlFor="comp-bound">{txt.metricBound}</label>
-                      <span className="lcd-value">{realignmentBoundary} {txt.steps}</span>
-                    </div>
-                    <input
-                      id="comp-bound"
-                      data-testid="comp-slider-bound"
-                      type="range"
-                      min="8"
-                      max="64"
-                      value={realignmentBoundary}
-                      onChange={(e) => setRealignmentBoundary(parseInt(e.target.value, 10))}
-                      className="retro-slider"
-                      style={/** @type {any} */ ({ "--value": `${((realignmentBoundary - 8) / 56) * 100}%` })}
-                    />
-                  </div>
-
-                  {realignedPattern && (
-                    <div className="realignment-display">
-                      <div className="binary-grid">
-                        {realignedPattern.map((val, idx) => {
-                          const isActiveStep = activeStep >= 0 && (idx === activeStep % realignmentBoundary);
-                          let ledClass = "grid-led";
-                          if (val === 1) ledClass += " led-active";
-                          if (isActiveStep) ledClass += " led-cursor-active";
-
-                          return (
-                            <div key={idx} className="grid-cell">
-                              <div className={ledClass}></div>
-                              <span className="grid-index">{idx + 1}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
               <PolyrhythmAlgebraPanel
                 showPolyrhythm={showPolyrhythm}
                 txt={txt}
@@ -779,7 +747,7 @@ export default function CompositionPanel({
         </div>
       )}
 
-      <div className="panel-body phrase-body">
+      <div className={`panel-body phrase-body${recipesInBand ? " in-band" : ""}`}>
         {/* The phrase: "5 coups sur 16 cases, départ décalé de 0, joués par …". */}
         <div className="panel-section phrase-section">
           <div className="phrase-sentence" data-testid="comp-phrase">
@@ -815,12 +783,34 @@ export default function CompositionPanel({
               <option value="Melody">{txt.melodyOut}</option>
               <option value="Chords">{txt.chordsOut}</option>
             </select>
+            {/* VMU-262: « Caler sur une mesure » is a choice of the sentence: the
+                pattern is cut to the bar's length and starts again. One at a
+                time with the recipes (turning one on turns the other off). */}
+            <span className="phrase-fit">
+              <button
+                type="button"
+                className="recipe-pill phrase-fit-btn"
+                data-testid="comp-mode-mesh"
+                aria-pressed={showRealignment}
+                title={txt.recipeMeshSay}
+                onClick={() => toggleMode("mesh")}
+              >
+                {txt.recipeMesh}
+              </button>
+              {showRealignment && (
+                <span className="phrase-fit-on" data-testid="comp-realign-section">
+                  <span className="phrase-word">{txt.meshOf}</span>
+                  <Stepper id="bound" label={txt.metricBound} help={txt.recipeMeshSay} value={realignmentBoundary} min={8} max={64} onStep={(d) => setRealignmentBoundary((v) => Math.max(8, Math.min(64, v + d)))} />
+                  <span className="phrase-word">{txt.steps}</span>
+                </span>
+              )}
+            </span>
           </div>
         </div>
 
         {/* The wheel under a fixed marker, its strip, the empty-cases toggle. */}
         <div className="panel-section viz-section">
-          <SectionTitle id="circle" name={txt.circle} Tag="span" title={txt.helpCircle} help={txt.helpCircle} helpLabel={txt.help}>
+          <SectionTitle id="circle" name={txt.circle} Tag="span" title={circleHelp} help={circleHelp} helpLabel={txt.help}>
             {txt.circle}
           </SectionTitle>
           <div className="circle-container">
@@ -848,26 +838,6 @@ export default function CompositionPanel({
             >
               {showComplement ? (txt.hideComp || txt.showComp) : txt.showComp}
             </button>
-            <span className="badge-sym" data-testid="comp-symmetry">
-              {!showPolyrhythm && isSelfComp ? txt.symSame : !showPolyrhythm ? `${txt.symmetry} ${txt.asym}` : ""}
-            </span>
-          </div>
-
-          <div
-            className="euclidean-strip"
-            data-testid="comp-grid"
-            style={{ gridTemplateColumns: `repeat(${displayPattern.length}, 1fr)` }}
-          >
-            {displayPattern.map((val, idx) => {
-              const isCurrent = activeStep >= 0 && idx === ((activeStep % displayPattern.length) + displayPattern.length) % displayPattern.length;
-              return (
-                <i
-                  key={idx}
-                  className={`strip-cell${val ? ' hit' : ''}${isCurrent ? ' now' : ''}`}
-                  style={val ? { '--c': targetToken } : undefined}
-                />
-              );
-            })}
           </div>
         </div>
 
@@ -907,7 +877,7 @@ export default function CompositionPanel({
           </div>
         </div>
 
-        {advancedContainer ? createPortal(advancedSection, advancedContainer) : advancedSection}
+        {advancedSection}
 
         {/* Footer: "● en direct sur …", "Envoyer maintenant", listen, reset. */}
         <ExportTargetPanel

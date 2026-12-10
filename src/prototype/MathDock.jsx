@@ -13,16 +13,16 @@ import "./MathDock.css";
  * button, no ✕, no Escape: the dock cannot be closed). It renders the SAME
  * CompositionPanel the classic Modal renders — the same props, the same state
  * holders AppDesktop already owns (never a copy of the state) — under its own
- * header: ONE title "📐 Math & Rythmes". Its three zones (wheel / phrase +
- * Essayer + footer) are laid out by MathDock.css; "Pour aller plus loin" has
- * left the dock for A′'s recipes column, which the caller hands as
- * `advancedContainer` (a DOM node the CompositionPanel portals the section
- * into, open by default). `hideTitle` is always on, so the window's title is
- * the dock header's, not a second one.
+ * header: ONE title "📐 Math & Rythmes". `hideTitle` is always on, so the
+ * window's title is the dock header's, not a second one.
+ *
+ * VMU-262 (lot 1): ONE band. The recipes ("Pour aller plus loin") came back
+ * from A′'s right-hand column into the band as pills (`recipesInBand`); the
+ * zones (wheel / sentence + Essayer + footer / recipes) are laid out by
+ * MathDock.css according to the band's own width.
  */
 export default function MathDock({
   title,
-  advancedContainer,
   setSuggestedBassTrack,
   setCustomRhythm,
   setCustomDrums,
@@ -51,7 +51,7 @@ export default function MathDock({
           hideTitle
           isPlaying={isPlaying}
           togglePlayback={togglePlayback}
-          advancedContainer={advancedContainer}
+          recipesInBand
           onSendView={onSendView}
         />
       </div>
