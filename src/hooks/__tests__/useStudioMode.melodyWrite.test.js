@@ -6,7 +6,7 @@
 // replaces the written line; the written notes follow the key and the chords,
 // and leave in the Melody MIDI file.
 import { renderHook, act } from "@testing-library/react";
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Midi } from "@tonejs/midi";
 import { useStudioMode } from "../useStudioMode";
 import { MELODY_ROW_ID } from "../../core/melodyRow";
@@ -127,16 +127,41 @@ describe("VMU-130 writing the « Mélodie » row by hand", () => {
     expect(result.current.customMelody).toEqual(ISO);
   });
 
-  it("« Une autre version » after a hand edit replaces the line (the last action wins), undoable", () => {
-    const { result } = renderHook(() => useStudioMode());
-    act(() => void result.current.writeMelodyCell(3, writtenPitch(4, 0)));
-    act(() => result.current.newMelodyVersion());
-    expect(result.current.melody.on).toBe(true);
-    expect(result.current.customMelody).toBeNull();
-    expect(row(result.current.timeline).steps[3]?.pitch).not.toBe("deg:4@0");
-    act(() => result.current.undo());
-    expect(result.current.melody.on).toBe(false);
-    expect(row(result.current.timeline).steps[3].pitch).toBe("deg:4@0");
+  // VMU-265: the new version's seed comes from newSeed() (crypto.getRandomValues), so the test
+  // pins the draw. Seed 2 draws degree 4 on cell 3 — the very note written by hand —, which an
+  // assertion « cell 3 is no longer deg:4@0 » wrongly forbade (~10 % of the seeds). Seed 1 does
+  // not. The line must be the generator's own for that seed, whatever it holds.
+  it.each([1, 2])("« Une autre version » after a hand edit replaces the line (the last action wins), undoable — seed %i", (seed) => {
+    const spy = vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((buf) => {
+      /** @type {any} */ (buf)[0] = seed;
+      return buf;
+    });
+    try {
+      // The generator's own line for this seed: the proposal alone, nothing written.
+      const ref = renderHook(() => useStudioMode());
+      act(() => ref.result.current.toggleMelody());
+      const generated = JSON.stringify(cellsOf(ref.result.current.timeline));
+      ref.unmount();
+
+      const { result } = renderHook(() => useStudioMode());
+      act(() => void result.current.writeMelodyCell(3, writtenPitch(4, 0)));
+      const handWritten = JSON.stringify(cellsOf(result.current.timeline));
+      expect(litSteps(result.current.timeline)).toEqual([3]);
+      act(() => result.current.newMelodyVersion());
+      expect(result.current.melody.on).toBe(true);
+      expect(result.current.customMelody).toBeNull();
+      expect(result.current.melody.seed).toBe(seed);
+      // Replaced by the generator's line — not merged with the written note.
+      expect(JSON.stringify(cellsOf(result.current.timeline))).toBe(generated);
+      expect(generated).not.toBe(handWritten);
+      act(() => result.current.undo());
+      expect(result.current.melody.on).toBe(false);
+      expect(result.current.customMelody).not.toBeNull();
+      expect(row(result.current.timeline).steps[3].pitch).toBe("deg:4@0");
+      expect(JSON.stringify(cellsOf(result.current.timeline))).toBe(handWritten);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("the written note moves with the key", () => {
