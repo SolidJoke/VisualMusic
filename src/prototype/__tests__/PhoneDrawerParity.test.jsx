@@ -286,3 +286,145 @@ describe("VMU-261: the « Mélodie » row, « Proposer » and writing by hand ar
     expect(sheet.parentElement).toBe(drawer());
   });
 });
+
+// VMU-262 lot 2 — the sheet has two views in the Studio, « Boucle » (the loop's tools,
+// every entry of the registry but the recipes) and « Rythme » (Math & Rythmes, one tap
+// away). One DOM: both views are mounted, the one not shown is `hidden`, so the band
+// keeps its state and every data-fn stays in the page exactly once (the first describe).
+describe("VMU-262 lot 2: the sheet's two views, « Boucle » and « Rythme »", () => {
+  const viewButton = (id) => document.querySelector(`[data-fn="nav.tiroir-vue-${id}"]`);
+  const pressed = (id) => viewButton(id).getAttribute("aria-pressed");
+  const hiddenIn = (el) => Boolean(el.closest("[hidden]"));
+  const tap = async (id) => {
+    fireEvent.click(viewButton(id));
+    await settle();
+  };
+  const studioEntries = () =>
+    applicable("studio").filter((f) => !HIDDEN_ON_PHONE.includes(f.fn) && (!f.devOnly || import.meta.env.DEV));
+
+  it("the Studio's sheet offers both views, « Boucle » pressed; the Dictionary's sheet has none (it has no band)", async () => {
+    await renderPhone();
+    const row = drawer().querySelector(".phone-drawer__views");
+    expect(row.getAttribute("aria-label")).toBe(T.drawerViews);
+    expect([...row.querySelectorAll("button")].map((b) => b.textContent.trim())).toEqual([T.viewLoop, T.viewRhythm]);
+    expect([pressed("loop"), pressed("rhythm")]).toEqual(["true", "false"]);
+    // The handle is still the one control that raises the sheet.
+    expect(all("nav.tiroir-poignee")).toHaveLength(1);
+    fireEvent.click(document.querySelectorAll(".proto-a__tab")[1]);
+    await settle();
+    expect(drawer().querySelector(".phone-drawer__views")).toBeNull();
+    expect(all("nav.tiroir-poignee")).toHaveLength(1);
+  });
+
+  it("« Rythme » is one tap from the folded sheet: the sheet rises to full, the band shows, the tools step aside; « Boucle » brings them back", async () => {
+    await renderPhone();
+    expect(drawer().getAttribute("data-drawer-height")).toBe("folded");
+    expect(hiddenIn(document.querySelector(".math-dock"))).toBe(true);
+    await tap("rhythm");
+    expect(drawer().getAttribute("data-drawer-height")).toBe("full");
+    expect([pressed("loop"), pressed("rhythm")]).toEqual(["false", "true"]);
+    expect(hiddenIn(document.querySelector(".math-dock"))).toBe(false);
+    for (const sel of ['[data-s1="transport"]', '[data-s1="sequencer"]', '[data-s1="legend"]', '[data-s1="phone-settings"]']) {
+      expect(hiddenIn(document.querySelector(sel)), sel).toBe(true);
+    }
+    expect(document.querySelector('[data-prototype="a"]').getAttribute("data-drawer-view")).toBe("rhythm");
+    // The wheel is the band's first thing in the view (the sentence is under it, CSS order).
+    expect(document.querySelector(".math-dock .circle-container")).not.toBeNull();
+    await tap("loop");
+    expect(drawer().getAttribute("data-drawer-height")).toBe("full");
+    expect(hiddenIn(document.querySelector(".math-dock"))).toBe(true);
+    for (const sel of ['[data-s1="transport"]', '[data-s1="sequencer"]', '[data-s1="legend"]', '[data-s1="phone-settings"]']) {
+      expect(hiddenIn(document.querySelector(sel)), sel).toBe(false);
+    }
+  });
+
+  it("from the folded sheet « Boucle » raises it to half, and a view button never lowers a sheet that is already up", async () => {
+    await renderPhone();
+    await tap("loop");
+    expect(drawer().getAttribute("data-drawer-height")).toBe("half");
+    await tap("rhythm");
+    expect(drawer().getAttribute("data-drawer-height")).toBe("half");
+    await tap("loop");
+    expect(drawer().getAttribute("data-drawer-height")).toBe("half");
+  });
+
+  it("the registry, view by view: only the recipes are the band's, and each view hides the other's entries", async () => {
+    await renderPhone();
+    const sheetEntries = studioEntries().filter((f) => placeOf(f, "studio") === "sheet");
+    const inBand = sheetEntries.filter((f) => fn(f.fn)?.closest(".math-dock"));
+    expect(inBand.map((f) => f.fn)).toEqual(["composer.recettes"]);
+    const inLoop = sheetEntries.filter((f) => !inBand.includes(f));
+    expect(inLoop.length).toBeGreaterThan(20);
+    // Boucle: the tools show, the band is hidden.
+    expect(inLoop.filter((f) => hiddenIn(fn(f.fn))).map((f) => f.fn)).toEqual([]);
+    expect(inBand.filter((f) => !hiddenIn(fn(f.fn))).map((f) => f.fn)).toEqual([]);
+    // Rythme: the band shows, the tools are hidden — and still in the page, once each.
+    await tap("rhythm");
+    expect(inBand.filter((f) => hiddenIn(fn(f.fn))).map((f) => f.fn)).toEqual([]);
+    expect(inLoop.filter((f) => !hiddenIn(fn(f.fn))).map((f) => f.fn)).toEqual([]);
+    expect(sheetEntries.filter((f) => all(f.fn).length !== 1).map((f) => f.fn)).toEqual([]);
+    // The header, the stage and the handle never go away with a view.
+    for (const f of studioEntries().filter((e) => placeOf(e, "studio") !== "sheet")) {
+      expect(hiddenIn(fn(f.fn)), f.fn).toBe(false);
+    }
+  });
+
+  it("the band is the same component with the same state in both views: a preset and a recipe survive a round trip, and the recipes open in the sheet", async () => {
+    await renderPhone();
+    await tap("rhythm");
+    const q = (id) => document.querySelector(`[data-testid="${id}"]`);
+    fireEvent.click(q("comp-preset-tresillo"));
+    await settle();
+    expect([q("comp-k-value").textContent, q("comp-n-value").textContent]).toEqual(["3", "8"]);
+    // Every recipe opens its settings inside the sheet, in the band.
+    for (const [mode, setting] of [["phasing", "comp-slider-shift"], ["iso", "comp-iso-degree"], ["poly", "comp-poly-add"]]) {
+      fireEvent.click(q(`comp-mode-${mode}`));
+      await settle();
+      expect(document.querySelector(`.phone-drawer .math-dock [data-testid="${setting}"]`), `${mode}: ${setting}`).not.toBeNull();
+      fireEvent.click(q(`comp-mode-${mode}`)); // off again
+      await settle();
+    }
+    await tap("loop");
+    await tap("rhythm");
+    expect([q("comp-k-value").textContent, q("comp-n-value").textContent]).toEqual(["3", "8"]);
+    expect(document.querySelectorAll(".math-dock")).toHaveLength(1);
+  });
+
+  it("each view keeps its own scroll position", async () => {
+    await renderPhone();
+    const body = drawer().querySelector(".phone-drawer__body");
+    await tap("loop");
+    body.scrollTop = 321;
+    await tap("rhythm");
+    expect(body.scrollTop).toBe(0);
+    body.scrollTop = 77;
+    await tap("loop");
+    expect(body.scrollTop).toBe(321);
+    await tap("rhythm");
+    expect(body.scrollTop).toBe(77);
+  });
+
+  it("« Aide et réglages » from the « Rythme » view brings « Boucle » back, with the settings in view", async () => {
+    await renderPhone();
+    await tap("rhythm");
+    expect(hiddenIn(document.querySelector('[data-s1="phone-settings"]'))).toBe(true);
+    fireEvent.click(fn("nav.aide-reglages"));
+    await settle();
+    expect(pressed("loop")).toBe("true");
+    expect(hiddenIn(document.querySelector('[data-s1="phone-settings"]'))).toBe(false);
+    expect(drawer().getAttribute("data-drawer-height")).toBe("full");
+    expect(document.activeElement && document.activeElement.id).toBe("phone-settings-title");
+  });
+
+  it("the Dictionary shows no view and the Studio's choice is not lost by a visit to it", async () => {
+    await renderPhone();
+    await tap("rhythm");
+    fireEvent.click(document.querySelectorAll(".proto-a__tab")[1]);
+    await settle();
+    expect(document.querySelector('[data-prototype="a"]').getAttribute("data-drawer-view")).toBeNull();
+    expect(document.querySelector('[data-s1="transport"]').hasAttribute("hidden")).toBe(false);
+    fireEvent.click(document.querySelectorAll(".proto-a__tab")[0]);
+    await settle();
+    expect(pressed("rhythm")).toBe("true");
+  });
+});

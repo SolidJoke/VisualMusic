@@ -482,6 +482,10 @@ export default {
     // C-109: the phone's bottom sheet.
     drawer: "面板",
     drawerHandle: "展开面板",
+    // VMU-262 lot 2: the sheet's two views (phone, tablet).
+    drawerViews: "面板内容",
+    viewLoop: "循环",
+    viewRhythm: "节奏",
     // VMU-031 lot 2: the phone piano's ‹ › (the octaves drawn, not the notes').
     pianoWindowGroup: "显示的八度",
     pianoWindowPrev: "显示更低的八度",

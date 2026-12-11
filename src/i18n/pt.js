@@ -482,6 +482,10 @@ export default {
     // C-109: the phone's bottom sheet.
     drawer: "Painel",
     drawerHandle: "Expandir o painel",
+    // VMU-262 lot 2: the sheet's two views (phone, tablet).
+    drawerViews: "Conteúdo do painel",
+    viewLoop: "Loop",
+    viewRhythm: "Ritmo",
     // VMU-031 lot 2: the phone piano's ‹ › (the octaves drawn, not the notes').
     pianoWindowGroup: "Oitavas exibidas",
     pianoWindowPrev: "Mostrar oitavas mais graves",

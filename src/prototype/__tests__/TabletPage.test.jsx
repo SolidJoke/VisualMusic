@@ -244,6 +244,45 @@ describe("VMU-031 lot 5: the tablet page", () => {
     expect(document.activeElement && document.activeElement.id).toBe("phone-settings-title");
   });
 
+  // VMU-262 lot 2 — the column's two views: the band is one tap away, never more scrolling than the tools.
+  for (const [label, width, height] of [["upright (820 x 1180)", 820, 1180], ["sideways (1180 x 820)", 1180, 820], ["sideways (1366 x 768)", 1366, 768]]) {
+    it(`${label}: the column's head has « Boucle » and « Rythme »; one tap shows the band and the column stays as high as the window`, async () => {
+      view.width = width;
+      view.height = height;
+      await renderPhone();
+      const rhythm = fn("nav.tiroir-vue-rhythm");
+      const loop = fn("nav.tiroir-vue-loop");
+      expect([loop.textContent.trim(), rhythm.textContent.trim()]).toEqual([T.viewLoop, T.viewRhythm]);
+      expect(loop.getAttribute("aria-pressed")).toBe("true");
+      expect(root().getAttribute("data-drawer-view")).toBe("loop");
+      expect(document.querySelector(".math-dock").closest("[hidden]")).not.toBeNull();
+      fireEvent.click(rhythm);
+      await settle();
+      expect(rhythm.getAttribute("aria-pressed")).toBe("true");
+      expect(root().getAttribute("data-drawer-view")).toBe("rhythm");
+      expect(document.querySelector(".math-dock").closest("[hidden]")).toBeNull();
+      expect(drawer().querySelector('[data-s1="transport"]').closest("[hidden]")).not.toBeNull();
+      // The column has no sheet to raise: the tap changes the view only.
+      expect(drawer().getAttribute("data-drawer-height")).toBe("folded");
+      expect(all("composer.recettes")).toHaveLength(1);
+      fireEvent.click(loop);
+      await settle();
+      expect(document.querySelector(".math-dock").closest("[hidden]")).not.toBeNull();
+      expect(drawer().querySelector('[data-s1="transport"]').closest("[hidden]")).toBeNull();
+    });
+  }
+
+  it("the header's help button brings « Boucle » back before it reveals the settings", async () => {
+    await renderPhone();
+    fireEvent.click(fn("nav.tiroir-vue-rhythm"));
+    await settle();
+    fireEvent.click(fn("nav.aide-reglages"));
+    await settle();
+    expect(fn("nav.tiroir-vue-loop").getAttribute("aria-pressed")).toBe("true");
+    expect(drawer().querySelector('[data-s1="phone-settings"]').closest("[hidden]")).toBeNull();
+    expect(document.activeElement && document.activeElement.id).toBe("phone-settings-title");
+  });
+
   it("keeps the full mode labels and the title (the tablet has room), and no « Plein écran »", async () => {
     await renderPhone();
     expect(fn("nav.mode-dictionnaire").textContent.trim()).toBe(T.tabDictionary);
