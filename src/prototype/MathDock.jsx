@@ -20,6 +20,10 @@ import "./MathDock.css";
  * from A′'s right-hand column into the band as pills (`recipesInBand`); the
  * zones (wheel / sentence + Essayer + footer / recipes) are laid out by
  * MathDock.css according to the band's own width.
+ *
+ * VMU-262 lot 2: on the phone and the tablet the sheet's « Rythme » view shows it;
+ * in the « Boucle » view it stays mounted (same state, the wheel keeps turning)
+ * and is `hidden`.
  */
 export default function MathDock({
   title,
@@ -33,9 +37,10 @@ export default function MathDock({
   isPlaying,
   togglePlayback,
   onSendView,
+  hidden = false,
 }) {
   return (
-    <section className="math-dock" data-s1="math-dock" aria-label={title}>
+    <section className="math-dock" data-s1="math-dock" aria-label={title} hidden={hidden}>
       <header className="math-dock__header">
         <h2 className="math-dock__title">{title}</h2>
       </header>

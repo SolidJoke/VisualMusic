@@ -715,6 +715,10 @@ export default {
     // C-109: the phone's bottom sheet.
     drawer: "Panneau",
     drawerHandle: "Agrandir le panneau",
+    // VMU-262 lot 2: the sheet's two views (phone, tablet) — the loop's tools, and Math & Rythmes.
+    drawerViews: "Contenu du panneau",
+    viewLoop: "Boucle",
+    viewRhythm: "Rythme",
     // VMU-031 lot 2: the phone piano's ‹ › (the octaves drawn, not the notes').
     pianoWindowGroup: "Octaves affichées",
     pianoWindowPrev: "Afficher des octaves plus graves",

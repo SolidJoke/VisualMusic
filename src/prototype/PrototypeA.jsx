@@ -319,18 +319,31 @@ export default function PrototypeA({
   // VMU-031 lot 3: the header's "Aide et réglages" raises the sheet to full and
   // brings the settings (language, labels, guide...) into view.
   const phoneSettingsRef = useRef(null);
+  // VMU-262 lot 2: the sheet has two views in the Studio (phone, tablet): the loop's tools
+  // and Math & Rythmes. Both stay mounted (one state, one DOM); the other one is `hidden`.
+  // The settings are in the loop view, so asking for them brings that view back first.
+  const [drawerView, setDrawerView] = useState("loop");
   const [settingsRequest, setSettingsRequest] = useState(0);
   const openPhoneSettings = () => {
+    setDrawerView("loop");
     phoneDrawerRef.current?.expand("full");
     setSettingsRequest((n) => n + 1);
   };
   useEffect(() => {
-    if (settingsRequest === 0 || phoneDrawerHeight !== "full") return;
+    if (settingsRequest === 0 || phoneDrawerHeight !== "full" || drawerView !== "loop") return;
     phoneSettingsRef.current?.reveal();
-  }, [settingsRequest, phoneDrawerHeight]);
+  }, [settingsRequest, phoneDrawerHeight, drawerView]);
   // VMU-031 lot 5: on the tablet the column is always open, so « Aide et réglages »
   // only brings the settings section into view.
-  const revealSettings = () => phoneSettingsRef.current?.reveal();
+  const [revealRequest, setRevealRequest] = useState(0);
+  useEffect(() => {
+    if (revealRequest === 0 || drawerView !== "loop") return;
+    phoneSettingsRef.current?.reveal();
+  }, [revealRequest, drawerView]);
+  const revealSettings = () => {
+    setDrawerView("loop");
+    setRevealRequest((n) => n + 1);
+  };
   const foldPhoneDrawer = () => {
     if (phoneDrawerHeight !== "folded") phoneDrawerRef.current?.fold();
   };
@@ -404,8 +417,17 @@ export default function PrototypeA({
   // the instrument's LENGTH along x (phoneRoom is then its width, not its height).
   const { phone: IS_PHONE, tablet: IS_TABLET } = useLayoutVariant();
   const STAGE_PAGE = IS_PHONE || IS_TABLET;
+  // VMU-262 lot 2: the Studio's sheet offers two views; the Dictionary has no band.
+  const hasDrawerViews = STAGE_PAGE && appMode === "studio";
+  const rhythmShown = hasDrawerViews && drawerView === "rhythm";
   const IS_4K = useMediaQuery("(min-width: 3840px)");
   const landscape = useStageLandscape();
+  // A view button on the upright phone also brings the sheet up: « Rythme » to full (the
+  // band is tall), « Boucle » to half. The column (tablet, sideways) is always open.
+  const selectDrawerView = (id) => {
+    setDrawerView(id);
+    if (!IS_TABLET && !landscape && phoneDrawerHeight === "folded") phoneDrawerRef.current?.expand(id === "rhythm" ? "full" : "half");
+  };
   // « Plein écran » (Android only): the element-fullscreen API exists, the phone
   // layout is on, and the platform is not iOS. Follows the document's state.
   const fullscreenOffered = canOfferFullscreen({
@@ -460,7 +482,8 @@ export default function PrototypeA({
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [appMode, chosenInstrument, landscape, STAGE_PAGE]);
+    // VMU-262 lot 2: the « Rythme » view may widen the tablet's column, which changes the stage's width.
+  }, [appMode, chosenInstrument, landscape, STAGE_PAGE, drawerView]);
 
   // Escape closes the drawer, like the classic windows — but not when it
   // belongs to something on top of it: a window open over the drawer (it
@@ -1000,7 +1023,7 @@ export default function PrototypeA({
   const showsPlaying = !chainPosition || !sections || chainPosition.section === sections.arrangement.active;
   const shownStep = showsPlaying ? currentStep : -1;
   const sequencer = (
-    <section className="proto-a__sequencer" data-s1="sequencer" data-fn="composer.grilles">
+    <section className="proto-a__sequencer" data-s1="sequencer" data-fn="composer.grilles" hidden={rhythmShown}>
       {appMode === "studio" && editChords && sections && (
         <SectionRow
           T={T}
@@ -1118,6 +1141,7 @@ export default function PrototypeA({
           className={`proto-a${singleColumn ? " proto-a--compact" : ""}${IS_PHONE ? " proto-a--phone" : ""}${IS_TABLET ? " proto-a--tablet" : ""}${STAGE_PAGE && landscape ? " proto-a--landscape" : ""}`}
           data-phone-orientation={STAGE_PAGE ? (landscape ? "landscape" : "portrait") : undefined}
           data-layout-variant={IS_PHONE ? "phone" : IS_TABLET ? "tablet" : undefined}
+          data-drawer-view={hasDrawerViews ? drawerView : undefined}
           data-prototype="a"
           ref={protoRef}
           style={singleColumn ? { "--proto-key": `${instrumentFit.keyPx}px`, ...(STAGE_PAGE ? { "--phone-piano-key": `${instrumentFit.phonePianoKey}px`, "--phone-black-ratio": PHONE_BLACK_RATIO, "--phone-fret-pitch": `${PHONE_LANDSCAPE_FRET_PITCH}px` } : null) } : undefined}
@@ -1223,7 +1247,7 @@ export default function PrototypeA({
           {(() => {
             const centre = (
             <main className="proto-a__center" data-s1="center">
-              <section className="proto-a__panel proto-a__transport" data-s1="transport">
+              <section className="proto-a__panel proto-a__transport" data-s1="transport" hidden={rhythmShown}>
                 <button type="button" className={`proto-a__btn proto-a__btn--primary ${isPlaying ? "is-playing" : ""}`} data-fn="jouer.lecture" onClick={handlePlay}>
                   {isPlaying ? T.stop : appMode === "dictionary" ? T.listen : T.playProgression}
                 </button>
@@ -1402,7 +1426,7 @@ export default function PrototypeA({
                   Test fixtures (registry: NON APPLICABLE), in French, removed
                   with the bench (L1f). */}
               {bench && (
-                <section className="proto-a__panel proto-a__controls" data-s1="scenarios" data-fn="proto.scenarios">
+                <section className="proto-a__panel proto-a__controls" data-s1="scenarios" data-fn="proto.scenarios" hidden={rhythmShown}>
                   <span className="proto-a__muted">Scénarios S1</span>
                   {S1_SCENARIOS.map((s) => (
                     <button
@@ -1419,7 +1443,7 @@ export default function PrototypeA({
               )}
 
               {bench && (
-                <section className="proto-a__panel proto-a__controls" data-s1="states" data-fn="proto.etats">
+                <section className="proto-a__panel proto-a__controls" data-s1="states" data-fn="proto.etats" hidden={rhythmShown}>
                   <span className="proto-a__muted">États L1a</span>
                   {S1_EXTRA_STATES.map((x) => (
                     <button
@@ -1453,27 +1477,30 @@ export default function PrototypeA({
                     isPlaying={isPlaying}
                     togglePlayback={togglePlayback}
                     onSendView={onSendView}
+                    hidden={hasDrawerViews && !rhythmShown}
                   />
                 </div>
               ) : (
                 sequencer
               )}
 
-              <section className="proto-a__legend" data-s1="legend" data-fn="nav.legende">
+              <section className="proto-a__legend" data-s1="legend" data-fn="nav.legende" hidden={rhythmShown}>
                 <TheoryLegend />
               </section>
 
               {STAGE_PAGE && (
-                <PhoneSettings
-                  ref={phoneSettingsRef}
-                  T={T}
-                  lang={lang}
-                  setLang={headerProps?.setLang}
-                  headerProps={headerProps}
-                  labelModes={labelModesNode}
-                  assistant={assistantButton}
-                  fullscreen={landscape ? null : fullscreenButton}
-                />
+                <div className="proto-a__keep" hidden={rhythmShown}>
+                  <PhoneSettings
+                    ref={phoneSettingsRef}
+                    T={T}
+                    lang={lang}
+                    setLang={headerProps?.setLang}
+                    headerProps={headerProps}
+                    labelModes={labelModesNode}
+                    assistant={assistantButton}
+                    fullscreen={landscape ? null : fullscreenButton}
+                  />
+                </div>
               )}
             </main>
             );
@@ -1492,6 +1519,19 @@ export default function PrototypeA({
                   onHeightChange={setPhoneDrawerHeight}
                   label={T.drawer}
                   handleLabel={T.drawerHandle}
+                  views={
+                    hasDrawerViews
+                      ? {
+                          label: T.drawerViews,
+                          value: drawerView,
+                          onSelect: selectDrawerView,
+                          items: [
+                            { id: "loop", label: T.viewLoop },
+                            { id: "rhythm", label: T.viewRhythm },
+                          ],
+                        }
+                      : null
+                  }
                 >
                   {centre}
                 </PhoneDrawer>

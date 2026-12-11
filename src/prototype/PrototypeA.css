@@ -802,6 +802,12 @@
   min-width: 0;
 }
 
+/* VMU-262 lot 2: the sheet's two views — the one not shown is `hidden`, and a block that
+   sets its own display (.proto-a__panel is a flex box) must not win over it. */
+.proto-a__center :is(.proto-a__panel, .proto-a__sequencer, .proto-a__legend, .proto-a__keep, .math-dock)[hidden] {
+  display: none;
+}
+
 /* ─── VMU-213 (part 2) / VMU-262: Math & Rythmes always there, in one band ───
    In the Studio the sequencer and the dock form one grid inside the centre
    column. Below 3840px the band sits under the grids, full width. From 3840px

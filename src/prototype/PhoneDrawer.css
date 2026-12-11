@@ -389,3 +389,102 @@
   flex: 1 1 100%;
   min-width: 0;
 }
+
+/* ─── VMU-262 lot 2 — the sheet's two views: « Boucle » and « Rythme » ─────────
+   Phone: ONE 44px row at the head of the sheet — « Boucle » and « Rythme » beside
+   the grip (the grip stays the handle). The row takes the 26px the bare handle
+   took plus 18px; the first line of the folded sheet (the 150px, ▶ and the undo
+   row) still fits because the centre loses its 4px top padding under the row.
+   Column (tablet, phone held sideways): the handle is hidden, the row is the
+   column's top, two 44px buttons sharing the width. Flat; the buttons look like
+   the header's mode tabs (pressed = .is-active). Without views the wrapper is
+   not a box: the handle is the sheet's flex child, as before. */
+.phone-drawer__head {
+  display: contents;
+}
+
+.phone-drawer__head--views {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  align-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.phone-drawer__head--views .phone-drawer__handle {
+  grid-column: 2;
+  grid-row: 1;
+  flex: none;
+  height: 44px;
+  margin: 0;
+}
+
+.phone-drawer__views {
+  display: contents;
+}
+
+.phone-drawer__head--views .phone-drawer__view {
+  grid-row: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  white-space: nowrap;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-label, 15px);
+  cursor: pointer;
+}
+
+.phone-drawer__head--views .phone-drawer__view.is-active {
+  background: var(--surface-3);
+  color: var(--text-on-select);
+  border-color: var(--tint-line);
+}
+
+.phone-drawer__head--views .phone-drawer__view:first-child {
+  grid-column: 1;
+  justify-self: end;
+  margin-right: 4px;
+}
+
+.phone-drawer__head--views .phone-drawer__view:last-child {
+  grid-column: 3;
+  justify-self: start;
+  margin-left: 4px;
+}
+
+.phone-drawer__head--views ~ .phone-drawer__body .proto-a__center {
+  padding-top: 0;
+}
+
+:is(.proto-a--landscape, .proto-a--tablet) .phone-drawer__head--views {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  flex: 0 0 auto;
+  height: auto;
+  padding: 8px 8px 0;
+}
+
+:is(.proto-a--landscape, .proto-a--tablet) .phone-drawer__head--views .phone-drawer__view:is(:first-child, :last-child) {
+  grid-column: auto;
+  justify-self: stretch;
+  margin: 0;
+}
+
+:is(.proto-a--landscape, .proto-a--tablet) .phone-drawer__head--views ~ .phone-drawer__body .proto-a__center {
+  padding-top: 8px;
+}
+
+/* Tablet held sideways, 1280px and wider: the « Rythme » view widens the column to 640px,
+   so the band takes its two-zone layout (wheel beside the sentence, MathDock.css's
+   container query at 600px) instead of the stacked one; the stage keeps what is left. */
+@media (min-width: 1280px) {
+  .proto-a--tablet.proto-a--landscape[data-drawer-view="rhythm"] {
+    --phone-column-w: 640px;
+  }
+}

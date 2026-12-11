@@ -97,6 +97,11 @@
   align-self: center;
 }
 
+/* VMU-262 lot 2: stacked (the phone / tablet sheet), the wheel comes FIRST: the « Rythme » view
+   opens on the wheel and, under it, the sentence that drives it, on one screen of a phone.
+   (Only the visual order: the markup's, so the tab order, is the sentence's first.) */
+.math-dock .phrase-body > .viz-section { order: -1; }
+
 /* Keep the wheel's centre line over the 18px floor at the dock's size. */
 .math-dock .euclidean-center-formula { font-size: 18px; }
 
@@ -125,7 +130,7 @@
     align-items: start;
     padding: 12px;
   }
-  .math-dock .phrase-body > .viz-section { grid-area: wheel; padding: 0; border: none; background: transparent; align-items: center; }
+  .math-dock .phrase-body > .viz-section { grid-area: wheel; order: 0; padding: 0; border: none; background: transparent; align-items: center; }
   .math-dock .phrase-body > .phrase-section { grid-area: phrase; }
   .math-dock .phrase-body > .try-section { grid-area: try; }
   .math-dock .phrase-body > .advanced-section { grid-area: recipes; }

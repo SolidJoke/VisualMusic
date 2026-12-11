@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import "./PhoneDrawer.css";
 
 /**
@@ -24,6 +24,13 @@ import "./PhoneDrawer.css";
  * The height is owned by the parent, which remembers it per mode (Studio /
  * Dictionary) in React state; this component only reports the change and
  * keeps the history stack in step.
+ *
+ * VMU-262 lot 2: `views` ({ label, value, items: [{ id, label }], onSelect })
+ * adds a row of views to the sheet's head — the content stays the parent's (one
+ * DOM, every view mounted, the other ones `hidden`), this component only draws
+ * the buttons and keeps one scroll position per view. On the phone the buttons
+ * flank the grip in ONE 44px row (the folded sheet keeps its 150px and its first
+ * line); in the column (tablet, phone held sideways) the row is the column's top.
  */
 
 const DRAWER_HEIGHTS = ["folded", "half", "full"];
@@ -43,13 +50,24 @@ function depthOf(height) {
 }
 
 const PhoneDrawer = forwardRef(function PhoneDrawer(
-  { height, onHeightChange, label, handleLabel, column = false, children },
+  { height, onHeightChange, label, handleLabel, column = false, views = null, children },
   ref
 ) {
   // Read by the listeners below. commit() writes it at once; the effect keeps
   // it in step when the parent changes the height for another reason (a mode
   // switch, which brings that mode's remembered height back).
   const heightRef = useRef(height);
+  // VMU-262 lot 2: one scroll position per view, so a view comes back where it was left.
+  const bodyRef = useRef(null);
+  const scrollOf = useRef({});
+  const viewValue = views ? views.value : null;
+  useLayoutEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = scrollOf.current[viewValue] || 0;
+  }, [viewValue]);
+  const selectView = (id) => {
+    if (bodyRef.current) scrollOf.current[viewValue] = bodyRef.current.scrollTop;
+    views.onSelect(id);
+  };
   // How many entries this sheet has pushed. The parent remembers a height per
   // mode, so a mode switch can bring half/full back with no entry behind it —
   // the reconciliation effect below pushes what is missing (and drops what is
@@ -174,17 +192,36 @@ const PhoneDrawer = forwardRef(function PhoneDrawer(
       role="region"
       aria-label={label}
     >
-      <button
-        type="button"
-        className="phone-drawer__handle"
-        aria-label={handleLabel}
-        aria-expanded={height !== "folded"}
-        data-fn="nav.tiroir-poignee"
-        onClick={onHandleClick}
-      >
-        <span className="phone-drawer__grip" aria-hidden="true" />
-      </button>
-      <div className="phone-drawer__body">{children}</div>
+      <div className={`phone-drawer__head${views ? " phone-drawer__head--views" : ""}`}>
+        {views && (
+          <div className="phone-drawer__views" role="group" aria-label={views.label}>
+            {views.items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`phone-drawer__view${views.value === item.id ? " is-active" : ""}`}
+                aria-pressed={views.value === item.id}
+                data-view-tab={item.id}
+                data-fn={`nav.tiroir-vue-${item.id}`}
+                onClick={() => selectView(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          type="button"
+          className="phone-drawer__handle"
+          aria-label={handleLabel}
+          aria-expanded={height !== "folded"}
+          data-fn="nav.tiroir-poignee"
+          onClick={onHandleClick}
+        >
+          <span className="phone-drawer__grip" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="phone-drawer__body" ref={bodyRef}>{children}</div>
     </section>
   );
 });
