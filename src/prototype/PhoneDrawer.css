@@ -488,3 +488,8 @@
     --phone-column-w: 640px;
   }
 }
+
+/* VMU-262 lot 2: a recipe's slider (32px on the wide page) is a 44px target in the drawer. */
+.phone-drawer .composition-panel .retro-slider {
+  height: var(--hit-min, 44px);
+}

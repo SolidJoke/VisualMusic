@@ -320,7 +320,9 @@ const PROPOSE_FLAG = flag("propose-only");
 const WRITE_FLAG = flag("write-only");
 // --melody-phone-only: S1-38 alone (VMU-261, the « Mélodie » row, « Proposer » and hand writing on the phone, 390 x 844 / 412 x 915); --melody-phone-shots=DIR writes its screenshots.
 const MELODY_PHONE_FLAG = flag("melody-phone-only");
-const ACCESS_ONLY = flag("access-only") || FULLSCREEN_FLAG || MELODY_FLAG || PROPOSE_FLAG || WRITE_FLAG || MELODY_PHONE_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
+// --rhythm-only: S1-39 alone (VMU-262 lot 2, the « Rythme » view of the phone's sheet and the tablet's column); --rhythm-shots=DIR writes its screenshots.
+const RHYTHM_FLAG = flag("rhythm-only");
+const ACCESS_ONLY = flag("access-only") || RHYTHM_FLAG || FULLSCREEN_FLAG || MELODY_FLAG || PROPOSE_FLAG || WRITE_FLAG || MELODY_PHONE_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY || SELECTION_ONLY || CHORD_OCTAVE_ONLY || CONFIRM_ONLY || POSITION_PANEL_ONLY || MATH_WINDOW_ONLY || TEXT_SIZE_ONLY || HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY;
 
 // S1-29 (C-103 Step 3a): the window below Gabriel's 2045px is measured at the
 // full height and at two shorter ones (a 2560 wide page, 1440 = a typical
@@ -465,6 +467,7 @@ const CRITERIA = [
   // that). One pixel under the threshold must stay classic.
   { id: "S1-30", decides: true, matrix: false, what: `single column (${A_PRIME_MIN_WIDTH}..2559px): one instrument column ending before the 24px right margin, the same data-fit-key in every state (Studio+piano as the reference) and at the top of the page the column ending inside the window (including after a reload on the guitar and after choosing the bass while scrolled), staying fully in the window when the page is scrolled to its bottom in the two Studio states, a 56px header that never overflows with every button >= --hit-min, the sequencer's 16 cells of 48px per row uncut, no horizontal page scroll in Studio+piano / Studio+guitar / Dictionary+bass / Dictionary+scales+guitar; the three segments switch the column, the help menu opens (controls on top) and closes on Escape (focus back) or a press outside; every entry of the parity list reachable at 1920x970; ${A_PRIME_MIN_WIDTH - 1}px tablet A′ (?layout=classic: classic) / ${A_PRIME_MIN_WIDTH}px A′; threshold 1440..${A_PRIME_MIN_WIDTH} informative (no scroll and cells >= 48px)` },
   { id: "S1-31", decides: true, matrix: false, what: "phone (VMU-031 lot 3, 390 x 844, A′ served under 768px): in the sheet folded / half / full and in the Dictionary, no horizontal scroll and nothing past the right edge, no element hidden by an inline display:none shown again (App.css), no native select, no visualiser, the language a segmented FR / EN control that switches the page, the sequencer 4 rows of 4 cells >= 44px, every control of the header and the sheet >= 44 x 44, selected items >= 4.5:1 (text) and a 2-line focus ring >= 4.5:1 on Tab (focused-and-selected too, the open menu's items too), the Assistant's tooltip opening on tap and Enter and closing on Escape and a press outside" },
+  { id: "S1-39", decides: true, matrix: false, what: "VMU-262 lot 2 (phone, tablet): the « Rythme » view of the drawer — ONE tap on it from a fresh page shows Math & Rythmes at the top of the drawer, its wheel entirely on screen, every target >= --hit-min, no horizontal overflow; « Boucle » gives the tools back at the top; on a tablet 1280px wide and more the column widens so the band takes its two zones and the instrument stays inside its stage" },
   { id: "S1-32", decides: true, matrix: false, what: "phone held sideways (VMU-031 lot 4, 844 x 390 and 932 x 430, landscape and <= 500px high: A′ served, not the classic page): the instrument runs along x (piano keys left to right, the neck's strings as rows, nut at the left), the drawer is a 248px column at the right, the window's full height, always open; nothing past the right or bottom edge, targets >= 44px, the column holds the same functions as the upright drawer; and a rotation 390 x 844 -> 844 x 390 in the same page changes the layout with no reload and keeps the mode and the instrument" },
 ];
 
@@ -6813,7 +6816,203 @@ async function runMelodyPhone(browser) {
   return { fails, rows, notes };
 }
 
+
+// ─── S1-39 (VMU-262 lot 2): the « Rythme » view of the drawer (phone, tablet) ──
+// Before this lot Math & Rythmes was the last block of a drawer six to seven screens
+// long (390 x 844: the band at 4863px, its wheel at 5314px; 1366 x 768 on `/`: 5131px and
+// 5636px, wheel 245px, in a 283px column). Now the sheet's head has two views, « Boucle »
+// (the loop's tools, as before) and « Rythme » (the band): ONE tap on « Rythme » from a fresh
+// page (the phone's sheet folded) shows the band at the top of the drawer with its wheel
+// entirely on screen; every target >= --hit-min, nothing past the right edge, no horizontal
+// scroll; « Boucle » gives the tools back at the top; a recipe's settings open in the band.
+// On a tablet held sideways 1280px wide or more the column widens to 640px for this view so the
+// band takes its two zones (wheel beside the sentence), and the instrument stays whole in the
+// stage that is left. The folded sheet keeps its 150px and its first line.
+const RHYTHM_SHOT_DIR = (args.find((a) => a.startsWith("--rhythm-shots=")) || "").slice("--rhythm-shots=".length);
+const RHYTHM_VIEWPORTS = [
+  { width: 390, height: 844, label: "390x844", kind: "phone", touch: true },
+  { width: 412, height: 915, label: "412x915", kind: "phone", touch: true },
+  { width: 844, height: 390, label: "844x390", kind: "phone-sideways", touch: true },
+  { width: 820, height: 1180, label: "820x1180", kind: "tablet", touch: true },
+  { width: 1180, height: 820, label: "1180x820", kind: "tablet", touch: true },
+  { width: 768, height: 1024, label: "768x1024", kind: "tablet", touch: true },
+  { width: 1024, height: 768, label: "1024x768", kind: "tablet", touch: false },
+  { width: 1366, height: 768, label: "1366x768", kind: "tablet", touch: false },
+];
+
+/** In page: the drawer's geometry, relative to the drawer body's own visible box. */
+function rhythmMeasure() {
+  const round = (n) => Math.round(n * 10) / 10;
+  const body = document.querySelector(".phone-drawer__body");
+  const br = body.getBoundingClientRect();
+  const rel = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { top: round(r.top - br.top), bottom: round(r.bottom - br.top), left: round(r.left), right: round(r.right), width: round(r.width), height: round(r.height) };
+  };
+  const shown = (el) => {
+    const b = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return b.width > 0 && b.height > 0 && cs.display !== "none" && cs.visibility !== "hidden" && !el.closest("[hidden]");
+  };
+  const dock = document.querySelector(".math-dock");
+  const wheel = document.querySelector(".math-dock .circle-container");
+  const stage = document.querySelector(".proto-a__stage");
+  const instr = document.querySelector(".proto-a__instrument");
+  const seq = document.querySelector('[data-s1="sequencer"]');
+  const transport = document.querySelector('[data-s1="transport"]');
+  const drawer = document.querySelector(".phone-drawer");
+  const dr = drawer.getBoundingClientRect();
+  const targetSel = 'button, [role="button"], select, summary, a[href], input[type="range"]';
+  const targets = [...document.querySelectorAll(targetSel)]
+    .filter((el) => el.closest(".phone-drawer") && shown(el) && !el.closest(".phone-drawer__handle") && !(el.matches("button") && el.closest(".phone-drawer__handle")))
+    .map((el) => { const b = el.getBoundingClientRect(); return { n: `${el.tagName.toLowerCase()}${el.getAttribute("data-fn") ? `[${el.getAttribute("data-fn")}]` : el.getAttribute("data-testid") ? `[${el.getAttribute("data-testid")}]` : ""}`, w: round(b.width), h: round(b.height) }; });
+  const pastRight = [...drawer.querySelectorAll("*")].filter((el) => shown(el) && !el.closest("svg") && el.getBoundingClientRect().right > window.innerWidth + 0.5).slice(0, 5).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} ${round(el.getBoundingClientRect().right)}`);
+  const play = document.querySelector('[data-fn="jouer.lecture"]');
+  const views = [...document.querySelectorAll("[data-view-tab]")].map((b) => { const r = b.getBoundingClientRect(); return { id: b.getAttribute("data-view-tab"), w: round(r.width), h: round(r.height), top: round(r.top), bottom: round(r.bottom), pressed: b.getAttribute("aria-pressed") }; });
+  return {
+    vw: window.innerWidth, vh: window.innerHeight,
+    docSW: document.documentElement.scrollWidth,
+    height: drawer.getAttribute("data-drawer-height"),
+    drawer: { top: round(dr.top), bottom: round(dr.bottom), width: round(dr.width), height: round(dr.height) },
+    body: { top: round(br.top), bottom: round(br.bottom), height: round(br.height), sw: body.scrollWidth, cw: body.clientWidth, scrollH: body.scrollHeight, scrollTop: round(body.scrollTop) },
+    dock: dock && shown(dock) ? rel(dock) : null,
+    wheel: wheel && shown(wheel) ? rel(wheel) : null,
+    phraseDisplay: dock ? getComputedStyle(dock.querySelector(".phrase-body") || dock).display : null,
+    transport: transport && shown(transport) ? rel(transport) : null,
+    // Where the band stood before this lot: under the sequencer (+ the 24px gap).
+    seqBottom: seq ? round(seq.getBoundingClientRect().bottom - br.top + body.scrollTop) : null,
+    play: play ? { top: round(play.getBoundingClientRect().top), bottom: round(play.getBoundingClientRect().bottom) } : null,
+    stage: stage ? { right: round(stage.getBoundingClientRect().right), sw: stage.scrollWidth, cw: stage.clientWidth } : null,
+    instrument: instr ? { right: round(instr.getBoundingClientRect().right), width: round(instr.getBoundingClientRect().width) } : null,
+    hit: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hit-min")) || 44,
+    targets, pastRight, views,
+  };
+}
+
+async function runRhythm(browser) {
+  const fails = [];
+  const rows = [];
+  const notes = [];
+  const pageErrors = [];
+  for (const viewport of RHYTHM_VIEWPORTS) {
+    const L = viewport.label;
+    const check = (cond, msg) => { if (!cond) fails.push(`${L}: ${msg}`); return Boolean(cond); };
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      hasTouch: viewport.touch,
+      isMobile: viewport.touch,
+      deviceScaleFactor: 1,
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => pageErrors.push(`${L}: ${String(e)}`));
+    const shot = async (name) => {
+      if (!RHYTHM_SHOT_DIR) return;
+      fs.mkdirSync(RHYTHM_SHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(RHYTHM_SHOT_DIR, `s1-39-${L}-${name}.png`) });
+    };
+    let cur = `${L} loading`;
+    try {
+      await page.goto(`${ORIGIN}/`, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-s1="phone-drawer"]').waitFor({ state: "visible", timeout: 30_000 });
+      if (INJECT_CSS) await page.addStyleTag({ content: INJECT_CSS });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(700);
+
+      // 1. Fresh page: « Boucle » shown, the band hidden; the folded sheet keeps its first line.
+      cur = `${L} fresh`;
+      const m0 = await page.evaluate(rhythmMeasure);
+      check(m0.views.length === 2 && m0.views[0].pressed === "true" && m0.views[1].pressed === "false", `the two views are not there with « Boucle » pressed (${JSON.stringify(m0.views)})`);
+      check(m0.dock === null, "the band is not hidden in « Boucle »");
+      check(m0.views.every((v) => v.w >= m0.hit - 0.5 && v.h >= m0.hit - 0.5), `a view button is under ${m0.hit}px (${m0.views.map((v) => `${v.id} ${v.w}x${v.h}`).join(", ")})`);
+      if (viewport.kind === "phone") {
+        check(m0.height === "folded", `the sheet does not start folded (${m0.height})`);
+        check(Math.abs(m0.drawer.height - 150) <= 1, `the folded sheet is ${m0.drawer.height}px, 150px expected`);
+        check(m0.play && m0.play.bottom <= m0.vh + 0.5 && m0.views.every((v) => v.bottom <= m0.vh + 0.5), `the folded sheet cuts its first line: ▶ ends at ${m0.play && m0.play.bottom}, the views at ${m0.views.map((v) => v.bottom).join("/")} of ${m0.vh}`);
+        await shot("0-folded");
+      }
+      const before = m0.seqBottom == null ? null : Math.round(m0.seqBottom + 24);
+
+      // 2. ONE tap on « Rythme »: the band at the top of the drawer, its wheel whole on screen.
+      cur = `${L} tap`;
+      if (viewport.touch) await page.locator('[data-fn="nav.tiroir-vue-rhythm"]').tap({ timeout: 8000 });
+      else await page.locator('[data-fn="nav.tiroir-vue-rhythm"]').click({ timeout: 8000 });
+      await page.waitForTimeout(600);
+      const m1 = await page.evaluate(rhythmMeasure);
+      check(m1.views[1].pressed === "true", "the tap did not press « Rythme »");
+      if (viewport.kind === "phone") check(m1.height === "full", `the sheet is ${m1.height} after the tap, full expected`);
+      check(m1.dock !== null, "the band is not shown after the tap");
+      if (m1.dock) {
+        check(m1.dock.top >= -0.5 && m1.dock.top <= 100, `the band's top is ${m1.dock.top}px down the drawer (<= 100 expected${before ? `; it was ~${before}px` : ""})`);
+        check(m1.dock.right <= m1.vw + 0.5, `the band runs past the window (${m1.dock.right} of ${m1.vw})`);
+      }
+      check(m1.wheel !== null, "the wheel is not shown");
+      if (m1.wheel) {
+        // Held sideways a phone is 390px high: the head, the band's title and the wheel's own title take
+        // 166px, the wheel 215px — its last 43px (the number's caption) are a short scroll away. Upright
+        // (844 / 915px) and on every tablet the wheel is whole.
+        const visible = Math.min(m1.wheel.bottom, m1.body.height) - Math.max(m1.wheel.top, 0);
+        if (viewport.kind === "phone-sideways") check(m1.wheel.top >= -0.5 && visible >= 0.8 * m1.wheel.height, `the wheel is under 80% on screen: ${m1.wheel.top}..${m1.wheel.bottom} in a ${m1.body.height}px drawer`);
+        else check(m1.wheel.top >= -0.5 && m1.wheel.bottom <= m1.body.height + 0.5, `the wheel is not whole on screen: ${m1.wheel.top}..${m1.wheel.bottom} in a ${m1.body.height}px drawer`);
+        check(m1.wheel.right <= m1.vw + 0.5 && m1.wheel.left >= -0.5, `the wheel is cut by the window (${m1.wheel.left}..${m1.wheel.right})`);
+      }
+      check(m1.docSW <= m1.vw, `the page scrolls sideways (${m1.docSW}px in ${m1.vw}px)`);
+      check(m1.body.sw <= m1.body.cw, `the drawer's body scrolls sideways (${m1.body.sw}px in ${m1.body.cw}px)`);
+      check(m1.pastRight.length === 0, `runs past the right edge: ${m1.pastRight.join(", ")}`);
+      const small = m1.targets.filter((t) => t.w < m1.hit - 0.5 || t.h < m1.hit - 0.5);
+      check(small.length === 0, `${small.length} of ${m1.targets.length} targets under ${m1.hit}px: ${small.slice(0, 5).map((t) => `${t.n} ${t.w}x${t.h}`).join(", ")}`);
+      check(m1.transport === null, "the tools are still shown in « Rythme »");
+      // The tablet held sideways at 1280px and more: two zones, the instrument whole.
+      if (viewport.kind === "tablet" && viewport.width >= 1280 && viewport.width > viewport.height) {
+        check(m1.drawer.width >= 600, `the column is ${m1.drawer.width}px in « Rythme », 600+ expected (two zones)`);
+        check(m1.phraseDisplay === "grid", `the band is not in its two zones (${m1.phraseDisplay})`);
+        check(m1.stage && m1.stage.sw <= m1.stage.cw + 1, `the stage scrolls sideways (${m1.stage && m1.stage.sw}px in ${m1.stage && m1.stage.cw}px): the instrument is cut`);
+        check(m1.instrument && m1.stage && m1.instrument.right <= m1.stage.right + 0.5, `the instrument ends at ${m1.instrument && m1.instrument.right}, past its stage (${m1.stage && m1.stage.right})`);
+      }
+      await shot("1-rhythm");
+
+      // 3. A recipe opens its settings in the band (and off again).
+      cur = `${L} recipe`;
+      const pill = page.locator('.math-dock [data-testid="comp-mode-phasing"]');
+      if (viewport.touch) await pill.tap({ timeout: 8000 }); else await pill.click({ timeout: 8000 });
+      await page.waitForTimeout(300);
+      const slider = await page.evaluate(() => { const el = document.querySelector('.math-dock [data-testid="comp-slider-shift"]'); if (!el) return null; const b = el.getBoundingClientRect(); const d = document.querySelector(".phone-drawer").getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), inDrawer: b.left >= d.left - 0.5 && b.right <= d.right + 0.5 }; });
+      check(slider && slider.inDrawer, `the phasing recipe's slider is not inside the drawer (${JSON.stringify(slider)})`);
+      const m2 = await page.evaluate(rhythmMeasure);
+      check(m2.docSW <= m2.vw && m2.body.sw <= m2.body.cw, `with a recipe open the page or the drawer scrolls sideways (${m2.docSW}/${m2.vw}, ${m2.body.sw}/${m2.body.cw})`);
+      const small2 = m2.targets.filter((t) => t.w < m2.hit - 0.5 || t.h < m2.hit - 0.5);
+      check(small2.length === 0, `with a recipe open ${small2.length} targets under ${m2.hit}px: ${small2.slice(0, 5).map((t) => `${t.n} ${t.w}x${t.h}`).join(", ")}`);
+      await shot("2-recipe");
+      if (viewport.touch) await pill.tap({ timeout: 8000 }); else await pill.click({ timeout: 8000 });
+      await page.waitForTimeout(200);
+
+      // 4. « Boucle » gives the tools back at the top; the column is as before.
+      cur = `${L} back`;
+      if (viewport.touch) await page.locator('[data-fn="nav.tiroir-vue-loop"]').tap({ timeout: 8000 });
+      else await page.locator('[data-fn="nav.tiroir-vue-loop"]').click({ timeout: 8000 });
+      await page.waitForTimeout(500);
+      const m3 = await page.evaluate(rhythmMeasure);
+      check(m3.views[0].pressed === "true" && m3.dock === null, "« Boucle » did not bring the tools back and hide the band");
+      check(m3.transport && m3.transport.top >= -0.5 && m3.transport.top <= 24, `the transport is ${m3.transport && m3.transport.top}px down the drawer after « Boucle » (the top expected)`);
+      check(m3.docSW <= m3.vw, `« Boucle »: the page scrolls sideways (${m3.docSW}px in ${m3.vw}px)`);
+      if (viewport.kind === "tablet") check(m3.drawer.width <= 300.5, `« Boucle »: the column is ${m3.drawer.width}px, 300 expected`);
+      await shot("3-loop");
+      rows.push({
+        step: `${L} (${viewport.kind}): one tap on « Rythme », then « Boucle »`,
+        detail: `band at ${m1.dock ? m1.dock.top : "-"}px${before ? ` (was ~${before}px)` : ""}, wheel ${m1.wheel ? `${m1.wheel.top}..${m1.wheel.bottom}` : "-"} of ${m1.body.height}px, column ${m1.drawer.width}px, band ${m1.phraseDisplay === "grid" ? "two zones" : "stacked"}, ${m1.targets.length} targets >= ${m1.hit}px`,
+      });
+    } catch (err) {
+      fails.push(`${cur}: ${String(err && err.message ? err.message : err).split("\n")[0]}`);
+    } finally {
+      await context.close();
+    }
+  }
+  for (const e of pageErrors) fails.push(`page error: ${e}`);
+  return { fails, rows, notes };
+}
+
 const melodyChecks = {};
+const rhythmChecks = {};
 const melodyPhoneChecks = {};
 const proposeChecks = {};
 const writeChecks = {};
@@ -6872,7 +7071,7 @@ try {
   }
   // S1-20 (A′-ACCÈS): Gabriel's page, at its own two heights (skipped by
   // --height-fit-only and --single-column-only, which run their own checks).
-  for (const viewport of HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY || FULLSCREEN_FLAG || MELODY_PHONE_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY ? [] : ACCESS_VIEWPORTS) {
+  for (const viewport of HEIGHT_FIT_ONLY || SINGLE_COLUMN_ONLY || FULLSCREEN_FLAG || RHYTHM_FLAG || MELODY_PHONE_FLAG || PHONE_ONLY || LANDSCAPE_ONLY || TABLET_ONLY ? [] : ACCESS_VIEWPORTS) {
     if (CHORD_OCTAVE_ONLY) {
       await reportChordOctave(browser, viewport);
       continue;
@@ -7043,6 +7242,18 @@ try {
       if (mp.fails.length) console.log(`${lead}   FAILED: ${mp.fails.join(" | ")}`);
     }
   }
+  // S1-39 (VMU-262 lot 2): the « Rythme » view — alone on --rhythm-only, and as part of the full
+  // run. Chromium only (isMobile), like S1-31.
+  if ((RHYTHM_FLAG || !ACCESS_ONLY) && PHONE_SUPPORTED) {
+    const rv = await runRhythm(browser);
+    rhythmChecks.all = rv;
+    if (!AS_JSON) {
+      const lead = "S1-39 (rhythm view)";
+      for (const row of rv.rows) console.log(`${lead} ${row.step} ${rv.fails.length ? "-" : "PASS"}  ${row.detail}`);
+      for (const n of rv.notes) console.log(`${lead}   ${n}`);
+      if (rv.fails.length) console.log(`${lead}   FAILED: ${rv.fails.join(" | ")}`);
+    }
+  }
   // S1-33 (VMU-031 lot 5): the tablet — alone on --tablet-only, and as part of the full run.
   // Chromium only (isMobile), like S1-31 / S1-32.
   if ((TABLET_ONLY || !ACCESS_ONLY) && PHONE_SUPPORTED) {
@@ -7155,12 +7366,15 @@ const writeOk = Object.values(writeChecks).every((c) => c.fails.length === 0);
 const writeStepCount = Object.values(writeChecks).reduce((n, c) => n + c.rows.length, 0);
 // S1-38 decides too (VMU-261: the « Mélodie » row on the phone).
 const melodyPhoneOk = Object.values(melodyPhoneChecks).every((c) => c.fails.length === 0);
+// S1-39 decides too (VMU-262 lot 2: the « Rythme » view).
+const rhythmOk = Object.values(rhythmChecks).every((c) => c.fails.length === 0);
+const rhythmStepCount = Object.values(rhythmChecks).reduce((n, c) => n + c.rows.length, 0);
 const melodyPhoneStepCount = Object.values(melodyPhoneChecks).reduce((n, c) => n + c.rows.length, 0);
-const decision = decisive.every((s) => s.pass) && phoneOk && melodyPhoneOk && landscapeOk && tabletOk && fullscreenOk && melodyOk && proposeOk && writeOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
+const decision = decisive.every((s) => s.pass) && phoneOk && melodyPhoneOk && rhythmOk && landscapeOk && tabletOk && fullscreenOk && melodyOk && proposeOk && writeOk && noBenchOk && accessOk && headsOk && selectionOk && chordOctaveOk && confirmOk && positionPanelOk && mathWindowOk && textSizeOk && heightFitOk && singleColumnOk ? "A′" : "B";
 const anyPageError = results.some((r) => r.pageErrors.length);
 
 if (AS_JSON) {
-  console.log(JSON.stringify({ results, melodyPhoneChecks, landscapeChecks, tabletChecks, fullscreenChecks, drawerChecks, noBenchChecks, accessChecks, headsChecks, selectionChecks, chordOctaveChecks, confirmChecks, positionPanelChecks, mathWindowChecks, textSizeChecks, heightFitChecks, singleColumnChecks, singleColumnParity, singleColumnThreshold, summary, decision }, null, 2));
+  console.log(JSON.stringify({ results, rhythmChecks, melodyPhoneChecks, landscapeChecks, tabletChecks, fullscreenChecks, drawerChecks, noBenchChecks, accessChecks, headsChecks, selectionChecks, chordOctaveChecks, confirmChecks, positionPanelChecks, mathWindowChecks, textSizeChecks, heightFitChecks, singleColumnChecks, singleColumnParity, singleColumnThreshold, summary, decision }, null, 2));
 } else {
   const nScen = STATES.filter((s) => !s.extra).length;
   const nExtra = STATES.filter((s) => s.extra).length;
@@ -7188,6 +7402,7 @@ if (AS_JSON) {
   console.log(`  S1-36 ${proposeOk ? "PASS" : "FAIL"} ${proposeStepCount} step(s)  VMU-225 « Proposer une mélodie » at ${PROPOSE_VIEWPORTS.filter((v) => !v.heightOnly).map((v) => v.label).join(" and ")}: in the melodic header (>= --hit-min), its panel inside the window, « Proposer » fills the « Mélodie » row with degrees, « Une autre version » changes it, « Figer » keeps it; no vertical scroll at ${PROPOSE_VIEWPORTS.filter((v) => v.width >= 3840).map((v) => v.label).join(" / ")} with the row filled`);
   console.log(`  S1-37 ${writeOk ? "PASS" : "FAIL"} ${writeStepCount} step(s)  VMU-130 writing the « Mélodie » row at ${WRITE_VIEWPORTS.map((v) => v.label).join(" / ")}: a cell is a button opening its note picker inside the window (3 chord notes filled, 4 key notes dotted, >= --hit-min), no page scroll with it open; a pastille writes its degree; Escape closes, the focus back on the cell`);
   console.log(`  S1-38 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : melodyPhoneOk ? "PASS" : "FAIL"} ${melodyPhoneStepCount} step(s)  VMU-261 « Mélodie » on the phone, ${MELODY_PHONE_VIEWPORTS.map((v) => v.label).join(" / ")}: the row in the drawer with its M / S, « Proposer » opened from the drawer as a section of it (not a window over the screen) with the desktop's settings, a cell tap opening the note picker as a bottom sheet of the screen (the cell kept above it, every target >= --hit-min, pastilles chord filled / key dotted), a pastille writing its degree, no page scroll and no horizontal overflow`);
+  console.log(`  S1-39 ${!PHONE_SUPPORTED ? "NOT RUN (engine: isMobile is not supported in Firefox)" : rhythmOk ? "PASS" : "FAIL"} ${rhythmStepCount} step(s)  VMU-262 lot 2 « Rythme » view, ${RHYTHM_VIEWPORTS.map((v) => v.label).join(" / ")}: one tap on « Rythme » shows Math & Rythmes at the top of the drawer with its wheel whole on screen (80% on a phone held sideways, 390px high), every target >= --hit-min, no horizontal overflow, a recipe opens in the band; « Boucle » gives the tools back at the top; the folded sheet keeps its 150px and its first line; a tablet held sideways 1280px+ widens its column to 640px (the band in two zones) and keeps the instrument whole`);
   if (ACCESS_ONLY) console.log("  (--access-only: S1-1..S1-19 not run)");
   console.log(`\nDecision by the spec's rule (S1-1..S1-11, S1-15..S1-33 all PASS -> A′, one FAIL -> B; S1-14 pending): ${decision}${PHONE_SUPPORTED ? "" : " (S1-31 NOT RUN on this engine: that part of the decision is vacuous)"}`);
   if (anyPageError) console.log("WARNING: page errors occurred (see lines above).");
