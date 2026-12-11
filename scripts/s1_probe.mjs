@@ -6297,11 +6297,18 @@ async function runMelodyRow(browser) {
 
       cur = `${viewport.label} isorhythm`;
       const iso = page.locator('[data-testid="comp-mode-iso"]');
+      // VMU-262 lot 2: on the tablet page (`/` at 1366x768) the band is the drawer's « Rythme » view.
+      const rhythmTab = page.locator('[data-fn="nav.tiroir-vue-rhythm"]');
+      if ((await rhythmTab.count()) > 0) await rhythmTab.click({ timeout: 4000 });
       if ((await iso.count()) === 0) await page.locator('[data-testid="comp-advanced-toggle"]').click({ timeout: 4000 });
       await iso.click({ timeout: 4000 });
       await page.waitForTimeout(400);
       const target = await page.locator('[data-testid="comp-target"]').inputValue();
       const pills = await page.locator('[data-testid="comp-iso-degree"]').evaluateAll((els) => els.map((e) => ({ d: e.dataset.degree, off: e.disabled })));
+      if ((await rhythmTab.count()) > 0) {
+        await page.locator('[data-fn="nav.tiroir-vue-loop"]').click({ timeout: 4000 });
+        await page.waitForTimeout(300);
+      }
       const sent = await rowState(page);
       check(target === "Melody", `${viewport.label}: the isorhythm opens on « ${target} », Melody expected`);
       check(pills.length === 4 && pills.every((p) => !p.off), `${viewport.label}: degree pills ${JSON.stringify(pills)}`);
