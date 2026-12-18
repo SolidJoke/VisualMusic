@@ -236,6 +236,13 @@ export function useSequencer({
     // (core/sections.js segmentAt). Without one, the document and the step
     // are the loop's, as they always were.
     const plan = chainRef.current;
+    // VMU-159: the Dictionary does not wrap the counter (it has no chain, so
+    // it would wrap at the one loop's length and lose the chain's phase): on
+    // the way back to the Studio the counter is brought back into the loop,
+    // or the chain, here. Without a detour it is always already inside.
+    if (appModeRef.current !== "dictionary") {
+      stepCounterRef.current %= plan && plan.totalSteps > 0 ? plan.totalSteps : loopSteps(timelineRef.current);
+    }
     const at = plan ? segmentAt(plan, stepCounterRef.current) : null;
     const doc = at ? at.segment.doc : timelineRef.current;
     const localStep = at ? at.localStep : stepCounterRef.current;
@@ -244,7 +251,9 @@ export function useSequencer({
     // The step is captured, not read from the ref when the Draw fires: the
     // swing delays the light, and by then (lookAhead 0.1 s) the loop may
     // already have moved the counter on to the next step.
-    const litStep = localStep;
+    // VMU-159: the Dictionary's grid has 16 cells; the counter keeps the
+    // loop's position (it is the Studio's phase), so the grid reads it % 16.
+    const litStep = appModeRef.current === "dictionary" ? localStep % 16 : localStep;
     Tone.Draw.schedule(() => setCurrentStep(litStep), shownAt);
     const segmentIndex = at ? at.segment.index : null;
     if (segmentIndex !== lastSegmentRef.current) {
@@ -256,10 +265,10 @@ export function useSequencer({
     }
 
     try {
-      if (appModeRef.current === "dictionary") {
-        stepCounterRef.current = (stepCounterRef.current + 1) % 16;
-        return;
-      }
+      // VMU-159: the Dictionary plays nothing here and does not touch the
+      // counter: the `finally` below advances it once per sixteenth in every
+      // mode, so a Dictionary detour keeps the Studio loop in phase.
+      if (appModeRef.current === "dictionary") return;
 
       const octaveOffset = octaveRef.current;
       const stepCounter = localStep;
@@ -329,7 +338,7 @@ export function useSequencer({
       // The document's window: 64 steps at 4 measures, 128 at 8.
       // VMU-220: a chain's whole length (the sum of its windows).
       const total = chainRef.current && chainRef.current.totalSteps > 0 ? chainRef.current.totalSteps : loopSteps(timelineRef.current);
-      stepCounterRef.current = (stepCounterRef.current + 1) % total;
+      stepCounterRef.current = appModeRef.current === "dictionary" ? stepCounterRef.current + 1 : (stepCounterRef.current + 1) % total;
     }
   };
 
