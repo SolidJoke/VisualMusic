@@ -12,8 +12,9 @@
  *   on a style change, useSequencer's first Play, useSequencer's
  *   handleBpmChange), each paired with a separate React `setCurrentBpm`.
  * - **lookAhead** — `unlockAudio()` is the only production code that writes
- *   it. Before T2, AudioEngine.initAudio and useSequencer's first Play each
- *   set it after their own `Tone.start()`.
+ *   it (and the scheduler's `updateInterval`, VMU-266). Before T2,
+ *   AudioEngine.initAudio and useSequencer's first Play each set it after
+ *   their own `Tone.start()`.
  * - **Playing / metronome / tempo, for the screen** — React no longer keeps
  *   its own `isPlaying`, `metronomeOn` or `currentBpm`: useSequencer and
  *   useMetronome read `getTransportState()` through `subscribe`
@@ -98,6 +99,39 @@ export const DEFAULT_BPM = 120;
  * `Tone.start()`, as both former writers did.
  */
 export const LOOK_AHEAD_SEC = 0.1;
+
+/**
+ * How often (seconds) the context's clock wakes the scheduler: half what Tone
+ * derives from `lookAhead` (0.05, VMU-266).
+ *
+ * A step callback fires on the first wake-up after it falls due (`time -
+ * lookAhead`), so a callback's margin is between `updateInterval` and
+ * `lookAhead` before the work that blocks the thread: 50 to 100 ms at 0.05,
+ * 75 to 100 ms at 0.025. With the Play and display renders no longer holding
+ * the thread, this is what decided the second step's margin at 3840x2160 with
+ * the melody: 26.6 and 32.5 ms in two of 12 runs at 0.05, 64 to 96 ms in 20 of
+ * 20 at 0.025. It does not touch `lookAhead` (no latency added anywhere).
+ */
+export const UPDATE_INTERVAL_SEC = 0.025;
+
+/**
+ * How long after the usual start (one `lookAhead` after the click) Play
+ * starts the transport, in seconds (VMU-266).
+ *
+ * Clicking Play makes React render the page (57 to 92 ms at 3840x2160, dev
+ * build, VMU-263 audit § 1.2) on the one thread that also runs the step
+ * callback: tick 0 was due at `now + lookAhead` (100 ms), the callback ran
+ * 93 to 101 ms after the click, and the first step's notes had -11.6 to
+ * +0.9 ms of margin (a note scheduled in the past starts at `currentTime`
+ * with its attack cut). Starting this much later moves tick 0 away from that
+ * render: the margin of step 0 gains the same amount (-11.7 to 0.7 ms before,
+ * 51 to 63 ms after, five runs at 3840x2160 with the melody). It costs the same on the first sound after Play
+ * (100 ms + this, instead of 100 ms).
+ *
+ * The delay moves the *transport*: the step loop and the metronome both ride
+ * its ticks, so they stay on one grid (the module docstring's "one grid").
+ */
+export const PLAY_START_DELAY_SEC = 0.06;
 
 /**
  * @typedef {Object} TransportState
@@ -186,6 +220,8 @@ export function setTempo(bpm) {
 export async function unlockAudio() {
   await Tone.start();
   Tone.context.lookAhead = LOOK_AHEAD_SEC;
+  // After the lookAhead: its setter derives the interval from it.
+  /** @type {import("tone").Context} */ (Tone.context).updateInterval = UPDATE_INTERVAL_SEC;
 }
 
 /**
@@ -209,7 +245,7 @@ export async function unlockAudio() {
 export function playMusic(registerSteps) {
   transport().stop();
   registerSteps(transport());
-  transport().start();
+  transport().start(`+${PLAY_START_DELAY_SEC}`);
   update({ musicPlaying: true });
 }
 
@@ -242,7 +278,10 @@ export function stopMusic(unregisterSteps) {
  */
 export function enableMetronome(registerClick) {
   registerClick(transport());
-  if (transport().state !== "started") {
+  // `state.musicPlaying` too: for PLAY_START_DELAY_SEC after Play, Tone still
+  // reads the transport as "stopped" (it starts a moment from now), and
+  // starting it here would move the music's tick 0 to now (VMU-266).
+  if (!state.musicPlaying && transport().state !== "started") {
     transport().start();
   }
   update({ metronomeOn: true });

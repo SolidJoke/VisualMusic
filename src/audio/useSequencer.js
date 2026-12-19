@@ -1,5 +1,5 @@
 // @ts-check
-import { useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
+import { useState, useEffect, useRef, useMemo, useSyncExternalStore, startTransition } from "react";
 import * as Tone from "tone";
 import {
   kickSynth,
@@ -20,6 +20,7 @@ import { offsetSeconds, stepOffsetSeconds } from "../core/groove";
 import { playStepEvents } from "./playStep";
 import { playExtraDrum } from "./drumVoices";
 import { playMelodyNote, releaseMelody } from "./melodyVoice";
+import { warmVoicesFor } from "./warmVoices";
 import { STEPS_PER_MEASURE, describeChord, loopSteps, timelineFromSelection } from "../core/timeline";
 import { midiToNoteName } from "../core/theory";
 import { guitarGripCells } from "../core/guitarGrip";
@@ -254,14 +255,23 @@ export function useSequencer({
     // VMU-159: the Dictionary's grid has 16 cells; the counter keeps the
     // loop's position (it is the Studio's phase), so the grid reads it % 16.
     const litStep = appModeRef.current === "dictionary" ? localStep % 16 : localStep;
-    Tone.Draw.schedule(() => setCurrentStep(litStep), shownAt);
+    // VMU-266: every screen update the Draw fires from here on (the lit step,
+    // the chain's position, the chord, the notes, their clearing) is a React
+    // transition. Rendered urgently, the page takes 60 to 90 ms at 3840x2160
+    // (dev build) on the thread that also runs this callback: the step that
+    // follows (due 25 ms later, `lookAhead` 0.1 s) waited for it, and the first
+    // two steps of a Play had 13 to 25 ms of margin. A transition is rendered
+    // in slices, between which the callback runs (the second step's margin
+    // was 45 to 86 ms with this alone). It is the same render, started at the
+    // same moment; it ends a few milliseconds later.
+    Tone.Draw.schedule(() => startTransition(() => setCurrentStep(litStep)), shownAt);
     const segmentIndex = at ? at.segment.index : null;
     if (segmentIndex !== lastSegmentRef.current) {
       lastSegmentRef.current = segmentIndex;
       const position = at
         ? { index: at.segment.index, entry: at.segment.entry, section: at.segment.section, repetition: at.segment.repetition, repeats: at.segment.repeats }
         : null;
-      Tone.Draw.schedule(() => setChainPosition(position), shownAt);
+      Tone.Draw.schedule(() => startTransition(() => setChainPosition(position)), shownAt);
     }
 
     try {
@@ -288,7 +298,7 @@ export function useSequencer({
         const forDisplay = playing
           ? { ...describeChord(doc.key, playing.chord), absolutePitches: playing.absolutePitches }
           : null;
-        Tone.Draw.schedule(() => setCurrentPlayingChord(forDisplay), shownAt);
+        Tone.Draw.schedule(() => startTransition(() => setCurrentPlayingChord(forDisplay)), shownAt);
       }
 
       // --- What plays on this step: drums, chord, melodic tracks ---
@@ -322,14 +332,14 @@ export function useSequencer({
 
       if (frameNotes.length > 0) {
         const publish = setCurrentlyPlayingNotesRef.current;
-        Tone.Draw.schedule(() => publish(frameNotes), shownAt);
+        Tone.Draw.schedule(() => startTransition(() => publish(frameNotes)), shownAt);
         Tone.Draw.schedule(() => {
           // VMU-207 hold: never blank a note that has just replaced another
           // (the same rule VMU-203 gave the arpeggio, useStudioPlayback.js).
           // The clear fires only while THIS step's notes are still the ones
           // shown, so a clear scheduled after the next step's light cannot
           // erase it — whichever fires first, the next step's light wins.
-          publish((prev) => (prev === frameNotes ? [] : prev));
+          startTransition(() => publish((prev) => (prev === frameNotes ? [] : prev)));
         }, shownAt + 0.15);
       }
     } catch (err) {
@@ -499,6 +509,9 @@ export function useSequencer({
       // transport to tick 0, then — synchronously, before it (re)starts —
       // registers this loop's own repeat with an explicit start of `0`, so
       // step 0 sounds at tick 0 on the same grid the metronome uses.
+      // VMU-266: the lazy voices this loop uses are built here, not inside
+      // the first step's callback.
+      warmVoicesFor(chainRef.current ? chainRef.current.segments.map((segment) => segment.doc) : [timelineRef.current]);
       playMusic((transport) => {
         repeatIdRef.current = transport.scheduleRepeat(repeat, "16n", 0);
       });
