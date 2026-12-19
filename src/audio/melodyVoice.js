@@ -34,6 +34,26 @@ function build() {
 }
 
 /**
+ * Builds the voice ahead of the first note (VMU-266). The first note used to
+ * pay for the construction inside the transport callback, which is also the
+ * callback that schedules step 0 of a Play: building it there cost 9 to 11 ms
+ * of the first step's margin. Called at Play, before the transport starts,
+ * when the loop has a melody row with notes. Returns false when the voice
+ * cannot be built (no audio engine, as in a test that stubs it): the first
+ * note then meets the same failure it always would.
+ *
+ * @returns {boolean}
+ */
+export function warmMelodyVoice() {
+  try {
+    if (!synth) synth = build();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Plays one melody note.
  *
  * @param {string} note Tone note name ("C5")

@@ -94,6 +94,23 @@ function build() {
 }
 
 /**
+ * Builds the extra voices ahead of the first hit (VMU-266), for the same
+ * reason as melodyVoice.js `warmMelodyVoice`: the construction otherwise runs
+ * inside the callback that schedules step 0. Returns false when they cannot
+ * be built (no audio engine); `playExtraDrum` then reports it as it always did.
+ *
+ * @returns {boolean}
+ */
+export function warmExtraDrums() {
+  try {
+    voices = voices || build();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Plays one hit of an extra voice. Returns false when the voice cannot be
  * built (no audio engine, as in a test that stubs it): the caller then plays
  * the row on its coarse synth, as before VMU-230. The voice rings by its own

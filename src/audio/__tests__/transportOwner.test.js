@@ -44,6 +44,20 @@ function makeMockTransport() {
 
 vi.mock("tone", () => ({
   getTransport: vi.fn(() => mockTransport),
+  start: vi.fn(() => Promise.resolve()),
+  // Tone's Context derives the scheduler's wake-up interval from lookAhead
+  // when lookAhead is set (Context.js `set lookAhead`): the same here.
+  context: {
+    _lookAhead: 0.1,
+    updateInterval: 0.05,
+    get lookAhead() {
+      return this._lookAhead;
+    },
+    set lookAhead(time) {
+      this._lookAhead = time;
+      this.updateInterval = time ? time / 2 : 0.01;
+    },
+  },
 }));
 
 describe("transportOwner (VMU-163-fix2 §4)", () => {
@@ -94,6 +108,54 @@ describe("transportOwner (VMU-163-fix2 §4)", () => {
     expect(mockTransport.start).toHaveBeenCalledTimes(1);
     expect(mockTransport._ticks).toBe(0);
     expect(mockTransport.state).toBe("started");
+  });
+
+  // ─── Play, VMU-266: a moment later than the usual start ────────────────
+
+  it("Play starts the transport PLAY_START_DELAY_SEC from now, so tick 0 clears the render Play triggers (VMU-266)", async () => {
+    const { playMusic, PLAY_START_DELAY_SEC } = await import("../transportOwner");
+    playMusic(() => {});
+    expect(mockTransport.start).toHaveBeenCalledTimes(1);
+    expect(mockTransport.start).toHaveBeenCalledWith(`+${PLAY_START_DELAY_SEC}`);
+    expect(PLAY_START_DELAY_SEC).toBeGreaterThan(0);
+  });
+
+  it("the metronome turned on right after Play (the transport still reads \"stopped\" until its delayed start) does not restart the transport (VMU-266)", async () => {
+    const { playMusic, enableMetronome } = await import("../transportOwner");
+    // Real Tone: Transport.state reads the state at `now`, and a start a few
+    // tens of milliseconds ahead has not happened yet.
+    mockTransport.start.mockImplementation(() => {});
+    playMusic(() => {});
+    expect(mockTransport.state).toBe("stopped");
+    mockTransport.start.mockClear();
+
+    enableMetronome(() => {});
+
+    expect(mockTransport.start).not.toHaveBeenCalled();
+  });
+
+  it("Play with the metronome already running restarts the transport once, delayed, so the click and the music stay on one grid (VMU-266)", async () => {
+    const { playMusic, enableMetronome, PLAY_START_DELAY_SEC } = await import("../transportOwner");
+    enableMetronome(() => {});
+    mockTransport.start.mockClear();
+    mockTransport.stop.mockClear();
+
+    playMusic(() => {});
+
+    expect(mockTransport.stop).toHaveBeenCalledTimes(1);
+    expect(mockTransport.start).toHaveBeenCalledTimes(1);
+    expect(mockTransport.start).toHaveBeenCalledWith(`+${PLAY_START_DELAY_SEC}`);
+  });
+
+  it("unlockAudio sets the look-ahead, then wakes the scheduler twice as often as Tone would derive from it (VMU-266)", async () => {
+    const Tone = await import("tone");
+    const { unlockAudio, LOOK_AHEAD_SEC, UPDATE_INTERVAL_SEC } = await import("../transportOwner");
+    await unlockAudio();
+    expect(Tone.context.lookAhead).toBe(LOOK_AHEAD_SEC);
+    expect(Tone.context.updateInterval).toBe(UPDATE_INTERVAL_SEC);
+    // Below what the look-ahead alone gives, and set after it (the setter would overwrite it).
+    expect(UPDATE_INTERVAL_SEC).toBeLessThan(LOOK_AHEAD_SEC / 2);
+    expect(UPDATE_INTERVAL_SEC).toBeGreaterThan(0);
   });
 
   // ─── Stop ──────────────────────────────────────────────────────────────
