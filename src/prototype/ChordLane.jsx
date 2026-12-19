@@ -21,6 +21,8 @@ import { newSeed } from "../core/random";
 
 /** How long the "undo" reminder stays after a proposal, a variant or a stronger arrival (F10). */
 export const UNDO_REMINDER_MS = 5000;
+// Draws a Proposer press may spend to leave the list in place (a 1-measure loop has few).
+const PROPOSE_REDRAWS = 8;
 
 /** @param {any[]|null|undefined} a @param {any[]|null|undefined} b */
 const sameList = (a, b) => Boolean(a && b) && JSON.stringify(a) === JSON.stringify(b);
@@ -155,6 +157,15 @@ export default function ChordLane({ T, timeline, currentStep, isPlaying, editedC
     setSelected(null);
     setApplied({ list: next, message });
   };
+  // A press always gives a different progression: a draw equal to the list in
+  // place (about 1 seed in 80 on 4 measures) would change nothing visible.
+  const proposeNew = () => {
+    let next = proposeProgression({ key, length: chordsLen, seed: newSeed(), borrow });
+    for (let tries = 1; tries < PROPOSE_REDRAWS && sameList(next, list); tries++) {
+      next = proposeProgression({ key, length: chordsLen, seed: newSeed(), borrow });
+    }
+    return next;
+  };
   const reminder = applied && sameList(editedChords, applied.list) ? applied : null;
   const lastIndex = list.length - 1;
   const cadences =
@@ -286,7 +297,7 @@ export default function ChordLane({ T, timeline, currentStep, isPlaying, editedC
             className="proto-a__btn"
             data-testid="chord-propose"
             title={T.proposeHint}
-            onClick={() => applyList(proposeProgression({ key, length: chordsLen, seed: newSeed(), borrow }), T.proposeDone)}
+            onClick={() => applyList(proposeNew(), T.proposeDone)}
           >
             {T.proposeButton}
           </button>

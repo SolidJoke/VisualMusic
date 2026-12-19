@@ -71,6 +71,26 @@ describe("VMU-127 lot 2: Proposer", () => {
     expect(screen.queryByTestId("chord-undo-reminder")).toBeNull();
   });
 
+  // VMU-254: seed 28 draws FOUR itself (1 6- 2- 4), about 1.2 % of the seeds.
+  // A press that handed the list back changed nothing: no history entry, no
+  // reminder (CI flaked 1 run in 40). A press now always gives a new list.
+  it("a press never hands back the progression already in place (seed 28 draws it)", () => {
+    vi.useFakeTimers();
+    const draws = [28, 28, 29];
+    const spy = vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((buf) => {
+      buf[0] = draws.length > 1 ? draws.shift() : draws[0];
+      return buf;
+    });
+    try {
+      render(<Harness initial={FOUR} />);
+      fireEvent.click(screen.getByTestId("chord-propose"));
+      expect(screen.getByTestId("chord-undo-reminder")).toBeTruthy();
+      expect(listNow()).not.toEqual(FOUR);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("the Emprunts toggle is off by default and is a pressed button", () => {
     render(<Harness initial={FOUR} />);
     const toggle = screen.getByTestId("chord-borrow");
