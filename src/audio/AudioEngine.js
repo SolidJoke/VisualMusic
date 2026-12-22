@@ -179,12 +179,8 @@ export function setMasterVolume(vol) {
 // calls) has finished evaluating, by which point generation is already well
 // under way in the background regardless.
 export const pianoReverb = new Tone.Reverb({ decay: 1.5, wet: 0.15 }).connect(instrumentVols.piano);
-// Chorus is disabled for natural piano sound
-const pianoChorus = new Tone.Chorus({ frequency: 0.5, delayTime: 3.5, depth: 0.15, wet: 0.1 }).connect(pianoReverb);
 
 export const guitarReverb = new Tone.Reverb({ decay: 2.0, wet: 0.2 }).connect(instrumentVols.guitar);
-const guitarChorus = new Tone.Chorus({ frequency: 2, delayTime: 2.5, depth: 0.3, wet: 0.15 }).connect(guitarReverb);
-guitarChorus.start();
 
 // ─── Guitar ──────────────────────────────────────────────────────────
 
@@ -204,6 +200,9 @@ guitarChorus.start();
 // -5.1 dB brings the fallback within the coordinator's ±1.5 LU of the
 // sampler (brief item 3) — coincides with the pre-determinism value to one
 // decimal place, recomputed independently rather than assumed unchanged.
+// Re-measured 2026-12-22 (VMU-022, fallback's chorus removed): fallback
+// -30.40 LUFS at C3 (-31.36 with the chorus), sampler -31.33 LUFS, Δ 0.94 LU,
+// inside ±1.5 LU — constant unchanged.
 export const GUITAR_FALLBACK_VOLUME_DB = -5.1;
 const guitarFallback = new Tone.PolySynth(Tone.FMSynth, {
   volume: GUITAR_FALLBACK_VOLUME_DB,
@@ -213,7 +212,7 @@ const guitarFallback = new Tone.PolySynth(Tone.FMSynth, {
   envelope: { attack: 0.001, decay: 2, sustain: 0.1, release: 2 },
   modulation: { type: "square" },
   modulationEnvelope: { attack: 0.002, decay: 0.2, sustain: 0, release: 0.2 },
-}).connect(guitarChorus);
+}).connect(guitarReverb);
 // Exported for the offline measurement harness only (VMU-144 phase B item 3),
 // the same convention `masterLimiter` already uses above: the harness needs
 // to trigger this voice directly, bypassing `getGuitarSynth()`'s
@@ -373,12 +372,12 @@ function guitarSampleVelocity(noteName) {
 
 // ─── Piano ───────────────────────────────────────────────────────────
 
-// Fallback synth: enriched PolySynth with chorus + reverb
+// Fallback synth: enriched PolySynth, same reverb as the sampler (VMU-023)
 const pianoFallback = new Tone.PolySynth(Tone.Synth, {
   oscillator: PIANO_PRESET.oscillator,
   envelope: PIANO_PRESET.envelope,
   volume: PIANO_PRESET.volume,
-}).connect(pianoChorus);
+}).connect(pianoReverb);
 
 // Sampler with Salamander Grand Piano samples (lazy-loaded)
 let pianoSampler = null;
