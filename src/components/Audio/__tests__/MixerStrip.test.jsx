@@ -43,3 +43,19 @@ describe("mixer faders: 0.5 dB steps (VMU-171)", () => {
     expect(onChange).toHaveBeenCalledWith("bass", "-2.5");
   });
 });
+
+// VMU-269: scripts/tempo_probe.mjs finds a channel by this id, not by position.
+describe("mixer channels carry their instrument id (VMU-269)", () => {
+  it("each of the seven channels has its id, and the Guitar fader reports guitar", () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <MixerStrip instrumentVolumes={LEVELS} handleInstrumentVolumeChange={onChange} isPlaying={false} />,
+    );
+    const channels = [...container.querySelectorAll("[data-mixer-channel]")];
+    expect(channels.map((c) => c.getAttribute("data-mixer-channel"))).toEqual(ORDER);
+    const guitar = channels.find((c) => c.textContent.includes("Guitar"));
+    expect(guitar.getAttribute("data-mixer-channel")).toBe("guitar");
+    fireEvent.change(guitar.querySelector('input[type="range"]'), { target: { value: "-2.5" } });
+    expect(onChange).toHaveBeenCalledWith("guitar", "-2.5");
+  });
+});
