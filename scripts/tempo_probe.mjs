@@ -26,7 +26,10 @@
  *    source modules at one URL, so the import returns the live instance) and
  *    reads `instrumentVols[name].volume` — Tone's dB view and the native
  *    AudioParam's linear value. Compared with what the mixer displays (the
- *    level text under each fader, "… dB").
+ *    level text under each fader, "… dB"). VMU-269: each channel is found by
+ *    its instrument id (`data-mixer-channel`), never by its position, and the
+ *    channels on screen must be exactly the keys of `engine.instrumentVols`:
+ *    a missing, extra, duplicated or unreadable one is a failure that names it.
  *    Control that the instance is the live one, not a second copy: where
  *    `transportOwner.getTransportState` exists (T2 and later), its `bpm` must
  *    equal the badge — a fresh copy would read its 120 default.
@@ -289,20 +292,25 @@ async function readMixer(page) {
       };
     }
     const waitedMs = 250;
-    // MixerStrip: one "<n> dB" text per fader, in the order of its instrument list.
-    const order = ["kick", "snare", "hat", "bass", "piano", "guitar"];
-    // VMU-191: only the window's own faders (A′ shows other "n dB" texts: the transport's volume).
-    const texts = [...document.querySelectorAll(".modal-container *")]
-      .filter((el) => el.children.length === 0 && /^-?\d+(\.\d+)? dB$/.test((el.textContent || "").trim()))
-      .map((el) => Number((el.textContent || "").trim().replace(" dB", "")));
     const ownerBpm = owner && typeof owner.getTransportState === "function" ? owner.getTransportState().bpm : null;
-    // VMU-171: the faders' own values, as the browser holds them. A range
-    // input snaps its value to its step, so this is where a 1 dB step
-    // would show (-1.5 held as -1); jsdom does not apply that rule.
-    const faderValues = [...document.querySelectorAll('.modal-container input[type="range"][orient="vertical"]')].map(
-      (el) => Number(/** @type {HTMLInputElement} */ (el).value),
-    );
-    return { nodes, waitedMs, displayedTexts: texts, faderValues, order, ownerBpm };
+    // VMU-269: one entry per channel on screen, read inside its own container.
+    // VMU-191: only the window's own channels (A′ shows other "n dB" texts).
+    // VMU-171: `fader` is the value the browser holds. A range input snaps it
+    // to its step, so this is where a 1 dB step would show (-1.5 held as -1);
+    // jsdom does not apply that rule.
+    const channels = [...document.querySelectorAll(".modal-container [data-mixer-channel]")].map((el) => {
+      const text = [...el.querySelectorAll("*")]
+        .filter((child) => child.children.length === 0)
+        .map((child) => (child.textContent || "").trim())
+        .find((t) => /^-?\d+(\.\d+)? dB$/.test(t));
+      const input = /** @type {HTMLInputElement | null} */ (el.querySelector('input[type="range"]'));
+      return {
+        id: el.getAttribute("data-mixer-channel"),
+        display: text == null ? null : Number(text.replace(" dB", "")),
+        fader: input ? Number(input.value) : null,
+      };
+    });
+    return { nodes, waitedMs, channels, ownerBpm };
   });
 }
 
@@ -321,8 +329,6 @@ const pageErrors = [];
 page.on("pageerror", (e) => pageErrors.push(String(e)));
 await page.addInitScript(installProbe);
 
-const MIXER_ORDER = ["kick", "snare", "hat", "bass", "piano", "guitar"];
-
 /** Opens "Instruments & Audio" (where the mixer lives, in both modes), reads it, closes it. */
 async function readMixerInModal(page) {
   await clickEl(page.locator('[data-fn="son.ouvrir"]'));
@@ -340,14 +346,14 @@ async function setFader(page, instrument, db) {
   await clickEl(page.locator('[data-fn="son.ouvrir"]'));
   await page.waitForTimeout(200);
   await page.evaluate(
-    ({ index, value }) => {
-      const sliders = [...document.querySelectorAll('.modal-container input[type="range"][orient="vertical"]')];
-      const el = sliders[index];
+    ({ id, value }) => {
+      const el = document.querySelector(`.modal-container [data-mixer-channel="${id}"] input[type="range"]`);
+      if (!el) throw new Error(`mixer channel "${id}" not found on screen: its fader cannot be moved`);
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
       setter.call(el, String(value));
       el.dispatchEvent(new Event("input", { bubbles: true }));
     },
-    { index: MIXER_ORDER.indexOf(instrument), value: db },
+    { id: instrument, value: db },
   );
   await page.waitForTimeout(200);
   await closeModal(page);
@@ -359,24 +365,44 @@ async function switchMode(page, mode) {
   await page.waitForTimeout(300);
 }
 
+/** The level each channel shows, keyed by instrument. */
+function shownLevels(m) {
+  return Object.fromEntries(m.channels.map((c) => [c.id, c.display]));
+}
+
 /**
  * One mixer observation: node gains vs the levels shown, and (when given)
  * the levels shown vs what this step expects — the latter is what proves
  * the two modes keep separate settings, not just that each is applied.
  */
 function judgeMixer(name, m, expectShown) {
-  const shown = m.displayedTexts.length >= MIXER_ORDER.length ? m.displayedTexts.slice(0, MIXER_ORDER.length) : null;
-  const rows = MIXER_ORDER.map((inst, i) => {
+  const engineIds = Object.keys(m.nodes);
+  const screenIds = m.channels.map((c) => c.id);
+  // VMU-269: the two sets must match; every name in either one gets a row.
+  const problems = [
+    ...engineIds.filter((id) => !screenIds.includes(id)).map((id) => `channel "${id}" missing on screen`),
+    ...screenIds.filter((id) => !engineIds.includes(id)).map((id) => `channel "${id}" on screen has no engine node`),
+    ...screenIds.filter((id, i) => screenIds.indexOf(id) !== i).map((id) => `channel "${id}" on screen twice`),
+  ];
+  const rows = [...new Set([...screenIds, ...engineIds])].map((inst) => {
     const node = m.nodes[inst];
-    const display = shown ? shown[i] : null;
-    const applied = display != null && Math.abs(node.nativeDb - display) <= GAIN_TOLERANCE_DB;
+    const channel = m.channels.find((c) => c.id === inst);
+    const display = channel ? channel.display : null;
+    const fader = channel ? channel.fader : null;
+    const applied = node != null && display != null && Math.abs(node.nativeDb - display) <= GAIN_TOLERANCE_DB;
     const expected = expectShown ? expectShown[inst] : null;
     const asExpected = expected == null || display === expected;
-    const fader = m.faderValues ? m.faderValues[i] : null;
     const faderOk = fader === display;
     return { inst, display, expected, fader, ...node, ok: applied && asExpected && faderOk };
   });
-  return { name, rows, ok: rows.every((r) => r.ok) };
+  const failed = rows.filter((r) => !r.ok).map((r) => r.inst);
+  return {
+    name,
+    rows,
+    problems,
+    failed,
+    ok: problems.length === 0 && failed.length === 0,
+  };
 }
 
 const tempo = [];
@@ -399,18 +425,18 @@ try {
   mixerSteps.push(judgeMixer("Studio, after the first Play (read after Stop)", mixer, null));
 
   // VMU-171: one setting per mode, each applied, and a round trip.
-  const studioStart = Object.fromEntries(MIXER_ORDER.map((inst, i) => [inst, mixer.displayedTexts[i]]));
+  const studioStart = shownLevels(mixer);
   await setFader(page, "bass", -2); // Studio only
   mixerSteps.push(judgeMixer("Studio, bass fader to -2", await readMixerInModal(page), { ...studioStart, bass: -2 }));
   await switchMode(page, "dictionary");
   const dictStart = await readMixerInModal(page);
   mixerSteps.push(judgeMixer("Dictionary, on arrival (its own setting)", dictStart, null));
-  const dictLevels = Object.fromEntries(MIXER_ORDER.map((inst, i) => [inst, dictStart.displayedTexts[i]]));
+  const dictLevels = shownLevels(dictStart);
   // The two settings are separate: the Studio's bass move must not show up here.
   mixerSteps.push({
     name: "Dictionary did not take the Studio's bass -2",
     rows: [],
-    ok: dictLevels.bass !== -2,
+    ok: dictLevels.bass != null && dictLevels.bass !== -2,
     detail: `Dictionary bass shown ${dictLevels.bass} dB, Studio bass set to -2 dB`,
   });
   await setFader(page, "guitar", -2.5); // Dictionary only
@@ -458,11 +484,12 @@ for (const step of mixerSteps) {
   if (!step.ok) failures++;
   if (!AS_JSON) {
     console.log(
-      `${step.ok ? "PASS" : "FAIL"}  mixer: ${step.name}${step.detail ? ` — ${step.detail}` : ` — node gain = shown level (±${GAIN_TOLERANCE_DB} dB) = fader value`}`,
+      `${step.ok ? "PASS" : "FAIL"}  mixer: ${step.name}${step.detail ? ` — ${step.detail}` : ` — node gain = shown level (±${GAIN_TOLERANCE_DB} dB) = fader value`}${step.failed?.length ? ` — wrong: ${step.failed.join(", ")}` : ""}`,
     );
+    for (const p of step.problems ?? []) console.log(`        ${p}`);
     for (const r of step.rows) {
       console.log(
-        `        ${r.inst.padEnd(6)} shown ${String(r.display).padStart(4)} dB${r.expected != null ? ` (expects ${r.expected})` : ""}   fader ${String(r.fader).padStart(4)}   measured ${fmt(r.nativeDb, 2)} dB (gain ${fmt(r.renderedLinear, 4)}; Tone ${fmt(r.toneDb, 2)} dB, getter ${fmt(r.getterLinear, 4)})`,
+        `        ${r.inst.padEnd(7)} shown ${String(r.display).padStart(4)} dB${r.expected != null ? ` (expects ${r.expected})` : ""}   fader ${String(r.fader).padStart(4)}   measured ${fmt(r.nativeDb, 2)} dB (gain ${fmt(r.renderedLinear, 4)}; Tone ${fmt(r.toneDb, 2)} dB, getter ${fmt(r.getterLinear, 4)})`,
       );
     }
   }

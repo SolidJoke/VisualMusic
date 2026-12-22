@@ -42,6 +42,7 @@ export default function MixerStrip({ instrumentVolumes, handleInstrumentVolumeCh
         {instruments.map((inst) => (
           <div
             key={inst.id}
+            data-mixer-channel={inst.id}
             style={{
               display: "flex",
               flexDirection: "column",
