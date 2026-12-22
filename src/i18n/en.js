@@ -52,6 +52,7 @@ export default {
   varB: "Variation B",
   magicProg: "Magic Progression:",
   backRoot: "🔄 Back to root",
+  studioLoopTip: "Ends on the tonic. To set the loop going again, try a V.",
   freeExplorer: "📖 All notes",
   rootNote: "Root Note",
   structType: "Structure Type",

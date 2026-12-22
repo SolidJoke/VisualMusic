@@ -34,6 +34,7 @@ export default {
   varB: "Variação B",
   magicProg: "Progressão Mágica:",
   backRoot: "🔄 Voltar à tônica",
+  studioLoopTip: "Termina na tônica. Para relançar o loop, experimente um V.",
   freeExplorer: "📖 Explorador Livre",
   rootNote: "Nota Fundamental (Tônica)",
   structType: "Tipo de estrutura",
