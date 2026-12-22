@@ -9,8 +9,8 @@
  * Dim.):
  *
  *   1. the style's own progression (triads: its names must not move);
- *   2. "II-V-I" -> Fmaj7, Bm7b5, Em7  (the panel used to say Fa, Sim, Mim);
- *   3. "classic cadence" with it loaded -> Fmaj7, B7, Em7 (only the V changes).
+ *   2. "II-V-I" -> Fmaj7, Bm7b5, Em7, Em7  (the panel used to say Fa, Sim, Mim);
+ *   3. "classic cadence" with it loaded -> Fmaj7, B7, Em7, Em7 (only the V changes).
  *
  * It does 2 and 3 in both notations: EU (Do, Ré, Mi: the app's default) and US
  * (C, D, E, switched with the header button). Then, in EU (the longest names),
@@ -175,13 +175,13 @@ async function runNotation(browser, notation, expected, pageErrors) {
   await buttonNamed(page, "II-V-I").first().click();
   await page.waitForTimeout(200);
   check(`[${notation}] II-V-I on E phrygian: names`, await names(), expected.styleChords);
-  check(`[${notation}] II-V-I on E phrygian: degrees`, (await readChords(page)).map((c) => c.degree), ["IIMaj7", "v7b5", "i7"]);
-  check(`[${notation}] II-V-I on E phrygian: quality line`, await qualities(), ["Maj.", "Min.", "Min."]);
+  check(`[${notation}] II-V-I on E phrygian: degrees`, (await readChords(page)).map((c) => c.degree), ["IIMaj7", "v7b5", "i7", "i7"]);
+  check(`[${notation}] II-V-I on E phrygian: quality line`, await qualities(), ["Maj.", "Min.", "Min.", "Min."]);
 
   await buttonNamed(page, /Cadence classique|Classic cadence/).first().click();
   await page.waitForTimeout(200);
   check(`[${notation}] classic cadence: names (only the V changes)`, await names(), expected.cadence);
-  check(`[${notation}] classic cadence: quality line`, await qualities(), ["Maj.", "Maj.", "Min."]);
+  check(`[${notation}] classic cadence: quality line`, await qualities(), ["Maj.", "Maj.", "Min.", "Min."]);
 
   // Back to the style's chords.
   await buttonNamed(page, /Accords du style|Style chords/).first().click();
@@ -216,16 +216,16 @@ async function main() {
   const measures = {};
   try {
     // Epic Metal's own progression is 1 b2 b6 5, four major triads on E phrygian.
-    await runNotation(browser, "eu", { own: ["Mi", "Fa", "Do", "Si"], styleChords: ["Famaj7", "Sim7b5", "Mim7"], cadence: ["Famaj7", "Si7", "Mim7"] }, pageErrors);
-    await runNotation(browser, "us", { own: ["E", "F", "C", "B"], styleChords: ["Fmaj7", "Bm7b5", "Em7"], cadence: ["Fmaj7", "B7", "Em7"] }, pageErrors);
+    await runNotation(browser, "eu", { own: ["Mi", "Fa", "Do", "Si"], styleChords: ["Famaj7", "Sim7b5", "Mim7", "Mim7"], cadence: ["Famaj7", "Si7", "Mim7", "Mim7"] }, pageErrors);
+    await runNotation(browser, "us", { own: ["E", "F", "C", "B"], styleChords: ["Fmaj7", "Bm7b5", "Em7", "Em7"], cadence: ["Fmaj7", "B7", "Em7", "Em7"] }, pageErrors);
     for (const viewport of VIEWPORTS) {
       measures[`${viewport.width}x${viewport.height}`] = await measureAt(browser, viewport, pageErrors);
     }
-    // The measures are read only if they are of the chords they claim: 3, 4, 4, 3 at every width.
+    // The measures are read only if they are of the chords they claim: 4 for each of them at every width.
     check(
-      "the measures are of the right Quick Starts (chords loaded: II-V-I 3, Pop 4, Turnaround 4, Neo-Soul 3) at every width",
+      "the measures are of the right Quick Starts (chords loaded: 4 each) at every width",
       Object.values(measures).map((byQuickStart) => Object.values(byQuickStart).map((m) => m.chords)),
-      VIEWPORTS.map(() => [3, 4, 4, 3]),
+      VIEWPORTS.map(() => [4, 4, 4, 4]),
     );
     check("no page error", pageErrors, []);
   } finally {

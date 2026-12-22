@@ -232,11 +232,11 @@ describe("VMU-157/158 — every style, both themes", () => {
 
 describe("VMU-157/158 — every Quick Start, in C major (the default style's key)", () => {
   const QUICK_STARTS = [
-    ["jazz_251_maj", "ii7 V7 IMaj7", "Dm7 G7 Cmaj7"],
-    ["jazz_251_min", "iim7b5 V7alt im7", "Dm7b5 G7 Cm7"],
+    ["jazz_251_maj", "ii7 V7 IMaj7 IMaj7", "Dm7 G7 Cmaj7 Cmaj7"],
+    ["jazz_251_min", "iim7b5 V7alt im7 im7", "Dm7b5 G7 Cm7 Cm7"],
     ["pop_1564", "I V vi IV", "C G Am F"],
     ["jazz_turnaround", "IMaj7 vi7 ii7 V7", "Cmaj7 Am7 Dm7 G7"],
-    ["rnb_436", "IVMaj7 iiim7 vim7", "Fmaj7 Em7 Am7"],
+    ["rnb_436", "IVMaj7 iiim7 vim7 vim7", "Fmaj7 Em7 Am7 Am7"],
   ];
 
   it("covers every Quick Start", () => {

@@ -374,6 +374,11 @@ const GOLDEN_WITHOUT_HEADER = {
   ],
   "progression-jazz_251_maj": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
+    "7a8f3f83b26f905ce471cdbdc62885653eba65263ceec6ff52cc3c4f22f8bccd",
+    "3d6f731f79c7dbf6d85661f6fc838ceec14d6efeae366f6643f70ea4a736589c",
+  ],
+  "progression-three-chords": [
+    "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
     "0a80874dab7e6739788b9295ff27cfc8cc1c373528bab7eb204db3fb59c45e0a",
     "ef62f1ad090353d5c1d7119e307d9ee0c801d5fe72a9c78cedf44e3551627bc7",
   ],
@@ -396,6 +401,11 @@ const GOLDEN_WITHOUT_HEADER = {
 //   5:A Euphoric Techno: bass (was 981c4c60, now bb88b562)
 //   6:A Nostalgic Psytrance: bass (was e56ce1a6, now fb80378b)
 //   6:B Nostalgic Psytrance: bass (was dd4c4264, now bcdc7819)
+// VMU-152 (three-chord Quick Starts): "progression-jazz_251_maj" reads the data, now ii V I I,
+// so measure 4 is I instead of ii: chords and bass moved, drums did not. The literal
+// "progression-three-chords" holds the values that case had before.
+//   chords: was 21e166d9, now fd56b168 (without header: 0a80874d -> 7a8f3f83)
+//   bass:   was fcf765c9, now fe7dd080 (without header: ef62f1ad -> 3d6f731f)
 const GOLDEN = {
   "0:A Modern Pop (4 Chords)": [
     "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
@@ -678,6 +688,11 @@ const GOLDEN = {
     "aeff8b6e7d95a5e839f15e4a9e37f3afb8a5cfcf5bcb4feeb20b7a051b203393",
   ],
   "progression-jazz_251_maj": [
+    "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
+    "fd56b168b01f0fc2f671a98aaedac0d263c3a0ce1dc1003fe3f710b979e807e3",
+    "fe7dd0805fd4370271bcab206cb6a61b95430730d73da0891cdbd8aa73772a14",
+  ],
+  "progression-three-chords": [
     "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
     "21e166d96f061e057ae3bab2ea49e0301f632fa5055500649ff9f78f7face32d",
     "fcf765c95b750f6ecc65f3290b5d4076db7fbe02983688baf8be4e010f39e536",
