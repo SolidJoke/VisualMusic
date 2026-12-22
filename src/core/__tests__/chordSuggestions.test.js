@@ -9,6 +9,8 @@ import { describe, it, expect } from 'vitest';
 import {
   getNextChordSuggestions,
   getAbsoluteChordSuggestions,
+  generateChordsFromNNS,
+  toRoman,
 } from '../theory';
 
 // ---------------------------------------------------------------------------
@@ -192,5 +194,72 @@ describe('getAbsoluteChordSuggestions — Dictionary Mode', () => {
       const resolvesSuggestion = suggestions.find(s => s.targetType === 'chord_major');
       expect(resolvesSuggestion.targetRoot).toBe(expectedP4);
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// VMU-271 — a numeral already in roman, and a chord with an extension
+// ---------------------------------------------------------------------------
+
+describe('toRoman (VMU-271)', () => {
+  it.each(['I7', 'II7', 'III7', 'IV7', 'V7', 'VI7', 'VII7', 'vi7', 'ii7', 'IMaj7', 'IVMaj7', 'iim7b5', 'V7alt', 'vim7', 'bVII', 'vii°'])(
+    'leaves a text already in roman numerals as it is: %s',
+    (roman) => {
+      expect(toRoman(roman)).toBe(roman);
+    },
+  );
+
+  it.each([
+    ['1maj7', 'Imaj7'],
+    ['4maj7', 'IVmaj7'],
+    ['1Maj7', 'IMaj7'],
+  ])('does not read the « m » of « maj » as minor: %s', (nns, roman) => {
+    expect(toRoman(nns)).toBe(roman);
+  });
+});
+
+describe('getNextChordSuggestions — chords with an extension (VMU-271)', () => {
+  const next = (nns) => getNextChordSuggestions(nns).map((s) => s.chord);
+
+  it.each([
+    ['1Maj7', '1'],
+    ['1maj7', '1'],
+    ['IMaj7', 'I'],
+    ['19', '1'],
+    ['2-7', '2-'],
+    ['ii7', '2-'],
+    ['iim7b5', '2-'],
+    ['3-7', '3-'],
+    ['47', '4'],
+    ['49', '4'],
+    ['4Maj7', '4'],
+    ['57', '5'],
+    ['V7', '5'],
+    ['57alt', '5'],
+    ['6-7', '6-'],
+    ['vim7', '6-'],
+    ['7°7', '7°'],
+    ['2-m7b5', '2-'],
+  ])('gives %s the suggestions of its degree (%s)', (extended, bare) => {
+    expect(next(extended)).toEqual(next(bare));
+    expect(next(extended).length).toBeGreaterThan(0);
+  });
+
+  // A secondary dominant as the app stores it once placed (C major).
+  it.each([
+    ['I7', 'IV'],
+    ['II7', 'V'],
+    ['III7', 'vi'],
+    ['VI7', 'ii'],
+    ['VII7', 'iii'],
+  ])('resolves %s the same way once placed', (roman, target) => {
+    const [placed] = generateChordsFromNNS(0, 'scale_major', [roman]);
+    expect(placed.nns).not.toBe(roman);
+    expect(next(placed.nns)).toEqual([target]);
+    expect(next(roman)).toEqual([target]);
+  });
+
+  it.each(['1-7', 'im7', 'b7', 'b77', '4-7', '5-7', '27sus4'])('adds no rule for %s', (nns) => {
+    expect(next(nns)).toEqual([]);
   });
 });
