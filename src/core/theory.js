@@ -671,16 +671,17 @@ export const toRoman = (nnsStr) => {
   if (!nnsStr || typeof nnsStr !== 'string') return "";
   const map = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI", 7: "VII" };
   
-  // Extract degree (e.g., 2, b2, #4)
-  const degreeMatch = nnsStr.match(/([#b]?)([1-7])/);
+  // Extract degree (e.g., 2, b2, #4), at the start only: in a text already in
+  // roman numerals ("I7") a digit belongs to the extension (VMU-271).
+  const degreeMatch = nnsStr.match(/^([#b]?)([1-7])/);
   if (!degreeMatch) return nnsStr;
   
   const prefix = degreeMatch[1];
   const baseNum = degreeMatch[2];
   let roman = map[baseNum];
   
-  // Detect quality
-  const isMinor = nnsStr.includes("-") || nnsStr.includes("m");
+  // Detect quality — the « m » of « maj » is not a minor mark
+  const isMinor = /-|m(?!aj)/.test(nnsStr);
   const isDim = nnsStr.includes("°") || nnsStr.includes("dim");
   
   if (isMinor || isDim) roman = roman.toLowerCase();
@@ -688,7 +689,7 @@ export const toRoman = (nnsStr) => {
   // Extract extra suffix (7, maj7, 9, etc.)
   let extension = nnsStr
     .replace(/^[#b]?[1-7]/, '') // remove degree
-    .replace(/[-m°]|dim/g, ''); // remove quality markers
+    .replace(/[-°]|dim|m(?!aj)/g, ''); // remove quality markers
     
   let suffix = isDim ? "°" : "";
   
@@ -728,6 +729,8 @@ export const getRecommendedScalesForChord = (chordType) => {
 /**
  * Returns suggested next chords (diatonic and secondary dominants) for a given NNS degree.
  * Accepts both numeric NNS format ('2-', '5', '7°') and roman format ('vi', 'VI7', 'vii°').
+ * A seventh or ninth chord gets the suggestions of its degree, a secondary
+ * dominant its resolution, in either format ('II7' or '27').
  * @param {string} currentNns - The NNS degree of the current chord (e.g. '2-', 'VI7')
  * @returns {Array} Array of suggestions { chord: string, reason: string }
  */
@@ -736,21 +739,20 @@ export const getNextChordSuggestions = (currentNns) => {
     
     const mapping = expertData.harmonicSubstitutions.secondaryDominants;
     
-    // If the current chord IS already a secondary dominant string (e.g. 'VI7', 'II7'),
-    // check the raw input directly against the mapping values first.
+    // Convert numeric NNS to roman notation ('2-' → 'ii', '27' → 'II7').
+    // A text already in roman numerals comes back unchanged.
+    const romanNns = toRoman(currentNns);
+
+    // A secondary dominant (e.g. 'VI7', 'II7') resolves to its target, first.
     for (const [target, dom] of Object.entries(mapping)) {
-        if (currentNns === dom) {
+        if (romanNns === dom) {
             return [{ chord: target, reason: 'Résolution naturelle (Dominante Secondaire)' }];
         }
     }
 
-    // Convert numeric NNS to roman notation for diatonicFlow lookup ('2-' → 'ii', '5' → 'V').
-    // toRoman handles both numeric and already-roman inputs gracefully.
-    const romanNns = toRoman(currentNns);
-    
-    // Normalise: strip the diminished suffix '°' for the diatonicFlow lookup key
-    // e.g. 'vii°' → 'vii', 'VII°' → 'VII'
-    const romanBase = romanNns.replace('°', '');
+    // Normalise for the diatonicFlow lookup key: strip the diminished mark and
+    // the seventh or ninth, e.g. 'vii°7' → 'vii', 'IMaj7' → 'I', 'iim7b5' → 'ii'
+    const romanBase = romanNns.replace(/°?(?:(?:maj|Maj|m)?[79]|m?7b5|7?alt|dim7|add9)?$/, '');
     
     const suggestions = [];
     
