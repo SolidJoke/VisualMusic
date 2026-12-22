@@ -107,22 +107,22 @@ chords  Chords  5280  C4(60)  101  480
 chords  Chords  5280  E4(64)  101  480
 chords  Chords  5280  G4(67)  101  480
 chords  Chords  5280  B4(71)  101  480
-chords  Chords  5760  D4(62)  101  480
-chords  Chords  5760  F4(65)  101  480
-chords  Chords  5760  A4(69)  101  480
-chords  Chords  5760  C5(72)  101  480
-chords  Chords  6240  D4(62)  101  480
-chords  Chords  6240  F4(65)  101  480
-chords  Chords  6240  A4(69)  101  480
-chords  Chords  6240  C5(72)  101  480
-chords  Chords  6720  D4(62)  101  480
-chords  Chords  6720  F4(65)  101  480
-chords  Chords  6720  A4(69)  101  480
-chords  Chords  6720  C5(72)  101  480
-chords  Chords  7200  D4(62)  101  480
-chords  Chords  7200  F4(65)  101  480
-chords  Chords  7200  A4(69)  101  480
-chords  Chords  7200  C5(72)  101  480
+chords  Chords  5760  C4(60)  101  480
+chords  Chords  5760  E4(64)  101  480
+chords  Chords  5760  G4(67)  101  480
+chords  Chords  5760  B4(71)  101  480
+chords  Chords  6240  C4(60)  101  480
+chords  Chords  6240  E4(64)  101  480
+chords  Chords  6240  G4(67)  101  480
+chords  Chords  6240  B4(71)  101  480
+chords  Chords  6720  C4(60)  101  480
+chords  Chords  6720  E4(64)  101  480
+chords  Chords  6720  G4(67)  101  480
+chords  Chords  6720  B4(71)  101  480
+chords  Chords  7200  C4(60)  101  480
+chords  Chords  7200  E4(64)  101  480
+chords  Chords  7200  G4(67)  101  480
+chords  Chords  7200  B4(71)  101  480
 
 # bass
 tempo 0:120
@@ -139,6 +139,6 @@ bass  Bass  3600  G2(43)  114  120
 bass  Bass  3840  C2(36)  114  120
 bass  Bass  4800  C2(36)  114  120
 bass  Bass  5520  C2(36)  114  120
-bass  Bass  5760  D2(38)  114  120
-bass  Bass  6720  D2(38)  114  120
-bass  Bass  7440  D2(38)  114  120
+bass  Bass  5760  C2(36)  114  120
+bass  Bass  6720  C2(36)  114  120
+bass  Bass  7440  C2(36)  114  120

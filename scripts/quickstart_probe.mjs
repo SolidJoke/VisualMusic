@@ -7,12 +7,12 @@
  * Metal Epique style (E phrygian), and reads the chords the panel displays:
  *
  *   1. click "II-V-I"        -> the chords of the style's scale: with E phrygian
- *                               Fmaj7, Bm7b5, Em7 (the panel names them Fa, Sim, Mim:
+ *                               Fmaj7, Bm7b5, Em7, Em7 (the panel names them Fa, Sim, Mim:
  *                               chordNameEU keeps only the "m" and "dim" of a type);
  *   2. choose "classic cadence" with that Quick Start loaded
  *                            -> only the V changes (Bm7b5 -> B7, shown Si);
  *   3. choose another style (E dorian, "Funk/Disco Loop") and click "II-V-I"
- *      again, the cadence still chosen -> F#m7, B7, Em7 (Fa#m, Si, Mim).
+ *      again, the cadence still chosen -> F#m7, B7, Em7, Em7 (Fa#m, Si, Mim, Mim).
  *
  * jsdom does no layout and loads no stylesheet, so this is the one place the
  * buttons are seen as a user sees them (the wiring is in
@@ -129,9 +129,9 @@ async function main() {
     // 1. II-V-I, style chords.
     await button("II-V-I").first().click();
     await page.waitForTimeout(200);
-    check("II-V-I on E phrygian, style chords (Fmaj7 Bm7b5 Em7)", await chords(), ["Famaj7", "Sim7b5", "Mim7"]);
+    check("II-V-I on E phrygian, style chords (Fmaj7 Bm7b5 Em7 Em7)", await chords(), ["Famaj7", "Sim7b5", "Mim7", "Mim7"]);
     // The label above each chord is the chord's own degree in the key: lower case is minor.
-    check("  degrees shown", (await readChords(page)).map((c) => c.degree), ["IIMaj7", "v7b5", "i7"]);
+    check("  degrees shown", (await readChords(page)).map((c) => c.degree), ["IIMaj7", "v7b5", "i7", "i7"]);
     check("  the II-V-I button is active", await isActive("II-V-I"), true);
 
     // 2. Classic cadence, Quick Start loaded: only the V changes.
@@ -139,9 +139,9 @@ async function main() {
     await button(/Cadence classique|Classic cadence/).first().click();
     await page.waitForTimeout(200);
     const after = await chords();
-    check("classic cadence (Fmaj7 B7 Em7)", after, ["Famaj7", "Si7", "Mim7"]);
-    check("  only the V changed", before.map((c, i) => c !== after[i]), [false, true, false]);
-    check("  degrees shown", (await readChords(page)).map((c) => c.degree), ["IIMaj7", "V7", "i7"]);
+    check("classic cadence (Fmaj7 B7 Em7 Em7)", after, ["Famaj7", "Si7", "Mim7", "Mim7"]);
+    check("  only the V changed", before.map((c, i) => c !== after[i]), [false, true, false, false]);
+    check("  degrees shown", (await readChords(page)).map((c) => c.degree), ["IIMaj7", "V7", "i7", "i7"]);
     check("  the II-V-I button is still active", await isActive("II-V-I"), true);
 
     // 3. Another style, cadence still chosen.
@@ -149,12 +149,12 @@ async function main() {
     check("a style change clears the loaded Quick Start", await isActive("II-V-I"), false);
     await button("II-V-I").first().click();
     await page.waitForTimeout(200);
-    check("II-V-I on E dorian with the cadence (F#m7 B7 Em7)", await chords(), ["Fa#m7", "Si7", "Mim7"]);
+    check("II-V-I on E dorian with the cadence (F#m7 B7 Em7 Em7)", await chords(), ["Fa#m7", "Si7", "Mim7", "Mim7"]);
 
     // Back to style chords on the loaded Quick Start.
     await button(/Accords du style|Style chords/).first().click();
     await page.waitForTimeout(200);
-    check("style chords again on E dorian (F#m7 Bm7 Em7)", await chords(), ["Fa#m7", "Sim7", "Mim7"]);
+    check("style chords again on E dorian (F#m7 Bm7 Em7 Em7)", await chords(), ["Fa#m7", "Sim7", "Mim7", "Mim7"]);
 
     check("no page error", pageErrors, []);
   } finally {

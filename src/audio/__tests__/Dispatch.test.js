@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BRICKS, THEMES, studioState, SPECIAL_CASES, JAZZ_251_MAJ } from "./goldenCases";
+import { BRICKS, THEMES, studioState, SPECIAL_CASES, JAZZ_251_MAJ, THREE_CHORDS } from "./goldenCases";
 import { buildStudioTimeline, setCell, studioSelection, timelineFromSelection } from "../../core/timeline";
 
 /**
@@ -241,10 +241,19 @@ describe("T3 — the bass leads into the chord that follows in the document", ()
     // ii V I in C major, repeated: ii V I ii | V I ii V. The loop restarts on
     // ii after measure 4, but the chord after measure 4 in the progression —
     // and in the document — is V (G): the bass plays its leading tone, F#2.
-    let doc = buildStudioTimeline({ brickIndex: 0, overrides: { customProgression: JAZZ_251_MAJ } });
+    let doc = buildStudioTimeline({ brickIndex: 0, overrides: { customProgression: THREE_CHORDS } });
     const bass = doc.tracks.find((t) => t.role === "bass");
     doc = setCell(doc, bass.id, 63, { vel: "normal" });
     expect(bassAt(doc, 63)).toEqual([42]);
+  });
+
+  it("the II-V-I Quick Start over 4 measures: measure 4 (I) leads into ii, the chord the loop restarts on", () => {
+    // VMU-152: ii V I I. The chord after measure 4 is ii (D), which is also the
+    // loop's first one: the bass plays its leading tone, C#2.
+    let doc = buildStudioTimeline({ brickIndex: 0, overrides: { customProgression: JAZZ_251_MAJ } });
+    const bass = doc.tracks.find((t) => t.role === "bass");
+    doc = setCell(doc, bass.id, 63, { vel: "normal" });
+    expect(bassAt(doc, 63)).toEqual([37]);
   });
 
   it("a one-chord progression has nothing to lead into: the last step of the measure plays the root", () => {

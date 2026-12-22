@@ -74,14 +74,14 @@
       {
         "id": "jazz_251_maj",
         "name": "Majeur II-V-I",
-        "degrees": ["ii7", "V7", "IMaj7"],
-        "rootIntervals": [2, 7, 0]
+        "degrees": ["ii7", "V7", "IMaj7", "IMaj7"],
+        "rootIntervals": [2, 7, 0, 0]
       },
       {
         "id": "jazz_251_min",
         "name": "Mineur ii-V-i",
-        "degrees": ["iim7b5", "V7alt", "im7"],
-        "rootIntervals": [2, 7, 0]
+        "degrees": ["iim7b5", "V7alt", "im7", "im7"],
+        "rootIntervals": [2, 7, 0, 0]
       },
       {
         "id": "pop_1564",
@@ -98,8 +98,8 @@
       {
         "id": "rnb_436",
         "name": "R&B / Neo-Soul IV-iii-vi",
-        "degrees": ["IVMaj7", "iiim7", "vim7"],
-        "rootIntervals": [5, 4, 9]
+        "degrees": ["IVMaj7", "iiim7", "vim7", "vim7"],
+        "rootIntervals": [5, 4, 9, 9]
       }
     ]
   },

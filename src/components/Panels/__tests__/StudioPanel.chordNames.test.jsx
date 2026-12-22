@@ -87,12 +87,12 @@ describe("VMU-169 — the panel names a Quick Start's chords in full, in the cho
   });
 
   it.each([
-    ["us", "E phrygian", 4, "scale_phrygian", ["Fmaj7", "Bm7b5", "Em7"], ["Fmaj7", "B7", "Em7"]],
-    ["eu", "E phrygian", 4, "scale_phrygian", ["Famaj7", "Sim7b5", "Mim7"], ["Famaj7", "Si7", "Mim7"]],
-    ["us", "E dorian", 4, "scale_dorian", ["F#m7", "Bm7", "Em7"], ["F#m7", "B7", "Em7"]],
-    ["eu", "E dorian", 4, "scale_dorian", ["Fa#m7", "Sim7", "Mim7"], ["Fa#m7", "Si7", "Mim7"]],
-    ["us", "G mixolydian", 7, "scale_mixolydian", ["Am7", "Dm7", "G7"], ["Am7", "D7", "G7"]],
-    ["eu", "G mixolydian", 7, "scale_mixolydian", ["Lam7", "Rém7", "Sol7"], ["Lam7", "Ré7", "Sol7"]],
+    ["us", "E phrygian", 4, "scale_phrygian", ["Fmaj7", "Bm7b5", "Em7", "Em7"], ["Fmaj7", "B7", "Em7", "Em7"]],
+    ["eu", "E phrygian", 4, "scale_phrygian", ["Famaj7", "Sim7b5", "Mim7", "Mim7"], ["Famaj7", "Si7", "Mim7", "Mim7"]],
+    ["us", "E dorian", 4, "scale_dorian", ["F#m7", "Bm7", "Em7", "Em7"], ["F#m7", "B7", "Em7", "Em7"]],
+    ["eu", "E dorian", 4, "scale_dorian", ["Fa#m7", "Sim7", "Mim7", "Mim7"], ["Fa#m7", "Si7", "Mim7", "Mim7"]],
+    ["us", "G mixolydian", 7, "scale_mixolydian", ["Am7", "Dm7", "G7", "G7"], ["Am7", "D7", "G7", "G7"]],
+    ["eu", "G mixolydian", 7, "scale_mixolydian", ["Lam7", "Rém7", "Sol7", "Sol7"], ["Lam7", "Ré7", "Sol7", "Sol7"]],
   ])("%s, %s: II-V-I, then with the classic cadence", (notation, _style, rootValue, scaleKey, styleChords, cadenceChords) => {
     mockNotation = notation;
     render(<Harness index={styleIndex(rootValue, scaleKey)} />);
@@ -120,9 +120,9 @@ describe("VMU-170 — the quality under a chord is the chord's, read by the one 
   it("II-V-I on E phrygian: Maj., Min., Min. — and with the cadence the V is Maj.", () => {
     render(<Harness index={styleIndex(4, "scale_phrygian")} />);
     fireEvent.click(screen.getByRole("button", { name: "II-V-I" }));
-    expect(shown().map((c) => c.quality)).toEqual([MAJ, MIN, MIN]);
+    expect(shown().map((c) => c.quality)).toEqual([MAJ, MIN, MIN, MIN]);
     fireEvent.click(screen.getByRole("button", { name: /Classic cadence/ }));
-    expect(shown().map((c) => c.quality)).toEqual([MAJ, MAJ, MIN]);
+    expect(shown().map((c) => c.quality)).toEqual([MAJ, MAJ, MIN, MIN]);
   });
 
   it("a major seventh written in lower case ('1maj7') is major, not minor", () => {

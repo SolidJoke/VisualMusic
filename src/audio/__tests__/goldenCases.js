@@ -50,12 +50,16 @@ export function studioState(brickIndex, theme = "A", overrides = {}) {
   };
 }
 
-/** Quick Start "Majeur II-V-I" — a three-chord progression over a four-measure loop. */
+/** Quick Start "Majeur II-V-I" — read from the data: ii V I I (VMU-152). */
 export const JAZZ_251_MAJ = extendedTheoryData.axiomRules.progressions.find((p) => p.id === "jazz_251_maj").degrees;
+
+/** A three-chord progression over a four-measure loop, written here: no Quick Start has three (VMU-152). */
+export const THREE_CHORDS = ["ii7", "V7", "IMaj7"];
 
 /**
  * The particular cases the T1 brief names (absolute chord rhythm, octave +1,
- * a 3-chord progression), plus the one path the brief lists as a
+ * a 3-chord progression, and the II-V-I Quick Start as the data writes it),
+ * plus the one path the brief lists as a
  * playback / export divergence and no style reaches: a melodic track whose
  * name does not contain "bass" (playback plays it, as the tonic, on the bass
  * synth; export drops it). `rootValue` differs from the style's root there
@@ -65,6 +69,7 @@ export const SPECIAL_CASES = {
   "rhythm-absolute-0-6-10": () => studioState(0, "A", { rhythm: [0, 6, 10] }),
   "octave-plus-1": () => studioState(0, "A", { octaveOffset: 1 }),
   "progression-jazz_251_maj": () => studioState(0, "A", { progression: JAZZ_251_MAJ }),
+  "progression-three-chords": () => studioState(0, "A", { progression: THREE_CHORDS }),
   "non-bass-melodic-track": () => {
     const base = studioState(0, "A", { rootValue: 3 });
     return {

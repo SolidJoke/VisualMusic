@@ -99,12 +99,12 @@ describe("VMU-161 — data shape (green before and after: the property below can
 });
 
 describe("VMU-161 — the detector (green before and after)", () => {
-  it("negative control: the Quick Start's own II-V-I on E phrygian leaves the scale (F m7, B 7, E maj7)", () => {
+  it("negative control: the Quick Start's own II-V-I on E phrygian leaves the scale (F m7, B 7, E maj7 twice)", () => {
     const key = { rootValue: 4, scaleKey: "scale_phrygian" };
     const progression = QUICK_STARTS.find((q) => q.id === "jazz_251_maj").degrees;
     const chords = resolved(key, progression);
-    expect(chords.map((c) => c.rootPc)).toEqual([5, 11, 4]);
-    expect(chords.map((c) => notesOutside(c, key).length)).toEqual([2, 2, 2]);
+    expect(chords.map((c) => c.rootPc)).toEqual([5, 11, 4, 4]);
+    expect(chords.map((c) => notesOutside(c, key).length)).toEqual([2, 2, 2, 2]);
   });
 
   it("positive control: the major Quick Starts on the major styles stay in the scale", () => {
@@ -148,19 +148,19 @@ describe("VMU-161 — what it plays (expected chords written from the scales)", 
     return resolved(key, progression).map((c) => getChordShortName(c.rootPc, c.type));
   };
 
-  it("II-V-I on E phrygian: Fmaj7, Bm7b5, Em7 — and with the classic cadence, B7 for the V", () => {
-    expect(named(E_PHRYGIAN, "jazz_251_maj", {})).toEqual(["Fmaj7", "Bm7b5", "Em7"]);
-    expect(named(E_PHRYGIAN, "jazz_251_maj", { classicCadence: true })).toEqual(["Fmaj7", "B7", "Em7"]);
+  it("II-V-I on E phrygian: Fmaj7, Bm7b5, Em7, Em7 — and with the classic cadence, B7 for the V", () => {
+    expect(named(E_PHRYGIAN, "jazz_251_maj", {})).toEqual(["Fmaj7", "Bm7b5", "Em7", "Em7"]);
+    expect(named(E_PHRYGIAN, "jazz_251_maj", { classicCadence: true })).toEqual(["Fmaj7", "B7", "Em7", "Em7"]);
   });
 
-  it("II-V-I on E dorian: F#m7, Bm7, Em7; with the cadence B7", () => {
-    expect(named(E_DORIAN, "jazz_251_maj", {})).toEqual(["F#m7", "Bm7", "Em7"]);
-    expect(named(E_DORIAN, "jazz_251_maj", { classicCadence: true })).toEqual(["F#m7", "B7", "Em7"]);
+  it("II-V-I on E dorian: F#m7, Bm7, Em7, Em7; with the cadence B7", () => {
+    expect(named(E_DORIAN, "jazz_251_maj", {})).toEqual(["F#m7", "Bm7", "Em7", "Em7"]);
+    expect(named(E_DORIAN, "jazz_251_maj", { classicCadence: true })).toEqual(["F#m7", "B7", "Em7", "Em7"]);
   });
 
-  it("II-V-I on G mixolydian: Am7, Dm7, G7; with the cadence D7", () => {
-    expect(named(G_MIXOLYDIAN, "jazz_251_maj", {})).toEqual(["Am7", "Dm7", "G7"]);
-    expect(named(G_MIXOLYDIAN, "jazz_251_maj", { classicCadence: true })).toEqual(["Am7", "D7", "G7"]);
+  it("II-V-I on G mixolydian: Am7, Dm7, G7, G7; with the cadence D7", () => {
+    expect(named(G_MIXOLYDIAN, "jazz_251_maj", {})).toEqual(["Am7", "Dm7", "G7", "G7"]);
+    expect(named(G_MIXOLYDIAN, "jazz_251_maj", { classicCadence: true })).toEqual(["Am7", "D7", "G7", "G7"]);
   });
 
   it("a Quick Start of triads stays triads (Pop I-V-vi-IV on G mixolydian: G, Dm, Em, C; cadence: D major)", () => {
@@ -168,8 +168,8 @@ describe("VMU-161 — what it plays (expected chords written from the scales)", 
     expect(named(G_MIXOLYDIAN, "pop_1564", { classicCadence: true })).toEqual(["G", "D", "Em", "C"]);
   });
 
-  it("on a major style the Quick Start is what the major scale gives (C: Dm7, G7, Cmaj7)", () => {
-    expect(named({ rootValue: 0, scaleKey: "scale_major" }, "jazz_251_maj", {})).toEqual(["Dm7", "G7", "Cmaj7"]);
+  it("on a major style the Quick Start is what the major scale gives (C: Dm7, G7, Cmaj7, Cmaj7)", () => {
+    expect(named({ rootValue: 0, scaleKey: "scale_major" }, "jazz_251_maj", {})).toEqual(["Dm7", "G7", "Cmaj7", "Cmaj7"]);
   });
 
   it("the classic cadence has no effect on a Quick Start without a V (R&B IV-iii-vi)", () => {

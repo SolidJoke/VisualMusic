@@ -231,7 +231,10 @@ const GOLDEN = {
   // taken out — same 120 entries, every synth call and every pitch the same.
   // Was 90e9c06209d8b18813554c1d68863a809baec5a25592c054cf3c81f90088f47c
   // (VMU-200 re-fingerprinted for the tagged published notes, same reason).
-  "progression-jazz_251_maj": ["a4c45a8f0ce9c9dab275368898236d4c456704263ca690d2c536e5044d32397f", 120],
+  // VMU-152: the Quick Start is ii V I I now, so measure 4 plays I: was a4c45a8f, entry count unchanged.
+  // "progression-three-chords" holds the previous value.
+  "progression-jazz_251_maj": ["6311c21536bb1f045ba4bad3e279d0321f5bbcd095f2f0396bd4d7c5e47ea9f7", 120],
+  "progression-three-chords": ["a4c45a8f0ce9c9dab275368898236d4c456704263ca690d2c536e5044d32397f", 120],
   "non-bass-melodic-track": ["ef562e9a73977e697c328c84a4171441fe1cecc8a610989056351affe2170725", 168],
   "empty-progression": ["03f2e372a5b27165f2403233feba016549f22f629b6022a65a5b08d6f74ae039", 84],
 };

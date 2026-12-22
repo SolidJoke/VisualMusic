@@ -28,11 +28,11 @@ afterEach(() => {
   mockLang = "en";
 });
 
-// E phrygian: II-V-I is Fmaj7, Bm7b5, Em7 — "2Maj7 5m7b5 1-7" — and with the cadence B7: "57".
+// E phrygian: II-V-I is Fmaj7, Bm7b5, Em7, Em7 — "2Maj7 5m7b5 1-7 1-7" — and with the cadence B7: "57".
 const phrygianIndex = BRICKS.findIndex((b) => b.rootValue === 4 && b.scaleKey === "scale_phrygian");
 const brick = BRICKS[phrygianIndex];
-const II_V_I = ["2Maj7", "5m7b5", "1-7"];
-const II_V_I_CADENCE = ["2Maj7", "57", "1-7"];
+const II_V_I = ["2Maj7", "5m7b5", "1-7", "1-7"];
+const II_V_I_CADENCE = ["2Maj7", "57", "1-7", "1-7"];
 
 function renderPanel(props = {}) {
   const setCustomProgression = vi.fn();

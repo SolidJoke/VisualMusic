@@ -51,11 +51,11 @@ describe("VMU-169 — the Studio names a Quick Start's chords in full (predicted
       style: "E phrygian",
       key: E_PHRYGIAN,
       cases: [
-        ["jazz_251_maj", {}, ["Fmaj7", "Bm7b5", "Em7"], ["Famaj7", "Sim7b5", "Mim7"]],
-        ["jazz_251_maj", { classicCadence: true }, ["Fmaj7", "B7", "Em7"], ["Famaj7", "Si7", "Mim7"]],
+        ["jazz_251_maj", {}, ["Fmaj7", "Bm7b5", "Em7", "Em7"], ["Famaj7", "Sim7b5", "Mim7", "Mim7"]],
+        ["jazz_251_maj", { classicCadence: true }, ["Fmaj7", "B7", "Em7", "Em7"], ["Famaj7", "Si7", "Mim7", "Mim7"]],
         ["jazz_turnaround", {}, ["Em7", "Cmaj7", "Fmaj7", "Bm7b5"], ["Mim7", "Domaj7", "Famaj7", "Sim7b5"]],
         // iii of E phrygian is G B D F: a dominant seventh, not a major one.
-        ["rnb_436", {}, ["Am7", "G7", "Cmaj7"], ["Lam7", "Sol7", "Domaj7"]],
+        ["rnb_436", {}, ["Am7", "G7", "Cmaj7", "Cmaj7"], ["Lam7", "Sol7", "Domaj7", "Domaj7"]],
         ["pop_1564", {}, ["Em", "Bdim", "C", "Am"], ["Mim", "Sidim", "Do", "Lam"]],
         ["pop_1564", { classicCadence: true }, ["Em", "B", "C", "Am"], ["Mim", "Si", "Do", "Lam"]],
       ],
@@ -64,16 +64,16 @@ describe("VMU-169 — the Studio names a Quick Start's chords in full (predicted
       style: "E dorian",
       key: E_DORIAN,
       cases: [
-        ["jazz_251_maj", {}, ["F#m7", "Bm7", "Em7"], ["Fa#m7", "Sim7", "Mim7"]],
-        ["jazz_251_maj", { classicCadence: true }, ["F#m7", "B7", "Em7"], ["Fa#m7", "Si7", "Mim7"]],
+        ["jazz_251_maj", {}, ["F#m7", "Bm7", "Em7", "Em7"], ["Fa#m7", "Sim7", "Mim7", "Mim7"]],
+        ["jazz_251_maj", { classicCadence: true }, ["F#m7", "B7", "Em7", "Em7"], ["Fa#m7", "Si7", "Mim7", "Mim7"]],
       ],
     },
     {
       style: "G mixolydian",
       key: G_MIXOLYDIAN,
       cases: [
-        ["jazz_251_maj", {}, ["Am7", "Dm7", "G7"], ["Lam7", "Rém7", "Sol7"]],
-        ["jazz_251_maj", { classicCadence: true }, ["Am7", "D7", "G7"], ["Lam7", "Ré7", "Sol7"]],
+        ["jazz_251_maj", {}, ["Am7", "Dm7", "G7", "G7"], ["Lam7", "Rém7", "Sol7", "Sol7"]],
+        ["jazz_251_maj", { classicCadence: true }, ["Am7", "D7", "G7", "G7"], ["Lam7", "Ré7", "Sol7", "Sol7"]],
       ],
     },
   ])("$style", ({ key, cases }) => {
@@ -112,7 +112,7 @@ describe("VMU-169 — a name carries the chord's type, on every style and Quick 
         });
       });
     });
-    expect(checked).toBeGreaterThanOrEqual(900); // the loop ran: 27 styles x 5 Quick Starts x 2 options x 3-4 chords (918 at the time of writing)
+    expect(checked).toBeGreaterThanOrEqual(1080); // the loop ran: 27 styles x 5 Quick Starts x 2 options x 4 chords (1080 at the time of writing)
     expect(failures).toEqual([]);
   });
 
