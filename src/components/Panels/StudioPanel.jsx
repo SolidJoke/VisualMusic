@@ -21,6 +21,10 @@ import TargetNotesSelector from '../Common/TargetNotesSelector';
 import { isQuickStartLoaded, quickStartPatterns, quickStartProgression } from '../../core/quickStart';
 import { insertChordAfter, totalSteps } from '../../core/progressionEdit';
 import { MAX_STEPS, STEPS_PER_MEASURE } from '../../core/timeline';
+import { reasonText } from '../../utils/reasonText';
+
+/** The row's chords as one string: has the row changed since a touch? */
+const rowKey = (chords) => chords.map((chord) => chord.nns).join(' ');
 
 const StudioPanel = ({
   currentBrickIndex,
@@ -73,6 +77,9 @@ const StudioPanel = ({
   // VMU-127: which of this panel's progression buttons was clicked last, so a
   // suggestion goes right after THAT chord of the progression.
   const [clickedIndex, setClickedIndex] = useState(null);
+  // VMU-270: the chord last touched in the row, its place and the row it was
+  // touched in. The II-V-I ends on two I chords: the place says which is lit.
+  const [touched, setTouched] = useState(null);
 
   if (!activeBrick) return null;
 
@@ -87,15 +94,24 @@ const StudioPanel = ({
     editChords((list) => {
       const at = inProgression ? clickedIndex : list.length - 1;
       const steps = totalSteps(list) + STEPS_PER_MEASURE <= MAX_STEPS ? STEPS_PER_MEASURE : STEPS_PER_MEASURE / 2;
-      return insertChordAfter(list, at, chord.nns, steps);
+      const next = insertChordAfter(list, at, chord.nns, steps);
+      // The touched chord keeps its place in the row the insertion makes.
+      if (inProgression && next !== list) {
+        setTouched((prev) => prev && { ...prev, row: rowKey(next) });
+      }
+      return next;
     });
     if (inProgression) setClickedIndex(clickedIndex + 1);
   };
+
+  // A loaded progression leaves no place lit, even when it reads the same.
+  const forgetPlace = () => setTouched((prev) => prev && { ...prev, row: null });
 
   const styleKey = { rootValue: activeBrick.rootValue, scaleKey: activeBrick.scaleKey };
   const quickStarts = quickStartPatterns(extendedTheoryData.axiomRules.progressions);
   const loadQuickStart = (quickStart) => {
     log("studio", `Loading quick progression: ${quickStart.name}`);
+    forgetPlace();
     setCustomProgression(quickStartProgression(quickStart, styleKey, { classicCadence }));
   };
   // Changing the option re-reads the Quick Start that is loaded, if one is.
@@ -105,7 +121,9 @@ const StudioPanel = ({
       isQuickStartLoaded(activeProgression || [], quickStart, styleKey, { classicCadence }),
     );
     setClassicCadence(next);
-    if (loaded) setCustomProgression(quickStartProgression(loaded, styleKey, { classicCadence: next }));
+    if (!loaded) return;
+    forgetPlace();
+    setCustomProgression(quickStartProgression(loaded, styleKey, { classicCadence: next }));
   };
 
   const handleSuggestBass = () => {
@@ -136,6 +154,19 @@ const StudioPanel = ({
     activeBrick.scaleKey,
     activeProgression
   ) : [];
+
+  // A touch from the row lights its place only, and nothing once the row has
+  // changed. A chord touched elsewhere (the key's pills) has no place in the
+  // row: every chord of its degree is lit.
+  const fromRow = touched !== null && clickedChord === touched.chord;
+  const isLit = (c, i) =>
+    fromRow
+      ? i === touched.index && rowKey(currentChords) === touched.row
+      : Boolean(clickedChord && clickedChord.nns === c.nns);
+
+  // The loop ends on the tonic: a tip, not a fault.
+  const lastChord = currentChords[currentChords.length - 1];
+  const endsOnTonic = currentChords.length >= 3 && Boolean(lastChord.role?.startsWith("Tonic"));
 
   const playability = calculatePlayabilityScore(currentChords);
   // VMU-162 (spec F1 §6): calculatePlayabilityScore returns a `level`
@@ -277,7 +308,10 @@ const StudioPanel = ({
                </button>
              ))}
              <button
-               onClick={() => setCustomProgression(null)}
+               onClick={() => {
+                forgetPlace();
+                setCustomProgression(null);
+              }}
                className="btn-premium"
                style={{ fontSize: "0.7rem", padding: "4px 8px", borderRadius: "12px", opacity: 0.6 }}
              >
@@ -390,24 +424,12 @@ const StudioPanel = ({
         <br />
         <div className="magic-progression-container" style={{ position: "relative", zIndex: 5 }}>
 
-          {currentChords.map((c, i, arr) => {
-            const isSelected =
-              clickedChord && clickedChord.nns === c.nns;
+          {currentChords.map((c, i) => {
+            const isSelected = isLit(c, i);
             const chordText = notation === "us" ? c.chordNameUS : c.chordNameEU;
-
-            const isAntiClimax = (i === arr.length - 1 && c.role?.startsWith("Tonic") && arr.length >= 3);
 
             return (
               <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2px", position: "relative" }}>
-                {/* Tension Alert (G.2.5) */}
-                {isAntiClimax && (
-                  <div 
-                    title="Alerte tension : Terminer sur la Tonique casse la boucle. Essayez une Dominante (V) pour relancer la progression."
-                    style={{ position: "absolute", top: "-20px", fontSize: "12px", cursor: "help" }}
-                  >
-                    ⚠️
-                  </div>
-                )}
                 {/* DEGREE ANALYSIS (G.2.1) */}
                 <span style={{ fontSize: "14px", color: "var(--text-secondary)", fontWeight: "bold", marginBottom: "2px" }}>
                   {toRoman(c.nns)}
@@ -416,6 +438,7 @@ const StudioPanel = ({
                   onClick={() => {
                     log("studio", `Selecting magic chord ${c.chordNameUS}`, c);
                     setClickedIndex(i);
+                    setTouched({ index: i, chord: c, row: rowKey(currentChords) });
                     handleChordClick(c, i);
                   }}
                   title={c.role}
@@ -439,6 +462,11 @@ const StudioPanel = ({
             );
           })}
         </div>
+        {endsOnTonic && (
+          <p className="magic-progression-tip" data-testid="loop-tip">
+            {txt.studioLoopTip}
+          </p>
+        )}
         {clickedChord && (
           <div style={{ marginTop: "15px", display: "flex", flexDirection: "column", gap: "10px", alignItems: "center" }}>
             <button
@@ -461,12 +489,12 @@ const StudioPanel = ({
                   className="dict-panel__emotion-card" 
                   style={{ fontSize: "12px", width: "100%", textAlign: "center" }}
                 >
-                  <div style={{ color: "var(--color-warning)", fontWeight: "bold", marginBottom: "8px" }}>💡 Accords Suivants Suggérés</div>
+                  <div style={{ color: "var(--color-warning)", fontWeight: "bold", marginBottom: "8px" }}>💡 {txt.protoA?.chordSuggestionsLabel}</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                     {suggestions.map((s, idx) => (
                       <div key={idx} style={{ background: "var(--surface-2)", padding: "4px", borderRadius: "4px" }}>
                         <strong>{toRoman(s.chord)}</strong> <br/>
-                        <span style={{ fontSize: "10px", color: "var(--text-secondary)" }}>{s.reason}</span>
+                        <span style={{ fontSize: "10px", color: "var(--text-secondary)" }}>{reasonText(txt.protoA || {}, s.reason)}</span>
                         {/* VMU-127: one touch puts the suggestion after the clicked chord. */}
                         {editChords && (
                           <button

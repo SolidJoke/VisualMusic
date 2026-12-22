@@ -18,6 +18,7 @@ import {
 } from "../core/progressionEdit";
 import { cadenceKinds, chordVariants, proposeProgression, strengthenCadence } from "../core/progressionPropose";
 import { newSeed } from "../core/random";
+import { reasonText } from "../utils/reasonText";
 
 /** How long the "undo" reminder stays after a proposal, a variant or a stronger arrival (F10). */
 export const UNDO_REMINDER_MS = 5000;
@@ -419,24 +420,6 @@ export default function ChordLane({ T, timeline, currentStep, isPlaying, editedC
       )}
     </section>
   );
-}
-
-/**
- * The French reasons theory.js's getNextChordSuggestions gives, mapped to the
- * page's own words (it is read, not changed, by this ticket).
- *
- * @param {Record<string, any>} T
- * @param {string} reason
- */
-function reasonText(T, reason) {
-  const R = T.chordReasons || {};
-  if (reason.startsWith("Enchaînement diatonique")) return R.diatonic ?? reason;
-  const aim = /^Transformation en dominante pour viser (.+)$/.exec(reason);
-  if (aim) return (R.dominantFor ?? reason).replace("{target}", aim[1]);
-  if (reason.startsWith("Mouvement vers la dominante")) return R.toDominant ?? reason;
-  if (reason.startsWith("Mouvement vers la relative mineure")) return R.toRelative ?? reason;
-  if (reason.startsWith("Résolution naturelle")) return R.secondary ?? reason;
-  return reason;
 }
 
 /**

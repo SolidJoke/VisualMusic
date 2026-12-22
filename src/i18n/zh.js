@@ -34,6 +34,7 @@ export default {
   varB: "变体 B",
   magicProg: "魔法和弦进行:",
   backRoot: "🔄 返回根音",
+  studioLoopTip: "结束在主和弦上。想让循环继续推进，可以试试 V 级和弦。",
   freeExplorer: "📖 自由探索器",
   rootNote: "根音 (Root)",
   structType: "结构类型",

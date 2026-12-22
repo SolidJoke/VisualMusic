@@ -52,6 +52,7 @@ export default {
   varB: "Variation B",
   magicProg: "Progression Magique :",
   backRoot: "🔄 Revenir à la base",
+  studioLoopTip: "Finit sur la tonique. Pour relancer la boucle, essaie un V.",
   // VMU-112: replaces showAll/focusMode/tabDrums/tabPiano/tabGuitars
   // ("Tout afficher / Mode Focus" and its tab labels), now that every
   // instrument section is always present and folds instead of switching.

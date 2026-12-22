@@ -231,6 +231,29 @@ h1 {
   height: 42px;          /* Matching other CTAs */
 }
 
+/* VMU-270: the loop's tip, a plain line under the row. */
+.magic-progression-tip {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* VMU-270: on a phone four columns do not hold the chord names (at 390px the
+   fourth chord was cut off): two lines of two, each button as wide as its cell. */
+@media (max-width: 767px) {
+  .magic-progression-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .magic-progression-container > div {
+    justify-self: stretch;
+  }
+  .magic-progression-container > div > button {
+    align-self: stretch;
+  }
+}
+
 .note-marker, .piano-key {
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
