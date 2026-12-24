@@ -9,7 +9,7 @@ import AboutModal from "../AboutModal";
 
 afterEach(cleanup);
 
-const LINE = "© 2026 Gabriel Resende • Vmu (VisualMusic Coach)";
+const LINE = "© 2026 Gabriel Resende • VisualMusic";
 
 describe("L1b-1c — 'À propos' carries the copyright line", () => {
   it("shows the line when open", () => {

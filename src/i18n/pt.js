@@ -1,7 +1,6 @@
 // Portuguese — may lag behind en.js; npm run i18n:check -- --todo pt lists what to translate.
 export default {
   langLabel: "🇵🇹 PT",
-  title: "Vmu: VisualMusic Coach",
   about: "ℹ️ Sobre",
   helpModal: {
     title: "Guia de Uso",
@@ -125,7 +124,7 @@ export default {
   aboutDesc:
     "Um aplicativo web interativo projetado para ajudar músicos a entender a teoria musical, visualizar escalas e acordes e praticar sobre ritmos gerados em tempo real.",
   createdBy: "Criado e desenvolvido por Gabriel Resende.",
-  aboutCopyright: "© 2026 Gabriel Resende • Vmu (VisualMusic Coach)",
+  aboutCopyright: "© 2026 Gabriel Resende • VisualMusic",
   samplesCredit: "Piano amostrado: Salamander Grand Piano, de Alexander Holm — licença CC BY 3.0.",
   kofi: "☕ Pague-me um café no Ko-fi",
   github: "💻 Ver código no GitHub",

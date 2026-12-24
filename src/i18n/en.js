@@ -1,7 +1,6 @@
 // English — the fallback language: same keys as fr.js (npm run i18n:check).
 export default {
   langLabel: "🇺🇸 EN",
-  title: "Vmu: VisualMusic Coach",
   about: "ℹ️ About",
   helpModal: {
     title: "User Guide",
@@ -132,7 +131,7 @@ export default {
   aboutDesc:
     "An interactive web app designed to help musicians understand music theory, visualize scales and chords, and practice over real-time generated rhythms.",
   createdBy: "Created and developed by Gabriel Resende.",
-  aboutCopyright: "© 2026 Gabriel Resende • Vmu (VisualMusic Coach)",
+  aboutCopyright: "© 2026 Gabriel Resende • VisualMusic",
   samplesCredit: "Sampled piano: Salamander Grand Piano, by Alexander Holm — licensed CC BY 3.0.",
   kofi: "☕ Buy me a coffee on Ko-fi",
   github: "💻 View code on GitHub",

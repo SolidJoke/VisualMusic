@@ -1,7 +1,6 @@
 // Chinese — may lag behind en.js; npm run i18n:check -- --todo zh lists what to translate.
 export default {
   langLabel: "🇨🇳 ZH",
-  title: "Vmu: 视觉音乐教练",
   about: "ℹ️ 关于",
   helpModal: {
     title: "使用指南",
@@ -131,7 +130,7 @@ export default {
   aboutDesc:
     "一个互动的Web应用程序，旨在帮助音乐家理解音乐理论，可视化音阶和和弦，并跟随实时生成的节奏进行练习。",
   createdBy: "由 Gabriel Resende 创建和开发。",
-  aboutCopyright: "© 2026 Gabriel Resende • Vmu (VisualMusic Coach)",
+  aboutCopyright: "© 2026 Gabriel Resende • VisualMusic",
   samplesCredit: "采样钢琴：Salamander Grand Piano，作者 Alexander Holm — 采用 CC BY 3.0 许可。",
   kofi: "☕ 在 Ko-fi 上请我喝杯咖啡",
   github: "💻 在 GitHub 上查看代码",

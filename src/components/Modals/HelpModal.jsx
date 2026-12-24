@@ -128,7 +128,7 @@ const HelpModal = ({ isOpen, onClose }) => {
           {activeTab === 'about' && (
             <div className="help-about-section">
               <div className="help-about-logo">🎵</div>
-              <h3>VisualMusic Coach</h3>
+              <h3>VisualMusic</h3>
               <p className="help-about-version">v3.0 - 2026</p>
               <p className="help-about-desc">Conçu pour simplifier l'apprentissage de l'harmonie et de la composition sur guitare, basse et piano.</p>
             </div>

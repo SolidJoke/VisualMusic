@@ -1,8 +1,8 @@
-# Architecture — VisualMusic Coach
+# Architecture — VisualMusic
 
 ## Overview
 
-VisualMusic Coach is a React 19 + Vite application with two main modes:
+VisualMusic is a React 19 + Vite application with two main modes:
 - **Studio**: Interactive music composition with chord progressions, rhythms, and real-time playback
 - **Dictionary**: Reference tool for notes, chords, scales with fingering visualization
 
