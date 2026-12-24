@@ -491,6 +491,9 @@ export default {
     pianoWindowPrev: "显示更低的八度",
     pianoWindowNext: "显示更高的八度",
     playProgression: "▶ 播放和弦进行",
+    // VMU-205: the Studio's first-visit line under ▶.
+    startHint: "从哪里开始？先播放和弦进行，再探索各个把位。",
+    startHintGuide: "打开指南",
     listen: "▶ 试听",
     stop: "■ 停止",
     tempo: "速度",

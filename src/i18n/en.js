@@ -715,6 +715,9 @@ export default {
     pianoWindowPrev: "Show lower octaves",
     pianoWindowNext: "Show higher octaves",
     playProgression: "▶ Play the progression",
+    // VMU-205: the Studio's first-visit line under ▶.
+    startHint: "Where to start? Play the progression, then explore the positions.",
+    startHintGuide: "Open the guide",
     listen: "▶ Listen",
     stop: "■ Stop",
     tempo: "Tempo",

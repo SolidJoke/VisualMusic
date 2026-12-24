@@ -23,6 +23,7 @@ import { translations } from "../i18n/translations";
 import { DESKTOP_QUERY, useLayoutVariant, useStageLandscape, canOfferFullscreen } from "../layout";
 import { toggleFullscreen } from "../fullscreen";
 import FullscreenInvite from "./FullscreenInvite";
+import StartHint, { useStartHint } from "./StartHint";
 
 // VMU-031 lot 5: the phone and the tablet share one stage page — ONE instrument
 // on the stage, the centre (every tool) in a PhoneDrawer. The phone's is a bottom
@@ -601,6 +602,19 @@ export default function PrototypeA({
     .join(" ");
   const s1GuitarPositions = fingeringPositions(musicEngineContextValue?.guitarFingering);
   const s1BassPositions = fingeringPositions(musicEngineContextValue?.bassFingering);
+
+  // VMU-205: « Où commencer ? », Studio only, until the first playback. Under ▶:
+  // on the phone and tablet right after the button (their transport wraps, and
+  // there the folded phone sheet still shows it), on the wide pages under the
+  // transport's first line.
+  const startHintState = useStartHint(isPlaying);
+  const startHint = appMode === "studio" ? (
+    <StartHint
+      T={T}
+      state={startHintState}
+      onOpenGuide={headerProps?.setShowHelp ? () => headerProps.setShowHelp(true) : null}
+    />
+  ) : null;
 
   const handlePlay = () => {
     if (appMode === "dictionary" && playDictionaryAudio) playDictionaryAudio();
@@ -1251,6 +1265,7 @@ export default function PrototypeA({
                 <button type="button" className={`proto-a__btn proto-a__btn--primary ${isPlaying ? "is-playing" : ""}`} data-fn="jouer.lecture" onClick={handlePlay}>
                   {isPlaying ? T.stop : appMode === "dictionary" ? T.listen : T.playProgression}
                 </button>
+                {STAGE_PAGE && startHint}
                 {appMode !== "dictionary" && undo && redo && setListenOriginal && (
                   <TryBar
                     T={T}
@@ -1368,6 +1383,7 @@ export default function PrototypeA({
                     {...exportMidi}
                   />
                 )}
+                {!STAGE_PAGE && startHint}
                 {/* VMU-185: a second row of this same block - the Studio's style,
                     the Dictionary's family, root note and type - so that they
                     change without opening the Assistant drawer (which hides the

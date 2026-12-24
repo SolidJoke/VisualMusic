@@ -491,6 +491,9 @@ export default {
     pianoWindowPrev: "Mostrar oitavas mais graves",
     pianoWindowNext: "Mostrar oitavas mais agudas",
     playProgression: "▶ Tocar a progressão",
+    // VMU-205: the Studio's first-visit line under ▶.
+    startHint: "Por onde começar? Toca a progressão e depois explora as posições.",
+    startHintGuide: "Abrir o guia",
     listen: "▶ Ouvir",
     stop: "■ Parar",
     tempo: "Andamento",

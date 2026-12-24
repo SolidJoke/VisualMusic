@@ -2450,3 +2450,32 @@
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
 }
+
+/* VMU-205 — « Où commencer ? »: one quiet full-width line of the transport. Once
+   played it stays in the layout, invisible, until the next visit. */
+.proto-a__start-hint {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+}
+
+.proto-a__start-hint.is-spent {
+  visibility: hidden;
+}
+
+.proto-a .proto-a__start-hint-btn {
+  min-height: var(--hit-min);
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  color: var(--text-primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
