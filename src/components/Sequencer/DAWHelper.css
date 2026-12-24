@@ -115,3 +115,8 @@
     font: inherit;
     cursor: pointer;
 }
+
+/* VMU-136: the title (a button when foldable) and its "?". */
+.daw-helper__head { display: flex; align-items: center; }
+.daw-helper__head > .daw-helper__title { flex: 1 1 auto; min-width: 0; }
+.daw-helper__head > .word-help { font-family: var(--font-body); }

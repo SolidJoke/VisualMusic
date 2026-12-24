@@ -1,7 +1,6 @@
 // English — the fallback language: same keys as fr.js (npm run i18n:check).
 export default {
   langLabel: "🇺🇸 EN",
-  title: "Vmu: VisualMusic Coach",
   about: "ℹ️ About",
   helpModal: {
     title: "User Guide",
@@ -132,7 +131,7 @@ export default {
   aboutDesc:
     "An interactive web app designed to help musicians understand music theory, visualize scales and chords, and practice over real-time generated rhythms.",
   createdBy: "Created and developed by Gabriel Resende.",
-  aboutCopyright: "© 2026 Gabriel Resende • Vmu (VisualMusic Coach)",
+  aboutCopyright: "© 2026 Gabriel Resende • VisualMusic",
   samplesCredit: "Sampled piano: Salamander Grand Piano, by Alexander Holm — licensed CC BY 3.0.",
   kofi: "☕ Buy me a coffee on Ko-fi",
   github: "💻 View code on GitHub",
@@ -670,6 +669,24 @@ export default {
     helpButton: "Help: swing and humanisation",
     close: "Close",
   },
+  // VMU-136: the "?" help on technical words, and the legend's folded explanation.
+  wordHelp: {
+    label: "Help: {word}",
+    labels: { word: "what is written on the notes", text: "Changes what is written on the drawn notes: their name (Do Ré Mi or C D E), the number of the finger to use (guitar and bass) or their number in the chord or scale. Pick the name to know which note to play, \"Fingers\" to know which finger, \"Degrees\" to see its place (1 = the starting note)." },
+    midi: { word: "MIDI", text: "MIDI: a file that says which notes to play, when and how hard, with no sound in it. Your music software plays them with its own instruments." },
+    key: { word: "Key", text: "The loop's \"home\" note: the music comes back to it and rests there. The arrows move the whole loop up or down." },
+    roman: { word: "Roman numerals", text: "Number 1 (I or i) is the starting chord, the loop's \"home\"; the others are counted from it. In lower case (i, ii, vi), the chord sounds sadder." },
+    borrow: { word: "Borrow", text: "When on, \"Propose\" may also use chords with the same \"home\" note, but in the minor version if the loop is major (and the reverse). They add an unexpected colour." },
+    kit: { word: "Kick, Snare, Hat", text: "The three drum sounds: Kick is the bass drum, Snare the snare drum. Hat is the pair of small cymbals with a short sound." },
+    daw: { word: "DAW", text: "DAW: the software used to compose and record music on a computer. This help says how to rebuild your loop there." },
+  },
+  extensionLegend: "Extension (7, 9…)",
+  instrumentsWhyTitle: "Why don't the piano, the guitar and the bass show the same notes?",
+  instrumentsWhyBody: [
+    "Example with a C major chord, in the Dictionary, on the positions offered at first.",
+    "The piano shows C, E and G, once each. The guitar shows the same notes on five strings, with C and E twice.",
+    "The bass shows C, G and a higher C, with no E: its position only places the starting note, the fifth and the starting note higher up.",
+  ],
   protoA: {
     // VMU-126/050: the confirmation before a change of style or mode erases edits.
     confirmKeep: "Keep my changes",
@@ -716,6 +733,9 @@ export default {
     pianoWindowPrev: "Show lower octaves",
     pianoWindowNext: "Show higher octaves",
     playProgression: "▶ Play the progression",
+    // VMU-205: the Studio's first-visit line under ▶.
+    startHint: "Where to start? Play the progression, then explore the positions.",
+    startHintGuide: "Open the guide",
     listen: "▶ Listen",
     stop: "■ Stop",
     tempo: "Tempo",
@@ -818,7 +838,7 @@ export default {
     proposeButton: "Propose",
     proposeHint: "Proposes chords that lead back to the start. Each press gives another one.",
     borrowToggle: "Borrowing",
-    borrowHint: "Lets chords from a neighbouring key into the proposals and the variants.",
+    borrowHint: "Also lets the proposals and the variants use chords with the same \"home\" note, in the minor version if the loop is major (and the reverse).",
     proposeDone: "New progression:",
     variantDone: "Chord replaced:",
     cadenceDone: "Arrival strengthened:",

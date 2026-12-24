@@ -1,7 +1,6 @@
 // Portuguese — may lag behind en.js; npm run i18n:check -- --todo pt lists what to translate.
 export default {
   langLabel: "🇵🇹 PT",
-  title: "Vmu: VisualMusic Coach",
   about: "ℹ️ Sobre",
   helpModal: {
     title: "Guia de Uso",
@@ -125,7 +124,7 @@ export default {
   aboutDesc:
     "Um aplicativo web interativo projetado para ajudar músicos a entender a teoria musical, visualizar escalas e acordes e praticar sobre ritmos gerados em tempo real.",
   createdBy: "Criado e desenvolvido por Gabriel Resende.",
-  aboutCopyright: "© 2026 Gabriel Resende • Vmu (VisualMusic Coach)",
+  aboutCopyright: "© 2026 Gabriel Resende • VisualMusic",
   samplesCredit: "Piano amostrado: Salamander Grand Piano, de Alexander Holm — licença CC BY 3.0.",
   kofi: "☕ Pague-me um café no Ko-fi",
   github: "💻 Ver código no GitHub",
@@ -446,6 +445,24 @@ export default {
     helpButton: "Ajuda: swing e humanização",
     close: "Fechar",
   },
+  // VMU-136: the "?" help on technical words, and the legend's folded explanation.
+  wordHelp: {
+    label: "Ajuda: {word}",
+    labels: { word: "o que está escrito nas notas", text: "Muda o que está escrito nas notas desenhadas: o nome (Do Ré Mi ou C D E), o número do dedo a usar (guitarra e baixo) ou o número no acorde ou na escala. Escolhe o nome para saber que nota tocar, «Dedos» para saber com que dedo, «Graus» para ver o lugar (1 = a nota de partida)." },
+    midi: { word: "MIDI", text: "MIDI: um ficheiro que diz que notas tocar, quando e com que força, sem o som. O teu programa de música toca-as com os seus próprios instrumentos." },
+    key: { word: "Tonalidade", text: "A nota «casa» do ciclo: a música volta a ela e descansa aí. As setas sobem ou descem o ciclo inteiro." },
+    roman: { word: "números romanos", text: "O número 1 (I ou i) é o acorde de partida, a «casa» do ciclo; os outros contam-se a partir dele. Em minúsculas (i, ii, vi), o acorde soa mais triste." },
+    borrow: { word: "Empréstimos", text: "Ligado, «Propor» também pode usar acordes com a mesma nota «casa», mas na versão menor se o ciclo for maior (e o inverso). Dão uma cor inesperada." },
+    kit: { word: "Kick, Snare, Hat", text: "Os três sons da bateria: Kick é o bombo, Snare a tarola. Hat é o par de pratos pequenos, de som curto." },
+    daw: { word: "DAW", text: "DAW: o programa usado para compor e gravar música no computador. Esta ajuda diz como refazer lá o teu ciclo." },
+  },
+  extensionLegend: "Extensão (7, 9…)",
+  instrumentsWhyTitle: "Porque é que o piano, a guitarra e o baixo não mostram as mesmas notas?",
+  instrumentsWhyBody: [
+    "Exemplo com o acorde de Dó maior, no Dicionário, nas posições propostas ao início.",
+    "O piano mostra Dó, Mi e Sol, uma vez cada. A guitarra mostra as mesmas notas em cinco cordas, com Dó e Mi duas vezes.",
+    "O baixo mostra Dó, Sol e um Dó mais agudo, sem Mi: a sua posição só coloca a nota de partida, a quinta e a nota de partida mais acima.",
+  ],
   protoA: {
     // VMU-126/050: the confirmation before a change of style or mode erases edits.
     confirmKeep: "Manter as minhas alterações",
@@ -492,6 +509,9 @@ export default {
     pianoWindowPrev: "Mostrar oitavas mais graves",
     pianoWindowNext: "Mostrar oitavas mais agudas",
     playProgression: "▶ Tocar a progressão",
+    // VMU-205: the Studio's first-visit line under ▶.
+    startHint: "Por onde começar? Toca a progressão e depois explora as posições.",
+    startHintGuide: "Abrir o guia",
     listen: "▶ Ouvir",
     stop: "■ Parar",
     tempo: "Andamento",
@@ -594,7 +614,7 @@ export default {
     proposeButton: "Propor",
     proposeHint: "Propõe acordes que levam de volta ao início. Cada toque dá outra.",
     borrowToggle: "Empréstimos",
-    borrowHint: "Permite acordes de uma tonalidade vizinha nas propostas e variantes.",
+    borrowHint: "Permite também, nas propostas e variantes, acordes com a mesma nota «casa» na versão menor se o ciclo for maior (e o inverso).",
     proposeDone: "Nova progressão:",
     variantDone: "Acorde substituído:",
     cadenceDone: "Chegada reforçada:",

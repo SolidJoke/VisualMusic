@@ -16,6 +16,7 @@ import { MELODY_ROW_ID } from "../../core/melodyRow";
 import { getChordTargetNotes } from "../../core/targetNotes";
 import { useAppContext } from '../../context/AppContext';
 import { usePlaybackContext } from '../../context/PlaybackContext';
+import WordHelp from "../Common/WordHelp";
 
 /**
  * The Studio's sequencer: the rows of the timeline document (T3) the loop
@@ -198,7 +199,10 @@ const SequencerPanel = ({
       </div>
 
       <div className={`module-header${chance || groove || vary ? " module-header--chance" : ""}`}>
-        <span>{txt.drumMachine}</span>
+        <span className="proto-a__with-help">
+          {txt.drumMachine}
+          <WordHelp word="kit" txt={txt} />
+        </span>
         {groove && (
           <GrooveBar
             T={G}

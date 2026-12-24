@@ -1,7 +1,6 @@
 // French — the reference language: every key exists here and in en.js (npm run i18n:check).
 export default {
   langLabel: "🇫🇷 FR",
-  title: "Vmu: VisualMusic Coach",
   about: "ℹ️ À propos",
   helpModal: {
     title: "Guide d'utilisation",
@@ -135,7 +134,7 @@ export default {
   aboutDesc:
     "Une application web interactive conçue pour aider les musiciens à comprendre la théorie musicale, à visualiser les gammes et les accords, et à s'entraîner sur des rythmes générés en temps réel.",
   createdBy: "Créé et développé par Gabriel Resende.",
-  aboutCopyright: "© 2026 Gabriel Resende • Vmu (VisualMusic Coach)",
+  aboutCopyright: "© 2026 Gabriel Resende • VisualMusic",
   samplesCredit: "Piano échantillonné : Salamander Grand Piano, par Alexander Holm — licence CC BY 3.0.",
   kofi: "☕ M'offrir un café sur Ko-fi",
   github: "💻 Voir le code sur GitHub",
@@ -678,6 +677,24 @@ export default {
     helpButton: "Aide : balancé et humanisation",
     close: "Fermer",
   },
+  // VMU-136: the "?" help on technical words, and the legend's folded explanation.
+  wordHelp: {
+    label: "Aide : {word}",
+    labels: { word: "ce qui est écrit sur les notes", text: "Change ce qui est écrit sur les notes dessinées : leur nom (Do Ré Mi ou C D E), le numéro du doigt à poser (guitare et basse) ou leur numéro dans l'accord ou la gamme. Choisis le nom pour savoir quelle note jouer, « Doigts » pour savoir avec quel doigt, « Degrés » pour voir sa place (1 = la note de départ)." },
+    midi: { word: "MIDI", text: "MIDI : un fichier qui dit quelles notes jouer, quand et avec quelle force, sans le son. Ton logiciel de musique les rejoue avec ses propres instruments." },
+    key: { word: "Tonalité", text: "La note « maison » de la boucle : la musique y revient et s'y repose. Les flèches montent ou descendent toute la boucle." },
+    roman: { word: "chiffres romains", text: "Le numéro 1 (I ou i) est l'accord de départ, la « maison » de la boucle ; les autres sont comptés à partir de lui. En minuscules (i, ii, vi), l'accord sonne plus triste." },
+    borrow: { word: "Emprunts", text: "Allumé, « Proposer » peut aussi utiliser des accords de la même note « maison », mais en version mineure si la boucle est majeure (et l'inverse). Ils ajoutent une couleur inattendue." },
+    kit: { word: "Kick, Snare, Hat", text: "Les trois sons de la batterie : Kick est la grosse caisse, Snare la caisse claire. Hat est la paire de petites cymbales, au son bref." },
+    daw: { word: "DAW", text: "DAW : le logiciel qui sert à composer et enregistrer de la musique sur ordinateur. Cette aide dit comment y refaire ta boucle." },
+  },
+  extensionLegend: "Extension (7, 9…)",
+  instrumentsWhyTitle: "Pourquoi le piano, la guitare et la basse ne montrent pas les mêmes notes ?",
+  instrumentsWhyBody: [
+    "Exemple avec l'accord de Do majeur, dans le Dictionnaire, sur les positions proposées au départ.",
+    "Le piano montre Do, Mi et Sol, une fois chacun. La guitare montre les mêmes notes sur cinq cordes, avec Do et Mi deux fois.",
+    "La basse montre Do, Sol et un Do plus haut, sans Mi : sa position ne place que la note de départ, la quinte et la note de départ plus haut.",
+  ],
   protoA: {
     // VMU-126/050: the confirmation before a change of style or mode erases edits.
     confirmKeep: "Garder mes modifications",
@@ -725,6 +742,9 @@ export default {
     pianoWindowPrev: "Afficher des octaves plus graves",
     pianoWindowNext: "Afficher des octaves plus aiguës",
     playProgression: "▶ Lire la progression",
+    // VMU-205: the Studio's first-visit line under ▶.
+    startHint: "Où commencer ? Lance la progression, puis explore les positions.",
+    startHintGuide: "Ouvrir le guide",
     listen: "▶ Écouter",
     stop: "■ Arrêter",
     tempo: "Tempo",
@@ -829,7 +849,7 @@ export default {
     proposeButton: "Proposer",
     proposeHint: "Propose une suite d'accords qui ramène au début. Chaque appui en donne une autre.",
     borrowToggle: "Emprunts",
-    borrowHint: "Autorise des accords venus d'une tonalité voisine dans les propositions et les variantes.",
+    borrowHint: "Autorise aussi, dans les propositions et les variantes, des accords de la même note « maison » en version mineure si la boucle est majeure (et l'inverse).",
     proposeDone: "Nouvelle progression :",
     variantDone: "Accord remplacé :",
     cadenceDone: "Arrivée renforcée :",

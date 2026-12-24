@@ -1,7 +1,6 @@
 // Chinese — may lag behind en.js; npm run i18n:check -- --todo zh lists what to translate.
 export default {
   langLabel: "🇨🇳 ZH",
-  title: "Vmu: 视觉音乐教练",
   about: "ℹ️ 关于",
   helpModal: {
     title: "使用指南",
@@ -131,7 +130,7 @@ export default {
   aboutDesc:
     "一个互动的Web应用程序，旨在帮助音乐家理解音乐理论，可视化音阶和和弦，并跟随实时生成的节奏进行练习。",
   createdBy: "由 Gabriel Resende 创建和开发。",
-  aboutCopyright: "© 2026 Gabriel Resende • Vmu (VisualMusic Coach)",
+  aboutCopyright: "© 2026 Gabriel Resende • VisualMusic",
   samplesCredit: "采样钢琴：Salamander Grand Piano，作者 Alexander Holm — 采用 CC BY 3.0 许可。",
   kofi: "☕ 在 Ko-fi 上请我喝杯咖啡",
   github: "💻 在 GitHub 上查看代码",
@@ -446,6 +445,24 @@ export default {
     helpButton: "帮助：摇摆与人性化",
     close: "关闭",
   },
+  // VMU-136: the "?" help on technical words, and the legend's folded explanation.
+  wordHelp: {
+    label: "帮助：{word}",
+    labels: { word: "音符上写的内容", text: "改变画出的音符上写的内容：音名（Do Ré Mi 或 C D E）、应使用的手指编号（吉他和贝斯），或它在和弦、音阶中的序号。选音名可知道弹哪个音，选指法可知道用哪根手指，选级数可看到它的位置（1 = 起始音）。" },
+    midi: { word: "MIDI", text: "MIDI：一种记录弹哪些音、何时弹、用多大力度的文件，里面没有声音。你的音乐软件用它自己的乐器把它们弹出来。" },
+    key: { word: "调性", text: "循环的“家”音：音乐会回到这里并停靠。箭头把整个循环升高或降低。" },
+    roman: { word: "罗马数字", text: "数字 1（I 或 i）是起始和弦，也就是循环的“家”；其他和弦从它数起。小写（i、ii、vi）的和弦听起来更忧伤。" },
+    borrow: { word: "借用", text: "打开后，“生成”还可以使用“家”音相同的和弦，但如果循环是大调就取小调版本（反之亦然）。它们带来意想不到的色彩。" },
+    kit: { word: "Kick、Snare、Hat", text: "鼓组的三种声音：Kick 是底鼓，Snare 是军鼓。Hat 是一对小镲，声音短促。" },
+    daw: { word: "DAW", text: "DAW：在电脑上作曲和录音所用的软件。这份帮助说明如何在里面重做你的循环。" },
+  },
+  extensionLegend: "扩展音（7、9…）",
+  instrumentsWhyTitle: "为什么钢琴、吉他和贝斯显示的音不一样？",
+  instrumentsWhyBody: [
+    "以词典中的 C 大三和弦为例，使用一开始给出的把位。",
+    "钢琴显示 C、E、G，各一次。吉他在五根弦上显示相同的音，其中 C 和 E 各出现两次。",
+    "贝斯显示 C、G 和一个更高的 C，没有 E：它的把位只放起始音、五度音和高一个八度的起始音。",
+  ],
   protoA: {
     // VMU-126/050: the confirmation before a change of style or mode erases edits.
     confirmKeep: "保留我的修改",
@@ -492,6 +509,9 @@ export default {
     pianoWindowPrev: "显示更低的八度",
     pianoWindowNext: "显示更高的八度",
     playProgression: "▶ 播放和弦进行",
+    // VMU-205: the Studio's first-visit line under ▶.
+    startHint: "从哪里开始？先播放和弦进行，再探索各个把位。",
+    startHintGuide: "打开指南",
     listen: "▶ 试听",
     stop: "■ 停止",
     tempo: "速度",
@@ -594,7 +614,7 @@ export default {
     proposeButton: "推荐",
     proposeHint: "推荐一组能回到开头的和弦。每按一次换一组。",
     borrowToggle: "借用",
-    borrowHint: "允许推荐和变体使用邻近调的和弦。",
+    borrowHint: "还允许推荐和变体使用“家”音相同的和弦：循环是大调时取小调版本（反之亦然）。",
     proposeDone: "新的进行：",
     variantDone: "和弦已替换：",
     cadenceDone: "收尾已加强：",

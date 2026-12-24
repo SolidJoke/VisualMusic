@@ -1812,6 +1812,7 @@
    only, no gradient. */
 .proto-a__chords-propose {
   display: flex;
+  flex-wrap: wrap; /* VMU-136: the « ? » goes under in the narrow side column */
   align-items: center;
   gap: 8px;
 }
@@ -2449,4 +2450,77 @@
   white-space: normal;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
+}
+
+/* VMU-205 — « Où commencer ? »: one quiet full-width line of the transport. Once
+   played it stays in the layout, invisible, until the next visit. */
+.proto-a__start-hint {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+}
+
+.proto-a__start-hint.is-spent {
+  visibility: hidden;
+}
+
+.proto-a .proto-a__start-hint-btn {
+  min-height: var(--hit-min);
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  color: var(--text-primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* VMU-136 — the legend's header and its folded explanation: real buttons. */
+.proto-a button.legend-toggle,
+.proto-a .legend-why__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--hit-min);
+  cursor: pointer;
+}
+
+.proto-a button.legend-toggle { justify-content: space-between; }
+
+.proto-a .legend-why__toggle {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+}
+
+.proto-a .legend-why__body {
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+.proto-a .legend-why__body p { margin: 0 0 8px; }
+
+/* VMU-136: a name and its « ? » stay on one line. */
+.proto-a__with-help {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* VMU-136: in the header every button is a full target (S1-30), the label switch's « ? » too. */
+.proto-a__header .info-tooltip-trigger {
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
 }

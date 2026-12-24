@@ -18,7 +18,7 @@ const AboutModal = ({ isOpen, onClose }) => {
           ✖
         </button>
         <h2 className="modal-title accent-text">
-          Vmu : VisualMusic Coach
+          VisualMusic
         </h2>
         <p className="modal-desc">
           {txt.aboutDesc}

@@ -83,8 +83,9 @@ const sameList = (a, b) => Boolean(a && b) && JSON.stringify(a) === JSON.stringi
  *   chord (the page's handleChordClick)
  * @param {number} [props.measuresPerLine] measures a page: 4, or 2 on a phone
  * @param {() => void} [props.onUndo] undoes the Studio's last edit (VMU-227 history)
+ * @param {React.ReactNode} [props.borrowHelp] VMU-136: the "?" after « Emprunts »
  */
-export default function ChordLane({ T, timeline, currentStep, isPlaying, editedChords, editChords, notation, onHear, onUndo, measuresPerLine = 4 }) {
+export default function ChordLane({ T, timeline, currentStep, isPlaying, editedChords, editChords, notation, onHear, onUndo, measuresPerLine = 4, borrowHelp = null }) {
   const [selected, setSelected] = useState(/** @type {number|null} */ (null));
   const [helpOpen, setHelpOpen] = useState(false);
   const [page, setPage] = useState(0);
@@ -314,6 +315,7 @@ export default function ChordLane({ T, timeline, currentStep, isPlaying, editedC
               {T.borrowToggle}
             </button>
           </div>
+          {borrowHelp}
         </div>
         <div className="proto-a__chords-length" role="group" aria-label={T.chordLengthGroup} title={T.chordLengthHelp} data-fn="composer.progression-longueur">
           <span className="proto-a__muted">{T.chordLengthGroup}</span>

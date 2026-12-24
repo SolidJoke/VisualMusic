@@ -98,6 +98,7 @@ export default function ExportMidi({
   chainFor,
   className = "export-midi__open",
   download = triggerMidiDownload,
+  help = null, // VMU-136: the "?" beside the button
 }) {
   const uid = useId();
   const [open, setOpen] = useState(false);
@@ -229,6 +230,7 @@ export default function ExportMidi({
       >
         ⬇ {T.open}
       </button>
+      {help}
       <Modal isOpen={open} onClose={() => setOpen(false)} title={T.title} columns={false}>
         <div className="export-midi" data-export-midi="panel">
           <p className="export-midi__summary">{summary} · {measureText(T, measures)}</p>
