@@ -49,6 +49,7 @@ import PhoneDrawer from "./PhoneDrawer";
 import PhoneSettings from "./PhoneSettings";
 import ChordLane from "./ChordLane";
 import SectionRow from "./SectionRow";
+import KeptVersions from "./KeptVersions";
 
 /**
  * S1 prototype — layout A′ at 3840px (VMU-135 / 035, VMU-155).
@@ -230,6 +231,7 @@ export default function PrototypeA({
   // VMU-127: the edited progression of the variation that plays, and the one
   // editing entry point (useStudioMode). Absent (the unit tests): no chord row.
   editedChords = null,
+  kept = null,
   editChords,
   // VMU-220: sections A-D and their chain (useStudioMode), the chain the
   // transport plays and where it is (useSequencer). Absent: no section row.
@@ -1067,6 +1069,8 @@ export default function PrototypeA({
           measuresPerLine={STAGE_PAGE ? 2 : 4}
         />
       )}
+      {/* VMU-229: the versions put aside, under the chord row (Studio only). */}
+      {appMode === "studio" && kept && <KeptVersions T={T} help={<WordHelp word="versions" txt={TX} />} lang={lang} kept={kept} />}
       <SequencerPanel
         timeline={timeline}
         currentStep={shownStep}

@@ -28,6 +28,7 @@ import {
   withMutedTracks,
 } from "../core/sections";
 import { sameState } from "../core/history";
+import { emptyKept, findKept, isKeptFull, keepVersion, removeKept } from "../core/keptVersions";
 import { withFamily } from "../core/bassline";
 import { DEFAULT_CIRCLE, isMelodyActive } from "../core/melody";
 import { cycleChance, isNeutral, setDensity, withSeed } from "../core/chance";
@@ -297,6 +298,37 @@ export function useStudioMode() {
   }, [restore]);
   const canUndo = historyCanUndo(history);
   const canRedo = historyCanRedo(history);
+
+  // VMU-229 — « Garder cette version » (core/keptVersions.js). A version is
+  // the history's snapshot, the tempo heard and the chord octave. The tempo is
+  // not this hook's: the page hands it in. Kept for the visit only (no reload),
+  // and outside the history: a recall is one step because `restore` is one batch.
+  const [kept, setKept] = useState(emptyKept);
+  const versionState = useCallback((tempo) => ({ snapshot, tempo, chordOctaveOffset }), [snapshot, chordOctaveOffset]);
+  const keepCurrentVersion = useCallback((/** @type {number} */ tempo) => setKept((k) => keepVersion(k, versionState(tempo))), [versionState]);
+  const removeKeptVersion = useCallback((/** @type {number} */ number) => setKept((k) => removeKept(k, number)), []);
+  const currentKeptNumber = useCallback((/** @type {number} */ tempo) => findKept(kept, versionState(tempo))?.number ?? null, [kept, versionState]);
+  // A recall that changes the style runs the page's "style changed" effect,
+  // which sets the style's tempo: it takes this one instead, once.
+  const recalledTempoRef = useRef(/** @type {number|null} */ (null));
+  const consumeRecalledTempo = useCallback(() => {
+    const tempo = recalledTempoRef.current;
+    recalledTempoRef.current = null;
+    return tempo;
+  }, []);
+  /** Puts version `number` back; returns its tempo for the page to set, or null. */
+  const recallVersion = useCallback(
+    (/** @type {number} */ number) => {
+      const version = kept.versions.find((v) => v.number === number);
+      if (!version) return null;
+      const { snapshot: target, tempo, chordOctaveOffset: octave } = version.state;
+      if (target.brickIndex !== snapshotRef.current.brickIndex) recalledTempoRef.current = tempo;
+      restore(target);
+      setChordOctaveOffset(octave);
+      return tempo;
+    },
+    [kept, restore],
+  );
 
   // VMU-227 — hold to hear the original: while true, what plays and what the
   // page shows is the style's own fill (no override, no "edit" generator), in
@@ -694,6 +726,8 @@ export function useStudioMode() {
     viewRequest,
     requestSequencerView,
     undo, redo, canUndo, canRedo, consumeRestoredStyle,
+    keptVersions: kept.versions, keptFull: isKeptFull(kept),
+    keepCurrentVersion, removeKeptVersion, recallVersion, currentKeptNumber, consumeRecalledTempo,
     listenOriginal, setListenOriginal, isHearingOriginal,
     hasEdits,
   };

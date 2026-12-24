@@ -2524,3 +2524,82 @@
   min-width: var(--hit-min);
   min-height: var(--hit-min);
 }
+
+/* VMU-229 — « Garder cette version » and its chips, under the chord row. Each
+   chip is two targets (bring back, remove), both at least --hit-min. Flat. */
+.proto-a__keep {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.proto-a__keep-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.proto-a__keep-chip {
+  display: flex;
+  min-width: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.proto-a__keep-chip.is-active {
+  border-color: var(--select);
+  background: var(--surface-3);
+  color: var(--text-on-select);
+}
+
+.proto-a .proto-a__keep-recall,
+.proto-a .proto-a__keep-remove {
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.proto-a .proto-a__keep-recall {
+  padding: 0 12px;
+  text-align: left;
+}
+
+.proto-a .proto-a__keep-remove {
+  border-left: 1px solid var(--border-default);
+}
+
+/* A focus ring inside the chip, which clips what is drawn outside it. */
+.proto-a .proto-a__keep-chip button:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: -3px;
+}
+
+.proto-a__keep-full {
+  color: var(--text-secondary);
+}
+
+/* On the upright phone the chips stand two a row (a long style name takes two
+   lines), so that eight of them do not push the grids a screen down. */
+@media (max-width: 767px) {
+  .proto-a__keep-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .proto-a .proto-a__keep-recall {
+    flex: 1;
+    min-width: 0;
+  }
+}
