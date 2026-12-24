@@ -34,6 +34,7 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { isArrangementActive } from "./core/sections";
 import { td3SheetOfDocument } from "./audio/td3SheetDoc";
 import { MELODY_ROW_ID } from "./core/melodyRow";
+import { BRICKS } from "./core/bricks";
 import { hearWrittenCell } from "./audio/melodyPreview";
 
 // A′ (VMU-135): layout with vertical instruments. Since VMU-191 it is the only
@@ -142,6 +143,8 @@ function AppDesktop() {
     requestSequencerView,
     // VMU-227: undo / redo, and the held "hear the original".
     undo, redo, canUndo, canRedo, consumeRestoredStyle,
+    // VMU-229: « Garder cette version ».
+    keptVersions, keptFull, keepCurrentVersion, removeKeptVersion, recallVersion, currentKeptNumber, consumeRecalledTempo,
     setListenOriginal, listenOriginal,
     // VMU-220: sections A-D, their chain, and the chain the transport plays.
     arrangement, sections, chain, chainFor
@@ -466,6 +469,23 @@ function AppDesktop() {
     [melodyApi, writeMelodyCell, hearMelodyCell],
   );
 
+  // VMU-229: the kept versions, as the row under the chords shows them. A recall
+  // asks nothing: ↶ is the way back.
+  const keptApi = useMemo(
+    () => ({
+      versions: keptVersions.map(({ number, state: version }) => ({ number, styleName: BRICKS[version.snapshot.brickIndex].name })),
+      current: currentKeptNumber(currentBpm),
+      full: keptFull,
+      onKeep: () => keepCurrentVersion(currentBpm),
+      onRecall: (/** @type {number} */ number) => {
+        const tempo = recallVersion(number);
+        if (tempo !== null) setCurrentBpm(tempo);
+      },
+      onRemove: removeKeptVersion,
+    }),
+    [keptVersions, currentKeptNumber, currentBpm, keptFull, keepCurrentVersion, recallVersion, setCurrentBpm, removeKeptVersion],
+  );
+
   // --- Metronome (VMU-056) ---
   // Own on/off state; own scheduling lives in audio/metronome.js. Whether an
   // extinction is allowed to cut the transport is transportOwner.js's call
@@ -504,8 +524,9 @@ function AppDesktop() {
       // The style imposes its tempo: one call, to the transport owner's
       // setTempo (T2 / VMU-025), which sets the transport and what the
       // badge shows together.
+      // VMU-229: a recalled version brings its own tempo.
       if (setCurrentBpm) {
-        setCurrentBpm(styleBrick.bpm);
+        setCurrentBpm(consumeRecalledTempo() ?? styleBrick.bpm);
       }
       applyGenrePreset(styleBrick._group);
     }
@@ -519,7 +540,7 @@ function AppDesktop() {
     setCustomRhythm(null);
     setCustomDrums(null);
     setCustomMelody(null);
-  }, [consumeRestoredStyle, currentBrickIndex, appMode, styleBrick, setCurrentBpm, setSuggestedBassTrack, setCustomProgression, setClickedChord, setCurrentAbsoluteNotes, setCustomRhythm, setCustomDrums, setCustomMelody]);
+  }, [consumeRestoredStyle, consumeRecalledTempo, currentBrickIndex, appMode, styleBrick, setCurrentBpm, setSuggestedBassTrack, setCustomProgression, setClickedChord, setCurrentAbsoluteNotes, setCustomRhythm, setCustomDrums, setCustomMelody]);
 
   // VMU-050: what the next visit reopens on, written once, together, when one
   // of the kept values changes (persistedState.js says which and why). Not the
@@ -866,6 +887,7 @@ function AppDesktop() {
       timeline={timeline}
       // VMU-228: the one MIDI export (its button is in the transport).
       exportMidi={exportMidi}
+      kept={keptApi}
       // VMU-127: the chord row's edits (useStudioMode).
       editedChords={editedChords}
       editChords={editChords}
