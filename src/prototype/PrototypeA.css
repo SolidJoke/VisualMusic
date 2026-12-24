@@ -2588,3 +2588,18 @@
 .proto-a__keep-full {
   color: var(--text-secondary);
 }
+
+/* On the upright phone the chips stand two a row (a long style name takes two
+   lines), so that eight of them do not push the grids a screen down. */
+@media (max-width: 767px) {
+  .proto-a__keep-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .proto-a .proto-a__keep-recall {
+    flex: 1;
+    min-width: 0;
+  }
+}
