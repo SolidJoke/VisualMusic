@@ -669,6 +669,24 @@ export default {
     helpButton: "Help: swing and humanisation",
     close: "Close",
   },
+  // VMU-136: the "?" help on technical words, and the legend's folded explanation.
+  wordHelp: {
+    label: "Help: {word}",
+    labels: { word: "what is written on the notes", text: "Changes what is written on the drawn notes: their name (Do Ré Mi or C D E), the number of the finger to use (guitar and bass) or their number in the chord or scale. Pick the name to know which note to play, \"Fingers\" to know which finger, \"Degrees\" to see its place (1 = the starting note)." },
+    midi: { word: "MIDI", text: "MIDI: a file that says which notes to play, when and how hard, with no sound in it. Your music software plays them with its own instruments." },
+    key: { word: "Key", text: "The loop's \"home\" note: the music comes back to it and rests there. The arrows move the whole loop up or down." },
+    roman: { word: "Roman numerals", text: "They give each chord's place counting from the loop's \"home\" note: I is the starting chord. In lower case (ii, vi), the chord sounds sadder." },
+    borrow: { word: "Borrow", text: "When on, \"Propose\" may also use chords taken from a key close to the loop's one. They add an unexpected colour." },
+    kit: { word: "Kick, Snare, Hat", text: "The three drum sounds: Kick is the bass drum, Snare the snare drum. Hat is the pair of small cymbals with a short sound." },
+    daw: { word: "DAW", text: "DAW: the software used to compose and record music on a computer. This help says how to rebuild your loop there." },
+  },
+  extensionLegend: "Extension (7, 9…)",
+  instrumentsWhyTitle: "Why don't the piano, the guitar and the bass show the same notes?",
+  instrumentsWhyBody: [
+    "Example with a C major chord, in the Dictionary, on the positions offered at first.",
+    "The piano shows C, E and G, once each. The guitar shows the same notes on five strings, with C and E twice.",
+    "The bass shows C, G and a higher C, with no E: its position only places the starting note, the fifth and the starting note higher up.",
+  ],
   protoA: {
     // VMU-126/050: the confirmation before a change of style or mode erases edits.
     confirmKeep: "Keep my changes",

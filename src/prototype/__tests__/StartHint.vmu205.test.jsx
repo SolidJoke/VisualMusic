@@ -30,7 +30,7 @@ vi.mock("../../components/Panels/SequencerPanel", () => ({ default: () => <div /
 import React from "react";
 import { cleanup, fireEvent, act } from "@testing-library/react";
 import { renderAPrime, fn } from "../../__tests__/aPrimeHarness";
-import { START_HINT_KEY } from "../StartHint";
+import { START_HINT_KEY } from "../../hooks/useStartHint";
 import { translations } from "../../i18n/translations";
 
 const TEXT = translations.fr.protoA.startHint;

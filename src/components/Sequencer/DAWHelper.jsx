@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './DAWHelper.css';
+import WordHelp from '../Common/WordHelp';
+import { translations } from '../../i18n/translations';
 import { NOTES, toRoman } from '../../core/theory';
 import { chordsInWindow, describeChord } from '../../core/timeline';
 
@@ -56,6 +58,7 @@ export default function DAWHelper({ drumTracks = [], melodyTracks = [], bpm, gen
 
     return (
         <div className={`daw-helper${shown ? '' : ' daw-helper--folded'}`} data-testid="daw-helper">
+            <div className="daw-helper__head">
             {foldable ? (
                 <button
                     type="button"
@@ -71,6 +74,8 @@ export default function DAWHelper({ drumTracks = [], melodyTracks = [], bpm, gen
                     {labels.title}
                 </div>
             )}
+            <WordHelp word="daw" txt={translations[lang]} />
+            </div>
             {shown && (<>
 
             {/* Chord-per-measure row (VMU-131) */}

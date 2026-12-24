@@ -38,8 +38,9 @@ import React, { useState } from "react";
  *   row's own by default.
  * @param {string} [props.testId]
  * @param {string} [props.s1] the probes' marker; the selection row's by default
+ * @param {React.ReactNode} [props.help] VMU-136: the "?" after the row's label
  */
-export default function KeyChordsRow({ T, pills, notation, onTouch, fn = "composer.accords-tonalite", testId = "key-chords", s1 = "keychords" }) {
+export default function KeyChordsRow({ T, pills, notation, onTouch, fn = "composer.accords-tonalite", testId = "key-chords", s1 = "keychords", help = null }) {
   const [touched, setTouched] = useState(/** @type {number|null} */ (null));
   const phrases = T.keyChordPhrases?.[pills.mode] || [];
   const sentence = (/** @type {any} */ pill) => `${pill.roman} : ${phrases[pill.degree - 1] ?? ""}`;
@@ -49,6 +50,7 @@ export default function KeyChordsRow({ T, pills, notation, onTouch, fn = "compos
   return (
     <div className="proto-a__keychords-row" data-s1={s1}>
       <span className="proto-a__muted">{T.keyChordsLabel}</span>
+      {help}
       <div
         className="proto-a__keychords"
         role="group"

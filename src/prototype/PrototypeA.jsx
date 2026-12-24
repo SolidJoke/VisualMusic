@@ -23,7 +23,9 @@ import { translations } from "../i18n/translations";
 import { DESKTOP_QUERY, useLayoutVariant, useStageLandscape, canOfferFullscreen } from "../layout";
 import { toggleFullscreen } from "../fullscreen";
 import FullscreenInvite from "./FullscreenInvite";
-import StartHint, { useStartHint } from "./StartHint";
+import StartHint from "./StartHint";
+import { useStartHint } from "../hooks/useStartHint";
+import WordHelp from "../components/Common/WordHelp";
 
 // VMU-031 lot 5: the phone and the tablet share one stage page — ONE instrument
 // on the stage, the centre (every tool) in a PhoneDrawer. The phone's is a bottom
@@ -1052,6 +1054,7 @@ export default function PrototypeA({
           timeline (Studio only): what plays, editable (ChordLane.jsx). */}
       {appMode === "studio" && editChords && (
         <ChordLane
+          borrowHelp={<WordHelp word="borrow" txt={TX} />}
           T={T}
           timeline={timeline}
           currentStep={shownStep}
@@ -1098,7 +1101,10 @@ export default function PrototypeA({
   // drawer's settings on the phone).
   const labelModesNode = (
     <div className="proto-a__segmented">
-      <span className="proto-a__muted" aria-hidden="true">{T.labelsCaption}</span>
+      <span className="proto-a__with-help">
+        <span className="proto-a__muted" aria-hidden="true">{T.labelsCaption}</span>
+        <WordHelp word="labels" txt={TX} />
+      </span>
       <div className="proto-a__segments" role="group" aria-label={T.labelsCaption}>
         {S1_LABEL_MODES.map((m) => (
           <button
@@ -1375,6 +1381,7 @@ export default function PrototypeA({
                     no loop to export. */}
                 {!isDictionary && exportMidi && (
                   <ExportMidi
+                    help={<WordHelp word="midi" txt={TX} />}
                     T={TX.exportMidi ?? translations.fr.exportMidi}
                     lang={lang}
                     bpm={currentBpm}

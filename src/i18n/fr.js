@@ -677,6 +677,24 @@ export default {
     helpButton: "Aide : balancé et humanisation",
     close: "Fermer",
   },
+  // VMU-136: the "?" help on technical words, and the legend's folded explanation.
+  wordHelp: {
+    label: "Aide : {word}",
+    labels: { word: "ce qui est écrit sur les notes", text: "Change ce qui est écrit sur les notes dessinées : leur nom (Do Ré Mi ou C D E), le numéro du doigt à poser (guitare et basse) ou leur numéro dans l'accord ou la gamme. Choisis le nom pour savoir quelle note jouer, « Doigts » pour savoir avec quel doigt, « Degrés » pour voir sa place (1 = la note de départ)." },
+    midi: { word: "MIDI", text: "MIDI : un fichier qui dit quelles notes jouer, quand et avec quelle force, sans le son. Ton logiciel de musique les rejoue avec ses propres instruments." },
+    key: { word: "Tonalité", text: "La note « maison » de la boucle : la musique y revient et s'y repose. Les flèches montent ou descendent toute la boucle." },
+    roman: { word: "chiffres romains", text: "Ils donnent la place de chaque accord à partir de la note « maison » de la boucle : I est l'accord de départ. En minuscules (ii, vi), l'accord sonne plus triste." },
+    borrow: { word: "Emprunts", text: "Allumé, « Proposer » peut aussi utiliser des accords venus d'une tonalité voisine de celle de la boucle. Ils ajoutent une couleur inattendue." },
+    kit: { word: "Kick, Snare, Hat", text: "Les trois sons de la batterie : Kick est la grosse caisse, Snare la caisse claire. Hat est la paire de petites cymbales, au son bref." },
+    daw: { word: "DAW", text: "DAW : le logiciel qui sert à composer et enregistrer de la musique sur ordinateur. Cette aide dit comment y refaire ta boucle." },
+  },
+  extensionLegend: "Extension (7, 9…)",
+  instrumentsWhyTitle: "Pourquoi le piano, la guitare et la basse ne montrent pas les mêmes notes ?",
+  instrumentsWhyBody: [
+    "Exemple avec l'accord de Do majeur, dans le Dictionnaire, sur les positions proposées au départ.",
+    "Le piano montre Do, Mi et Sol, une fois chacun. La guitare montre les mêmes notes sur cinq cordes, avec Do et Mi deux fois.",
+    "La basse montre Do, Sol et un Do plus haut, sans Mi : sa position ne place que la note de départ, la quinte et la note de départ plus haut.",
+  ],
   protoA: {
     // VMU-126/050: the confirmation before a change of style or mode erases edits.
     confirmKeep: "Garder mes modifications",

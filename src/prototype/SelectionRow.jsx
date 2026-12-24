@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import CustomSelect from "../components/Common/CustomSelect";
 import KeyChordsRow from "./KeyChordsRow";
+import WordHelp from "../components/Common/WordHelp";
 import {
   styleOptions,
   rootNoteOptions,
@@ -118,6 +119,7 @@ export default function SelectionRow({
           data-testid="selection-key"
         >
           <span className="proto-a__muted" aria-hidden="true">{keySetting.groupLabel}</span>
+          <WordHelp word="key" txt={txt} />
           {arrow(keySetting.prev, "‹")}
           <span className="proto-a__head-label">{keySetting.label}</span>
           {arrow(keySetting.next, "›")}
@@ -207,6 +209,7 @@ export default function SelectionRow({
           pills={keyChords.pills}
           notation={keyChords.notation}
           onTouch={keyChords.onTouch}
+          help={<WordHelp word="roman" txt={txt} />}
         />
       )}
     </div>

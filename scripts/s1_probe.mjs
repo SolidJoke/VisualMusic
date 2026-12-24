@@ -2568,6 +2568,10 @@ function openListMeasure() {
  */
 async function runSelection(browser, viewport) {
   const page = await browser.newPage({ viewport: { width: viewport.w, height: viewport.h } });
+  // VMU-205: S1-23 measures the block of a page already played. A first visit
+  // adds the « Où commencer ? » line under ▶ (Studio only, gone at the first
+  // playback), which makes the Studio's block taller than the Dictionary's.
+  await page.addInitScript(() => { try { window.localStorage.setItem("visualmusic.startHint", "played"); } catch { /* storage unreachable */ } });
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(String(e)));
   const fails = [];
