@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, fireEvent, cleanup, within, waitFor } from "@testing-library/react";
+import { render, fireEvent, cleanup, within, waitFor, act } from "@testing-library/react";
 import React, { Suspense } from "react";
 import { AppProvider } from "../context/AppContext";
 import AppDesktop from "../AppDesktop";
@@ -82,6 +82,9 @@ async function renderApp() {
     </AppProvider>
   );
   await waitFor(() => expect(view.container.querySelector('[data-prototype="a"]')).not.toBeNull(), { timeout: 20_000 });
+  // VMU-272: the page can be in the DOM before React has run its effects; the
+  // one that sets the style's tempo would then undo the test's first gesture.
+  await act(async () => {});
   return view;
 }
 
