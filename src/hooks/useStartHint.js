@@ -17,17 +17,23 @@ function playedBefore() {
 }
 
 /**
- * "shown"; "spent" (played during this visit: the line is invisible but keeps
- * its room, so nothing the user is about to press moves when it leaves);
- * "none" (played on an earlier visit: not drawn).
+ * "shown"; "spent" (just played: the line is invisible but keeps its room, so
+ * nothing the user is about to press moves when it leaves); "none" (not drawn:
+ * played on an earlier visit, or the layout has changed since the playback, so
+ * the room is given back with it - never on a timer, on play or on stop).
  *
  * @param {boolean} isPlaying
+ * @param {string} layoutKey what the user switches to rearrange the page:
+ *   Studio / Dictionary, and on the phone and tablet the sheet's height and view
  * @returns {"shown" | "spent" | "none"}
  */
-export function useStartHint(isPlaying) {
+export function useStartHint(isPlaying, layoutKey) {
   const [seen] = useState(playedBefore);
-  const [played, setPlayed] = useState(false);
-  if (isPlaying && !played) setPlayed(true);
+  const [playedOn, setPlayedOn] = useState(/** @type {string|null} */ (null));
+  const [released, setReleased] = useState(false);
+  const played = playedOn !== null;
+  if (isPlaying && !played) setPlayedOn(layoutKey);
+  else if (played && !released && playedOn !== layoutKey) setReleased(true);
 
   useEffect(() => {
     if (!played) return;
@@ -38,6 +44,6 @@ export function useStartHint(isPlaying) {
     }
   }, [played]);
 
-  if (seen) return "none";
+  if (seen || released) return "none";
   return played ? "spent" : "shown";
 }

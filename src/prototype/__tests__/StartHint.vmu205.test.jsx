@@ -66,6 +66,17 @@ describe("VMU-205 — « Où commencer ? »", () => {
     expect(hint()).toBeNull();
   });
 
+  it("keeps its room through play and stop, and releases it at the next Studio / Dictionary switch", async () => {
+    await renderAPrime();
+    await play();
+    await play();
+    expect(visible()).toBe(false);
+    expect(hint()).not.toBeNull(); // spent: the room is still there
+    fireEvent.click(fn("nav.mode-dictionnaire"));
+    fireEvent.click(fn("nav.mode-studio"));
+    expect(hint()).toBeNull();
+  });
+
   it("does not crash when storage throws, and goes for the visit", async () => {
     const refuse = () => { throw new Error("refused"); };
     const spies = ["getItem", "setItem"].map((m) => vi.spyOn(Storage.prototype, m).mockImplementation(refuse));

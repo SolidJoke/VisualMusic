@@ -609,7 +609,7 @@ export default function PrototypeA({
   // on the phone and tablet right after the button (their transport wraps, and
   // there the folded phone sheet still shows it), on the wide pages under the
   // transport's first line.
-  const startHintState = useStartHint(isPlaying);
+  const startHintState = useStartHint(isPlaying, STAGE_PAGE ? `${appMode} ${phoneDrawerHeight} ${drawerView}` : appMode);
   const startHint = appMode === "studio" ? (
     <StartHint
       T={T}
