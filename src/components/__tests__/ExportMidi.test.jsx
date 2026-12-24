@@ -116,8 +116,9 @@ describe("the panel", () => {
     open();
     expect(panel().textContent).not.toContain(T.lengthHelp);
     const helps = panel().querySelectorAll(".export-midi__help-btn");
-    expect(helps).toHaveLength(3);
-    fireEvent.click(helps[2]);
+    // VMU-132: a fourth group, the layout, after the tracks.
+    expect(helps).toHaveLength(4);
+    fireEvent.click(helps[3]);
     expect(panel().textContent).toContain(T.lengthHelp);
   });
 });
@@ -218,7 +219,7 @@ describe("the help page, 'Vers Ableton Live'", () => {
     const liveWords = /Drum Rack|Session View|Arrangement View|Clip View|Browser|Groove Pool|Simpler|Sampler|Rack de batterie|Vue Session|Vue Arrangement|Piste de batterie|Preferences|Préférences|Options|Create|Créer|Importer|Import/i;
     ["fr", "en", "pt", "zh"].forEach((lang) => {
       const t = translations[lang].exportMidi;
-      [t.helpWhat, t.helpHow, t.helpTempo, t.helpAB, t.helpDrums, t.helpKey].forEach((text) => {
+      [t.helpWhat, t.helpWhatSingle, t.helpHow, t.helpHowSingle, t.helpTempo, t.helpAB, t.helpABSingle, t.helpDrums, t.helpKey].forEach((text) => {
         expect(text, lang).not.toMatch(liveWords);
       });
     });
@@ -303,5 +304,98 @@ describe("VMU-259 the Mélodie row in the panel", () => {
     open();
     expect(panel().querySelector('[data-export-midi="melody-rows"]')).toBeNull();
     expect(goButton().textContent).toBe("Exporter 3 fichiers");
+  });
+});
+
+describe("VMU-132 one file per track, or a single file", () => {
+  const layout = (id) => panel().querySelector(`[data-export-layout="${id}"]`);
+  const hint = () => panel().querySelector('[data-export-midi="multi-hint"]');
+  const openHelp = () => fireEvent.click(panel().querySelector('[data-export-midi="help-toggle"]'));
+  const help = () => panel().querySelector('[data-export-midi="help"]').textContent;
+  const sent = async (download, n) => {
+    fireEvent.click(goButton());
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(n), { timeout: 10 * DOWNLOAD_GAP_MS + 1000 });
+    await new Promise((r) => setTimeout(r, DOWNLOAD_GAP_MS + 100));
+    expect(download).toHaveBeenCalledTimes(n);
+    return download.mock.calls;
+  };
+
+  it("one file per track by default, the choice right after the tracks", () => {
+    setup();
+    open();
+    expect(layout("files").checked).toBe(true);
+    expect(layout("single").checked).toBe(false);
+    const groups = [...panel().querySelectorAll("fieldset")].map((f) => f.getAttribute("data-export-midi"));
+    expect(groups).toEqual(["tracks", "layout", "variation", "length"]);
+  });
+
+  it("a single file: the button, the names and the download all say 1", async () => {
+    const { download } = setup();
+    open();
+    fireEvent.click(layout("single"));
+    expect(goButton().textContent).toBe("Exporter 1 fichier");
+    expect(names()).toHaveLength(1);
+    expect(names()[0]).toMatch(/_A_Boucle\.mid$/);
+    expect(hint()).toBeNull();
+    const calls = await sent(download, 1);
+    expect(calls[0][1]).toBe(names()[0]);
+    expect(read(calls[0]).tracks.map((t) => t.name)).toEqual(["Drums", "Chords", "Bass"]);
+    expect(panel().querySelector('[data-export-midi="status"]').textContent).toBe(T.doneOne);
+  });
+
+  it("A and B with a single file: two files, one per variation", async () => {
+    const { download } = setup();
+    open();
+    fireEvent.click(layout("single"));
+    fireEvent.click(variation("both"));
+    expect(goButton().textContent).toBe("Exporter 2 fichiers");
+    expect(names().map((n) => n.split("_").slice(-2).join("_"))).toEqual(["A_Boucle.mid", "B_Boucle.mid"]);
+    expect(hint().textContent).toBe(T.multiHint);
+    const calls = await sent(download, 2);
+    expect(calls.map((c) => c[1])).toEqual(names());
+  });
+
+  it("the same label with one track ticked; none ticked disables the button", () => {
+    setup();
+    open();
+    fireEvent.click(layout("single"));
+    fireEvent.click(part("chords"));
+    fireEvent.click(part("bass"));
+    expect(names()[0]).toMatch(/_Boucle\.mid$/);
+    fireEvent.click(part("drums"));
+    expect(goButton().disabled).toBe(true);
+    expect(goButton().textContent).toBe(T.exportNone);
+    expect(names()).toEqual([]);
+  });
+
+  it("the download warning follows the number of files", () => {
+    setup();
+    open();
+    openHelp();
+    expect(hint()).not.toBeNull();
+    expect(help()).toContain(T.helpBrowser);
+    fireEvent.click(part("chords"));
+    fireEvent.click(part("bass"));
+    expect(hint()).toBeNull();
+    expect(help()).not.toContain(T.helpBrowser);
+  });
+
+  it.each(["fr", "en", "pt", "zh"])("%s: the panel and the help tell the mode they are in", (lang) => {
+    const t = translations[lang].exportMidi;
+    setup({ T: t, lang });
+    fireEvent.click(document.querySelector('[data-fn="export.midi"]'));
+    openHelp();
+    expect(panel().textContent).toContain(t.layoutPerTrack);
+    expect(panel().textContent).toContain(t.layoutSingle);
+    const what = (text) => text.replace("{bpm}", String(BPM));
+    expect(help()).toContain(what(t.helpWhat));
+    expect(help()).toContain(t.helpHow);
+    expect(help()).toContain(t.helpAB);
+    fireEvent.click(layout("single"));
+    expect(help()).toContain(what(t.helpWhatSingle));
+    expect(help()).toContain(t.helpHowSingle);
+    expect(help()).toContain(t.helpABSingle);
+    expect(help()).not.toContain(t.helpHow);
+    expect(help()).not.toContain(t.helpAB);
   });
 });

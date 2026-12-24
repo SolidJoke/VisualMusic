@@ -12,7 +12,7 @@ VisualMusic affiche la théorie musicale sur un **piano**, une **guitare** et un
 - **Studio** : choisissez un style, la tonalité et le tempo ; la progression, la batterie et la basse se génèrent et se jouent en boucle.
 - **Composer** : enchaînez des sections, retouchez la progression, réglez la chance de chaque coup, le balancé et l'humanisation, et la batterie piste par piste (grosse caisse, caisse claire, charley…).
 - **Basse électro** : une ligne de basse techno ou psytrance générée, et sa **fiche TD-3** à saisir pas à pas sur un Behringer TD-3 (impression possible).
-- **Export MIDI** : un fichier par piste (batterie, accords, basse), à glisser dans Ableton Live ou tout autre logiciel.
+- **Export MIDI** : un fichier par piste (batterie, accords, basse), ou, au choix, un seul fichier qui réunit les pistes, pour Ableton Live ou tout autre logiciel.
 - **Partout** : une seule page qui s'adapte au téléphone, à la tablette et à l'ordinateur ; interface en français, anglais, portugais et chinois.
 
 ## Pour les développeurs

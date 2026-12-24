@@ -216,17 +216,18 @@ function trackChunks(bytes) {
 }
 
 /**
- * The file's bytes with the EXPORT-7 header: the 4/4 measure (written by
+ * The bytes of a file (one tempo track, then one track per part) with the
+ * EXPORT-7 header: the 4/4 measure (written by
  * @tonejs/midi), then two events the library cannot write correctly, put in
  * the bytes it produced:
  *   - the key signature, in the tempo track at tick 0 (the library's own writer
  *     is wrong — it writes `keyIndex + 7` where its reader takes
  *     `keySignatureKeys[key + 7]`, so a C major would be written as 14 sharps);
- *   - the end of the clip's track, delayed to the window's last tick (the
+ *   - the end of every clip track, delayed to the window's last tick (the
  *     library always ends a track right after its last event).
  * Both are read back, in the tests, with the same library.
  */
-function finishFile({ midi, track }, doc, measures, header) {
+function finishFile(midi, doc, measures, header) {
   if (!header) return midi.toArray();
   midi.header.timeSignatures.push({ ticks: 0, timeSignature: [...TIME_SIGNATURE] });
   midi.header.update();
@@ -235,35 +236,67 @@ function finishFile({ midi, track }, doc, measures, header) {
   // held beyond the last measure) is cut there, in every track. Only its duration
   // changes; a note that ends in the clip is not touched.
   // A note that STARTS at or after the end (a swing or humanisation offset on the
-  // last step) is dropped: it would sit outside the clip, and every file of one
+  // last step) is dropped: it would sit outside the clip, and every track of one
   // export must end on the same tick (VMU-252).
-  for (let i = track.notes.length - 1; i >= 0; i--) if (track.notes[i].ticks >= endTick) track.notes.splice(i, 1);
-  track.notes.forEach((note) => {
-    if (note.ticks + note.durationTicks > endTick) note.durationTicks = Math.max(0, endTick - note.ticks);
+  midi.tracks.forEach((track) => {
+    for (let i = track.notes.length - 1; i >= 0; i--) if (track.notes[i].ticks >= endTick) track.notes.splice(i, 1);
+    track.notes.forEach((note) => {
+      if (note.ticks + note.durationTicks > endTick) note.durationTicks = Math.max(0, endTick - note.ticks);
+    });
   });
   const bytes = midi.toArray();
-
-  const lastTick = track.notes.reduce((last, note) => Math.max(last, note.ticks + note.durationTicks), 0);
-  const [tempoChunk, clipChunk] = trackChunks(bytes);
-  const endOfTrack = [0x00, 0xff, 0x2f, 0x00];
-  const clipEnd = clipChunk.start + 8 + clipChunk.length;
-  if (!endOfTrack.every((byte, i) => bytes[clipEnd - 4 + i] === byte)) throw new Error("export: unexpected end of track");
+  const [tempoChunk, ...clipChunks] = trackChunks(bytes);
 
   const signature = midiKeySignature(doc.key);
   const sharps = signature ? MAJOR_KEY_SHARPS[MAJOR_KEY_NAMES.indexOf(signature.key)] : 0;
   const keyEvent = signature ? [0x00, 0xff, 0x59, 0x02, sharps & 0xff, signature.scale === "minor" ? 1 : 0] : [];
-  const delay = variableLength(Math.max(0, endTick - lastTick));
 
-  const out = [];
-  out.push(...bytes.subarray(0, tempoChunk.start + 8), ...keyEvent);
-  out.push(...bytes.subarray(tempoChunk.start + 8, clipEnd - 4), ...delay, 0xff, 0x2f, 0x00);
-  out.push(...bytes.subarray(clipEnd));
-  const result = Uint8Array.from(out);
-  const view = new DataView(result.buffer);
-  view.setUint32(tempoChunk.start + 4, tempoChunk.length + keyEvent.length);
-  const clipStart = clipChunk.start + keyEvent.length;
-  view.setUint32(clipStart + 4, clipChunk.length - 1 + delay.length);
+  /** A chunk of the output: the 8-byte header of `chunk` with its new length, then `data`. */
+  const chunkBytes = (chunk, data) => {
+    const out = new Uint8Array(8 + data.length);
+    out.set(bytes.subarray(chunk.start, chunk.start + 4));
+    new DataView(out.buffer).setUint32(4, data.length);
+    out.set(data, 8);
+    return out;
+  };
+  const dataOf = (chunk) => bytes.subarray(chunk.start + 8, chunk.start + 8 + chunk.length);
+
+  const parts = [bytes.subarray(0, tempoChunk.start), chunkBytes(tempoChunk, [...keyEvent, ...dataOf(tempoChunk)])];
+  const endOfTrack = [0x00, 0xff, 0x2f, 0x00];
+  clipChunks.forEach((chunk, index) => {
+    const data = dataOf(chunk);
+    if (!endOfTrack.every((byte, i) => data[data.length - 4 + i] === byte)) throw new Error("export: unexpected end of track");
+    const lastTick = midi.tracks[index].notes.reduce((last, note) => Math.max(last, note.ticks + note.durationTicks), 0);
+    const delay = variableLength(Math.max(0, endTick - lastTick));
+    parts.push(chunkBytes(chunk, [...data.subarray(0, data.length - 4), ...delay, 0xff, 0x2f, 0x00]));
+  });
+  const result = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
+  parts.reduce((at, part) => (result.set(part, at), at + part.length), 0);
   return result;
+}
+
+/**
+ * One clip track to write: its name, its MIDI channel (0-based) and its notes.
+ * @typedef {{ name: string, channel: number, notes: Array<{ midi: number, time: number, duration: number, velocity: number }> }} ClipTrack
+ */
+
+/** Channel 10 is standard for drums in GM (0-indexed = 9). */
+const DRUM_CHANNEL = 9;
+
+/**
+ * A file of one tempo track and `tracks`, in that order.
+ * @param {ClipTrack[]} tracks
+ */
+function writeFile(tracks, doc, bpm, measures, header) {
+  const midi = new Midi();
+  midi.header.setTempo(bpm);
+  tracks.forEach(({ name, channel, notes }) => {
+    const track = midi.addTrack();
+    track.name = name;
+    track.channel = channel;
+    notes.forEach((note) => track.addNote(note));
+  });
+  return finishFile(midi, doc, measures, header);
 }
 
 /**
@@ -288,10 +321,10 @@ export function drumExportKey(trackName, fallback) {
 
 /** What each file is called in a file name, by interface language. */
 const PART_LABELS = {
-  fr: { drums: "Batterie", chords: "Accords", bass: "Basse", melody: "Mélodie" },
-  en: { drums: "Drums", chords: "Chords", bass: "Bass", melody: "Melody" },
-  pt: { drums: "Bateria", chords: "Acordes", bass: "Baixo", melody: "Melodia" },
-  zh: { drums: "鼓", chords: "和弦", bass: "贝斯", melody: "旋律" },
+  fr: { drums: "Batterie", chords: "Accords", bass: "Basse", melody: "Mélodie", loop: "Boucle" },
+  en: { drums: "Drums", chords: "Chords", bass: "Bass", melody: "Melody", loop: "Loop" },
+  pt: { drums: "Bateria", chords: "Acordes", bass: "Baixo", melody: "Melodia", loop: "Loop" },
+  zh: { drums: "鼓", chords: "和弦", bass: "贝斯", melody: "旋律", loop: "循环" },
 };
 
 /** Note names of the 12 pitch classes: Do-Ré-Mi for fr/pt, letters for en/zh (the app's NOTES). */
@@ -335,7 +368,8 @@ function fileNamePart(text) {
  * @param {"fr"|"en"|"pt"|"zh"|string} [file.lang]
  * @param {number} file.bpm
  * @param {"A"|"B"|string} [file.variation] the displayed variation
- * @param {"drums"|"chords"|"bass"|"melody"} file.part
+ * @param {"drums"|"chords"|"bass"|"melody"|"loop"} file.part "loop" (VMU-132):
+ *   the one file that holds every chosen track.
  * @param {string} [file.row] VMU-252: one row of the part ("Kick", "Snare"...),
  *   written after the part: `..._Batterie-Kick.mid`. Absent: the whole part.
  * @returns {string}
@@ -356,6 +390,63 @@ export function midiFileName({ styleName, key, lang = "fr", bpm, variation = "A"
   return `${parts.join("_")}.mid`;
 }
 
+// Each part is two halves: WHICH NOTES it holds (the `*Notes` functions, the
+// only place EXPORT-1 to EXPORT-5 live), and the file they are put in — one per
+// part (`exportTimeline*`) or one for every part (VMU-132, exportMidiFiles).
+
+/** @returns {ClipTrack["notes"]} */
+function drumNotes(doc, bpm, length, chain, rows) {
+  const notes = [];
+  // The event's GM key is the voice playback plays the row with (dispatch.js
+  // DRUM_GM_KEY, VMU-128); the row's name refines it (EXPORT-6, above).
+  loopEvents(exportWindows(doc, length, chain), "drums", undefined).forEach(({ step, event }) => {
+    if (rows && !rows.includes(event.track)) return; // VMU-252: only the chosen rows
+    notes.push({
+      midi: drumExportKey(event.track, event.midi[0]),
+      time: getEventTime(step, event, bpm),
+      duration: EXPORT_DRUM_DURATION_STEPS * getStepDuration(bpm),
+      velocity: event.velocity,
+    });
+  });
+  return notes;
+}
+
+/** The notes of melodic events, one per event, written as long as they are played. */
+function melodicNotes(events, bpm) {
+  return events.map(({ step, event }) => ({
+    midi: event.midi[0],
+    time: getEventTime(step, event, bpm),
+    duration: eventDurationSteps(event) * getStepDuration(bpm),
+    velocity: event.velocity,
+  }));
+}
+
+/** @returns {ClipTrack["notes"]} */
+function chordNotes(doc, bpm, length, chain, octaveOffset) {
+  const notes = [];
+  loopEvents(exportWindows(doc, length, chain), "chords", { octaveOffset }, withExportedChordRow).forEach(({ step, event }) => {
+    event.midi.forEach((note) => {
+      notes.push({
+        midi: note,
+        time: getEventTime(step, event, bpm),
+        duration: event.durationSteps * getStepDuration(bpm),
+        // VMU-223: a humanised chord keeps the export's own base force, moved
+        // by the same factor as the force playback plays it at.
+        velocity: Math.min(1, EXPORT_CHORD_VELOCITY * (event.velocityScale ?? 1)),
+      });
+    });
+  });
+  return notes;
+}
+
+/** VMU-252: only the melodic rows that are not the bass line, and of those the chosen ones. */
+function melodyNotes(doc, bpm, length, chain, rows) {
+  const events = loopEvents(exportWindows(doc, length, chain), "melody", undefined).filter(
+    ({ event }) => event.role === "melody" && (!rows || rows.includes(event.track)),
+  );
+  return melodicNotes(events, bpm);
+}
+
 /**
  * The drum file of a timeline document: every drum row (or only `rows`, by
  * name - VMU-252), over its window. Each row keeps its own GM key, so a file
@@ -365,24 +456,8 @@ export function midiFileName({ styleName, key, lang = "fr", bpm, variation = "A"
  */
 export function exportTimelineDrums(doc, bpm, { measures, header = true, chain = null, rows = null } = {}) {
   const length = fileMeasures(doc, measures, chain);
-  const file = newFile(bpm, "Drums");
-  const { track } = file;
-  // Channel 10 is standard for drums in GM (0-indexed = 9)
-  track.channel = 9;
-
-  // The event's GM key is the voice playback plays the row with (dispatch.js
-  // DRUM_GM_KEY, VMU-128); the row's name refines it (EXPORT-6, above).
-  loopEvents(exportWindows(doc, length, chain), "drums", undefined).forEach(({ step, event }) => {
-    if (rows && !rows.includes(event.track)) return; // VMU-252: only the chosen rows
-    track.addNote({
-      midi: drumExportKey(event.track, event.midi[0]),
-      time: getEventTime(step, event, bpm),
-      duration: EXPORT_DRUM_DURATION_STEPS * getStepDuration(bpm),
-      velocity: event.velocity,
-    });
-  });
-
-  return finishFile(file, doc, length, header);
+  const track = { name: "Drums", channel: DRUM_CHANNEL, notes: drumNotes(doc, bpm, length, chain, rows) };
+  return writeFile([track], doc, bpm, length, header);
 }
 
 /**
@@ -405,19 +480,8 @@ export function bassNoteEvents(doc, { measures, chain = null } = {}) {
  */
 export function exportTimelineBass(doc, bpm, { measures, header = true, chain = null } = {}) {
   const length = fileMeasures(doc, measures, chain);
-  const file = newFile(bpm, "Bass");
-  const { track } = file;
-
-  bassNoteEvents(doc, { measures, chain }).forEach(({ step, event }) => {
-    track.addNote({
-      midi: event.midi[0],
-      time: getEventTime(step, event, bpm),
-      duration: eventDurationSteps(event) * getStepDuration(bpm),
-      velocity: event.velocity,
-    });
-  });
-
-  return finishFile(file, doc, length, header);
+  const track = { name: "Bass", channel: 0, notes: melodicNotes(bassNoteEvents(doc, { measures, chain }), bpm) };
+  return writeFile([track], doc, bpm, length, header);
 }
 
 /**
@@ -429,23 +493,8 @@ export function exportTimelineBass(doc, bpm, { measures, header = true, chain = 
  */
 export function exportTimelineChords(doc, bpm, { octaveOffset = 0, measures, header = true, chain = null } = {}) {
   const length = fileMeasures(doc, measures, chain);
-  const file = newFile(bpm, "Chords");
-  const { track } = file;
-
-  loopEvents(exportWindows(doc, length, chain), "chords", { octaveOffset }, withExportedChordRow).forEach(({ step, event }) => {
-    event.midi.forEach((note) => {
-      track.addNote({
-        midi: note,
-        time: getEventTime(step, event, bpm),
-        duration: event.durationSteps * getStepDuration(bpm),
-        // VMU-223: a humanised chord keeps the export's own base force, moved
-        // by the same factor as the force playback plays it at.
-        velocity: Math.min(1, EXPORT_CHORD_VELOCITY * (event.velocityScale ?? 1)),
-      });
-    });
-  });
-
-  return finishFile(file, doc, length, header);
+  const track = { name: "Chords", channel: 0, notes: chordNotes(doc, bpm, length, chain, octaveOffset) };
+  return writeFile([track], doc, bpm, length, header);
 }
 
 /**
@@ -458,21 +507,16 @@ export function exportTimelineChords(doc, bpm, { octaveOffset = 0, measures, hea
  */
 export function exportTimelineMelody(doc, bpm, { measures, header = true, chain = null, rows = null } = {}) {
   const length = fileMeasures(doc, measures, chain);
-  const file = newFile(bpm, "Melody");
-  const { track } = file;
-
-  loopEvents(exportWindows(doc, length, chain), "melody", undefined).forEach(({ step, event }) => {
-    if (event.role !== "melody" || (rows && !rows.includes(event.track))) return;
-    track.addNote({
-      midi: event.midi[0],
-      time: getEventTime(step, event, bpm),
-      duration: eventDurationSteps(event) * getStepDuration(bpm),
-      velocity: event.velocity,
-    });
-  });
-
-  return finishFile(file, doc, length, header);
+  const track = { name: "Melody", channel: 0, notes: melodyNotes(doc, bpm, length, chain, rows) };
+  return writeFile([track], doc, bpm, length, header);
 }
+
+/**
+ * VMU-132: the channels of the tracks that are not drums in the one-file
+ * layout: one each, so a player that merges the tracks never ends one track's
+ * note with another's. Past fifteen tracks they are used again, from the first.
+ */
+const PITCHED_CHANNELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15];
 
 /** The GM key of the voice playback plays a row of each coarse role with (dispatch.js DRUM_GM_KEY). */
 const DRUM_FALLBACK_KEY = { kick: 36, snare: 38, hat: 42 };
@@ -525,6 +569,9 @@ export const PART_ORDER = ["drums", "chords", "bass"];
  *   file per drum row, each on its own GM key)
  * @param {string[]|null} [request.drumRows] the drum rows (by name) to write; null = all
  * @param {string[]|null} [request.melodyRows] the melody rows (by name), one file each; null = all
+ * @param {"files"|"single"} [request.layout] VMU-132: "files" (one file per
+ *   track - the default) or "single" (per variation, one file holding those
+ *   same tracks, in the same order; `part` is then "loop")
  * @param {number} request.bpm
  * @param {number} [request.measures]
  * @param {number} [request.octaveOffset]
@@ -532,23 +579,31 @@ export const PART_ORDER = ["drums", "chords", "bass"];
  * @param {string} [request.lang]
  * @returns {Array<{ name: string, variation: "A"|"B", part: string, data: Uint8Array }>}
  */
-export function exportMidiFiles({ documents, parts, bpm, measures, octaveOffset = 0, styleName, lang, drumMode = "combined", drumRows = null, melodyRows = null }) {
+export function exportMidiFiles({ documents, parts, bpm, measures, octaveOffset = 0, styleName, lang, drumMode = "combined", drumRows = null, melodyRows = null, layout = "files" }) {
   const writers = {
     drums: (doc, chain, rows) => exportTimelineDrums(doc, bpm, { measures, header: true, chain, rows }),
     chords: (doc, chain) => exportTimelineChords(doc, bpm, { octaveOffset, measures, header: true, chain }),
     bass: (doc, chain) => exportTimelineBass(doc, bpm, { measures, header: true, chain }),
     melody: (doc, chain, rows) => exportTimelineMelody(doc, bpm, { measures, header: true, chain, rows }),
   };
+  // The same notes, as tracks of the one file. Their names are ASCII: a MIDI
+  // file's text is not safe beyond it.
+  const trackNotes = {
+    drums: (doc, chain, rows, length) => drumNotes(doc, bpm, length, chain, rows),
+    chords: (doc, chain, rows, length) => chordNotes(doc, bpm, length, chain, octaveOffset),
+    bass: (doc, chain) => melodicNotes(bassNoteEvents(doc, { measures, chain }), bpm),
+    melody: (doc, chain, rows, length) => melodyNotes(doc, bpm, length, chain, rows),
+  };
+  const trackName = (part, row) => {
+    if (part === "drums") return row ? `Drums ${row}` : "Drums";
+    if (part === "melody") return row === MELODY_ROW_NAME ? "Melody" : row;
+    return part === "chords" ? "Chords" : "Bass";
+  };
   const files = [];
   documents.forEach(({ variation, doc, chain = null }) => {
-    const add = (part, row, rows) =>
-      files.push({
-        name: midiFileName({ styleName, key: doc.key, lang, bpm, variation, part, row }),
-        variation,
-        part,
-        ...(row ? { row } : {}),
-        data: writers[part](doc, chain, rows),
-      });
+    /** @type {Array<{ part: string, row: string|null, rows: string[]|null }>} */
+    const chosenTracks = [];
+    const add = (part, row, rows) => chosenTracks.push({ part, row, rows });
     const available = exportRows(doc);
     const chosen = (list, wanted) => list.filter((row) => !wanted || wanted.includes(row.name)).map((row) => row.name);
     [...PART_ORDER, "melody"]
@@ -565,6 +620,28 @@ export function exportMidiFiles({ documents, parts, bpm, measures, octaveOffset 
           add(part, null, null);
         }
       });
+
+    const fileName = (part, row) => midiFileName({ styleName, key: doc.key, lang, bpm, variation, part, row });
+    if (layout !== "single") {
+      chosenTracks.forEach(({ part, row, rows }) =>
+        files.push({
+          name: fileName(part, row),
+          variation,
+          part,
+          ...(row ? { row } : {}),
+          data: writers[part](doc, chain, rows),
+        }),
+      );
+    } else if (chosenTracks.length > 0) {
+      const length = fileMeasures(doc, measures, chain);
+      let pitched = 0;
+      const tracks = chosenTracks.map(({ part, row, rows }) => ({
+        name: trackName(part, row),
+        channel: part === "drums" ? DRUM_CHANNEL : PITCHED_CHANNELS[pitched++ % PITCHED_CHANNELS.length],
+        notes: trackNotes[part](doc, chain, rows, length),
+      }));
+      files.push({ name: fileName("loop"), variation, part: "loop", data: writeFile(tracks, doc, bpm, length, true) });
+    }
   });
   return files;
 }

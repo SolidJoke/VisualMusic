@@ -14,8 +14,9 @@ export const DOWNLOAD_GAP_MS = 350;
  *
  * The panel picks the tracks (all ticked), the variation (the one that plays,
  * A, B, or both) and the length (the loop's window, or 1 / 2 / 4 / 8 measures).
- * One file goes out per track and per variation, named by `midiFileName`, each
- * with its measure, key and exact length (MidiExporter.js EXPORT-7). The panel
+ * One file goes out per track and per variation - or, if asked (VMU-132), one
+ * per variation holding every track - named by `midiFileName`, each with its
+ * measure, key and exact length (MidiExporter.js EXPORT-7). The panel
  * is the Modal the app already uses: a window on a desktop, the whole screen
  * on a phone (Modal.css). It replaces the three buttons of the sequencers.
  *
@@ -108,6 +109,9 @@ export default function ExportMidi({
   // VMU-252: the drums go out combined (one file, each row on its GM key) or
   // track by track; rows can be left out. `rowsOff` holds the unticked ones
   // ("drums:Kick"), so the default — nothing off — is every row, as before.
+  // VMU-132: one file per track (the default), or one file for all of them.
+  const [layout, setLayout] = useState(/** @type {"files"|"single"} */ ("files"));
+  const single = layout === "single";
   const [drumMode, setDrumMode] = useState(/** @type {"combined"|"tracks"} */ ("combined"));
   const [rowsOff, setRowsOff] = useState(/** @type {Record<string, boolean>} */ ({}));
   const [helpOpen, setHelpOpen] = useState(false);
@@ -131,16 +135,18 @@ export default function ExportMidi({
   const drumsOn = rows.drums.filter((row) => !rowsOff[`drums:${row.name}`]);
   const melodyOn = rows.melody.filter((row) => !rowsOff[`melody:${row.name}`]);
   const allDrums = drumsOn.length === rows.drums.length;
-  // [part, row] of each file of one variation, in the order exportMidiFiles writes them.
-  const fileSpecs = /** @type {Array<["drums"|"chords"|"bass"|"melody", string|undefined]>} */ ([]);
+  // [part, row] of each track of one variation, in the order exportMidiFiles writes them.
+  const trackSpecs = /** @type {Array<["drums"|"chords"|"bass"|"melody"|"loop", string|undefined]>} */ ([]);
   if (parts.drums && drumsOn.length > 0) {
-    if (drumMode === "tracks") drumsOn.forEach((row) => fileSpecs.push(["drums", row.name]));
-    else fileSpecs.push(["drums", undefined]);
+    if (drumMode === "tracks") drumsOn.forEach((row) => trackSpecs.push(["drums", row.name]));
+    else trackSpecs.push(["drums", undefined]);
   }
-  if (parts.chords) fileSpecs.push(["chords", undefined]);
-  if (parts.bass) fileSpecs.push(["bass", undefined]);
-  melodyOn.forEach((row) => fileSpecs.push(["melody", row.name]));
+  if (parts.chords) trackSpecs.push(["chords", undefined]);
+  if (parts.bass) trackSpecs.push(["bass", undefined]);
+  melodyOn.forEach((row) => trackSpecs.push(["melody", row.name]));
   const chosenParts = /** @type {Array<Part|"melody">} */ ([...PART_ORDER.filter((part) => parts[part] && (part !== "drums" || drumsOn.length > 0)), ...(melodyOn.length > 0 ? ["melody"] : [])]);
+  // The files of one variation: the tracks themselves, or the one that holds them.
+  const fileSpecs = /** @type {typeof trackSpecs} */ (single && trackSpecs.length > 0 ? [["loop", undefined]] : trackSpecs);
   const fileCount = fileSpecs.length * variations.length;
   // VMU-220: the chain that plays, when the sections are chained.
   const playingChain = useMemo(() => {
@@ -180,6 +186,7 @@ export default function ExportMidi({
       const files = exportMidiFiles({
         documents: variations.map((variation) => ({ variation, doc: documentFor(variation), chain: chainFor ? chainFor(variation) : null })),
         parts: chosenParts,
+        layout,
         drumMode,
         drumRows: allDrums ? null : drumsOn.map((row) => row.name),
         melodyRows: melodyOn.map((row) => row.name),
@@ -308,6 +315,25 @@ export default function ExportMidi({
             )}
           </fieldset>
 
+          <fieldset className="export-midi__group" data-export-midi="layout">
+            <legend>
+              {T.layoutLegend}
+              <Explain id={`${uid}-layout`} label={`${T.helpButton} : ${T.layoutLegend}`} text={T.layoutHelp} />
+            </legend>
+            {["files", "single"].map((id) => (
+              <label key={id} className="export-midi__choice">
+                <input
+                  type="radio"
+                  name={`${uid}-layout`}
+                  checked={layout === id}
+                  data-export-layout={id}
+                  onChange={() => setLayout(/** @type {"files"|"single"} */ (id))}
+                />
+                <span>{id === "single" ? T.layoutSingle : T.layoutPerTrack}</span>
+              </label>
+            ))}
+          </fieldset>
+
           <fieldset className="export-midi__group" data-export-midi="variation">
             <legend>
               {T.variationLegend}
@@ -356,7 +382,7 @@ export default function ExportMidi({
                 <li key={name}>{name}</li>
               ))}
             </ul>
-            <p className="export-midi__note">{T.multiHint}</p>
+            {fileCount > 1 && <p className="export-midi__note" data-export-midi="multi-hint">{T.multiHint}</p>}
           </div>
 
           <div className="export-midi__actions">
@@ -386,13 +412,13 @@ export default function ExportMidi({
             {helpOpen && (
               <div className="export-midi__live-body" id={`${uid}-live`} data-export-midi="help">
                 <h3>{T.helpTitle}</h3>
-                <p>{fill(T.helpWhat, { bpm: Math.round(bpm) })}</p>
-                <p>{T.helpHow}</p>
+                <p>{fill(single ? T.helpWhatSingle : T.helpWhat, { bpm: Math.round(bpm) })}</p>
+                <p>{single ? T.helpHowSingle : T.helpHow}</p>
                 <p>{fill(T.helpTempo, { bpm: Math.round(bpm) })}</p>
-                <p>{T.helpAB}</p>
+                <p>{single ? T.helpABSingle : T.helpAB}</p>
                 <p>{T.helpDrums}</p>
                 <p>{T.helpKey}</p>
-                <p>{T.helpBrowser}</p>
+                {fileCount > 1 && <p>{T.helpBrowser}</p>}
               </div>
             )}
           </div>
