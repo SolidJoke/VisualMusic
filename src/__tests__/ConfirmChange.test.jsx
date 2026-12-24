@@ -19,6 +19,7 @@ import React, { Suspense } from "react";
 import AppDesktop from "../AppDesktop";
 import { AppProvider } from "../context/AppContext";
 import { BRICKS } from "../core/bricks";
+import { MELODY_ROW_ID } from "../core/melodyRow";
 
 vi.mock("tone", () => {
   const transport = {
@@ -58,6 +59,9 @@ vi.mock("../audio/AudioEngine", () => ({
   setMasterVolume: vi.fn(),
   masterAnalyser: {},
 }));
+
+// A written note is heard through audio/melodyPreview.js: no sound here.
+vi.mock("../audio/melodyPreview", () => ({ hearWrittenCell: vi.fn(async () => "heard") }));
 
 vi.mock("../components/Visualizer/AudioVisualizer", () => ({
   default: () => <div data-testid="mock-visualizer">Visualizer Mock</div>,
@@ -140,7 +144,7 @@ describe("VMU-126 - an edit exists, a change of style asks first", () => {
     const box = dialog();
     expect(box).not.toBeNull();
     expect(within(box).getByText("Changer de style ?")).toBeTruthy();
-    expect(within(box).getByText(/Tu as modifié la progression, le rythme ou la batterie\. Changer de style efface ces modifications\./)).toBeTruthy();
+    expect(within(box).getByText(/Tu as modifié la progression, .*\. Changer de style efface ces modifications\./)).toBeTruthy();
     expect(styleIndex()).toBe(0);
     expect(quickStartLoaded()).toBe(true);
   });
@@ -241,6 +245,38 @@ describe("VMU-126 - an edit exists, a change of mode asks first", () => {
     fireEvent.click(modeTab("studio"));
     expect(dialog()).toBeNull();
     expect(quickStartLoaded()).toBe(true);
+  });
+});
+
+describe("VMU-229 - a melody written by hand is an edit too", () => {
+  const melodyCell = () => document.querySelector(`.track-row[data-track="${MELODY_ROW_ID}"] [data-write="0"]`);
+  const melodyLit = () => melodyCell().classList.contains("active");
+
+  /** Writes the first cell of the « Mélodie » row with the picker's first note of the chord. */
+  function writeANote() {
+    expect(melodyLit()).toBe(false);
+    fireEvent.click(melodyCell());
+    fireEvent.click(document.querySelector('[data-melody-pick] [data-kind="chord"]'));
+    expect(melodyLit()).toBe(true);
+  }
+
+  it("asks before a change of style, and keeping leaves the note", async () => {
+    await renderApp();
+    writeANote();
+    chooseStyle(3);
+    expect(dialog()).not.toBeNull();
+    expect(within(dialog()).getByText(/la basse, la mélodie/)).toBeTruthy();
+    fireEvent.click(within(dialog()).getByRole("button", { name: KEEP }));
+    expect(styleIndex()).toBe(0);
+    expect(melodyLit()).toBe(true);
+  });
+
+  it("asks before a change of mode", async () => {
+    await renderApp();
+    writeANote();
+    fireEvent.click(modeTab("dictionnaire"));
+    expect(dialog()).not.toBeNull();
+    expect(within(dialog()).getByText("Changer de mode ?")).toBeTruthy();
   });
 });
 

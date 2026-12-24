@@ -475,10 +475,10 @@ export default {
     // VMU-126/050: the confirmation before a change of style or mode erases edits.
     confirmKeep: "保留我的修改",
     confirmStyleTitle: "切换风格？",
-    confirmStyleBody: "你修改了和弦进行、节奏或鼓点。切换风格会清除这些修改。",
+    confirmStyleBody: "你修改了和弦进行、节奏、鼓点、贝斯、旋律、概率或段落。切换风格会清除这些修改。",
     confirmStyleAction: "切换风格",
     confirmModeTitle: "切换模式？",
-    confirmModeBody: "你修改了和弦进行、节奏或鼓点。切换模式会清除这些修改。",
+    confirmModeBody: "你修改了和弦进行、节奏、鼓点、贝斯、旋律或段落。切换模式会清除这些修改。",
     confirmModeAction: "切换模式",
     title: "VisualMusic",
     fullscreen: "全屏",

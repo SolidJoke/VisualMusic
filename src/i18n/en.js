@@ -699,10 +699,10 @@ export default {
     // VMU-126/050: the confirmation before a change of style or mode erases edits.
     confirmKeep: "Keep my changes",
     confirmStyleTitle: "Change style?",
-    confirmStyleBody: "You changed the progression, the rhythm or the drums. Changing style erases these changes.",
+    confirmStyleBody: "You changed the progression, rhythm, drums, bass, melody, chance or sections. Changing style erases these changes.",
     confirmStyleAction: "Change style",
     confirmModeTitle: "Change mode?",
-    confirmModeBody: "You changed the progression, the rhythm or the drums. Changing mode erases these changes.",
+    confirmModeBody: "You changed the progression, rhythm, drums, bass, melody or sections. Changing mode erases these changes.",
     confirmModeAction: "Change mode",
     title: "VisualMusic",
     fullscreen: "Full screen",

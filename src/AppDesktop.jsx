@@ -112,7 +112,7 @@ function AppDesktop() {
     customRhythm, setCustomRhythm,
     customDrums, setCustomDrums,
     // VMU-258: the pattern sent to the « Mélodie » row.
-    setCustomMelody,
+    customMelody, setCustomMelody,
     // VMU-127: the progression edited chord by chord (one list per variation),
     // the list of the variation that plays, and the one editing entry point.
     customChords, editedChords, editChords,
@@ -243,9 +243,10 @@ function AppDesktop() {
   // of the style (the effect below). When there is something to lose, the
   // change is REQUESTED here and a confirmation opens first; the raw setters
   // stay for the page's own programmatic changes (A' scenarios, URL states).
-  // The edits are the four overrides of useStudioMode; the clicked chord and
+  // The edits are what that change would lose: the five overrides of
+  // useStudioMode, the edited chords, the chances and the sections; the clicked chord and
   // the notes are a selection, not an edit, and clear without a question.
-  const hasEdits = Boolean(customProgression || customRhythm || customDrums || suggestedBassTrack || customChords || chanceActive || isArrangementActive(arrangement));
+  const hasEdits = Boolean(customProgression || customRhythm || customDrums || suggestedBassTrack || customMelody || customChords || chanceActive || isArrangementActive(arrangement));
   const [pendingChange, setPendingChange] = useState(null); // { kind: "style" | "mode", value }
 
   const requestBrickIndex = useCallback((next) => {

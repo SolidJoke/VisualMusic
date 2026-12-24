@@ -475,10 +475,10 @@ export default {
     // VMU-126/050: the confirmation before a change of style or mode erases edits.
     confirmKeep: "Manter as minhas alterações",
     confirmStyleTitle: "Mudar de estilo?",
-    confirmStyleBody: "Você alterou a progressão, o ritmo ou a bateria. Mudar de estilo apaga essas alterações.",
+    confirmStyleBody: "Você alterou a progressão, o ritmo, a bateria, o baixo, a melodia, a probabilidade ou as secções. Mudar de estilo apaga essas alterações.",
     confirmStyleAction: "Mudar de estilo",
     confirmModeTitle: "Mudar de modo?",
-    confirmModeBody: "Você alterou a progressão, o ritmo ou a bateria. Mudar de modo apaga essas alterações.",
+    confirmModeBody: "Você alterou a progressão, o ritmo, a bateria, o baixo, a melodia ou as secções. Mudar de modo apaga essas alterações.",
     confirmModeAction: "Mudar de modo",
     title: "VisualMusic",
     fullscreen: "Ecrã inteiro",
