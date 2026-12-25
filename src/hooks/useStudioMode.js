@@ -83,17 +83,25 @@ export function useStudioMode() {
   const [customMelody, setCustomMelody] = useState(null);
   // VMU-225: Math & Rythmes' current circle (one turn: its hits and its
   // length), the melody proposal's « du cercle » rhythm. Reported by the
-  // panel (CompositionPanel `onCircle`); E(5,16) until it is. Not an edit and
-  // not in the history: it is what the dock shows.
-  const [mathCircle, setMathCircleRaw] = useState(/** @type {{ activeSteps: number[], cycleLength: number }} */ (DEFAULT_CIRCLE));
+  // panel (CompositionPanel `onCircle`); E(5,16) until it is. Not an edit: it
+  // is what the dock shows.
+  const [panelCircle, setPanelCircle] = useState(/** @type {{ activeSteps: number[], cycleLength: number }} */ (DEFAULT_CIRCLE));
+  // VMU-229: the circle a restored loop was heard with (null: the panel's). A
+  // recall or an undo cannot turn the panel's wheel, so the melody reads this
+  // one until the wheel is moved, or a melody is asked for anew.
+  const [restoredCircle, setRestoredCircle] = useState(/** @type {{ activeSteps: number[], cycleLength: number }|null} */ (null));
+  /** The circle the melody reads. */
+  const mathCircle = restoredCircle ?? panelCircle;
+  const panelCircleRef = useRef(panelCircle);
   const setMathCircle = useCallback((/** @type {{ activeSteps: number[], cycleLength: number }} */ circle) => {
     if (!circle || !(circle.cycleLength > 0)) return;
     // The same circle keeps its identity: the melody stage is not recomputed.
-    setMathCircleRaw((previous) =>
-      previous.cycleLength === circle.cycleLength && previous.activeSteps.join() === circle.activeSteps.join()
-        ? previous
-        : { activeSteps: [...circle.activeSteps], cycleLength: circle.cycleLength },
-    );
+    const previous = panelCircleRef.current;
+    if (previous.cycleLength === circle.cycleLength && previous.activeSteps.join() === circle.activeSteps.join()) return;
+    const next = { activeSteps: [...circle.activeSteps], cycleLength: circle.cycleLength };
+    panelCircleRef.current = next;
+    setPanelCircle(next);
+    setRestoredCircle(null);
   }, []);
 
   // VMU-234: the settings of every generator of the Studio, ONE state keyed by
@@ -195,6 +203,9 @@ export function useStudioMode() {
   // edits are ONE step — undone together, not through a state that never
   // existed. The page's effect stays (it also clears on a mode change and at
   // mount) and finds nothing left to clear.
+  // VMU-229: with a proposed melody « du cercle », the circle is part of what
+  // is heard, so it is in the snapshot (null when nothing reads it).
+  const heardCircle = isMelodyActive(generators.melody) && generators.melody.rhythm === "circle" ? mathCircle : null;
   const snapshot = useMemo(
     () => ({
       brickIndex: Number(currentBrickIndex),
@@ -206,8 +217,9 @@ export function useStudioMode() {
       customMelody,
       generators,
       arrangement,
+      circle: heardCircle,
     }),
-    [currentBrickIndex, currentTheme, customDrums, customRhythm, customProgression, suggestedBassTrack, customMelody, generators, arrangement],
+    [currentBrickIndex, currentTheme, customDrums, customRhythm, customProgression, suggestedBassTrack, customMelody, generators, arrangement, heardCircle],
   );
   // The history is state (what the buttons show); the ref beside it is what
   // the handlers read, written where the state is (never during a render).
@@ -278,6 +290,7 @@ export function useStudioMode() {
     setCustomMelody(target.customMelody ?? null);
     setGenerators(target.generators);
     setArrangement(target.arrangement);
+    setRestoredCircle(target.circle ?? null);
     // What was clicked was voiced in the loop of before.
     setClickedChord(null);
     setCurrentAbsoluteNotes([]);
@@ -529,24 +542,31 @@ export function useStudioMode() {
   const melody = generators.melody;
   /** Moves the proposal's settings by a patch; the same settings when nothing changes. */
   const setMelody = useCallback(
-    (/** @type {Partial<import("../core/melody").MelodySettings>} */ change) =>
+    (/** @type {Partial<import("../core/melody").MelodySettings>} */ change) => {
+      // « Rythme : du cercle » chosen now: the circle the panel shows.
+      if (change.rhythm && change.rhythm !== generators.melody.rhythm) setRestoredCircle(null);
       updateGenerator("melody", (m) => {
         const next = { ...m, ...change };
         return Object.keys(next).every((key) => next[key] === m[key]) ? m : next;
-      }),
-    [updateGenerator],
+      });
+    },
+    [generators.melody.rhythm, updateGenerator],
   );
   /** « Proposer »: the proposal on (or off), Math & Rythmes' line cleared when it goes on. */
   const toggleMelody = useCallback(() => {
     const on = !isMelodyActive(generators.melody);
-    if (on) setCustomMelody(null);
+    if (on) {
+      setCustomMelody(null);
+      setRestoredCircle(null);
+    }
     updateGenerator("melody", (m) => ({ ...m, on }));
   }, [generators.melody, updateGenerator]);
   /** « Une autre version »: a new seed, the proposal on. */
   const newMelodyVersion = useCallback(() => {
     setCustomMelody(null);
+    if (!isMelodyActive(generators.melody)) setRestoredCircle(null);
     updateGenerator("melody", (m) => ({ ...m, on: true, seed: newSeed() }));
-  }, [updateGenerator]);
+  }, [generators.melody, updateGenerator]);
   /** Figer: the line becomes the row's own cells (`customMelody`), the proposal off, in one undo step. */
   const freezeMelody = useCallback(() => {
     const frozen = freezeGenerator(source, generators, "melody", { theme: currentTheme, styleRoot, cycleSteps, circle: mathCircle });
