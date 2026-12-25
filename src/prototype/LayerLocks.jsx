@@ -19,7 +19,7 @@ export default function LayerLocks({ T, help, lang, phone, locks }) {
   if (phone) {
     const held = locks.layers.filter(({ from }) => from);
     if (held.length === 0) return null;
-    const list = held.map(({ layer, from }) => `${T.locksLayers[layer]} (${nameOf(/** @type {any} */ (from))})`).join(", ");
+    const list = held.map(({ layer, from }) => `${T.locksLayers[layer]} · ${nameOf(/** @type {any} */ (from))}`).join(", ");
     return (
       <p className="proto-a__locks-held" data-fn="composer.couches-gardees">
         {T.locksHeld.replace("{list}", list)}

@@ -39,6 +39,6 @@ describe("VMU-229 - the locks on screen", () => {
     expect(container.textContent).toBe("");
     rerender(<LayerLocks T={T} help={null} lang="fr" phone locks={locksOf(["drums", "bass"])} />);
     expect(container.querySelector("button")).toBeNull();
-    expect(container.textContent).toBe(`Gardé d'un autre style : Batterie (${BRICKS[3].name.fr}), Basse (${BRICKS[3].name.fr})`);
+    expect(container.textContent).toBe(`Gardé d'un autre style : Batterie · ${BRICKS[3].name.fr}, Basse · ${BRICKS[3].name.fr}`);
   });
 });
