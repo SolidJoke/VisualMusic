@@ -88,6 +88,9 @@ const readChords = (page) =>
   );
 
 async function chooseStyle(page, brick) {
+  // VMU-229: loaded chords are locked and would follow into the next style; this probe wants the style's own.
+  const locked = page.locator('[data-lock="chords"][aria-pressed="true"]');
+  if (await locked.count()) await locked.click();
   await page.locator(".proto-a__field--style .custom-select-header").first().click();
   await page.locator('[data-testid="custom-select-dropdown"]').first().waitFor({ state: "visible", timeout: 5_000 });
   const label = new RegExp(`^\\s*(${[brick.name.fr, brick.name.en].map((n) => n.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|")})\\s*$`);
