@@ -2918,6 +2918,8 @@ async function runConfirm(browser, viewport) {
     await page.waitForTimeout(300);
   };
   const closeDrawer = () => page.locator(sel("nav.fermer-fenetres")).click({ timeout: T });
+  // VMU-229: an edited layer is locked; unlocked, a style change loses it and asks.
+  const unlockChords = async () => { await page.locator('[data-lock="chords"][aria-pressed="true"]').click({ timeout: T }); await page.waitForTimeout(200); };
   const answer = async (name) => { await page.getByRole("alertdialog").getByRole("button", { name }).click({ timeout: T }); await page.waitForTimeout(300); };
   try {
     page = await (await ctx()).newPage(); watch(page);
@@ -2930,7 +2932,13 @@ async function runConfirm(browser, viewport) {
     await edit(); await closeDrawer();
     const withEdit = await state();
     if (withEdit === s0) fails.push("[function] the Quick Start changed nothing: no edit to lose");
-    await pick(sel("composer.style"), second);             // by the ROW, with an edit: the box
+    await pick(sel("composer.style"), second);             // VMU-229: the edited chords are locked: no box, they stay
+    eq("locked edit + row: no box, the style applied, the chords say where they come from", [await boxes(), await shown("composer.style"), await page.locator('[data-lock="chords"]').textContent()], [0, second.trim(), `🔒 Accords · ${(await styleName(0)).trim()}`]);
+    await page.locator(sel("jouer.annuler")).click({ timeout: T }); // one step back: the first style with its edit
+    await page.waitForTimeout(300);
+    eq("locked edit + row + undo: all as before", await state(), withEdit);
+    await unlockChords();
+    await pick(sel("composer.style"), second);             // by the ROW, with an unlocked edit: the box
     eq("edit + row: the box opens (positive control)", await boxes(), 1);
     eq("edit + row: the focus is on Garder", await page.evaluate(() => document.activeElement && document.activeElement.textContent), "Garder mes modifications");
     eq("edit + row, box open: nothing changed yet", await state(), withEdit);
@@ -2944,6 +2952,7 @@ async function runConfirm(browser, viewport) {
     await edit();                                           // an edit IN the drawer (its edit buttons are kept)
     const inDrawer = await state();
     await closeDrawer();                                    // VMU-216: the drawer's style menu is gone — the row drives the style now
+    await unlockChords();
     await pick(sel("composer.style"), await styleName(0));
     eq("edit (in the drawer) + the row's style menu: the box opens", await boxes(), 1);
     await answer("Garder mes modifications");
@@ -5923,7 +5932,7 @@ async function runTablet(browser) {
     const parity = (step, fns) => {
       // The declared differences: « Plein écran » is the phone's (Android) only; VMU-260: « Notes à viser » is in the sheet on the phone, in the instrument's head on the tablet (by the instrument).
       const missing = phoneFns.filter((f) => !fns.includes(f) && f !== "nav.plein-ecran" && f !== "jouer.notes-a-viser");
-      const extra = fns.filter((f) => !phoneFns.includes(f));
+      const extra = fns.filter((f) => !phoneFns.includes(f) && f !== "composer.verrous"); // VMU-229: the locks' switches: none on the phone
       if (missing.length || extra.length) fails.push(`${step}: the tablet column and the phone drawer differ (missing: ${missing.join(", ") || "none"}; extra: ${extra.join(", ") || "none"})`);
     };
     for (const viewport of TABLET_VIEWPORTS) {

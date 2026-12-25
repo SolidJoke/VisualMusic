@@ -102,7 +102,9 @@ function buildAVersion() {
 
 const confirm = (name) => fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name }));
 
+/** Another style with nothing kept: every layer of the version is unlocked first. */
 function changeStyle(index) {
+  for (const { layer, locked } of page.props.locks.layers) if (locked) gesture((p) => p.locks.onToggle(layer));
   gesture((p) => p.setCurrentBrickIndex(index));
   confirm("Changer de style");
 }
@@ -173,6 +175,40 @@ describe("VMU-229 - a kept version comes back whole", () => {
     expect(heard()).toEqual(version);
   });
 
+  // Lot 2, commit 1: « Rythme : du cercle » reads Math & Rythmes' circle, which
+  // is the panel's and not an edit. The version holds the one it was heard with.
+  it("a proposed melody comes back on the circle it was heard with, and the panel's circle stays", async () => {
+    await renderPage();
+    const heardWith = { activeSteps: [0, 3, 5], cycleLength: 8 };
+    const later = { activeSteps: [0, 7], cycleLength: 12 };
+    gesture((p) => p.onMathCircle(heardWith));
+    gesture((p) => p.melody.onToggle());
+    const version = heard();
+    gesture((p) => p.kept.onKeep());
+
+    gesture((p) => p.onMathCircle(later));
+    const before = heard();
+    expect(loopOf(before)).not.toEqual(loopOf(version));
+    expect(page.props.kept.current).toBeNull();
+
+    gesture((p) => p.kept.onRecall(1));
+    expect(heard()).toEqual(version);
+    expect(page.props.kept.current).toBe(1);
+    // The melody controls describe the line that is heard; the panel keeps its own circle:
+    // reporting it again (a re-render) changes nothing, moving it takes the melody along.
+    expect(page.props.melody.circle).toEqual(heardWith);
+    gesture((p) => p.onMathCircle(later));
+    expect(heard()).toEqual(version);
+    gesture((p) => p.undo());
+    expect(loopOf(heard())).toEqual(loopOf(before));
+    gesture((p) => p.redo());
+    expect(heard()).toEqual(version);
+    const moved = { activeSteps: [0, 1], cycleLength: 16 };
+    gesture((p) => p.onMathCircle(moved));
+    expect(page.props.melody.circle).toEqual(moved);
+    expect(loopOf(heard())).not.toEqual(loopOf(version));
+  });
+
   it("eight at most, none dropped; keeping twice adds nothing; a removed number is not reused", async () => {
     await renderPage();
     const numbers = () => page.props.kept.versions.map((v) => v.number);
@@ -192,5 +228,26 @@ describe("VMU-229 - a kept version comes back whole", () => {
     expect(page.props.kept.full).toBe(false);
     gesture((p) => p.kept.onKeep());
     expect(numbers()).toEqual([1, 2, 3, 4, 5, 6, 7, 9]);
+  });
+});
+
+describe("VMU-229 - a change of style with locked layers, on the page", () => {
+  it("asks nothing, keeps the edits, and takes the new style's tempo and sounds", async () => {
+    const { applyGenrePreset } = await import("../audio/AudioEngine");
+    await renderPage();
+    buildAVersion();
+    gesture((p) => p.locks.onToggle("drums"));
+    gesture((p) => p.locks.onToggle("drums"));
+    const before = heard();
+    const melodyOf = ({ documents }) => documents.map(({ doc }) => doc.tracks.at(-1).steps);
+    gesture((p) => p.setCurrentBrickIndex(3));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    const after = heard();
+    expect(after.bpm).toBe(BRICKS[3].bpm);
+    expect(vi.mocked(applyGenrePreset).mock.lastCall).toEqual([BRICKS[3]._group]);
+    expect(melodyOf(after)).toEqual(melodyOf(before));
+    expect(after.documents.map((d) => d.doc.tracks)).toEqual(before.documents.map((d) => d.doc.tracks));
+    expect(after.octave).toBe(before.octave);
+    expect(page.props.locks.layers.every(({ locked, from }) => locked && from === BRICKS[0].name)).toBe(true);
   });
 });

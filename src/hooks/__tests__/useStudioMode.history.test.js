@@ -68,10 +68,11 @@ describe("VMU-227: undo / redo", () => {
     expect(result.current.canUndo).toBe(false);
   });
 
-  it("a style change is ONE step, even though it clears the overrides", () => {
+  it("a style change is ONE step, even though it clears the unlocked overrides", () => {
     const { result } = setup();
     const drumName = result.current.activeTracks.drums[0].name;
     act(() => result.current.setCustomDrums({ [drumName]: [1, 5] }));
+    act(() => result.current.toggleLock("drums"));
     const withEdit = bytes(result.current.timeline);
     const brickBefore = result.current.currentBrickIndex;
     act(() => result.current.setCurrentBrickIndex(otherStyle()));

@@ -87,6 +87,7 @@ export default function CompositionPanel({
   // VMU-258: the « Mélodie » row's writer (useStudioMode customMelody). Absent
   // (a caller without the row) = the « Mélodie » destination writes nothing.
   setCustomMelody,
+  onResetRows,
   // VMU-225: told the circle (one turn: its hits, its length) whenever it
   // changes — the melody proposal's « du cercle » rhythm. Absent = nobody asks.
   onCircle,
@@ -433,6 +434,8 @@ export default function CompositionPanel({
   }, [exportSignature]);
 
   const handleClearOverrides = () => {
+    // VMU-229: the page also gives the held rows back to the current style.
+    if (onResetRows) return onResetRows();
     setSuggestedBassTrack(null);
     setCustomRhythm(null);
     setCustomDrums(null);

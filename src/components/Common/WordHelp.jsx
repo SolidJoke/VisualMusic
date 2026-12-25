@@ -8,7 +8,7 @@ import { translations } from "../../i18n/translations";
  * showing over the bubble.
  *
  * @param {Object} props
- * @param {"labels"|"midi"|"key"|"roman"|"borrow"|"kit"|"daw"|"versions"} props.word
+ * @param {"labels"|"midi"|"key"|"roman"|"borrow"|"kit"|"daw"|"versions"|"locks"} props.word
  * @param {Record<string, any>} [props.txt] the page's table; French when it has no `wordHelp`.
  *   Handed down, not read from the context: its hosts also render without a provider.
  */
