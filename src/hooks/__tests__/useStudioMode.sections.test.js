@@ -129,9 +129,10 @@ describe("VMU-220: undo restores byte for byte, one step per gesture", () => {
 });
 
 describe("VMU-220: style change and 'hear the original', as the edited progression (lot 1)", () => {
-  it("a change of style drops the sections, in the same step (one undo brings both back)", () => {
+  it("a change of style drops the sections of unlocked chords, in the same step (one undo brings both back)", () => {
     const { result } = renderHook(() => useStudioMode());
     act(() => result.current.sections.add());
+    act(() => result.current.toggleLock("chords"));
     const withSections = played(result);
     act(() => result.current.setCurrentBrickIndex(1));
     expect(result.current.chain).toBe(null);

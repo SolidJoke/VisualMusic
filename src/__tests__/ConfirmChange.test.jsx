@@ -1,5 +1,9 @@
 // VMU-126 - ask before a change of style or of mode wipes the user's edits.
 //
+// VMU-229: a change of style keeps the locked layers, and an edited layer is
+// locked by itself: the question about the style opens only for an edited layer
+// the user unlocked. The mode's question is unchanged.
+//
 // Changing the Studio's style, or the mode, clears what the user built on top
 // of the style: the progression (a Quick Start), the rhythm, the drums, the
 // suggested bass line (AppDesktop.jsx, the effect on [currentBrickIndex,
@@ -104,6 +108,20 @@ function makeAnEdit() {
   expect(screen.getByRole("button", { name: "II-V-I" }).className).toMatch(/\bactive\b/);
 }
 
+/** Unlocks a layer with its switch (VMU-229): its edits are not kept. */
+function unlock(layer) {
+  const button = document.querySelector(`[data-lock="${layer}"]`);
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+}
+
+/** An edit the next change of style would lose. */
+function makeAnEditToLose() {
+  makeAnEdit();
+  unlock("chords");
+}
+
 const quickStartLoaded = () => /\bactive\b/.test(screen.getByRole("button", { name: "II-V-I" }).className);
 
 /** The selection row's style menu (CustomSelect keeps a hidden native select for accessibility). */
@@ -135,16 +153,34 @@ describe("VMU-126 - no edit, no question", () => {
   });
 });
 
-describe("VMU-126 - an edit exists, a change of style asks first", () => {
-  it("opens the confirmation instead of changing the style", async () => {
+describe("VMU-229 - an edited layer is locked by itself", () => {
+  it("a change of style asks nothing and keeps the edit", async () => {
     await renderApp();
     openStudio();
     makeAnEdit();
     chooseStyle(3);
+    expect(dialog()).toBeNull();
+    expect(styleIndex()).toBe(3);
+    expect(document.querySelector('[data-lock="chords"]').textContent).toContain(`Accords · ${BRICKS[0].name.fr}`);
+    // The mode still asks: it loses the held layer.
+    fireEvent.click(modeTab("dictionnaire"));
+    expect(within(dialog()).getByText("Changer de mode ?")).toBeTruthy();
+    fireEvent.click(within(dialog()).getByRole("button", CHANGE_MODE));
+    fireEvent.click(modeTab("studio"));
+    expect(document.querySelector('[data-lock="chords"]').textContent).toBe("🔓 Accords");
+  });
+});
+
+describe("VMU-126 - an edit exists, a change of style asks first", () => {
+  it("opens the confirmation instead of changing the style", async () => {
+    await renderApp();
+    openStudio();
+    makeAnEditToLose();
+    chooseStyle(3);
     const box = dialog();
     expect(box).not.toBeNull();
     expect(within(box).getByText("Changer de style ?")).toBeTruthy();
-    expect(within(box).getByText(/Tu as modifié la progression, .*\. Changer de style efface ces modifications\./)).toBeTruthy();
+    expect(within(box).getByText("Couches modifiées mais pas verrouillées : Accords. Changer de style efface ces modifications.")).toBeTruthy();
     expect(styleIndex()).toBe(0);
     expect(quickStartLoaded()).toBe(true);
   });
@@ -152,7 +188,7 @@ describe("VMU-126 - an edit exists, a change of style asks first", () => {
   it("is a labelled, modal alertdialog", async () => {
     await renderApp();
     openStudio();
-    makeAnEdit();
+    makeAnEditToLose();
     chooseStyle(3);
     const box = dialog();
     expect(box.getAttribute("aria-modal")).toBe("true");
@@ -165,7 +201,7 @@ describe("VMU-126 - an edit exists, a change of style asks first", () => {
   it("'Garder mes modifications' keeps the style AND the edit", async () => {
     await renderApp();
     openStudio();
-    makeAnEdit();
+    makeAnEditToLose();
     chooseStyle(3);
     fireEvent.click(within(dialog()).getByRole("button", { name: KEEP }));
     expect(dialog()).toBeNull();
@@ -176,7 +212,7 @@ describe("VMU-126 - an edit exists, a change of style asks first", () => {
   it("'Changer de style' applies the style and clears the edit", async () => {
     await renderApp();
     openStudio();
-    makeAnEdit();
+    makeAnEditToLose();
     chooseStyle(3);
     fireEvent.click(within(dialog()).getByRole("button", CHANGE_STYLE));
     expect(dialog()).toBeNull();
@@ -187,7 +223,7 @@ describe("VMU-126 - an edit exists, a change of style asks first", () => {
   it("choosing the style already in use asks nothing and changes nothing", async () => {
     await renderApp();
     openStudio();
-    makeAnEdit();
+    makeAnEditToLose();
     // Through the open list, on the item that is already selected.
     fireEvent.click(styleMenu().closest(".proto-a__field").querySelector(".custom-select-header"));
     fireEvent.click(document.querySelector(".custom-select-body .select-item.selected"));
@@ -263,9 +299,10 @@ describe("VMU-229 - a melody written by hand is an edit too", () => {
   it("asks before a change of style, and keeping leaves the note", async () => {
     await renderApp();
     writeANote();
+    unlock("melody");
     chooseStyle(3);
     expect(dialog()).not.toBeNull();
-    expect(within(dialog()).getByText(/la basse, la mélodie/)).toBeTruthy();
+    expect(within(dialog()).getByText(/pas verrouillées : Mélodie\./)).toBeTruthy();
     fireEvent.click(within(dialog()).getByRole("button", { name: KEEP }));
     expect(styleIndex()).toBe(0);
     expect(melodyLit()).toBe(true);
@@ -284,7 +321,7 @@ describe("VMU-126 - how the box behaves", () => {
   async function openTheBox() {
     await renderApp();
     openStudio();
-    makeAnEdit();
+    makeAnEditToLose();
     chooseStyle(3);
   }
 
@@ -324,7 +361,7 @@ describe("VMU-126 - how the box behaves", () => {
   it("gives the focus back to the control it came from", async () => {
     await renderApp();
     openStudio();
-    makeAnEdit();
+    makeAnEditToLose();
     const quickStart = screen.getByRole("button", { name: "II-V-I" });
     quickStart.focus();
     chooseStyle(3);

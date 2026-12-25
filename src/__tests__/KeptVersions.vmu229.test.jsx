@@ -102,7 +102,9 @@ function buildAVersion() {
 
 const confirm = (name) => fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name }));
 
+/** Another style with nothing kept: every layer of the version is unlocked first. */
 function changeStyle(index) {
+  for (const { layer, locked } of page.props.locks.layers) if (locked) gesture((p) => p.locks.onToggle(layer));
   gesture((p) => p.setCurrentBrickIndex(index));
   confirm("Changer de style");
 }
@@ -226,5 +228,26 @@ describe("VMU-229 - a kept version comes back whole", () => {
     expect(page.props.kept.full).toBe(false);
     gesture((p) => p.kept.onKeep());
     expect(numbers()).toEqual([1, 2, 3, 4, 5, 6, 7, 9]);
+  });
+});
+
+describe("VMU-229 - a change of style with locked layers, on the page", () => {
+  it("asks nothing, keeps the edits, and takes the new style's tempo and sounds", async () => {
+    const { applyGenrePreset } = await import("../audio/AudioEngine");
+    await renderPage();
+    buildAVersion();
+    gesture((p) => p.locks.onToggle("drums"));
+    gesture((p) => p.locks.onToggle("drums"));
+    const before = heard();
+    const melodyOf = ({ documents }) => documents.map(({ doc }) => doc.tracks.at(-1).steps);
+    gesture((p) => p.setCurrentBrickIndex(3));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    const after = heard();
+    expect(after.bpm).toBe(BRICKS[3].bpm);
+    expect(vi.mocked(applyGenrePreset).mock.lastCall).toEqual([BRICKS[3]._group]);
+    expect(melodyOf(after)).toEqual(melodyOf(before));
+    expect(after.documents.map((d) => d.doc.tracks)).toEqual(before.documents.map((d) => d.doc.tracks));
+    expect(after.octave).toBe(before.octave);
+    expect(page.props.locks.layers.every(({ locked, from }) => locked && from === BRICKS[0].name)).toBe(true);
   });
 });
