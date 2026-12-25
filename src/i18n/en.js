@@ -688,7 +688,7 @@ export default {
     kit: { word: "Kick, Snare, Hat", text: "The three drum sounds: Kick is the bass drum, Snare the snare drum. Hat is the pair of small cymbals with a short sound." },
     daw: { word: "DAW", text: "DAW: the software used to compose and record music on a computer. This help says how to rebuild your loop there." },
     versions: { word: "Versions", text: "Keeping a version puts aside the loop as it is: style, chords, rhythms, bass, melody, key, locks, tempo and chord octave. Its number brings it back; ↶ gives back the loop from before, but not the tempo or octave from before. Versions stay when you visit the Dictionary and are gone if you reload the page. Volumes and instrument are not part of them." },
-    locks: { word: "Keep when the style changes", text: "A locked layer 🔒 stays when you change style; the others take what the new style plays. What you change locks by itself. The lock keeps the notes, not the sound: the instruments and the tempo follow the new style. The loop also moves to its key, unless you chose one." },
+    locks: { word: "Keep when the style changes", text: "A locked layer 🔒 stays when you change style; the others take what the new style plays. What you change locks by itself. The lock keeps what is written, not the sound: the instruments and the tempo follow the new style. The bass and the melody follow the chords: to keep the same tune, lock the chords too. The loop also moves to its key, unless you chose one." },
   },
   extensionLegend: "Extension (7, 9…)",
   instrumentsWhyTitle: "Why don't the piano, the guitar and the bass show the same notes?",

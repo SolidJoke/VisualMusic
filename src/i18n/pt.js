@@ -464,7 +464,7 @@ export default {
     kit: { word: "Kick, Snare, Hat", text: "Os três sons da bateria: Kick é o bombo, Snare a tarola. Hat é o par de pratos pequenos, de som curto." },
     daw: { word: "DAW", text: "DAW: o programa usado para compor e gravar música no computador. Esta ajuda diz como refazer lá o teu ciclo." },
     versions: { word: "Versões", text: "Guardar uma versão põe de lado o ciclo tal como está: estilo, acordes, ritmos, baixo, melodia, tonalidade, bloqueios, andamento e oitava dos acordes. O seu número fá-la voltar; ↶ devolve o ciclo de antes, mas não o andamento nem a oitava de antes. As versões ficam quando passa pelo Dicionário e desaparecem se recarregar a página. Os volumes e o instrumento não fazem parte delas." },
-    locks: { word: "Manter ao mudar de estilo", text: "Uma camada bloqueada 🔒 fica quando muda de estilo; as outras passam ao que o novo estilo toca. O que altera bloqueia-se sozinho. O bloqueio mantém as notas, não o som: os instrumentos e o andamento seguem o novo estilo. O ciclo passa também para a tonalidade dele, exceto se tiver escolhido uma." },
+    locks: { word: "Manter ao mudar de estilo", text: "Uma camada bloqueada 🔒 fica quando muda de estilo; as outras passam ao que o novo estilo toca. O que altera bloqueia-se sozinho. O bloqueio mantém o que está escrito, não o som: os instrumentos e o andamento seguem o novo estilo. O baixo e a melodia ajustam-se aos acordes: para manter a mesma linha melódica, bloqueie também os acordes. O ciclo passa também para a tonalidade dele, exceto se tiver escolhido uma." },
   },
   extensionLegend: "Extensão (7, 9…)",
   instrumentsWhyTitle: "Porque é que o piano, a guitarra e o baixo não mostram as mesmas notas?",
