@@ -2525,6 +2525,28 @@
   min-height: var(--hit-min);
 }
 
+/* VMU-229 — the locks and the kept versions: side by side when the column is
+   wide enough, else one under the other. */
+.proto-a__loop-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  min-width: 0;
+}
+
+.proto-a .proto-a__lock {
+  max-width: 100%;
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  text-align: left;
+}
+
+.proto-a__locks-held {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
 /* VMU-229 — « Garder cette version » and its chips, under the chord row. Each
    chip is two targets (bring back, remove), both at least --hit-min. Flat. */
 .proto-a__keep {

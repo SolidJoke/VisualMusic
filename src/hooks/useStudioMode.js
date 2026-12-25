@@ -1,11 +1,9 @@
 // @ts-check
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { BRICKS } from "../core/bricks";
-import { buildStudioTimeline, studioSelection } from "../core/timeline";
-import { MELODY_ROW_ID, melodyRowTrack, withMelodyRow } from "../core/melodyRow";
+import { MELODY_ROW_ID, melodyRowTrack } from "../core/melodyRow";
 import { isWrittenRow, writtenRow } from "../core/melodyWrite";
 import { loadPersisted, brickIndexOf } from "../utils/persistedState";
-import { loopLengthForCycle, maxCycleLength } from "../core/loopWindow";
 import { createHistory, record, undo as undoHistory, redo as redoHistory, canUndo as historyCanUndo, canRedo as historyCanRedo } from "../core/history";
 import { effectiveRoot, keyedBrick as keyedBrickOf } from "../core/keyChoice";
 import { chordsLength, progressionFromDoc } from "../core/progressionEdit";
@@ -28,6 +26,26 @@ import {
   withMutedTracks,
 } from "../core/sections";
 import { sameState } from "../core/history";
+import {
+  buildHeldDocument,
+  changeStyle,
+  clearEdits as clearEditsOf,
+  heldHasVariationB,
+  heldSelection,
+  isLayerLocked,
+  layersToLose,
+  layerSources,
+  NO_HELD,
+  NO_LOCKS,
+  melodyLine,
+  releaseLayer,
+  sourceAt,
+  toggleLock as toggleLockOf,
+  withMelodyLine,
+  withoutLayer,
+  withSectionLines,
+} from "../core/heldLayers";
+import { LAYERS } from "../core/layers";
 import { emptyKept, findKept, isKeptFull, keepVersion, removeKept } from "../core/keptVersions";
 import { withFamily } from "../core/bassline";
 import { DEFAULT_CIRCLE, isMelodyActive } from "../core/melody";
@@ -42,21 +60,8 @@ import {
   hasModifications,
   initialGeneratorSettings,
   playedDocument,
-  settingsForNewStyle,
   updateGeneratorSettings,
 } from "../core/generate/studio";
-
-/**
- * VMU-258 — the Studio's document: what core/timeline.js builds for the style
- * and its overrides, plus the « Mélodie » row (core/melodyRow.js), filled by
- * `overrides.customMelody` or empty. Every document the Studio plays, draws or
- * exports comes from here, so each one has the row.
- *
- * @param {Parameters<typeof buildStudioTimeline>[0] & { overrides?: { customMelody?: any } }} options
- */
-function buildStudioDocument(options) {
-  return withMelodyRow(buildStudioTimeline(options), options.overrides?.customMelody ?? null);
-}
 
 export function useStudioMode() {
   // VMU-050: the style the last visit left, found by its stable name (never by
@@ -80,7 +85,12 @@ export function useStudioMode() {
   const [customRhythm, setCustomRhythm] = useState(null);
   const [customDrums, setCustomDrums] = useState(null);
   // VMU-258: the pattern Math & Rythmes sends to the « Mélodie » row (null = the empty row).
-  const [customMelody, setCustomMelody] = useState(null);
+  // VMU-229: or the lines of a held proposal, one per variation (core/heldLayers.js).
+  const [customMelody, setCustomMelody] = useState(/** @type {any} */ (null));
+  // VMU-229 — the locks (core/heldLayers.js): the user's own choices per layer,
+  // and the layers that come from another style than the one on screen.
+  const [locks, setLocks] = useState(NO_LOCKS);
+  const [held, setHeld] = useState(NO_HELD);
   // VMU-225: Math & Rythmes' current circle (one turn: its hits and its
   // length), the melody proposal's « du cercle » rhythm. Reported by the
   // panel (CompositionPanel `onCircle`); E(5,16) until it is. Not an edit: it
@@ -177,7 +187,8 @@ export function useStudioMode() {
   // The style's brick in the effective key: what the panels and the
   // instruments read. `activeBrick` itself stays the style's own, with its own
   // identity, because the page clears the user's edits when it changes.
-  const keyedBrick = useMemo(() => keyedBrickOf(activeBrick, keyRoot), [activeBrick, keyRoot]);
+  // VMU-229: held chords keep their own scale, on the loop's tonic
+  // (`heldScaleKey`, below the "hear the original" state it depends on).
   const setKeyRoot = useCallback(
     (root) => {
       const next = effectiveRoot(activeBrick.rootValue, root);
@@ -218,8 +229,11 @@ export function useStudioMode() {
       generators,
       arrangement,
       circle: heardCircle,
+      // VMU-229: a lock is a step, and comes back with the loop it was set on.
+      locks,
+      held,
     }),
-    [currentBrickIndex, currentTheme, customDrums, customRhythm, customProgression, suggestedBassTrack, customMelody, generators, arrangement, heardCircle],
+    [currentBrickIndex, currentTheme, customDrums, customRhythm, customProgression, suggestedBassTrack, customMelody, generators, arrangement, heardCircle, locks, held],
   );
   // The history is state (what the buttons show); the ref beside it is what
   // the handlers read, written where the state is (never during a render).
@@ -251,26 +265,9 @@ export function useStudioMode() {
     setHistory(next);
   }, []);
 
-  const setCurrentBrickIndex = useCallback((next) => {
-    if (Number(next) !== snapshotRef.current.brickIndex) {
-      setSuggestedBassTrack(null);
-      setCustomProgression(null);
-      setCustomRhythm(null);
-      setCustomDrums(null);
-      setCustomMelody(null);
-      // Each generator says what a change of style leaves of its settings
-      // (the edited chords and the chances go; the seed, the key and the
-      // groove stay).
-      setGenerators((s) => settingsForNewStyle(s));
-      // VMU-220: the sections are edits of the old style's chords, like the
-      // edited progression: one section A, played once.
-      setArrangement((a) => (isArrangementActive(a) ? initialArrangement() : a));
-    }
-    setBrickIndexRaw(next);
-  }, []);
-
-  // Set when a restore changes the style: the page's "style changed" effect
-  // must then keep the overrides the restore just put back, once.
+  // Set when the change of style already says what becomes of the edits (a
+  // restore, or VMU-229 `changeStyle`): the page's "style changed" effect must
+  // then leave them, once.
   const restoredStyleRef = useRef(false);
   const consumeRestoredStyle = useCallback(() => {
     const was = restoredStyleRef.current;
@@ -278,10 +275,10 @@ export function useStudioMode() {
     return was;
   }, []);
 
-  const restore = useCallback((target) => {
+  /** Sets the whole loop but its variation and its circle, in ONE batch: one step of the history. */
+  const applyState = useCallback((/** @type {import("../core/heldLayers").StudioState} */ target) => {
     if (target.brickIndex !== snapshotRef.current.brickIndex) restoredStyleRef.current = true;
     setBrickIndexRaw(target.brickIndex);
-    setCurrentTheme(target.theme);
     setCustomDrums(target.customDrums);
     setCustomRhythm(target.customRhythm);
     setCustomProgression(target.customProgression);
@@ -290,11 +287,44 @@ export function useStudioMode() {
     setCustomMelody(target.customMelody ?? null);
     setGenerators(target.generators);
     setArrangement(target.arrangement);
-    setRestoredCircle(target.circle ?? null);
-    // What was clicked was voiced in the loop of before.
-    setClickedChord(null);
-    setCurrentAbsoluteNotes([]);
+    setLocks(target.locks ?? NO_LOCKS);
+    setHeld(target.held ?? NO_HELD);
   }, []);
+
+  // VMU-229: a change of style keeps the locked layers; the overrides, the
+  // edited chords, the chances and the sections of the others go, in the same
+  // step (core/heldLayers.js `changeStyle`).
+  const setCurrentBrickIndex = useCallback(
+    (next) => {
+      if (Number(next) !== snapshotRef.current.brickIndex) applyState(changeStyle(snapshotRef.current, Number(next)));
+    },
+    [applyState],
+  );
+  /** A click on a layer's switch. */
+  const toggleLock = useCallback(
+    (/** @type {import("../core/layers").Layer} */ layer) => applyState(toggleLockOf(snapshotRef.current, layer)),
+    [applyState],
+  );
+  /** « Rythme du style » (Math & Rythmes): the rows it writes are the current style's again, held ones included. */
+  const resetRows = useCallback(() => {
+    let next = snapshotRef.current;
+    for (const layer of /** @type {import("../core/layers").Layer[]} */ (["drums", "bass", "melody"])) next = releaseLayer(next, layer);
+    applyState({ ...next, customDrums: null, customRhythm: null, suggestedBassTrack: null, customMelody: null });
+  }, [applyState]);
+  /** A change of mode: the edits and the held layers go. */
+  const clearEdits = useCallback(() => applyState(clearEditsOf(snapshotRef.current)), [applyState]);
+
+  const restore = useCallback(
+    (target) => {
+      applyState(target);
+      setCurrentTheme(target.theme);
+      setRestoredCircle(target.circle ?? null);
+      // What was clicked was voiced in the loop of before.
+      setClickedChord(null);
+      setCurrentAbsoluteNotes([]);
+    },
+    [applyState],
+  );
   const undo = useCallback(() => {
     const next = undoHistory(historyRef.current);
     if (next === historyRef.current) return;
@@ -350,9 +380,16 @@ export function useStudioMode() {
   const [listenOriginal, setListenOriginal] = useState(false);
   // VMU-220: more than one section, or a chain other than « A ×1 », is an edit.
   // VMU-250: a muted track in any section is one too.
+  // VMU-229: a layer from another style is not this style's either.
+  const hasHeld = LAYERS.some((layer) => held[layer] !== undefined);
   const hasEdits =
-    hasModifications(overrides, generators) || isArrangementActive(arrangement) || arrangement.sections.some((section) => (section.muted?.length ?? 0) > 0);
+    hasHeld || hasModifications(overrides, generators) || isArrangementActive(arrangement) || arrangement.sections.some((section) => (section.muted?.length ?? 0) > 0);
   const isHearingOriginal = listenOriginal && hasEdits;
+  const heldScaleKey = isHearingOriginal ? activeBrick.scaleKey : BRICKS.at(layerSources(currentBrickIndex, held).chords).scaleKey;
+  const keyedBrick = useMemo(() => {
+    const keyed = keyedBrickOf(activeBrick, keyRoot);
+    return heldScaleKey === keyed.scaleKey ? keyed : { ...keyed, scaleKey: heldScaleKey };
+  }, [activeBrick, keyRoot, heldScaleKey]);
 
   // VMU-127: the edited progression of the variation that plays, if any.
   const editedChords = customChords?.[variationOf(currentTheme)] ?? null;
@@ -361,8 +398,7 @@ export function useStudioMode() {
   // whole-circle overrides), never shorter than today's 4 measures, never past
   // the document's 8. An edited progression sets its own window instead
   // (progressionEdit.js editedLoopLength: the chords' length or the cycle's).
-  const cycleSteps = useMemo(() => maxCycleLength(overrides), [overrides]);
-  const { lengthMeasures } = useMemo(() => loopLengthForCycle(cycleSteps), [cycleSteps]);
+  // (core/heldLayers.js sourceAt, with the source document below.)
 
   // VMU-214: a send re-applies the sequencer view (whole loop, page 1). The
   // counter, not the value, is what the piano rolls watch: the same view twice
@@ -377,24 +413,28 @@ export function useStudioMode() {
   // VMU-127: an edited progression is what the panels show as the
   // progression (its degrees, in order — the drawer's chord buttons).
   const activeTracks = useMemo(() => {
-    const selection = studioSelection(activeBrick, currentTheme, overrides);
+    const selection = heldSelection(Number(currentBrickIndex), currentTheme, overrides, held);
     return editedChords ? { ...selection, progression: editedChords.map((chord) => chord.nns) } : selection;
-  }, [activeBrick, currentTheme, overrides, editedChords]);
+  }, [currentBrickIndex, currentTheme, overrides, held, editedChords]);
 
   // T3: what plays — the timeline document the same style, theme and
   // overrides fill. The playback loop, the MIDI export, the piano rolls and
   // the DAW helper read it. Its window is the longest active cycle's, derived
   // above (VMU-214); the document already holds all 8 measures.
   // The SOURCE of the chain: the style with its overrides, in its own key.
-  const source = useMemo(
-    () => buildStudioDocument({ brickIndex: currentBrickIndex, theme: currentTheme, overrides, lengthMeasures }),
-    [currentBrickIndex, currentTheme, overrides, lengthMeasures],
+  // VMU-229: each held layer from its own style; `sourceFor` gives the same for
+  // another variation or section (the held melody may have its own line there).
+  const sourceFor = useCallback(
+    (/** @type {string} */ theme, /** @type {string} */ section) => sourceAt({ brickIndex: Number(currentBrickIndex), held, overrides }, theme, section),
+    [currentBrickIndex, held, overrides],
   );
+  const activeSection = arrangement.active;
+  const { doc: source, cycleSteps } = useMemo(() => sourceFor(currentTheme, activeSection), [sourceFor, currentTheme, activeSection]);
   // VMU-227: the style alone — its own window, no override. The key and the
   // groove still apply (the chain's "play" generators); the tempo is not the
   // document's.
   const original = useMemo(
-    () => (isHearingOriginal ? buildStudioDocument({ brickIndex: currentBrickIndex, theme: currentTheme }) : null),
+    () => (isHearingOriginal ? buildHeldDocument({ brickIndex: Number(currentBrickIndex), theme: currentTheme }) : null),
     [isHearingOriginal, currentBrickIndex, currentTheme],
   );
 
@@ -436,12 +476,13 @@ export function useStudioMode() {
       const theme = variationOf(variation);
       const playing = theme === variationOf(currentTheme);
       if (playing && !isHearingOriginal) return withMutedTracks(timeline, activeMuted);
-      const start = playing
-        ? source
-        : buildStudioDocument({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
-      return withMutedTracks(playedDocument(start, generators, { theme, styleRoot, cycleSteps, circle: mathCircle }, { cache: editedCache }).doc, activeMuted);
+      const start = playing ? { doc: source, cycleSteps } : sourceFor(theme, activeSection);
+      return withMutedTracks(
+        playedDocument(start.doc, generators, { theme, styleRoot, cycleSteps: start.cycleSteps, circle: mathCircle }, { cache: editedCache }).doc,
+        activeMuted,
+      );
     },
-    [currentTheme, isHearingOriginal, timeline, activeMuted, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps, mathCircle, editedCache],
+    [currentTheme, isHearingOriginal, timeline, activeMuted, source, sourceFor, activeSection, generators, styleRoot, cycleSteps, mathCircle, editedCache],
   );
   // What the loop plays when there is no chain: `timeline` without the muted
   // tracks. Held to hear the original, the mask is off like every edit.
@@ -449,7 +490,7 @@ export function useStudioMode() {
     () => (isHearingOriginal ? timeline : withMutedTracks(timeline, activeMuted)),
     [isHearingOriginal, timeline, activeMuted],
   );
-  const hasVariationB = Boolean(activeBrick.drumTracksVariation || activeBrick.melodyTracksVariation || activeBrick.nnsProgressionVariation);
+  const hasVariationB = heldHasVariationB(Number(currentBrickIndex), held, customMelody);
 
   // VMU-127 — one editing gesture: `operation` (a progressionEdit.js
   // operation, partially applied) maps the edited list of the variation that
@@ -552,21 +593,26 @@ export function useStudioMode() {
     },
     [generators.melody.rhythm, updateGenerator],
   );
+  /** The row emptied of its written line. VMU-229: a line held from another style is that line; a new one is this style's. */
+  const dropMelodyLine = useCallback(() => {
+    setCustomMelody(null);
+    setHeld((h) => withoutLayer(h, "melody"));
+  }, []);
   /** « Proposer »: the proposal on (or off), Math & Rythmes' line cleared when it goes on. */
   const toggleMelody = useCallback(() => {
     const on = !isMelodyActive(generators.melody);
     if (on) {
-      setCustomMelody(null);
+      dropMelodyLine();
       setRestoredCircle(null);
     }
     updateGenerator("melody", (m) => ({ ...m, on }));
-  }, [generators.melody, updateGenerator]);
+  }, [generators.melody, updateGenerator, dropMelodyLine]);
   /** « Une autre version »: a new seed, the proposal on. */
   const newMelodyVersion = useCallback(() => {
-    setCustomMelody(null);
+    dropMelodyLine();
     if (!isMelodyActive(generators.melody)) setRestoredCircle(null);
     updateGenerator("melody", (m) => ({ ...m, on: true, seed: newSeed() }));
-  }, [generators.melody, updateGenerator]);
+  }, [generators.melody, updateGenerator, dropMelodyLine]);
   /** Figer: the line becomes the row's own cells (`customMelody`), the proposal off, in one undo step. */
   const freezeMelody = useCallback(() => {
     const frozen = freezeGenerator(source, generators, "melody", { theme: currentTheme, styleRoot, cycleSteps, circle: mathCircle });
@@ -601,20 +647,23 @@ export function useStudioMode() {
       if (!track) return null;
       const next = writtenRow(timeline, track, step, pitch);
       if (!next) return null;
-      setCustomMelody(next);
+      const line = melodyLine(customMelody, currentTheme, activeSection);
+      // VMU-229: a held melody has a line per variation: the one that plays changes.
+      setCustomMelody(withMelodyLine(customMelody, currentTheme, activeSection, next));
       if (frozen) setGenerators(frozen.settings);
       if (frozenLine) return "proposal";
-      return customMelody && !isWrittenRow(customMelody) ? "line" : "none";
+      return line && !isWrittenRow(line) ? "line" : "none";
     },
-    [generators, source, currentTheme, styleRoot, cycleSteps, mathCircle, timeline, customMelody],
+    [generators, source, currentTheme, activeSection, styleRoot, cycleSteps, mathCircle, timeline, customMelody],
   );
   /** Math & Rythmes' writer of the row: a line sent there turns the proposal off. */
   const sendMelody = useCallback(
     (/** @type {any} */ pattern) => {
+      dropMelodyLine();
       setCustomMelody(pattern);
       if (pattern) updateGenerator("melody", (m) => (m.on ? { ...m, on: false } : m));
     },
-    [updateGenerator],
+    [updateGenerator, dropMelodyLine],
   );
 
   const varyTracks = useMemo(
@@ -631,14 +680,11 @@ export function useStudioMode() {
     (/** @type {string} */ id, /** @type {"A"|"B"} */ variation) => {
       if (id === arrangement.active) return documentFor(variation);
       const theme = variation;
-      const start =
-        theme === variationOf(currentTheme)
-          ? source
-          : buildStudioDocument({ brickIndex: currentBrickIndex, theme, overrides, lengthMeasures });
+      const start = sourceFor(theme, id);
       const settings = { ...generators, progression: sectionChords(arrangement, generators.progression, id) };
-      return playedDocument(start, settings, { theme, styleRoot, cycleSteps, circle: mathCircle }).doc;
+      return playedDocument(start.doc, settings, { theme, styleRoot, cycleSteps: start.cycleSteps, circle: mathCircle }).doc;
     },
-    [arrangement, documentFor, currentTheme, source, currentBrickIndex, overrides, lengthMeasures, generators, styleRoot, cycleSteps, mathCircle],
+    [arrangement, documentFor, sourceFor, generators, styleRoot, mathCircle],
   );
   /** The chain a variation plays, null when it is the one loop (one section, once). */
   const chainFor = useCallback(
@@ -664,6 +710,10 @@ export function useStudioMode() {
       if (result.arrangement === arrangement) return;
       setArrangement(result.arrangement);
       updateGenerator("progression", () => result.progression);
+      // VMU-229: a section just added or copied starts with the held melody of the active one.
+      if (result.arrangement.sections.length > arrangement.sections.length) {
+        setCustomMelody((/** @type {any} */ m) => withSectionLines(m, arrangement.active, result.arrangement.active));
+      }
     },
     [arrangement, generators.progression, updateGenerator],
   );
@@ -710,7 +760,21 @@ export function useStudioMode() {
     };
   }, [arrangement, arrangeSections, arrangeChain, currentTheme, editedChords, source, activeMuted]);
 
+  // VMU-229 — what the switches show, and what a change of style would lose.
+  const layerLocks = useMemo(
+    () =>
+      LAYERS.map((layer) => ({
+        layer,
+        locked: isLayerLocked(snapshot, layer),
+        /** The style it comes from, when it is not the one on screen. */
+        from: held[layer] === undefined ? null : BRICKS.at(/** @type {number} */ (held[layer])).name,
+      })),
+    [snapshot, held],
+  );
+  const lostLayers = useMemo(() => layersToLose(snapshot), [snapshot]);
+
   return {
+    layerLocks, toggleLock, lostLayers, hasHeld, clearEdits, resetRows,
     arrangement, sections: sectionApi, chain, chainFor,
     bassline, setBassline, chooseBasslineFamily, freezeBassline,
     melody, setMelody, toggleMelody, newMelodyVersion, freezeMelody, mathCircle, setMathCircle,
