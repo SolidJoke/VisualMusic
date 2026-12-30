@@ -813,8 +813,8 @@ export default function PrototypeA({
       }
     : null;
   // The seven chords of that key, in the style's mode. A touch is a chord click of
-  // the Studio's own (handleChordClick), at the root position (index 0): it plays and
-  // shows the chord and does not touch the loop.
+  // the Studio's own (handleChordClick), with no place in the loop: it is heard in
+  // root position, shows the chord and does not touch the loop.
   const keyChords =
     keyKnown && activeBrick && handleChordClick
       ? {
