@@ -236,6 +236,14 @@ export default {
   studioInfoTips: "💡 Astuce : Cliquez sur un accord pour voir ses doigtés sur les manches.",
   suggestBass: "Suggérer Basse",
   suggestBassTip: "Générer une ligne de basse pour ce style",
+  // VMU-273: advice added to the melody panel and to a melody cell's sheet.
+  // A block of its own: pt and zh have no melodyLane / melodyWrite table, and
+  // a partial one would replace the French fallback with undefined words.
+  composeTips: {
+    ownIdea: "Pars de ta propre idée, même toute petite : quatre notes suffisent. Une bonne suite lui ressemble.",
+    sing: "Chante ta phrase. Si tu peux la chanter sans la boucle, elle est à toi.",
+    singCell: "Coupe la rangée Mélodie (M), lance la boucle et chante, puis cherche ici la note que tu as chantée.",
+  },
   voicing: {
     issues: {
       SPAN_TOO_WIDE: {
@@ -887,6 +895,8 @@ export default {
     },
     cadenceLabel: "Renforcer l'arrivée",
     cadenceApply: "Appliquer",
+    // VMU-273: one sentence under the stronger-arrival choices.
+    cadenceHelp: "Le dernier accord crée l'attente ; le retour au premier la relâche.",
     cadence: {
       dominant: { label: "V majeur", why: "la note qui monte vers la maison" },
       turnaround: { label: "ii–V", why: "deux accords qui préparent le retour" },

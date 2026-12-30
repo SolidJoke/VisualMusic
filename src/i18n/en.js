@@ -229,6 +229,14 @@ export default {
   studioInfoTips: "💡 Tip: Click a chord to see its fingerings on the fretboards.",
   suggestBass: "Suggest Bass",
   suggestBassTip: "Generate a bass line for this genre",
+  // VMU-273: advice added to the melody panel and to a melody cell's sheet.
+  // A block of its own: pt and zh have no melodyLane / melodyWrite table, and
+  // a partial one would replace the French fallback with undefined words.
+  composeTips: {
+    ownIdea: "Start from your own idea, even a tiny one: four notes are enough. A good next phrase sounds like it.",
+    sing: "Sing your phrase. If you can sing it without the loop, it is yours.",
+    singCell: "Mute the Melody row (M), start the loop and sing, then find here the note you sang.",
+  },
   voicing: {
     issues: {
       SPAN_TOO_WIDE: {
@@ -876,6 +884,8 @@ export default {
     },
     cadenceLabel: "Strengthen the arrival",
     cadenceApply: "Apply",
+    // VMU-273: one sentence under the stronger-arrival choices.
+    cadenceHelp: "The last chord builds the wait; coming back to the first one lets it go.",
     cadence: {
       dominant: { label: "Major V", why: "the note that climbs back home" },
       turnaround: { label: "ii–V", why: "two chords that prepare the return" },

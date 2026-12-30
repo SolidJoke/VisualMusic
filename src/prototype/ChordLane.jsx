@@ -547,6 +547,7 @@ function ChordChoice({ T, index, list, name, roman, nns, pills, phrases, notatio
       {cadences.length > 0 && (
         <div className="proto-a__chord-suggestions" role="group" aria-label={T.cadenceLabel} data-testid="chord-cadences">
           <span className="proto-a__muted">{T.cadenceLabel}</span>
+          <p className="compose-tip">{T.cadenceHelp}</p>
           {cadences.map((c) => (
             <div key={c.kind} className="proto-a__chord-offer" data-cadence={c.kind}>
               <button type="button" className="proto-a__btn proto-a__btn--square" aria-label={T.previewAria.replace("{name}", c.label)} title={T.previewAria.replace("{name}", c.label)} onClick={() => onHearSequence(c.phrase)}>

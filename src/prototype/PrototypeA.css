@@ -1787,6 +1787,16 @@
   gap: 8px;
 }
 
+/* VMU-273: a sentence of advice in a panel, a sheet or a row of choices; in a
+   flex row it takes a line of its own. */
+.compose-tip {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-label);
+  line-height: 1.35;
+}
+
 .proto-a .proto-a__chord-suggestion {
   display: inline-flex;
   flex-direction: column;

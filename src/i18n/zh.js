@@ -652,6 +652,8 @@ export default {
     },
     cadenceLabel: "加强收尾",
     cadenceApply: "应用",
+    // VMU-273: one sentence under the stronger-arrival choices.
+    cadenceHelp: "最后一个和弦制造期待；回到第一个和弦时得到释放。",
     cadence: {
       dominant: { label: "大调 V", why: "向主音上行的那个音" },
       turnaround: { label: "ii–V", why: "两个为回归做准备的和弦" },
@@ -734,6 +736,14 @@ export default {
   expandDetails: "▼ 详情",
   collapseDetails: "▲ 收起",
   dismissAlert: "忽略此警告",
+  // VMU-273: advice added to the melody panel and to a melody cell's sheet.
+  // A block of its own: pt and zh have no melodyLane / melodyWrite table, and
+  // a partial one would replace the French fallback with undefined words.
+  composeTips: {
+    ownIdea: "从你自己的想法开始，哪怕很小：四个音就够了。好的后续会像它。",
+    sing: "唱出你的乐句。不放循环也能唱出来，它就是你的了。",
+    singCell: "先把旋律行静音（M），播放循环并跟着唱，然后在这里找到你唱的那个音。",
+  },
   voicing: {
     issues: {
       SPAN_TOO_WIDE: {
