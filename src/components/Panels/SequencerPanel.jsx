@@ -114,6 +114,8 @@ const SequencerPanel = ({
   // VMU-223: what each roll shows of the groove.
   const G = txt?.groove ?? translations.fr.groove;
   const B = txt?.bassline ?? translations.fr.bassline;
+  // VMU-273: the advice of the melody panel and of a cell's sheet.
+  const tips = txt?.composeTips ?? translations.fr.composeTips;
   const rollGroove = groove
     ? {
         swingShift: swingOffsetSteps(1, groove.swing),
@@ -146,7 +148,7 @@ const SequencerPanel = ({
   const rollWrite = melody?.write && timeline
     ? {
         trackId: MELODY_ROW_ID,
-        T: txt?.melodyWrite ?? translations.fr.melodyWrite,
+        T: { ...(txt?.melodyWrite ?? translations.fr.melodyWrite), singCell: tips.singCell },
         notation,
         playing: isPlaying,
         sheet: melodySheet,
@@ -294,7 +296,7 @@ const SequencerPanel = ({
         )}
         {melody && (
           <MelodyLane
-            T={txt?.melodyLane ?? translations.fr.melodyLane}
+            T={{ ...(txt?.melodyLane ?? translations.fr.melodyLane), ownIdea: tips.ownIdea, sing: tips.sing }}
             settings={melody.settings}
             circle={melody.circle}
             onChange={melody.onChange}

@@ -214,3 +214,25 @@
   font-size: 12px;
   line-height: 1.2;
 }
+
+/* VMU-273: the advice under the sheet's buttons takes two lines of 12px. The
+   tighter gaps, padding and label lines give that height back, so the sheet
+   covers no more of the drawer and its cell stays in view (S1-38). */
+.melody-pick--sheet {
+  gap: 4px;
+  padding-top: 4px;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.melody-pick--sheet .melody-pick__label {
+  line-height: 1.2;
+}
+
+.melody-pick--sheet .melody-pick__row {
+  row-gap: 4px;
+}
+
+.proto-a .melody-pick--sheet .compose-tip {
+  font-size: 12px;
+  line-height: 1.2;
+}

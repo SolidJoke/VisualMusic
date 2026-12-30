@@ -455,6 +455,7 @@ export default {
   },
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
   wordHelp: {
+    chained: { word: "Encadeados", text: "Cada acorde se move o mínimo possível a partir do anterior: as mesmas notas, arrumadas de outro jeito. Desligado: cada acorde recomeça da sua nota de base." },
     label: "Ajuda: {word}",
     labels: { word: "o que está escrito nas notas", text: "Muda o que está escrito nas notas desenhadas: o nome (Do Ré Mi ou C D E), o número do dedo a usar (guitarra e baixo) ou o número no acorde ou na escala. Escolhe o nome para saber que nota tocar, «Dedos» para saber com que dedo, «Graus» para ver o lugar (1 = a nota de partida)." },
     midi: { word: "MIDI", text: "MIDI: um ficheiro que diz que notas tocar, quando e com que força, sem o som. O teu programa de música toca-as com os seus próprios instrumentos." },
@@ -567,6 +568,8 @@ export default {
     octaveUp: "Oitava acima",
     chordOctaveGroup: "Oitava dos acordes",
     chordOctaveHelp: "Oitava dos acordes: a altura de base dos acordes que você toca. Ela também desloca os acordes do loop e a exportação MIDI.",
+    // VMU-274: the chords placed to move as little as possible.
+    chainedButton: "Encadeados",
     keyGroupLabel: "Tonalidade",
     keyHelp: "Tonalidade do loop: o estilo é transposto e mantém o seu modo. Ela também desloca os acordes exibidos, a ajuda DAW, \"Copiar a progressão\" e o nome do arquivo MIDI exportado.",
     keyDown: "Tonalidade mais grave (um semitom)",
@@ -652,6 +655,8 @@ export default {
     },
     cadenceLabel: "Reforçar a chegada",
     cadenceApply: "Aplicar",
+    // VMU-273: one sentence under the stronger-arrival choices.
+    cadenceHelp: "O último acorde cria a espera; a volta ao primeiro a solta.",
     cadence: {
       dominant: { label: "V maior", why: "a nota que sobe para casa" },
       turnaround: { label: "ii–V", why: "dois acordes que preparam o regresso" },
@@ -734,6 +739,14 @@ export default {
   expandDetails: "▼ Detalhes",
   collapseDetails: "▲ Recolher",
   dismissAlert: "Ignorar este alerta",
+  // VMU-273: advice added to the melody panel and to a melody cell's sheet.
+  // A block of its own: pt and zh have no melodyLane / melodyWrite table, and
+  // a partial one would replace the French fallback with undefined words.
+  composeTips: {
+    ownIdea: "Parta da sua própria ideia, mesmo bem pequena: quatro notas bastam. Uma boa continuação se parece com ela.",
+    sing: "Cante a sua frase. Se você consegue cantá-la sem o loop, ela é sua.",
+    singCell: "Silencie a linha Melodia (M), toque o loop e cante, depois procure aqui a nota que você cantou.",
+  },
   voicing: {
     issues: {
       SPAN_TOO_WIDE: {

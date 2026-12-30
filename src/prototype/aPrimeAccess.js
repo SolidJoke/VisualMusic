@@ -100,6 +100,8 @@ export const A_PRIME_ACCESS = [
   { fn: "composer.tonalite-prec", where: "centre", needs: "studio" },
   { fn: "composer.tonalite-suiv", where: "centre", needs: "studio" },
   { fn: "composer.accords-tonalite", where: "centre", needs: "studio" },
+  // VMU-274: « Enchaînés », next to « Octave des accords ».
+  { fn: "composer.accords-enchaines", where: "centre", needs: "studio" },
   { fn: "dico.famille", where: "centre", needs: "dictionary" },
   { fn: "dico.fondamentale", where: "centre", needs: "dictionary" },
   { fn: "dico.type-accord", where: "centre", needs: "dictionary:chord" },

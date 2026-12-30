@@ -125,6 +125,8 @@ export default function MelodyLane({ T, settings, circle, onChange, onToggle, on
             </button>
           </div>
           <p className="bass-lane__help">{T.help}</p>
+          {T.ownIdea && <p className="compose-tip">{T.ownIdea}</p>}
+          {T.sing && <p className="compose-tip">{T.sing}</p>}
         </div>
       )}
     </div>

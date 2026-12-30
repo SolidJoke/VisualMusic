@@ -455,6 +455,7 @@ export default {
   },
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
   wordHelp: {
+    chained: { word: "顺接", text: "每个和弦尽量少移动地接上前一个：音相同，只是换了排列。关闭时：每个和弦都从自己的根音重新开始。" },
     label: "帮助：{word}",
     labels: { word: "音符上写的内容", text: "改变画出的音符上写的内容：音名（Do Ré Mi 或 C D E）、应使用的手指编号（吉他和贝斯），或它在和弦、音阶中的序号。选音名可知道弹哪个音，选指法可知道用哪根手指，选级数可看到它的位置（1 = 起始音）。" },
     midi: { word: "MIDI", text: "MIDI：一种记录弹哪些音、何时弹、用多大力度的文件，里面没有声音。你的音乐软件用它自己的乐器把它们弹出来。" },
@@ -567,6 +568,8 @@ export default {
     octaveUp: "升高八度",
     chordOctaveGroup: "和弦八度",
     chordOctaveHelp: "和弦八度：你演奏的和弦的基准音高。它也会移动循环中的和弦和 MIDI 导出。",
+    // VMU-274: the chords placed to move as little as possible.
+    chainedButton: "顺接",
     keyGroupLabel: "调",
     keyHelp: "循环的调：风格会移调并保持其调式。它也会移动显示的和弦、DAW 助手、“复制和弦进行”以及导出的 MIDI 文件名。",
     keyDown: "降低调（半音）",
@@ -652,6 +655,8 @@ export default {
     },
     cadenceLabel: "加强收尾",
     cadenceApply: "应用",
+    // VMU-273: one sentence under the stronger-arrival choices.
+    cadenceHelp: "最后一个和弦制造期待；回到第一个和弦时得到释放。",
     cadence: {
       dominant: { label: "大调 V", why: "向主音上行的那个音" },
       turnaround: { label: "ii–V", why: "两个为回归做准备的和弦" },
@@ -734,6 +739,14 @@ export default {
   expandDetails: "▼ 详情",
   collapseDetails: "▲ 收起",
   dismissAlert: "忽略此警告",
+  // VMU-273: advice added to the melody panel and to a melody cell's sheet.
+  // A block of its own: pt and zh have no melodyLane / melodyWrite table, and
+  // a partial one would replace the French fallback with undefined words.
+  composeTips: {
+    ownIdea: "从你自己的想法开始，哪怕很小：四个音就够了。好的后续会像它。",
+    sing: "唱出你的乐句。不放循环也能唱出来，它就是你的了。",
+    singCell: "先把旋律行静音（M），播放循环并跟着唱，然后在这里找到你唱的那个音。",
+  },
   voicing: {
     issues: {
       SPAN_TOO_WIDE: {

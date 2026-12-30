@@ -8,6 +8,7 @@ import { rememberDictionaryVoice, stopDictionaryVoices } from "../audio/dictiona
 import { getGuitarFingering, getBassFingering } from "../core/fingeringLogic";
 import { getInstrumentTuning, fingeringMapToAbsolutePitches } from "./playbackUtils";
 import { applyShellVoicing } from "../core/voicingEngine";
+import { chordPitches } from "../core/chainedChords";
 
 /**
  * @param {Object} options
@@ -16,7 +17,9 @@ import { applyShellVoicing } from "../core/voicingEngine";
  * @param {any} options.selectedRootStringBass
  * @param {any} options.activeBrick
  * @param {number} [options.chordOctaveOffset]
- * @param {any[]} options.currentAbsoluteNotes
+ * @param {import("../core/timeline").TimelineDoc|null} [options.loopDoc] the
+ *   loop the page shows: a chord clicked at a place of it sounds as it does
+ *   there (VMU-274)
  * @param {Function} options.setCurrentAbsoluteNotes
  * @param {Function} options.setCurrentlyPlayingNotes
  * @param {Function} options.setClickedChord
@@ -31,7 +34,7 @@ export function useStudioPlayback({
   selectedRootStringBass,
   activeBrick,
   chordOctaveOffset = 0,
-  currentAbsoluteNotes,
+  loopDoc = null,
   setCurrentAbsoluteNotes,
   setCurrentlyPlayingNotes,
   setClickedChord,
@@ -39,7 +42,10 @@ export function useStudioPlayback({
   useShellVoicings = false,
   currentBpm = 120,
 }) {
-  const handleChordClick = useCallback(async (c, chordIndexInProgression) => {
+  // `placeInLoop`: the clicked chord's place in the loop (0 = the first), or
+  // nothing for a chord that is not one of the loop's (the key's chords, a
+  // preview): that one sounds in root position.
+  const handleChordClick = useCallback(async (c, placeInLoop) => {
     await scheduler.ensureAudioReady();
     if (setClickedChord) setClickedChord(c);
     const rootVal = c.rootNote.value;
@@ -70,17 +76,23 @@ export function useStudioPlayback({
     }
 
     if (absolutePitches.length === 0) {
-      const isMinor = c.nns.includes("-");
-      const isDim = c.nns.includes("°") || c.nns.includes("b5");
-      let thirdInterval = isMinor || isDim ? 3 : 4;
-      let fifthInterval = isDim ? 6 : 7;
-      const prevNotes = chordIndexInProgression === 0 ? [] : currentAbsoluteNotes;
-      
-      const baseOctave = 4 + (chordOctaveOffset || 0);
-      const chordData = resolveChordSemitones(chordType);
-      const semitones = chordData ? chordData.semitones : [0, thirdInterval, fifthInterval];
-      
-      absolutePitches = getClosestInversionN(prevNotes, rootVal, semitones, chordOctaveOffset || 0);
+      // VMU-274: a chord of the loop plays what the loop plays at its place —
+      // if the chord there is still the clicked one.
+      const placed = Number.isInteger(placeInLoop) ? loopDoc?.chords?.[placeInLoop] : null;
+      if (placed && placed.rootPc === rootVal && placed.type === chordType) {
+        absolutePitches = chordPitches(loopDoc, placeInLoop, chordOctaveOffset);
+      } else {
+        const isMinor = c.nns.includes("-");
+        const isDim = c.nns.includes("°") || c.nns.includes("b5");
+        let thirdInterval = isMinor || isDim ? 3 : 4;
+        let fifthInterval = isDim ? 6 : 7;
+
+        const chordData = resolveChordSemitones(chordType);
+        const semitones = chordData ? chordData.semitones : [0, thirdInterval, fifthInterval];
+
+        // With no previous notes: root position, at the octave chosen.
+        absolutePitches = getClosestInversionN([], rootVal, semitones, chordOctaveOffset || 0);
+      }
     }
     
     if (useShellVoicings && playbackInstrument === "piano") {
@@ -141,7 +153,7 @@ export function useStudioPlayback({
     selectedRootStringBass,
     activeBrick,
     chordOctaveOffset,
-    currentAbsoluteNotes,
+    loopDoc,
     setCurrentAbsoluteNotes,
     setCurrentlyPlayingNotes,
     setClickedChord,

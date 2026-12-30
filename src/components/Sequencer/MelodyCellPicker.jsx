@@ -239,6 +239,7 @@ export default function MelodyCellPicker({ T, step, cell, choices, chordName, ta
           </button>
         ) : null}
       </div>
+      {choices && T.singCell ? <p className="compose-tip" data-pick-tip="">{T.singCell}</p> : null}
       <p className="melody-pick__notice" aria-live="polite" data-pick-notice={notice ?? undefined}>
         {notice === "proposal" ? T.frozeProposal : notice === "line" ? T.frozeLine : ""}
       </p>

@@ -32,8 +32,9 @@
  *
  * @module audio/dispatch
  */
-import { getBassNote, getLeadingTone, resolveChordSemitones } from "../core/theory";
-import { realizeChord, realizeNote } from "../core/noteEngine";
+import { getBassNote, getLeadingTone } from "../core/theory";
+import { realizeNote } from "../core/noteEngine";
+import { chordPitches } from "../core/chainedChords";
 import { chordAt, DRUM_ROLES, loopSteps, MELODIC_ROLES, STEPS_PER_MEASURE } from "../core/timeline";
 import { noteNameToMidi } from "./measure/signalMetrics";
 import { eventGroove } from "../core/groove";
@@ -72,8 +73,8 @@ const CHORD_DURATION_STEPS = 4;
  *   cell plays on the bass synth, as playback always has.
  * @property {import("../core/timeline").TrackRole} role the role of the row
  *   it comes from, as the document stores it.
- * @property {number[]} midi MIDI numbers, C4 = 60. Chords: every note, root
- *   position. Melody: one note. Drums: the GM key (DRUM_GM_KEY), not a pitch.
+ * @property {number[]} midi MIDI numbers, C4 = 60. Chords: every note, as
+ *   resolveChordAt places them. Melody: one note. Drums: the GM key (DRUM_GM_KEY), not a pitch.
  * @property {number} durationSteps how long it sounds, in 16th-note steps, as
  *   playback plays it (0.5 = a 32nd note).
  * @property {number} velocity 0..1, as playback plays it. Chords are 1: the
@@ -114,9 +115,11 @@ const CHORD_DURATION_STEPS = 4;
 
 /**
  * The chord covering `step` (`chordAt`) and the MIDI notes the chord row
- * plays it at: root position, in the octave the Studio octave offset selects,
- * computed by noteEngine's realizeChord (VMU-140) — the same numbers the
- * pre-T3 `resolveMeasureChord` gave (the goldens prove it). The chord
+ * plays it at, in the octave the Studio octave offset selects
+ * (core/chainedChords.js `chordPitches`): root position, computed by
+ * noteEngine's realizeChord (VMU-140) — the same numbers the pre-T3
+ * `resolveMeasureChord` gave (the goldens prove it) —, or, for a document
+ * with « Enchaînés » (VMU-274), the chord's place on the loop's path. The chord
  * published to the instruments during playback carries these, so a consumer
  * that only wants to *display* the chord never re-derives them.
  *
@@ -129,10 +132,8 @@ const CHORD_DURATION_STEPS = 4;
 export function resolveChordAt(doc, step, octaveOffset = 0) {
   const span = chordAt(doc, step);
   if (!span) return null;
-  const semitones = resolveChordSemitones(span.chord.type)?.semitones || [0, 4, 7];
   // MIDI (C4 = 60), the convention every display uses.
-  const baseOctave = 4 + (octaveOffset || 0);
-  return { ...span, absolutePitches: realizeChord(span.chord.rootPc, semitones, baseOctave) };
+  return { ...span, absolutePitches: chordPitches(doc, span.index, octaveOffset) };
 }
 
 /**

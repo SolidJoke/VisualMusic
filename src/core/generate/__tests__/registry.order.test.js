@@ -13,8 +13,8 @@ import { emptyVary } from "../../vary";
 const ids = GENERATORS.map((g) => g.id);
 
 describe("VMU-222: the registry order", () => {
-  it("is progression, melody, bassline, chance, vary, transpose, groove", () => {
-    expect(ids).toEqual(["progression", "melody", "bassline", "chance", "vary", "transpose", "groove"]);
+  it("is progression, melody, bassline, chance, vary, transpose, groove, chained", () => {
+    expect(ids).toEqual(["progression", "melody", "bassline", "chance", "vary", "transpose", "groove", "chained"]);
   });
 
   it("VMU-225: puts the melody after the progression and before the bassline (a Figer of the melody runs the bassline's afterFreeze otherwise)", () => {

@@ -236,6 +236,14 @@ export default {
   studioInfoTips: "💡 Astuce : Cliquez sur un accord pour voir ses doigtés sur les manches.",
   suggestBass: "Suggérer Basse",
   suggestBassTip: "Générer une ligne de basse pour ce style",
+  // VMU-273: advice added to the melody panel and to a melody cell's sheet.
+  // A block of its own: pt and zh have no melodyLane / melodyWrite table, and
+  // a partial one would replace the French fallback with undefined words.
+  composeTips: {
+    ownIdea: "Pars de ta propre idée, même toute petite : quatre notes suffisent. Une bonne suite lui ressemble.",
+    sing: "Chante ta phrase. Si tu peux la chanter sans la boucle, elle est à toi.",
+    singCell: "Coupe la rangée Mélodie (M), lance la boucle et chante, puis cherche ici la note que tu as chantée.",
+  },
   voicing: {
     issues: {
       SPAN_TOO_WIDE: {
@@ -687,6 +695,7 @@ export default {
   },
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
   wordHelp: {
+    chained: { word: "Enchaînés", text: "Chaque accord bouge le moins possible depuis le précédent : les mêmes notes, rangées autrement. Éteint : chaque accord repart de sa note de base." },
     label: "Aide : {word}",
     labels: { word: "ce qui est écrit sur les notes", text: "Change ce qui est écrit sur les notes dessinées : leur nom (Do Ré Mi ou C D E), le numéro du doigt à poser (guitare et basse) ou leur numéro dans l'accord ou la gamme. Choisis le nom pour savoir quelle note jouer, « Doigts » pour savoir avec quel doigt, « Degrés » pour voir sa place (1 = la note de départ)." },
     midi: { word: "MIDI", text: "MIDI : un fichier qui dit quelles notes jouer, quand et avec quelle force, sans le son. Ton logiciel de musique les rejoue avec ses propres instruments." },
@@ -802,6 +811,8 @@ export default {
     // VMU-186: the Studio's "Octave des accords" (selection row), replacing the piano head's arrow there.
     chordOctaveGroup: "Octave des accords",
     chordOctaveHelp: "Octave des accords : la hauteur de base des accords que tu joues. Elle décale aussi les accords de la boucle et l'export MIDI.",
+    // VMU-274: the chords placed to move as little as possible.
+    chainedButton: "Enchaînés",
     keyGroupLabel: "Tonalité",
     keyHelp: "Tonalité de la boucle : le style est transposé en gardant son mode. Elle décale aussi les accords affichés, l'aide DAW, « Copier la progression » et le nom du fichier MIDI exporté.",
     keyDown: "Tonalité plus basse (un demi-ton)",
@@ -887,6 +898,8 @@ export default {
     },
     cadenceLabel: "Renforcer l'arrivée",
     cadenceApply: "Appliquer",
+    // VMU-273: one sentence under the stronger-arrival choices.
+    cadenceHelp: "Le dernier accord crée l'attente ; le retour au premier la relâche.",
     cadence: {
       dominant: { label: "V majeur", why: "la note qui monte vers la maison" },
       turnaround: { label: "ii–V", why: "deux accords qui préparent le retour" },
