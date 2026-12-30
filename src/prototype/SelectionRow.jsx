@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import CustomSelect from "../components/Common/CustomSelect";
 import KeyChordsRow from "./KeyChordsRow";
 import WordHelp from "../components/Common/WordHelp";
+import { translations } from "../i18n/translations";
 import {
   styleOptions,
   rootNoteOptions,
@@ -52,6 +53,8 @@ import {
  *   currentBrickIndex, setCurrentBrickIndex   the Studio's style (index in BRICKS)
  *   dictRoot, setDictRoot, dictType, setDictType   the Dictionary's selection
  *   chordOctave      Studio only: {groupLabel, help, label, prev, next}, or null
+ *   chaining         Studio only (VMU-274): {on, toggle} of « Enchaînés », next to
+ *                    « Octave des accords », or null
  *   keySetting       Studio only (VMU-219): the loop's key, {groupLabel, help, label, prev, next}
  *                    - the same shape as chordOctave -, or null. Next to the style.
  *   keyChords        Studio only (VMU-219): the props of KeyChordsRow (the seven chords of
@@ -71,6 +74,7 @@ export default function SelectionRow({
   dictType,
   setDictType,
   chordOctave = null,
+  chaining = null,
   keySetting = null,
   keyChords = null,
 }) {
@@ -138,6 +142,23 @@ export default function SelectionRow({
           {arrow(chordOctave.prev, "‹")}
           <span className="proto-a__head-label">{chordOctave.label}</span>
           {arrow(chordOctave.next, "›")}
+        </div>
+      )}
+
+      {!isDictionary && chaining && (
+        <div className="proto-a__field proto-a__field--chaining">
+          <button
+            type="button"
+            className={`proto-a__btn proto-a__chaining ${chaining.on ? "is-active" : ""}`}
+            aria-pressed={chaining.on}
+            title={(txt?.wordHelp ?? translations.fr.wordHelp).chained.text}
+            data-testid="selection-chained"
+            data-fn="composer.accords-enchaines"
+            onClick={chaining.toggle}
+          >
+            {T.chainedButton}
+          </button>
+          <WordHelp word="chained" txt={txt} />
         </div>
       )}
 

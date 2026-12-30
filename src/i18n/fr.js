@@ -695,6 +695,7 @@ export default {
   },
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
   wordHelp: {
+    chained: { word: "Enchaînés", text: "Chaque accord bouge le moins possible depuis le précédent : les mêmes notes, rangées autrement. Éteint : chaque accord repart de sa note de base." },
     label: "Aide : {word}",
     labels: { word: "ce qui est écrit sur les notes", text: "Change ce qui est écrit sur les notes dessinées : leur nom (Do Ré Mi ou C D E), le numéro du doigt à poser (guitare et basse) ou leur numéro dans l'accord ou la gamme. Choisis le nom pour savoir quelle note jouer, « Doigts » pour savoir avec quel doigt, « Degrés » pour voir sa place (1 = la note de départ)." },
     midi: { word: "MIDI", text: "MIDI : un fichier qui dit quelles notes jouer, quand et avec quelle force, sans le son. Ton logiciel de musique les rejoue avec ses propres instruments." },
@@ -810,6 +811,8 @@ export default {
     // VMU-186: the Studio's "Octave des accords" (selection row), replacing the piano head's arrow there.
     chordOctaveGroup: "Octave des accords",
     chordOctaveHelp: "Octave des accords : la hauteur de base des accords que tu joues. Elle décale aussi les accords de la boucle et l'export MIDI.",
+    // VMU-274: the chords placed to move as little as possible.
+    chainedButton: "Enchaînés",
     keyGroupLabel: "Tonalité",
     keyHelp: "Tonalité de la boucle : le style est transposé en gardant son mode. Elle décale aussi les accords affichés, l'aide DAW, « Copier la progression » et le nom du fichier MIDI exporté.",
     keyDown: "Tonalité plus basse (un demi-ton)",

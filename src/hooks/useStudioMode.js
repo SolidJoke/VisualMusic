@@ -174,6 +174,15 @@ export function useStudioMode() {
     [updateGenerator],
   );
 
+  // VMU-274: « Enchaînés », a setting of PLAY like the two above.
+  const chained = generators.chained;
+  const toggleChained = useCallback(() => {
+    updateGenerator("chained", (on) => !on);
+    // What was clicked was voiced the other way.
+    setClickedChord(null);
+    setCurrentAbsoluteNotes([]);
+  }, [updateGenerator]);
+
   const activeBrick = useMemo(() => BRICKS.at(Number(currentBrickIndex)), [currentBrickIndex]);
 
   // VMU-219: the loop's key. `keyChoice` is the user's tonic (0-11) or null, in
@@ -799,6 +808,7 @@ export function useStudioMode() {
     chance, chanceDropped, cycleCellChance, setTrackDensity, newChanceVersion,
     chanceActive: !isNeutral(chance),
     swing, setSwing, humanize, setHumanize,
+    chained, toggleChained,
     beginGrooveGesture: beginGesture, endGrooveGesture: endGesture,
     generators, updateGenerator, beginGesture, endGesture,
     activeBrick,

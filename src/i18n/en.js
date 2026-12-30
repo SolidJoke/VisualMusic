@@ -687,6 +687,7 @@ export default {
   },
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
   wordHelp: {
+    chained: { word: "Linked", text: "Each chord moves as little as possible from the one before: the same notes, arranged another way. Off: each chord starts again from its base note." },
     label: "Help: {word}",
     labels: { word: "what is written on the notes", text: "Changes what is written on the drawn notes: their name (Do Ré Mi or C D E), the number of the finger to use (guitar and bass) or their number in the chord or scale. Pick the name to know which note to play, \"Fingers\" to know which finger, \"Degrees\" to see its place (1 = the starting note)." },
     midi: { word: "MIDI", text: "MIDI: a file that says which notes to play, when and how hard, with no sound in it. Your music software plays them with its own instruments." },
@@ -799,6 +800,8 @@ export default {
     octaveUp: "Octave up",
     chordOctaveGroup: "Chord octave",
     chordOctaveHelp: "Chord octave: the base pitch of the chords you play. It also shifts the chords of the loop and the MIDI export.",
+    // VMU-274: the chords placed to move as little as possible.
+    chainedButton: "Linked",
     keyGroupLabel: "Key",
     keyHelp: "Loop key: the style is transposed and keeps its mode. It also shifts the chords shown, the DAW helper, \"Copy the progression\" and the name of the exported MIDI file.",
     keyDown: "Lower key (one semitone)",

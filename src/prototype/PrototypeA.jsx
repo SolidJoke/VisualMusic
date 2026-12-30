@@ -244,6 +244,8 @@ export default function PrototypeA({
   currentStep,
   activeBrick,
   chordOctaveOffset,
+  chained = false,
+  toggleChained,
   viewRequest = 0,
   onSendView,
   musicEngineContextValue,
@@ -819,7 +821,7 @@ export default function PrototypeA({
           T,
           pills: keyChordPills(keyRoot, activeBrick.scaleKey),
           notation,
-          onTouch: (pill) => handleChordClick(pill.chord, 0),
+          onTouch: (pill) => handleChordClick(pill.chord),
           resetKey: `${keyRoot}-${activeBrick.scaleKey}`,
         }
       : null;
@@ -1420,6 +1422,7 @@ export default function PrototypeA({
                   dictType={dictType}
                   setDictType={setDictType}
                   chordOctave={chordOctaveSetting}
+                  chaining={!isDictionary && toggleChained ? { on: chained, toggle: toggleChained } : null}
                   keySetting={keySetting}
                   keyChords={keyChords}
                 />

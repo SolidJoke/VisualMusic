@@ -79,8 +79,9 @@ const sameList = (a, b) => Boolean(a && b) && JSON.stringify(a) === JSON.stringi
  *   the edited list of the variation that plays, null before a first edit
  * @param {(operation: (list: import("../core/progressionEdit").EditedChord[]) => import("../core/progressionEdit").EditedChord[]) => void} props.editChords
  * @param {string} props.notation "eu" | "us"
- * @param {(chord: any, index: number) => void} [props.onHear] plays and shows a
- *   chord (the page's handleChordClick)
+ * @param {(chord: any, index?: number) => void} [props.onHear] plays and shows a
+ *   chord (the page's handleChordClick); `index` is its place in the loop,
+ *   none for a preview
  * @param {number} [props.measuresPerLine] measures a page: 4, or 2 on a phone
  * @param {() => void} [props.onUndo] undoes the Studio's last edit (VMU-227 history)
  * @param {React.ReactNode} [props.borrowHelp] VMU-136: the "?" after « Emprunts »
@@ -141,7 +142,8 @@ export default function ChordLane({ T, timeline, currentStep, isPlaying, editedC
   const hear = (/** @type {string} */ nns) => {
     if (!onHear) return;
     const [chord] = generateChordsFromNNS(key.rootValue, key.scaleKey, [nns]);
-    if (chord) onHear(chord, 0);
+    // A preview is not a place of the loop: it is heard in root position.
+    if (chord) onHear(chord);
   };
   // ▶: the chords one after the other, as a short phrase.
   const hearSequence = (/** @type {string[]} */ nnsList) => {

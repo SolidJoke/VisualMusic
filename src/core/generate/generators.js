@@ -172,3 +172,20 @@ export const grooveGenerator = defineGenerator({
     return { doc: groove ? { ...doc, groove } : doc };
   },
 });
+
+/**
+ * VMU-274 — « Enchaînés »: the loop's chords placed so that their notes move
+ * as little as possible (core/chainedChords.js). A "play" setting like the
+ * groove: in the history and a kept version, kept by a change of style and by
+ * "hear the original", no edit. Off in a new visit, and a document then
+ * carries nothing of it. It only marks the document: the path is computed by
+ * whoever reads a chord's notes.
+ */
+export const chainedGenerator = defineGenerator({
+  id: "chained",
+  kind: "play",
+  reads: [],
+  initial: () => false,
+  isActive: (on) => on === true,
+  apply: (doc, on) => ({ doc: on ? { ...doc, chainedChords: true } : doc }),
+});

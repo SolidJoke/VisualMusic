@@ -15,7 +15,6 @@ import { useFretboardPlayback } from "./useFretboardPlayback";
  *   what each instrument plays for the current Dictionary selection; the
  *   instrument play buttons read it, so they need not wait for a render
  * @param {string} options.appMode
- * @param {any[]} options.currentAbsoluteNotes
  * @param {Function} options.setCurrentAbsoluteNotes
  * @param {Function} options.setCurrentlyPlayingNotes
  * @param {Function} options.setContextualScaleAbsoluteValues
@@ -31,6 +30,7 @@ import { useFretboardPlayback } from "./useFretboardPlayback";
  * @param {any} options.activeBrick
  * @param {Function} options.setClickedChord
  * @param {number} options.chordOctaveOffset
+ * @param {import("../core/timeline").TimelineDoc|null} [options.loopDoc] the loop the page shows (VMU-274)
  * @param {any} options.selectedRootStringGuitar
  * @param {any} options.selectedRootStringBass
  * @param {Function} options.setScaleAnchor
@@ -46,7 +46,6 @@ export function usePlaybackHandlers({
   activeNotes,
   realizationsByInstrument,
   appMode,
-  currentAbsoluteNotes,
   setCurrentAbsoluteNotes,
   setCurrentlyPlayingNotes,
   setContextualScaleAbsoluteValues,
@@ -62,6 +61,7 @@ export function usePlaybackHandlers({
   activeBrick,
   setClickedChord,
   chordOctaveOffset,
+  loopDoc = null,
   selectedRootStringGuitar,
   selectedRootStringBass,
   setScaleAnchor,
@@ -97,7 +97,7 @@ export function usePlaybackHandlers({
     selectedRootStringBass,
     activeBrick,
     chordOctaveOffset,
-    currentAbsoluteNotes,
+    loopDoc,
     setCurrentAbsoluteNotes,
     setCurrentlyPlayingNotes,
     setClickedChord,

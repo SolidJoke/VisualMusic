@@ -105,6 +105,7 @@ function AppDesktop() {
     currentAbsoluteNotes, setCurrentAbsoluteNotes,
     currentlyPlayingNotes, setCurrentlyPlayingNotes,
     chordOctaveOffset, setChordOctaveOffset,
+    chained, toggleChained,
     contextualScaleAbsoluteValues, setContextualScaleAbsoluteValues,
     lastClickedContext, setLastClickedContext,
     singlePlayContext, setSinglePlayContext,
@@ -413,7 +414,6 @@ function AppDesktop() {
     activeNotes,
     realizationsByInstrument,
     appMode,
-    currentAbsoluteNotes,
     setCurrentAbsoluteNotes,
     setCurrentlyPlayingNotes,
     setContextualScaleAbsoluteValues,
@@ -429,6 +429,8 @@ function AppDesktop() {
     activeBrick,
     setClickedChord,
     chordOctaveOffset,
+    // VMU-274: a chord clicked at a place of the loop sounds as the loop plays it.
+    loopDoc: timeline,
     selectedRootStringGuitar,
     selectedRootStringBass,
     setScaleAnchor,
@@ -912,6 +914,8 @@ function AppDesktop() {
       currentStep={currentStep}
       activeBrick={activeBrick}
       chordOctaveOffset={chordOctaveOffset}
+      chained={chained}
+      toggleChained={toggleChained}
       musicEngineContextValue={musicEngineContextValue}
       playbackContextValue={playbackContextValue}
       drawerPanel={studioHarmonyPanel}

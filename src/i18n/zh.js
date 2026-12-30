@@ -455,6 +455,7 @@ export default {
   },
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
   wordHelp: {
+    chained: { word: "顺接", text: "每个和弦尽量少移动地接上前一个：音相同，只是换了排列。关闭时：每个和弦都从自己的根音重新开始。" },
     label: "帮助：{word}",
     labels: { word: "音符上写的内容", text: "改变画出的音符上写的内容：音名（Do Ré Mi 或 C D E）、应使用的手指编号（吉他和贝斯），或它在和弦、音阶中的序号。选音名可知道弹哪个音，选指法可知道用哪根手指，选级数可看到它的位置（1 = 起始音）。" },
     midi: { word: "MIDI", text: "MIDI：一种记录弹哪些音、何时弹、用多大力度的文件，里面没有声音。你的音乐软件用它自己的乐器把它们弹出来。" },
@@ -567,6 +568,8 @@ export default {
     octaveUp: "升高八度",
     chordOctaveGroup: "和弦八度",
     chordOctaveHelp: "和弦八度：你演奏的和弦的基准音高。它也会移动循环中的和弦和 MIDI 导出。",
+    // VMU-274: the chords placed to move as little as possible.
+    chainedButton: "顺接",
     keyGroupLabel: "调",
     keyHelp: "循环的调：风格会移调并保持其调式。它也会移动显示的和弦、DAW 助手、“复制和弦进行”以及导出的 MIDI 文件名。",
     keyDown: "降低调（半音）",

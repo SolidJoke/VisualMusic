@@ -9,7 +9,9 @@
  *   4. chance       thins the hits (never the chords);
  *   5. vary         VMU-222: unrolls the loop and varies its later cycles;
  *   6. transpose    moves the chords and the key to the chosen tonic;
- *   7. groove       rides on the finished document.
+ *   7. groove       rides on the finished document;
+ *   8. chained      VMU-274: marks it « Enchaînés ». Last, though nothing
+ *                   depends on its place: it only adds a flag.
  *
  * Why melody sits there. AFTER the progression: the line follows the edited
  * chords. BEFORE the bassline: Figer runs the `afterFreeze` of every UPSTREAM
@@ -51,7 +53,7 @@
  *
  * @module core/generate/registry
  */
-import { basslineGenerator, chanceGenerator, grooveGenerator, melodyGenerator, progressionGenerator, transposeGenerator, varyGenerator } from "./generators";
+import { basslineGenerator, chainedGenerator, chanceGenerator, grooveGenerator, melodyGenerator, progressionGenerator, transposeGenerator, varyGenerator } from "./generators";
 
 /** @type {ReadonlyArray<import("./contract").Generator>} */
-export const GENERATORS = Object.freeze([progressionGenerator, melodyGenerator, basslineGenerator, chanceGenerator, varyGenerator, transposeGenerator, grooveGenerator]);
+export const GENERATORS = Object.freeze([progressionGenerator, melodyGenerator, basslineGenerator, chanceGenerator, varyGenerator, transposeGenerator, grooveGenerator, chainedGenerator]);
