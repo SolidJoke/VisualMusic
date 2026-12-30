@@ -15,6 +15,7 @@ import { grooveOf, HUMANIZE_DEFAULT, SWING_DEFAULT } from "../groove";
 import { newSeed } from "../random";
 import { applyBassline, basslineAfterFreeze, emptyBassline, isBasslineActive, materializeBassline } from "../bassline";
 import { applyVary, emptyVary, isVaryActive, materializeVary } from "../vary";
+import { layerOfRow } from "../layers";
 import { applyMelody, emptyMelody, isMelodyActive, materializeMelody } from "../melody";
 
 /** The variation a theme plays: "B", or "A" for anything else. */
@@ -33,8 +34,9 @@ export const progressionGenerator = defineGenerator({
   reads: ["theme", "cycleSteps"],
   initial: () => null,
   isActive: (customChords) => Boolean(customChords && (customChords.A || customChords.B)),
-  // The edits were made on the old style's chords: they do not carry over.
-  forNewStyle: () => null,
+  // The edits were made on the old style's chords: they go with them, or stay
+  // with them when the chords are held (VMU-229).
+  forNewStyle: (customChords, kept) => (kept?.includes("chords") ? customChords : null),
   apply: (doc, customChords, { theme, cycleSteps }) => {
     const edited = customChords?.[variationOf(theme)] ?? null;
     return { doc: edited ? applyEditedChords(doc, edited, cycleSteps) : doc };
@@ -58,7 +60,10 @@ export const melodyGenerator = defineGenerator({
   reads: ["circle"],
   initial: () => emptyMelody(newSeed()),
   isActive: (melody) => isMelodyActive(melody),
-  // The line is drawn on the chords of whatever style plays: it carries over.
+  // The line is drawn on the chords of whatever style plays. At a change of
+  // style in the Studio it is off (VMU-229): held, it has been written down
+  // (core/heldLayers.js); not held, the new style has none.
+  forNewStyle: (melody, kept) => (kept && isMelodyActive(melody) ? { ...melody, on: false } : melody),
   apply: (doc, melody, { circle }) => applyMelody(doc, melody, circle),
   materialize: (doc, melody, context) => materializeMelody(doc, melody, context),
 });
@@ -76,7 +81,9 @@ export const basslineGenerator = defineGenerator({
   reads: ["seed"],
   initial: () => emptyBassline(),
   isActive: (bassline) => isBasslineActive(bassline),
-  // The line is the same in any style: pedal on the key, in its scale.
+  // The line is the same in any style: pedal on the key, in its scale. It goes
+  // only when the bass is not held (VMU-229).
+  forNewStyle: (bassline, kept) => (kept && !kept.includes("bass") && isBasslineActive(bassline) ? { ...bassline, family: null, octave: 2 } : bassline),
   apply: (doc, bassline, { seed }) => applyBassline(doc, bassline, seed),
   materialize: (doc, bassline, context) => materializeBassline(doc, bassline, context),
   // A later Figer (Varier's) holds the line in its cells: the line is spent.
@@ -94,9 +101,15 @@ export const chanceGenerator = defineGenerator({
   reads: [],
   initial: () => emptyChance(newSeed()),
   isActive: (chance) => !isNeutral(chance),
-  // The chances and densities are keyed by the style's tracks: they do not
-  // carry over. The seed does (the version stays the version).
-  forNewStyle: (chance) => (isNeutral(chance) ? chance : emptyChance(chance.seed)),
+  // The chances and densities are keyed by the style's tracks: they stay with
+  // the rows that are held (VMU-229), the others go. The seed stays (the
+  // version stays the version).
+  forNewStyle: (chance, kept) => {
+    if (isNeutral(chance)) return chance;
+    const ofKept = (/** @type {Object<string, any>} */ byRow) =>
+      Object.fromEntries(Object.entries(byRow).filter(([id]) => kept?.includes(/** @type {any} */ (layerOfRow(id)))));
+    return { ...emptyChance(chance.seed), chances: ofKept(chance.chances), density: ofKept(chance.density) };
+  },
   // VMU-222: once a later generator froze the loop, the thinning is in the
   // cells it froze: the chances and densities are reset, the seed stays.
   afterFreeze: (chance) => (isNeutral(chance) ? chance : emptyChance(chance.seed)),
@@ -116,8 +129,14 @@ export const varyGenerator = defineGenerator({
   reads: ["seed"],
   initial: () => emptyVary(),
   isActive: (vary) => isVaryActive(vary),
-  // The track is one of the old style's: it does not carry over; the amount does.
-  forNewStyle: (vary) => (vary.track === null ? vary : { ...vary, track: null }),
+  // The track is one of the old style's: it stays with a held layer (VMU-229),
+  // else it goes and the amount stays — for every track, so not when a held
+  // layer that did not vary would start to: Varier is then off.
+  forNewStyle: (vary, kept) => {
+    if (vary.track === null || kept?.includes(/** @type {any} */ (layerOfRow(vary.track)))) return vary;
+    const held = kept?.includes("drums") || kept?.includes("bass");
+    return { ...vary, track: null, amount: held ? 0 : vary.amount };
+  },
   apply: (doc, vary, { seed }) => applyVary(doc, vary, seed),
   materialize: (doc, vary, context) => materializeVary(doc, vary, context),
 });

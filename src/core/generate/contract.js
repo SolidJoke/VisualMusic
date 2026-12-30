@@ -96,7 +96,8 @@
  * @property {Array<keyof GeneratorContext>} reads
  * @property {() => any} initial
  * @property {(settings: any) => boolean} isActive
- * @property {(settings: any) => any} [forNewStyle]
+ * @property {(settings: any, kept?: import("../layers").Layer[]) => any} [forNewStyle]
+ *   what a change of style leaves; `kept` (VMU-229): the layers that stay
  * @property {(doc: TimelineDoc, settings: any, context: GeneratorContext) => GeneratorResult} apply
  * @property {(doc: TimelineDoc, settings: any, context: GeneratorContext & { source?: TimelineDoc }) => { overrides: any, settings: any }} [materialize]
  *   Figer (VMU-222). `context.source` is the chain's source document.

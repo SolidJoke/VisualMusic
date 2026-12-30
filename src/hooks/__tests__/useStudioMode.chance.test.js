@@ -147,10 +147,11 @@ describe("VMU-221: hearing the original", () => {
 });
 
 describe("VMU-221: a style change", () => {
-  it("drops the chances and densities (they belong to the style's tracks), keeps the seed", () => {
+  it("drops the chances and densities with the unlocked kit (they belong to its tracks), keeps the seed", () => {
     const { result } = setup();
     const hat = role(result.current.timeline, "hat");
     act(() => result.current.setTrackDensity(hat.id, 50));
+    act(() => result.current.toggleLock("drums"));
     const seed = result.current.chance.seed;
     act(() => result.current.setCurrentBrickIndex(result.current.currentBrickIndex === 0 ? 1 : 0));
     expect(result.current.hasEdits).toBe(false);

@@ -75,7 +75,7 @@ describe("VMU-258 — the isorhythm's destination", () => {
 describe("VMU-258 — the Studio's row receives it", () => {
   beforeEach(() => window.localStorage.clear());
 
-  it("setCustomMelody fills the row, is an edit, is undone, and a style change empties it", () => {
+  it("setCustomMelody fills the row, is an edit, is undone, and a style change empties it once unlocked", () => {
     const { result } = renderHook(() => useStudioMode());
     const row = () => result.current.timeline.tracks.find((t) => t.id === MELODY_ROW_ID);
     expect(row().steps.every((c) => c === null)).toBe(true);
@@ -91,6 +91,7 @@ describe("VMU-258 — the Studio's row receives it", () => {
     act(() => result.current.redo());
     expect(row().steps[0]).toEqual({ vel: "normal", pitch: "deg:1" });
 
+    act(() => result.current.toggleLock("melody"));
     act(() => result.current.setCurrentBrickIndex(1));
     expect(row().steps.every((c) => c === null)).toBe(true);
   });

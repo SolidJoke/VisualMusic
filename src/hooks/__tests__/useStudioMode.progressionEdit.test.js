@@ -241,9 +241,10 @@ describe("VMU-127: the variation, the Quick Start, the style, the Math cycle", (
     expect(result.current.editedChords.map((c) => c.nns)).toEqual(["1", "5", "6-", "2-"]);
   });
 
-  it("a style change drops the edits, in the same history step", () => {
+  it("a style change drops the edits of unlocked chords, in the same history step", () => {
     const { result } = setup();
     act(() => result.current.editChords((l) => replaceChord(l, 0, "2-")));
+    act(() => result.current.toggleLock("chords"));
     const other = BRICKS.findIndex((b) => b.rootValue !== D);
     act(() => result.current.setCurrentBrickIndex(other));
     expect(result.current.customChords).toBe(null);

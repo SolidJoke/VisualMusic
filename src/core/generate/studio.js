@@ -48,13 +48,15 @@ export function updateGeneratorSettings(settings, id, update) {
  *
  * @param {Object<string, any>} settings
  * @param {ReadonlyArray<import("./contract").Generator>} [registry]
+ * @param {import("../layers").Layer[]} [kept] VMU-229: the layers that stay
  * @returns {Object<string, any>}
  */
-export function settingsForNewStyle(settings, registry = GENERATORS) {
+export function settingsForNewStyle(settings, registry = GENERATORS, kept) {
   let next = settings;
   for (const generator of registry) {
     if (!generator.forNewStyle) continue;
-    next = updateGeneratorSettings(next, generator.id, generator.forNewStyle);
+    const { forNewStyle } = generator;
+    next = updateGeneratorSettings(next, generator.id, (own) => forNewStyle(own, kept));
   }
   return next;
 }

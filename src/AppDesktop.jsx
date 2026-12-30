@@ -144,6 +144,8 @@ function AppDesktop() {
     // VMU-227: undo / redo, and the held "hear the original".
     undo, redo, canUndo, canRedo, consumeRestoredStyle,
     // VMU-229: « Garder cette version ».
+    // VMU-229: the locks per layer, and the layers held from another style.
+    layerLocks, toggleLock, lostLayers, hasHeld, clearEdits, resetRows,
     keptVersions, keptFull, keepCurrentVersion, removeKeptVersion, recallVersion, currentKeptNumber, consumeRecalledTempo,
     setListenOriginal, listenOriginal,
     // VMU-220: sections A-D, their chain, and the chain the transport plays.
@@ -249,18 +251,20 @@ function AppDesktop() {
   // The edits are what that change would lose: the five overrides of
   // useStudioMode, the edited chords, the chances and the sections; the clicked chord and
   // the notes are a selection, not an edit, and clear without a question.
-  const hasEdits = Boolean(customProgression || customRhythm || customDrums || suggestedBassTrack || customMelody || customChords || chanceActive || isArrangementActive(arrangement));
+  // VMU-229: a change of style keeps the locked layers: it asks only when a
+  // modified layer is not locked. A change of mode loses the held layers too.
+  const hasEdits = Boolean(customProgression || customRhythm || customDrums || suggestedBassTrack || customMelody || customChords || chanceActive || isArrangementActive(arrangement) || hasHeld);
   const [pendingChange, setPendingChange] = useState(null); // { kind: "style" | "mode", value }
 
   const requestBrickIndex = useCallback((next) => {
     const index = Number(next);
     if (pendingChange || index === Number(currentBrickIndex)) return;
-    if (!hasEdits) {
+    if (lostLayers.length === 0) {
       setCurrentBrickIndex(index);
       return;
     }
     setPendingChange({ kind: "style", value: index });
-  }, [pendingChange, currentBrickIndex, hasEdits, setCurrentBrickIndex]);
+  }, [pendingChange, currentBrickIndex, lostLayers, setCurrentBrickIndex]);
 
   const requestAppMode = useCallback((next) => {
     if (pendingChange || next === appMode) return;
@@ -486,6 +490,9 @@ function AppDesktop() {
     [keptVersions, currentKeptNumber, currentBpm, keptFull, keepCurrentVersion, recallVersion, setCurrentBpm, removeKeptVersion],
   );
 
+  // VMU-229: the switches of the layers a change of style keeps.
+  const locksApi = useMemo(() => ({ layers: layerLocks, onToggle: toggleLock }), [layerLocks, toggleLock]);
+
   // --- Metronome (VMU-056) ---
   // Own on/off state; own scheduling lives in audio/metronome.js. Whether an
   // extinction is allowed to cut the transport is transportOwner.js's call
@@ -532,15 +539,11 @@ function AppDesktop() {
     }
     setClickedChord(null);
     setCurrentAbsoluteNotes([]);
-    // VMU-227: an undo / redo that changed the style has just put its edits
-    // back: they are not cleared this once.
+    // VMU-227 / VMU-229: a change of style (chosen, undone, recalled) has already
+    // said what becomes of the edits: only a change of mode clears them here.
     if (consumeRestoredStyle()) return;
-    setSuggestedBassTrack(null);
-    setCustomProgression(null);
-    setCustomRhythm(null);
-    setCustomDrums(null);
-    setCustomMelody(null);
-  }, [consumeRestoredStyle, consumeRecalledTempo, currentBrickIndex, appMode, styleBrick, setCurrentBpm, setSuggestedBassTrack, setCustomProgression, setClickedChord, setCurrentAbsoluteNotes, setCustomRhythm, setCustomDrums, setCustomMelody]);
+    clearEdits();
+  }, [consumeRestoredStyle, consumeRecalledTempo, currentBrickIndex, appMode, styleBrick, setCurrentBpm, setClickedChord, setCurrentAbsoluteNotes, clearEdits]);
 
   // VMU-050: what the next visit reopens on, written once, together, when one
   // of the kept values changes (persistedState.js says which and why). Not the
@@ -752,6 +755,7 @@ function AppDesktop() {
           setCustomRhythm={setCustomRhythm}
           setCustomDrums={setCustomDrums}
           setCustomMelody={setCustomMelody}
+          onResetRows={resetRows}
           onCircle={setMathCircle}
           currentStep={currentStep}
           txt={txt.comp}
@@ -806,7 +810,7 @@ function AppDesktop() {
   const confirmDialog = pendingChange ? (
     <ConfirmDialog
       title={pendingChange.kind === "style" ? confirmText.confirmStyleTitle : confirmText.confirmModeTitle}
-      body={pendingChange.kind === "style" ? confirmText.confirmStyleBody : confirmText.confirmModeBody}
+      body={pendingChange.kind === "style" ? confirmText.confirmStyleBody.replace("{layers}", lostLayers.map((layer) => confirmText.locksLayers[layer]).join(", ")) : confirmText.confirmModeBody}
       keepLabel={confirmText.confirmKeep}
       confirmLabel={pendingChange.kind === "style" ? confirmText.confirmStyleAction : confirmText.confirmModeAction}
       onKeep={keepEdits}
@@ -888,6 +892,8 @@ function AppDesktop() {
       // VMU-228: the one MIDI export (its button is in the transport).
       exportMidi={exportMidi}
       kept={keptApi}
+      locks={locksApi}
+      onResetRows={resetRows}
       // VMU-127: the chord row's edits (useStudioMode).
       editedChords={editedChords}
       editChords={editChords}

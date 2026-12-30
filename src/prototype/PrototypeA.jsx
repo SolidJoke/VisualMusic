@@ -50,6 +50,7 @@ import PhoneSettings from "./PhoneSettings";
 import ChordLane from "./ChordLane";
 import SectionRow from "./SectionRow";
 import KeptVersions from "./KeptVersions";
+import LayerLocks from "./LayerLocks";
 
 /**
  * S1 prototype — layout A′ at 3840px (VMU-135 / 035, VMU-155).
@@ -232,6 +233,8 @@ export default function PrototypeA({
   // editing entry point (useStudioMode). Absent (the unit tests): no chord row.
   editedChords = null,
   kept = null,
+  locks = null,
+  onResetRows,
   editChords,
   // VMU-220: sections A-D and their chain (useStudioMode), the chain the
   // transport plays and where it is (useSequencer). Absent: no section row.
@@ -1069,8 +1072,13 @@ export default function PrototypeA({
           measuresPerLine={STAGE_PAGE ? 2 : 4}
         />
       )}
-      {/* VMU-229: the versions put aside, under the chord row (Studio only). */}
-      {appMode === "studio" && kept && <KeptVersions T={T} help={<WordHelp word="versions" txt={TX} />} lang={lang} kept={kept} />}
+      {/* VMU-229: what a change of style keeps, then the versions put aside, under the chord row (Studio only). */}
+      {appMode === "studio" && kept && (
+        <div className="proto-a__loop-row">
+          {locks && <LayerLocks T={T} help={<WordHelp word="locks" txt={TX} />} lang={lang} phone={IS_PHONE} locks={locks} />}
+          <KeptVersions T={T} help={<WordHelp word="versions" txt={TX} />} lang={lang} kept={kept} />
+        </div>
+      )}
       <SequencerPanel
         timeline={timeline}
         currentStep={shownStep}
@@ -1498,6 +1506,7 @@ export default function PrototypeA({
                     setCustomRhythm={setCustomRhythm}
                     setCustomDrums={setCustomDrums}
                     setCustomMelody={setCustomMelody}
+                    onResetRows={onResetRows}
                     onCircle={onMathCircle}
                     currentStep={currentStep}
                     txt={txt && txt.comp ? txt.comp : undefined}
