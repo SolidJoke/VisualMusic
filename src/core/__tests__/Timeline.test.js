@@ -387,7 +387,8 @@ describe("T3 — timeline document: the model", () => {
         const doc = m.buildStudioTimeline({ brickIndex, theme });
         const selection = m.studioSelection(brick, theme);
         // VMU-277: measurePattern does not carry accents and slides (Acid House A's bass has both).
-        const patterns = [...selection.drums, ...selection.melody].map(({ accentSteps, slideSteps, ...pattern }) => pattern);
+        const patterns = [...selection.drums, ...selection.melody].map((pattern) =>
+          Object.fromEntries(Object.entries(pattern).filter(([field]) => field !== "accentSteps" && field !== "slideSteps")));
         const rows = doc.tracks.filter((t) => t.role !== "chordHits");
         expect(rows.map((t) => m.measurePattern(t, 0)), `${brickIndex}:${theme}`).toEqual(patterns);
       });
