@@ -2103,7 +2103,7 @@
   },
   {
     "name": {
-      "fr": "House / Deep House",
+      "fr": "House",
       "en": "House",
       "pt": "House",
       "zh": "浩室音乐"
@@ -3933,5 +3933,953 @@
         }
       }
     ]
-  }
+  },
+    {
+        "name": {
+            "fr": "Deep House",
+            "en": "Deep House",
+            "pt": "Deep House",
+            "zh": "Deep House"
+        },
+        "_group": "electronic",
+        "leadingTone": false,
+        "bpm": 122,
+        "scaleKey": "scale_dorian",
+        "rootValue": 9,
+        "tuning": "Standard",
+        "guitarStrings": [
+            "E2",
+            "A2",
+            "D3",
+            "G3",
+            "B3",
+            "E4"
+        ],
+        "bassStrings": [
+            "E1",
+            "A1",
+            "D2",
+            "G2"
+        ],
+        "effects": {
+            "fr": "Grosse caisse à chaque temps, clap sur 2 et 4, charley ouvert entre les temps, accords à septième moelleux.",
+            "en": "Kick on every beat, clap on 2 and 4, open hat between the beats, soft seventh chords.",
+            "pt": "Bumbo em cada tempo, clap no 2 e no 4, chimbal aberto entre os tempos, acordes com sétima suaves.",
+            "zh": "每拍底鼓，第 2、4 拍拍手，拍间开镲，柔和的七和弦。"
+        },
+        "examples": {
+            "fr": "A : 1-7 1-7 47 47. B : 1-7 b3maj7 2-7 5-7, avec un rim en plus. Accords frappés entre les temps.",
+            "en": "A: 1-7 1-7 47 47. B: 1-7 b3maj7 2-7 5-7, with an added rim. Chords hit between the beats.",
+            "pt": "A: 1-7 1-7 47 47. B: 1-7 b3maj7 2-7 5-7, com um rim a mais. Acordes tocados entre os tempos.",
+            "zh": "A：1-7 1-7 47 47。B：1-7 b3maj7 2-7 5-7，另加边击。和弦敲在拍与拍之间。"
+        },
+        "theme": {
+            "primary": "#536dfe",
+            "bg": "#080d2b"
+        },
+        "nnsProgression": [
+            "1-7",
+            "1-7",
+            "47",
+            "47"
+        ],
+        "nnsProgressionVariation": [
+            "1-7",
+            "b3maj7",
+            "2-7",
+            "5-7"
+        ],
+        "chordRhythm": [
+            2,
+            10
+        ],
+        "drumTracks": [
+            {
+                "name": "Kick",
+                "activeSteps": [
+                    0,
+                    4,
+                    8,
+                    12
+                ]
+            },
+            {
+                "name": "Clap",
+                "activeSteps": [
+                    4,
+                    12
+                ]
+            },
+            {
+                "name": "Open Hat",
+                "activeSteps": [
+                    2,
+                    6,
+                    10,
+                    14
+                ]
+            },
+            {
+                "name": "Hat",
+                "activeSteps": [
+                    1,
+                    5,
+                    9,
+                    13
+                ],
+                "lowVelocitySteps": [
+                    1,
+                    5,
+                    9,
+                    13
+                ]
+            }
+        ],
+        "drumTracksVariation": [
+            {
+                "name": "Kick",
+                "activeSteps": [
+                    0,
+                    4,
+                    8,
+                    12
+                ]
+            },
+            {
+                "name": "Clap",
+                "activeSteps": [
+                    4,
+                    12
+                ]
+            },
+            {
+                "name": "Open Hat",
+                "activeSteps": [
+                    2,
+                    6,
+                    10,
+                    14
+                ]
+            },
+            {
+                "name": "Rim",
+                "activeSteps": [
+                    7,
+                    10
+                ]
+            },
+            {
+                "name": "Hat",
+                "activeSteps": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    9,
+                    11,
+                    13,
+                    15
+                ],
+                "lowVelocitySteps": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    9,
+                    11,
+                    13,
+                    15
+                ]
+            }
+        ],
+        "melodyTracks": [
+            {
+                "name": "Bass",
+                "activeSteps": [
+                    3,
+                    6,
+                    10,
+                    14
+                ],
+                "pitchSteps": {
+                    "3": "R",
+                    "6": "R",
+                    "10": "5",
+                    "14": "b7"
+                }
+            }
+        ],
+        "melodyTracksVariation": [
+            {
+                "name": "Bass",
+                "activeSteps": [
+                    0,
+                    3,
+                    10
+                ],
+                "pitchSteps": {
+                    "0": "R",
+                    "3": "8va",
+                    "10": "deg:5"
+                }
+            }
+        ],
+        "inspiration": {
+            "fr": "🎧 « Can You Feel It », « Mystery of Love ».",
+            "en": "🎧 'Can You Feel It', 'Mystery of Love'.",
+            "pt": "🎧 «Can You Feel It», «Mystery of Love».",
+            "zh": "🎧 《Can You Feel It》、《Mystery of Love》。"
+        }
+    },
+    {
+        "name": {
+            "fr": "Acid House",
+            "en": "Acid House",
+            "pt": "Acid House",
+            "zh": "Acid House"
+        },
+        "_group": "electronic",
+        "leadingTone": false,
+        "bpm": 125,
+        "scaleKey": "scale_phrygian",
+        "rootValue": 9,
+        "tuning": "Standard",
+        "guitarStrings": [
+            "E2",
+            "A2",
+            "D3",
+            "G3",
+            "B3",
+            "E4"
+        ],
+        "bassStrings": [
+            "E1",
+            "A1",
+            "D2",
+            "G2"
+        ],
+        "effects": {
+            "fr": "Grosse caisse à chaque temps, clap sur 2 et 4. Pas d'accord joué : tout est dans la ligne de basse.",
+            "en": "Kick on every beat, clap on 2 and 4. No chord is played: it is all in the bass line.",
+            "pt": "Bumbo em cada tempo, clap no 2 e no 4. Nenhum acorde é tocado: tudo está na linha de baixo.",
+            "zh": "每拍底鼓，第 2、4 拍拍手。不弹和弦，全靠低音线条。"
+        },
+        "examples": {
+            "fr": "A : un seul accord (1-), basse avec accents et glissés. B : 1- 1- 1- b2, charley en doubles croches.",
+            "en": "A: a single chord (1-), bass with accents and slides. B: 1- 1- 1- b2, hats in 16th notes.",
+            "pt": "A: um único acorde (1-), baixo com acentos e slides. B: 1- 1- 1- b2, chimbal em semicolcheias.",
+            "zh": "A：单一和弦（1-），低音带重音和滑音。B：1- 1- 1- b2，十六分音符踩镲。"
+        },
+        "theme": {
+            "primary": "#eeff41",
+            "bg": "#1f2100"
+        },
+        "nnsProgression": [
+            "1-"
+        ],
+        "nnsProgressionVariation": [
+            "1-",
+            "1-",
+            "1-",
+            "b2"
+        ],
+        "chordRhythm": [],
+        "drumTracks": [
+            {
+                "name": "Kick",
+                "activeSteps": [
+                    0,
+                    4,
+                    8,
+                    12
+                ]
+            },
+            {
+                "name": "Clap",
+                "activeSteps": [
+                    4,
+                    12
+                ]
+            },
+            {
+                "name": "Open Hat",
+                "activeSteps": [
+                    2,
+                    6,
+                    10,
+                    14
+                ]
+            }
+        ],
+        "drumTracksVariation": [
+            {
+                "name": "Kick",
+                "activeSteps": [
+                    0,
+                    4,
+                    8,
+                    12
+                ]
+            },
+            {
+                "name": "Clap",
+                "activeSteps": [
+                    4,
+                    12
+                ]
+            },
+            {
+                "name": "Open Hat",
+                "activeSteps": [
+                    2,
+                    6,
+                    10,
+                    14
+                ]
+            },
+            {
+                "name": "Hat",
+                "activeSteps": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15
+                ],
+                "lowVelocitySteps": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    9,
+                    11,
+                    13,
+                    15
+                ]
+            }
+        ],
+        "melodyTracks": [
+            {
+                "name": "Bass",
+                "activeSteps": [
+                    0,
+                    2,
+                    3,
+                    5,
+                    6,
+                    8,
+                    10,
+                    11,
+                    13,
+                    14
+                ],
+                "pitchSteps": {
+                    "0": "R",
+                    "2": "R",
+                    "3": "8va",
+                    "5": "R",
+                    "6": "b2",
+                    "8": "R",
+                    "10": "b7",
+                    "11": "8va",
+                    "13": "R",
+                    "14": "b3"
+                },
+                "accentSteps": [
+                    3,
+                    11
+                ],
+                "slideSteps": [
+                    2,
+                    10
+                ]
+            }
+        ],
+        "melodyTracksVariation": [
+            {
+                "name": "Bass",
+                "activeSteps": [
+                    0,
+                    1,
+                    3,
+                    4,
+                    7,
+                    8,
+                    10,
+                    11,
+                    14,
+                    15
+                ],
+                "pitchSteps": {
+                    "0": "R",
+                    "1": "R",
+                    "3": "8va",
+                    "4": "R",
+                    "7": "deg:7",
+                    "8": "R",
+                    "10": "deg:3",
+                    "11": "deg:2",
+                    "14": "8va",
+                    "15": "R"
+                }
+            }
+        ],
+        "inspiration": {
+            "fr": "🎧 « Acid Tracks », « Synthesizing ».",
+            "en": "🎧 'Acid Tracks', 'Synthesizing'.",
+            "pt": "🎧 «Acid Tracks», «Synthesizing».",
+            "zh": "🎧 《Acid Tracks》、《Synthesizing》。"
+        }
+    },
+    {
+        "name": {
+            "fr": "Electro",
+            "en": "Electro",
+            "pt": "Electro",
+            "zh": "Electro"
+        },
+        "_group": "electronic",
+        "leadingTone": false,
+        "bpm": 128,
+        "scaleKey": "scale_minor",
+        "rootValue": 4,
+        "tuning": "Standard",
+        "guitarStrings": [
+            "E2",
+            "A2",
+            "D3",
+            "G3",
+            "B3",
+            "E4"
+        ],
+        "bassStrings": [
+            "E1",
+            "A1",
+            "D2",
+            "G2"
+        ],
+        "effects": {
+            "fr": "Boîte à rythmes syncopée : grosse caisse décalée, caisse ou clap sur 2 et 4, rien à quatre temps.",
+            "en": "Syncopated drum machine: shifted kick, snare or clap on 2 and 4, no four-on-the-floor.",
+            "pt": "Caixa de ritmos sincopada: bumbo deslocado, caixa ou clap no 2 e no 4, sem bumbo em todos os tempos.",
+            "zh": "切分的鼓机节奏：错位的底鼓，第 2、4 拍军鼓或拍手，不是四拍底鼓。"
+        },
+        "examples": {
+            "fr": "A : 1- 1- b6 b7. B : 1- b3 4- b7, charley en doubles croches.",
+            "en": "A: 1- 1- b6 b7. B: 1- b3 4- b7, hats in 16th notes.",
+            "pt": "A: 1- 1- b6 b7. B: 1- b3 4- b7, chimbal em semicolcheias.",
+            "zh": "A：1- 1- b6 b7。B：1- b3 4- b7，十六分音符踩镲。"
+        },
+        "theme": {
+            "primary": "#1de9b6",
+            "bg": "#00211a"
+        },
+        "nnsProgression": [
+            "1-",
+            "1-",
+            "b6",
+            "b7"
+        ],
+        "nnsProgressionVariation": [
+            "1-",
+            "b3",
+            "4-",
+            "b7"
+        ],
+        "chordRhythm": [
+            0,
+            6
+        ],
+        "drumTracks": [
+            {
+                "name": "Kick",
+                "activeSteps": [
+                    0,
+                    6,
+                    10
+                ]
+            },
+            {
+                "name": "Snare",
+                "activeSteps": [
+                    4,
+                    12
+                ]
+            },
+            {
+                "name": "Hat",
+                "activeSteps": [
+                    0,
+                    2,
+                    4,
+                    6,
+                    8,
+                    10,
+                    12,
+                    14
+                ]
+            }
+        ],
+        "drumTracksVariation": [
+            {
+                "name": "Kick",
+                "activeSteps": [
+                    0,
+                    3,
+                    10,
+                    13
+                ]
+            },
+            {
+                "name": "Clap",
+                "activeSteps": [
+                    4,
+                    12
+                ]
+            },
+            {
+                "name": "Hat",
+                "activeSteps": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15
+                ],
+                "lowVelocitySteps": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    9,
+                    11,
+                    13,
+                    15
+                ]
+            }
+        ],
+        "melodyTracks": [
+            {
+                "name": "Bass",
+                "activeSteps": [
+                    0,
+                    3,
+                    6,
+                    10,
+                    11
+                ],
+                "pitchSteps": {
+                    "0": "R",
+                    "3": "R",
+                    "6": "8va",
+                    "10": "R",
+                    "11": "deg:7"
+                }
+            }
+        ],
+        "melodyTracksVariation": [
+            {
+                "name": "Bass",
+                "activeSteps": [
+                    0,
+                    2,
+                    3,
+                    8,
+                    10,
+                    14
+                ],
+                "pitchSteps": {
+                    "0": "R",
+                    "2": "8va",
+                    "3": "R",
+                    "8": "deg:7",
+                    "10": "5",
+                    "14": "R"
+                }
+            }
+        ],
+        "inspiration": {
+            "fr": "🎧 « Planet Rock », « Rockit ».",
+            "en": "🎧 'Planet Rock', 'Rockit'.",
+            "pt": "🎧 «Planet Rock», «Rockit».",
+            "zh": "🎧 《Planet Rock》、《Rockit》。"
+        }
+    },
+    {
+        "name": {
+            "fr": "UK Garage",
+            "en": "UK Garage",
+            "pt": "UK Garage",
+            "zh": "UK Garage"
+        },
+        "_group": "electronic",
+        "leadingTone": false,
+        "bpm": 132,
+        "scaleKey": "scale_minor",
+        "rootValue": 0,
+        "tuning": "Standard",
+        "guitarStrings": [
+            "E2",
+            "A2",
+            "D3",
+            "G3",
+            "B3",
+            "E4"
+        ],
+        "bassStrings": [
+            "E1",
+            "A1",
+            "D2",
+            "G2"
+        ],
+        "effects": {
+            "fr": "La grosse caisse saute les temps 2 et 4. Pour balancer, montez « Balancé » vers 66 % : le style ne le fait pas seul.",
+            "en": "The kick skips beats 2 and 4. For the shuffle, raise Swing to about 66%: the style does not do it by itself.",
+            "pt": "O bumbo salta os tempos 2 e 4. Para balançar, suba o Swing para cerca de 66 %: o estilo não o faz sozinho.",
+            "zh": "底鼓跳过第 2、4 拍。想要摇摆感，把“摇摆”调到约 66 %：风格本身不会自动摇摆。"
+        },
+        "examples": {
+            "fr": "A : 1-7 b6maj7 4-7 5-7. B : 1-7 b3maj7 b6maj7 b7, avec un rim à la place du clap.",
+            "en": "A: 1-7 b6maj7 4-7 5-7. B: 1-7 b3maj7 b6maj7 b7, with a rim instead of the clap.",
+            "pt": "A: 1-7 b6maj7 4-7 5-7. B: 1-7 b3maj7 b6maj7 b7, com um rim no lugar do clap.",
+            "zh": "A：1-7 b6maj7 4-7 5-7。B：1-7 b3maj7 b6maj7 b7，用边击代替拍手。"
+        },
+        "theme": {
+            "primary": "#f48fb1",
+            "bg": "#2a0d18"
+        },
+        "nnsProgression": [
+            "1-7",
+            "b6maj7",
+            "4-7",
+            "5-7"
+        ],
+        "nnsProgressionVariation": [
+            "1-7",
+            "b3maj7",
+            "b6maj7",
+            "b7"
+        ],
+        "chordRhythm": [
+            3,
+            10
+        ],
+        "drumTracks": [
+            {
+                "name": "Kick",
+                "activeSteps": [
+                    0,
+                    10
+                ]
+            },
+            {
+                "name": "Clap",
+                "activeSteps": [
+                    4,
+                    12
+                ]
+            },
+            {
+                "name": "Hat",
+                "activeSteps": [
+                    2,
+                    6,
+                    7,
+                    10,
+                    14,
+                    15
+                ],
+                "lowVelocitySteps": [
+                    7,
+                    15
+                ]
+            }
+        ],
+        "drumTracksVariation": [
+            {
+                "name": "Kick",
+                "activeSteps": [
+                    0,
+                    7,
+                    10
+                ]
+            },
+            {
+                "name": "Rim",
+                "activeSteps": [
+                    4,
+                    12,
+                    15
+                ],
+                "lowVelocitySteps": [
+                    15
+                ]
+            },
+            {
+                "name": "Hat",
+                "activeSteps": [
+                    0,
+                    2,
+                    3,
+                    6,
+                    10,
+                    11,
+                    14
+                ],
+                "lowVelocitySteps": [
+                    3,
+                    11
+                ]
+            }
+        ],
+        "melodyTracks": [
+            {
+                "name": "Bass",
+                "activeSteps": [
+                    2,
+                    3,
+                    7,
+                    11,
+                    14
+                ],
+                "pitchSteps": {
+                    "2": "R",
+                    "3": "R",
+                    "7": "deg:5",
+                    "11": "deg:7",
+                    "14": "R"
+                }
+            }
+        ],
+        "melodyTracksVariation": [
+            {
+                "name": "Bass",
+                "activeSteps": [
+                    0,
+                    6,
+                    9,
+                    13
+                ],
+                "pitchSteps": {
+                    "0": "R",
+                    "6": "8va",
+                    "9": "deg:5",
+                    "13": "deg:7"
+                }
+            }
+        ],
+        "inspiration": {
+            "fr": "🎧 « RipGroove », « Sweet Like Chocolate ».",
+            "en": "🎧 'RipGroove', 'Sweet Like Chocolate'.",
+            "pt": "🎧 «RipGroove», «Sweet Like Chocolate».",
+            "zh": "🎧 《RipGroove》、《Sweet Like Chocolate》。"
+        }
+    },
+    {
+        "name": {
+            "fr": "Reggaeton",
+            "en": "Reggaeton",
+            "pt": "Reggaeton",
+            "zh": "Reggaeton"
+        },
+        "_group": "urban",
+        "bpm": 95,
+        "scaleKey": "scale_minor",
+        "rootValue": 9,
+        "tuning": "Standard",
+        "guitarStrings": [
+            "E2",
+            "A2",
+            "D3",
+            "G3",
+            "B3",
+            "E4"
+        ],
+        "bassStrings": [
+            "E1",
+            "A1",
+            "D2",
+            "G2"
+        ],
+        "effects": {
+            "fr": "Le rythme dembow : grosse caisse à chaque temps, caisse claire en 3+3+2 par-dessus.",
+            "en": "The dembow beat: kick on every beat, snare in 3+3+2 over it.",
+            "pt": "O ritmo dembow: bumbo em cada tempo, caixa em 3+3+2 por cima.",
+            "zh": "Dembow 节奏：每拍底鼓，军鼓以 3+3+2 叠在上面。"
+        },
+        "examples": {
+            "fr": "A : 1- b6 b3 b7. B : 1- 4- b6 5-, avec un coup de caisse léger et un clap en plus.",
+            "en": "A: 1- b6 b3 b7. B: 1- 4- b6 5-, with a light snare hit and a clap added.",
+            "pt": "A: 1- b6 b3 b7. B: 1- 4- b6 5-, com uma batida leve de caixa e um clap a mais.",
+            "zh": "A：1- b6 b3 b7。B：1- 4- b6 5-，另加一下轻军鼓和一个拍手。"
+        },
+        "theme": {
+            "primary": "#00e676",
+            "bg": "#00240f"
+        },
+        "nnsProgression": [
+            "1-",
+            "b6",
+            "b3",
+            "b7"
+        ],
+        "nnsProgressionVariation": [
+            "1-",
+            "4-",
+            "b6",
+            "5-"
+        ],
+        "chordRhythm": [
+            0,
+            3,
+            6,
+            8,
+            11,
+            14
+        ],
+        "drumTracks": [
+            {
+                "name": "Kick",
+                "activeSteps": [
+                    0,
+                    4,
+                    8,
+                    12
+                ]
+            },
+            {
+                "name": "Snare",
+                "activeSteps": [
+                    3,
+                    6,
+                    11,
+                    14
+                ]
+            },
+            {
+                "name": "Hat",
+                "activeSteps": [
+                    0,
+                    4,
+                    8,
+                    12
+                ]
+            }
+        ],
+        "drumTracksVariation": [
+            {
+                "name": "Kick",
+                "activeSteps": [
+                    0,
+                    4,
+                    8,
+                    12
+                ]
+            },
+            {
+                "name": "Snare",
+                "activeSteps": [
+                    3,
+                    6,
+                    9,
+                    11,
+                    14
+                ],
+                "lowVelocitySteps": [
+                    9
+                ]
+            },
+            {
+                "name": "Clap",
+                "activeSteps": [
+                    3
+                ]
+            },
+            {
+                "name": "Hat",
+                "activeSteps": [
+                    0,
+                    2,
+                    4,
+                    6,
+                    8,
+                    10,
+                    12,
+                    14
+                ],
+                "lowVelocitySteps": [
+                    2,
+                    6,
+                    10,
+                    14
+                ]
+            }
+        ],
+        "melodyTracks": [
+            {
+                "name": "Bass",
+                "activeSteps": [
+                    0,
+                    3,
+                    6,
+                    8,
+                    11,
+                    14
+                ],
+                "pitchSteps": {
+                    "0": "R",
+                    "3": "R",
+                    "6": "5",
+                    "8": "R",
+                    "11": "R",
+                    "14": "8va"
+                }
+            }
+        ],
+        "melodyTracksVariation": [
+            {
+                "name": "Bass",
+                "activeSteps": [
+                    0,
+                    6,
+                    8,
+                    14
+                ],
+                "pitchSteps": {
+                    "0": "R",
+                    "6": "8va",
+                    "8": "R",
+                    "14": "5"
+                }
+            }
+        ],
+        "inspiration": {
+            "fr": "🎧 « Dem Bow ».",
+            "en": "🎧 'Dem Bow'.",
+            "pt": "🎧 «Dem Bow».",
+            "zh": "🎧 《Dem Bow》。"
+        }
+    }
 ]

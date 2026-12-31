@@ -22,7 +22,7 @@ const CASES = QUICK_STARTS.flatMap((quickStart) => LOOP_MEASURES.map((measures) 
 
 it("has Quick Starts to check (the table below cannot pass on nothing)", () => {
   expect(QUICK_STARTS.length).toBeGreaterThanOrEqual(5);
-  expect(BRICKS).toHaveLength(27);
+  expect(BRICKS).toHaveLength(32);
 });
 
 describe("VMU-152 — the last chord of the loop differs from the first", () => {

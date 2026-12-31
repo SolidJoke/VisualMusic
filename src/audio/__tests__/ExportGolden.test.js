@@ -41,7 +41,7 @@ function fingerprints(state, options) {
   };
 }
 
-/** Every case: 27 styles x themes A and B, then the particular cases. */
+/** Every case: every style x themes A and B, then the particular cases. */
 function allCases() {
   const cases = [];
   BRICKS.forEach((brick, index) => {
@@ -54,6 +54,7 @@ function allCases() {
 }
 
 // Frozen from main at d277303 (before T1). [drums, chords, bass].
+// VMU-277 added the cases of styles 27-31 to both tables; no earlier value moved.
 // VMU-217 (export for Ableton Live) moved the drum fingerprint — and only it —
 // of the 13 style/theme cases with a Rim or a Crash row (Rim 38 -> 37,
 // Crash 42 -> 49): 7:B, 8:A, 8:B, 13:B, 15:B, 16:A, 17:A, 17:B, 19:B, 20:B,
@@ -368,6 +369,56 @@ const GOLDEN_WITHOUT_HEADER = {
     "09080f4f47630518e77862e8dac2eafd172e0f548c1390929dad160163dececc",
     "1e513531a399810d6a020829fa791e20d73e3781927b529ab8b4cfa5e9fcef51",
     "8b8e86063428a67521eceb678a8f33cbec05e67b69917cf8540722f48a180427",
+  ],
+  "27:A Deep House": [
+    "1caafb88aef6d0cc26d7aa3ab0f2995f0a289d03a1db75c2c841c572e1232710",
+    "5a2c7edc4bdcb88e5319cef605461c7eb6d327e13d1c0623028a68414edb463d",
+    "9064f83602d7190c35631a2bd731d7afa82c4e4dac9fa540f1d87de975c5bc55",
+  ],
+  "27:B Deep House": [
+    "16ef4b51eba011774362192b5b2e7e11276da412cd0266148a619c413f86bde7",
+    "e4cf5a72025384d465ae574807db658be4be98bca58583396c6da6f062387ceb",
+    "92fb6f73dc31e84c66226249b0904603631e6f4c42256179dea1f56e66e4b9ee",
+  ],
+  "28:A Acid House": [
+    "c4e3f3cccb5478477251f0347a77db2c9b0d2aa7a300ab1b78197b9470315fa2",
+    "6f55a4703b89e634ec1f3b8a69d8e35be5ea3c0107aae482265b8ad23dd1476b",
+    "16627059779979d83612a2a3244ae800570435194d24c8d5e0ee6523eaff14d8",
+  ],
+  "28:B Acid House": [
+    "03e269ce07bb5793056c73bf5121fd9a2d13122ccaf220e5b8a6350c38e81784",
+    "6f55a4703b89e634ec1f3b8a69d8e35be5ea3c0107aae482265b8ad23dd1476b",
+    "ef6dfe9e483b0dac4f46afad6559d0cb8f2c8868ed0e2ecd2abc4003b071ae8a",
+  ],
+  "29:A Electro": [
+    "fbc0965460c7c5a5669227d1a58c7da70cb7a6e6c29e12513ab0f178709e1dda",
+    "c262e413f4044ef7eeff043699f2311ef53835e1f998910a6cec02ce3f2ce5e3",
+    "1a791cb5fee113eab93728a9f8be835e1a08a2ff6f23892cf5a74d30ad9e998d",
+  ],
+  "29:B Electro": [
+    "adeaba103401470e43f444cf38348c9fdfd4d0589d0842546eb742ccc4fd8aa0",
+    "9fbfc032a53efad3eca040d4feba6f791f0ace75e1ff93a824af638023b026a4",
+    "b34e918a65a365e177312db4709b11c153f0bf368842a1f841907d7914fd5783",
+  ],
+  "30:A UK Garage": [
+    "1c3ea3de6c1f0aecce11bfdccc9bb1d24fbdfa22a7f0deac6f13c91ea480c232",
+    "6dafccbfa2a5a0e68a58c168740e00ba8056462d7ffb2a44644959ff7172547c",
+    "e0ff66067ac1af26a16d46aa995b37cd50b1d56178aa729d3f0369cfb867aae5",
+  ],
+  "30:B UK Garage": [
+    "f9fe689586da76abacf26caf27de6a1e7095effbdea2ac5287e4aa08efe59bf6",
+    "6668731be0323cbf0397d8e37b8fcfaf54c3dae5f5ae66b9d866b9147040cfa5",
+    "0f99844a5aac0d6ececc11222006f2a7dc71d5c203211cf6223600fe8e61fb43",
+  ],
+  "31:A Reggaeton": [
+    "9513b5734de2608b3b867510287180d3a49595a484fdc3d917d29d72f3fa1b20",
+    "c7eceb0c3158fd99183be2a7bd859f1b7bdbfc79dbd31bc689818e9efac62426",
+    "622259e72339b7b5ecb118f15c4eded7a14feaaecbf8f4d8849837098eda9e50",
+  ],
+  "31:B Reggaeton": [
+    "7e3c91f90b361c3154c6f4d160db32169d1ad7d8d921dacb75eda01a43e2b82f",
+    "5032923926b960dc044077dddeb3185800ec41f201d182acd2cfa7658fa1d979",
+    "08ef15a338a55581754d66dae92804f28bf28818d414ddd59aa95b037a32a775",
   ],
   "rhythm-absolute-0-6-10": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
@@ -684,6 +735,56 @@ const GOLDEN = {
     "be03d3fed76afb0faa6f13b93598847f5a4d830ff03b5f944783b9d58ca96b56",
     "3ff71910848bca6d086a1f13257852cbd52f866530921821d5d4ca198d3aac7a",
   ],
+  "27:A Deep House": [
+    "8adbdec65563966872e6826bf19ac26bb1f0c9ca316ab9a880edde8306721739",
+    "a43f65dcbbdfd8a951bcb8ed6916bac88d5c780e8943fe7b6d9c9a7ae93a7c06",
+    "8310e220025fea4414e71e68adb08fe65c203d6515adbc3d655e1274e3e51614",
+  ],
+  "27:B Deep House": [
+    "baa3965d649d8b275ac8e0c650680ef02e906592f1ef56b67951af9c591236c5",
+    "bfcd82c90f459106eb2957365ddc42ebc5f12c9bea590c0430a002a455fd9287",
+    "615b4752e0af148b4341124e35d375027814a06604c8db478eeea8d7f98ed1c3",
+  ],
+  "28:A Acid House": [
+    "8991a10a8d7b9bdb54ddf93ebee91aa4495f26ce97c5370961994073652dbda3",
+    "c16c516b08a9e8adca7cd69b47eaa1f624b19b5613d72d1d19dee657b11a7427",
+    "d768d5210c7293e4a763d7f30a0035e34c7c11c044e487ed68405e0a8f435e46",
+  ],
+  "28:B Acid House": [
+    "0ef65509e369b22fc88aee786de415eb83985faadc214faf92c184f39c7b3bf6",
+    "c16c516b08a9e8adca7cd69b47eaa1f624b19b5613d72d1d19dee657b11a7427",
+    "9cb166606fd6640869bd6d97ad4ec058d752ce0a920cb9433e984f66578eef18",
+  ],
+  "29:A Electro": [
+    "3af7fe75ed85630cb00b62f2428e79087a699c86a41605baf6459efbfc50c3d6",
+    "3bd96c027261b50842f15f327dcce9f980b493ac9ddad8ad57def977489d04f1",
+    "0299bc912e37d45f6f0ead4f7ba3f86480222f06a668b19601f8039b21238f0c",
+  ],
+  "29:B Electro": [
+    "ec9ff58d474ecbb25de51e6e61e3b680bb481e1492e943d2a2e9462d8301538c",
+    "73a05b2d45f549310cee76801c2a2542752e758f7b598c240a60b22ea555a56e",
+    "d9f2b47b100d6c6d142060a74a5b0f3fb8c71e90c70f2b9a890940d2cb8a6692",
+  ],
+  "30:A UK Garage": [
+    "9f19628b641c10a19e0ac3444b1b21403ed4ff20f54c5071aad2af84430455ae",
+    "95f5055831455a5e1e49393b20a55aadb7050a1bee82e6132089442571dce7ab",
+    "520055df93215df299e0710b3e0c9bd7b038f2dd9e7915c9a5f2e3df2ee153bb",
+  ],
+  "30:B UK Garage": [
+    "ffdd0182ad5745cac9f58b854b528264aefb4d83b636919e3df11e036615fd37",
+    "696984017c55aa0b9efd6ee6b97b54b398dee3b3f54e77e314ebf951f1e30eef",
+    "b92ce40d7c1f2309b40cccb990cc62ee90fd16275dc0bbfdbbeb0361d7900f2a",
+  ],
+  "31:A Reggaeton": [
+    "db9f4929fc2b6f157745564aa32e4c69029aa00e803261fee00b521b109908d4",
+    "348f9df16a333786bd7b8964baa05abf71a57c681cecf1196843dafeeac2ce0d",
+    "b6c8cde32307cb42c32f80cef8941dfbeba4543456837236ec246640525366d9",
+  ],
+  "31:B Reggaeton": [
+    "0e22699aecf7d5d59d77ee959f9022548d095252055e63ff7b75058b7f1d325d",
+    "35c55b2bbd9749cf4167f820a9bb82ed9420ef9e423ed2ca6d13d1fc2a8fc6e2",
+    "ca0243eb53dd8c7879a331d7a009680121ba39ffbaaba6e1c9396c23079e605a",
+  ],
   "rhythm-absolute-0-6-10": [
     "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
     "1835974f5ba3c4b2a798f6ff60e50343ce9bc81bab05210a5f4da7aa3d5c76f6",
@@ -713,8 +814,8 @@ const GOLDEN = {
 
 describe("MIDI export golden — T1 changes no exported byte", () => {
   it("covers every style in both themes, plus the particular cases", () => {
-    expect(BRICKS).toHaveLength(27);
-    expect(allCases()).toHaveLength(27 * 2 + Object.keys(SPECIAL_CASES).length);
+    expect(BRICKS).toHaveLength(32);
+    expect(allCases()).toHaveLength(32 * 2 + Object.keys(SPECIAL_CASES).length);
     expect(Object.keys(GOLDEN).sort()).toEqual(allCases().map(([name]) => name).sort());
     expect(Object.keys(GOLDEN_WITHOUT_HEADER).sort()).toEqual(allCases().map(([name]) => name).sort());
   });

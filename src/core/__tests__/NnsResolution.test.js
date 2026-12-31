@@ -205,6 +205,16 @@ const STYLES = [
   ["25:B", "E scale_mixolydian", "1 b7 4 1", "E D A E"],
   ["26:A", "A scale_dorian", "1- 4- b7 1-", "Am Dm G Am"],
   ["26:B", "A scale_dorian", "1- b3 b7 4", "Am C G D"],
+  ["27:A", "A scale_dorian", "1-7 1-7 47 47", "Am7 Am7 D7 D7"],
+  ["27:B", "A scale_dorian", "1-7 b3maj7 2-7 5-7", "Am7 Cmaj7 Bm7 Em7"],
+  ["28:A", "A scale_phrygian", "1-", "Am"],
+  ["28:B", "A scale_phrygian", "1- 1- 1- b2", "Am Am Am A#"],
+  ["29:A", "E scale_minor", "1- 1- b6 b7", "Em Em C D"],
+  ["29:B", "E scale_minor", "1- b3 4- b7", "Em G Am D"],
+  ["30:A", "C scale_minor", "1-7 b6maj7 4-7 5-7", "Cm7 G#maj7 Fm7 Gm7"],
+  ["30:B", "C scale_minor", "1-7 b3maj7 b6maj7 b7", "Cm7 D#maj7 G#maj7 A#"],
+  ["31:A", "A scale_minor", "1- b6 b3 b7", "Am F C G"],
+  ["31:B", "A scale_minor", "1- 4- b6 5-", "Am Dm F Em"],
 ];
 
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];

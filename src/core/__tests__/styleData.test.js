@@ -30,8 +30,8 @@ import { classifyMelodicTrack } from "../../audio/trackMapping";
  *   - every chord of both progressions (A and the B variation): a degree, a
  *     suffix theory.js reads, a type it has in CHORDS. 1 to MAX_MEASURES chords;
  *   - every pattern (drums and bass, A and B): steps inside the loop
- *     (STEPS_PER_MEASURE = 16, timeline.js), no step twice, ghost steps and
- *     pitch steps only on steps that play, pitches the bass engine knows
+ *     (STEPS_PER_MEASURE = 16, timeline.js), no step twice, ghost, accent,
+ *     slide and pitch steps only on steps that play, pitches the bass engine knows
  *     (PITCH_MAP, or a degree of the chord, "deg:N", degreePitch.js);
  *   - every drum row named for a GM key the export knows (`drumExportKey`,
  *     VMU-217): a name it does not know is exported on the fallback key,
@@ -145,6 +145,12 @@ export function styleProblems(brick) {
       (track.lowVelocitySteps ?? []).forEach((/** @type {number} */ s) => {
         if (!steps.includes(s)) problems.push(`${where}: ghost step ${s} is not an active step`);
       });
+      // VMU-277: accents and slides are read from a pattern (timeline.js); on a silent step they are lost.
+      ["accentSteps", "slideSteps"].forEach((list) => {
+        (track[list] ?? []).forEach((/** @type {number} */ s) => {
+          if (!steps.includes(s)) problems.push(`${where}: ${list} names step ${s}, which does not play`);
+        });
+      });
       Object.entries(track.pitchSteps ?? {}).forEach(([step, pitch]) => {
         if (!steps.includes(Number(step))) problems.push(`${where}: pitch on step ${step}, which does not play`);
         if (!(pitch in PITCH_MAP) && parseDegreePitch(pitch) === null) problems.push(`${where}: pitch "${pitch}" is not one the bass engine knows`);
@@ -195,7 +201,9 @@ describe("VMU-226 E8 — the styles' data", () => {
           .map((/** @type {any} */ t) => [t.name, [...t.activeSteps].sort((x, y) => x - y), [...(t.lowVelocitySteps ?? [])].sort((x, y) => x - y)])
           .sort(),
       );
-      expect(seen.get(key), `${b.name.en} plays the same drums as ${seen.get(key)}`).toBeUndefined();
+      // VMU-277: the acid house sheet writes the House drums; that one pair, no other.
+      const twin = b.name.en === "Acid House" ? "House" : undefined;
+      expect(seen.get(key), `${b.name.en} plays the same drums as ${seen.get(key)}`).toBe(twin);
       seen.set(key, b.name.en);
     });
   });
@@ -246,6 +254,15 @@ describe("VMU-226 E8 — the net itself (positive control)", () => {
     const text = styleProblems(brick).join("\n");
     expect(text).toMatch(/ghost step 1/);
     expect(text).toMatch(/pitch "9th"/);
+  });
+
+  it("refuses an accent or a slide on a step that does not play", () => {
+    const brick = fresh();
+    brick.melodyTracks[0].accentSteps = [1];
+    brick.melodyTracks[0].slideSteps = [1];
+    const text = styleProblems(brick).join("\n");
+    expect(text).toMatch(/accentSteps names step 1/);
+    expect(text).toMatch(/slideSteps names step 1/);
   });
 
   it("refuses a tempo out of range and a degree the scale does not have", () => {

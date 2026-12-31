@@ -80,7 +80,9 @@ describe("exports chords and bass without throwing for every style and variation
       it(`${i}. ${brick.name.en} (${label})`, () => {
         expect(() => {
           const chordsMidi = parseMidi(exportChords(brick, progression, undefined, 0, brick.bpm, "x"));
-          expect(chordsMidi.tracks[0].notes.length).toBeGreaterThan(0);
+          // VMU-277: Acid House strikes no chord (chordRhythm []): silence, exactly.
+          if (brick.name.en === "Acid House") expect(chordsMidi.tracks[0].notes.length).toBe(0);
+          else expect(chordsMidi.tracks[0].notes.length).toBeGreaterThan(0);
 
           const bassMidi = parseMidi(exportBass(melody, brick, progression, brick.bpm));
           expect(bassMidi.tracks[0].notes.length).toBeGreaterThan(0);
