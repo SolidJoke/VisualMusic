@@ -14,7 +14,7 @@ const BASS_TEMPLATES = {
     },
     jazz: {
         activeSteps: [0, 4, 8, 12],
-        pitchSteps: { 0: 'R', 4: '2', 8: '3', 12: '5' }
+        pitchSteps: { 0: 'R', 4: '2', 8: 'deg:3', 12: '5' }
     },
     pop: {
         activeSteps: [0, 6, 8, 14],
@@ -33,7 +33,7 @@ const BASS_TEMPLATES = {
     },
     reggae: {
         activeSteps: [2, 6, 10, 14],
-        pitchSteps: { 2: 'R', 6: '5', 10: 'R', 14: '3' }
+        pitchSteps: { 2: 'R', 6: '5', 10: 'R', 14: 'deg:3' }
     }
 };
 
@@ -44,9 +44,10 @@ function getTemplateKey(genre = '') {
     const g = genre.toLowerCase();
     if (g.includes('jazz') || g.includes('bossa')) return 'jazz';
     if (g.includes('rock') || g.includes('metal')) return 'rock';
-    if (g.includes('pop')) return 'pop';
+    // Reggaeton before reggae, whose name it contains.
+    if (g.includes('pop') || g.includes('reggaeton')) return 'pop';
     if (g.includes('funk') || g.includes('disco')) return 'funk';
-    if (g.includes('electronic') || g.includes('techno') || g.includes('house')) return 'electronic';
+    if (g.includes('electro') || g.includes('garage') || g.includes('techno') || g.includes('house')) return 'electronic';
     if (g.includes('reggae')) return 'reggae';
     return 'standard';
 }
