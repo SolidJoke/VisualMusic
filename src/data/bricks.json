@@ -399,7 +399,7 @@
     },
     "_group": "expert_progressions",
     "bpm": 120,
-    "scaleKey": "scale_dorian",
+    "scaleKey": "scale_major",
     "rootValue": 2,
     "tuning": "Standard",
     "guitarStrings": [
@@ -489,7 +489,7 @@
         "pitchSteps": {
           "0": "R",
           "4": "2",
-          "8": "3",
+          "8": "deg:3",
           "12": "5"
         }
       }
@@ -1233,7 +1233,7 @@
           "2": "R",
           "6": "5",
           "10": "R",
-          "14": "3"
+          "14": "deg:3"
         }
       }
     ]
@@ -1803,7 +1803,7 @@
         ],
         "pitchSteps": {
           "0": "R",
-          "2": "3",
+          "2": "deg:3",
           "3": "5",
           "8": "R",
           "10": "b7",
@@ -2167,14 +2167,14 @@
         ]
       },
       {
-        "name": "Snare",
+        "name": "Clap",
         "activeSteps": [
           4,
           12
         ]
       },
       {
-        "name": "Hat",
+        "name": "Open Hat",
         "activeSteps": [
           2,
           6,
@@ -2194,14 +2194,14 @@
         ]
       },
       {
-        "name": "Snare",
+        "name": "Clap",
         "activeSteps": [
           4,
           12
         ]
       },
       {
-        "name": "Hat",
+        "name": "Open Hat",
         "activeSteps": [
           2,
           6,
@@ -2740,19 +2740,24 @@
         "name": "Hat",
         "activeSteps": [
           0,
-          2,
           4,
-          6,
           8,
-          10,
-          12,
-          14
+          12
         ],
         "lowVelocitySteps": [
           0,
           4,
           8,
           12
+        ]
+      },
+      {
+        "name": "Open Hat",
+        "activeSteps": [
+          2,
+          6,
+          10,
+          14
         ]
       }
     ],
@@ -2774,7 +2779,7 @@
         ]
       },
       {
-        "name": "Hat",
+        "name": "Open Hat",
         "activeSteps": [
           2,
           6,
@@ -3032,7 +3037,13 @@
         "name": "Kick",
         "activeSteps": [
           0,
-          10
+          6,
+          8,
+          14
+        ],
+        "lowVelocitySteps": [
+          6,
+          14
         ]
       },
       {
@@ -3059,6 +3070,11 @@
         "name": "Kick",
         "activeSteps": [
           0,
+          6,
+          8,
+          10
+        ],
+        "lowVelocitySteps": [
           6,
           10
         ]
@@ -3105,7 +3121,7 @@
           "0": "R",
           "3": "5",
           "8": "R",
-          "11": "3"
+          "11": "deg:3"
         }
       }
     ],
@@ -3124,7 +3140,7 @@
           "0": "R",
           "2": "5",
           "6": "R",
-          "8": "3",
+          "8": "deg:3",
           "12": "R",
           "14": "5"
         }
@@ -3140,7 +3156,7 @@
     },
     "_group": "jazz",
     "bpm": 120,
-    "scaleKey": "scale_dorian",
+    "scaleKey": "scale_major",
     "rootValue": 2,
     "tuning": "Standard",
     "guitarStrings": [
@@ -3158,10 +3174,10 @@
       "G2"
     ],
     "effects": {
-      "fr": "Swing 4/4 avec ride sur les triolets et caisse claire légère sur 2 et 4.",
-      "en": "4/4 swing with ride on triplets and light snare on 2 and 4.",
-      "pt": "Swing 4/4 com ride em tercinas e caixa leve no 2 e 4.",
-      "zh": "4/4 摇摆，骑镲三连音，2和4拍轻军鼓。"
+      "fr": "Jazz à 4 temps : la cymbale ride mène, le charleston se ferme au pied sur les temps 2 et 4, la grosse caisse reste très légère.",
+      "en": "4/4 jazz: the ride cymbal leads, the hi-hat closes underfoot on beats 2 and 4, the kick stays very light.",
+      "pt": "Jazz 4/4: o prato ride conduz, o chimbal fecha no pé nos tempos 2 e 4, o bumbo fica muito leve.",
+      "zh": "4/4 爵士：叮叮镲带动节奏，踩镲在第 2、4 拍用脚踩合，底鼓很轻。"
     },
     "examples": {
       "fr": "ii-V-I : La progression fondamentale du jazz.",
@@ -3195,36 +3211,28 @@
         "activeSteps": [
           0,
           8
+        ],
+        "lowVelocitySteps": [
+          0,
+          8
         ]
       },
       {
-        "name": "Snare",
+        "name": "Pedal Hat",
         "activeSteps": [
           4,
           12
-        ],
-        "lowVelocitySteps": [
-          4,
-          12
         ]
       },
       {
-        "name": "Hat",
+        "name": "Ride",
         "activeSteps": [
           0,
-          2,
           4,
-          6,
+          7,
           8,
-          10,
           12,
-          14
-        ],
-        "lowVelocitySteps": [
-          2,
-          6,
-          10,
-          14
+          15
         ]
       }
     ],
@@ -3233,24 +3241,42 @@
         "name": "Kick",
         "activeSteps": [
           0,
-          6,
-          10
+          4,
+          8,
+          12
+        ],
+        "lowVelocitySteps": [
+          0,
+          4,
+          8,
+          12
         ]
       },
       {
         "name": "Snare",
+        "activeSteps": [
+          3,
+          10
+        ],
+        "lowVelocitySteps": [
+          3,
+          10
+        ]
+      },
+      {
+        "name": "Pedal Hat",
         "activeSteps": [
           4,
           12
         ]
       },
       {
-        "name": "Hat",
+        "name": "Ride",
         "activeSteps": [
           0,
-          3,
-          6,
-          9,
+          4,
+          7,
+          8,
           12,
           15
         ]
@@ -3268,7 +3294,7 @@
         "pitchSteps": {
           "0": "R",
           "4": "2",
-          "8": "3",
+          "8": "deg:3",
           "12": "5"
         }
       }
@@ -3899,7 +3925,7 @@
         ],
         "pitchSteps": {
           "0": "R",
-          "2": "3",
+          "2": "deg:3",
           "6": "5",
           "8": "R",
           "12": "b7",

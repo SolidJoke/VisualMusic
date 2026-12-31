@@ -131,19 +131,19 @@ key 0:G minor
 endOfTrack 7680
 file  track  tick  note  vel  durTicks
 bass  Bass  0  E2(40)  114  120
-bass  Bass  240  G#2(44)  114  120
+bass  Bass  240  G2(43)  114  120
 bass  Bass  360  B2(47)  114  120
 bass  Bass  960  E2(40)  114  120
 bass  Bass  1200  D3(50)  114  120
 bass  Bass  1440  E3(52)  114  120
 bass  Bass  1920  E2(40)  114  120
-bass  Bass  2160  G#2(44)  114  120
+bass  Bass  2160  G2(43)  114  120
 bass  Bass  2280  B2(47)  114  120
 bass  Bass  2880  E2(40)  114  120
 bass  Bass  3120  D3(50)  114  120
 bass  Bass  3360  E3(52)  114  120
 bass  Bass  3840  F#2(42)  114  120
-bass  Bass  4080  A#2(46)  114  120
+bass  Bass  4080  A2(45)  114  120
 bass  Bass  4200  C#3(49)  114  120
 bass  Bass  4800  F#2(42)  114  120
 bass  Bass  5040  E3(52)  114  120

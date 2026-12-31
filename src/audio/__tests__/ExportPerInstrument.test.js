@@ -17,8 +17,8 @@ const keysOf = (midi) => [...new Set(midi.tracks[0].notes.map((n) => n.midi))].s
 const endTick = (midi) => midi.tracks[0].endOfTrackTicks;
 const measureTicks = (midi) => 4 * midi.header.ppq;
 
-/** A style whose variation B has four drum rows (Kick, Snare, Hat, Rim). */
-const RICH = BRICKS.findIndex((b) => (b.drumTracksVariation || []).length >= 4 && b.drumTracksVariation.some((t) => t.name === "Snare"));
+/** A style whose variation B has four drum rows (VMU-275: Kick, Clap, Open Hat, Rim). */
+const RICH = BRICKS.findIndex((b) => (b.drumTracksVariation || []).length >= 4 && b.drumTracksVariation.some((t) => t.name === "Clap"));
 const richDoc = () => buildStudioTimeline({ brickIndex: RICH, theme: "B" });
 
 /** The rich document plus a non-bass melody row named "Lead" (the bass row's pattern). */
@@ -65,11 +65,11 @@ describe("VMU-252 per-row drum files", () => {
   });
 
   it("picking rows keeps only those, combined or per row", () => {
-    const combined = exportMidiFiles(request({ parts: ["drums"], drumRows: ["Kick", "Snare"] }));
+    const combined = exportMidiFiles(request({ parts: ["drums"], drumRows: ["Kick", "Clap"] }));
     expect(combined).toHaveLength(1);
-    expect(keysOf(read(combined[0].data))).toEqual([36, 38]);
-    const perRow = exportMidiFiles(request({ parts: ["drums"], drumMode: "tracks", drumRows: ["Snare"] }));
-    expect(perRow.map((f) => f.row)).toEqual(["Snare"]);
+    expect(keysOf(read(combined[0].data))).toEqual([36, 39]);
+    const perRow = exportMidiFiles(request({ parts: ["drums"], drumMode: "tracks", drumRows: ["Clap"] }));
+    expect(perRow.map((f) => f.row)).toEqual(["Clap"]);
     expect(exportMidiFiles(request({ parts: ["drums"], drumMode: "tracks", drumRows: [] }))).toEqual([]);
   });
 });

@@ -4,6 +4,7 @@ import WordHelp from '../Common/WordHelp';
 import { translations } from '../../i18n/translations';
 import { NOTES, toRoman } from '../../core/theory';
 import { chordsInWindow, describeChord } from '../../core/timeline';
+import { pitchDisplayLabel } from '../../audio/degreePitch';
 
 /**
  * DAWHelper — Textual description of the current pattern for DAW reproduction.
@@ -177,7 +178,7 @@ function formatSteps(steps) {
 function formatPitchSteps(pitchSteps, activeSteps) {
     return activeSteps
         .filter(s => pitchSteps[s])
-        .map(s => `${s + 1}:${pitchSteps[s]}`)
+        .map(s => `${s + 1}:${pitchDisplayLabel(pitchSteps[s])}`)
         .join(', ');
 }
 
@@ -243,9 +244,9 @@ const LABELS = {
         title: '📋 Ajuda DAW — Reproduzir este padrão',
         steps: 'Steps',
         ghost: 'Ghost notes',
-        pitches: 'Alturas (0=Fundamental, +7=Quinta, +12=Oitava)',
+        pitches: 'Alturas (R=Fundamental, 3=Terça, 5=Quinta)',
         steps16th: 'semicolcheias por compasso',
-        pitchInfo: '💡 Os números indicam o deslocamento de semitons em relação à nota fundamental do acorde.',
+        pitchInfo: '💡 As etiquetas (R, 3, 5, etc.) indicam o grau em relação ao acorde em curso.',
         copy: 'Copiar a progressão',
         copied: 'Copiado ✓',
         copyFailed: 'Falha ao copiar'
@@ -254,9 +255,9 @@ const LABELS = {
         title: '📋 DAW 帮助 — 复制此节奏',
         steps: 'Steps',
         ghost: 'Ghost notes',
-        pitches: '音高 (0=基音, +7=五度, +12=八度)',
+        pitches: '音高 (R=根音, 3=三度, 5=五度)',
         steps16th: '十六分音符/小节',
-        pitchInfo: '💡 数字表示相对于和弦根音的半音偏移。',
+        pitchInfo: '💡 标签 (R、3、5 等) 表示相对于当前和弦的级数。',
         copy: '复制和弦进行',
         copied: '已复制 ✓',
         copyFailed: '复制失败'

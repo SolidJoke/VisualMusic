@@ -198,6 +198,9 @@ function allCases() {
 // it was). These seven cases moved, entry counts unchanged for all 23: 7:B Epic Metal and
 // 16:A Groove Metal (Crash), 8:A and 8:B Joyful Reggae (Rim), 18:A Modern Pop (Ballad) (Rim),
 // 21:A and 21:B Bossa Nova (Rim). Kick, snare and hat entries are byte-identical in every case.
+// VMU-275 (the kick of Bossa Nova follows the surdo, data only): 21:A 124 -> 132 entries,
+// 21:B 160 -> 164; was a0ca2701 / 7f3ad203.
+// VMU-275 (bass third follows the chord): 8:B, 21:A and 21:B moved, entry counts unchanged.
 const GOLDEN = {
   "0:A Modern Pop (4 Chords)": ["d785c550ed37d0a3641984eed4164ee59990472c74160d0a460e568086e81283", 120],
   "0:B Modern Pop (4 Chords)": ["d785c550ed37d0a3641984eed4164ee59990472c74160d0a460e568086e81283", 120],
@@ -213,15 +216,15 @@ const GOLDEN = {
   "7:A Epic Metal": ["d62400dc3ae89821c9bb96b114455a11be1017c33233346799c062eb0b7db7d7", 204],
   "7:B Epic Metal": ["6cd95db6a54eabbe245a10ab6ae90ce18cf17d0de9ed24bfed135de961d43936", 180],
   "8:A Joyful Reggae": ["e4364755c39022c6fe8b91595f51c6d906edbfb7a96f99bf3b2dfc0584598254", 140],
-  "8:B Joyful Reggae": ["891626804071c3a35662d2649aa1d21e3926cedb209db25d4557efd141139f82", 124],
+  "8:B Joyful Reggae": ["44154a3dfa0682b159489a475f72039237d01b1fb84350c1a8d4cd20e7db5781", 124],
   "10:A Oldschool Boom Bap": ["74bb4bb2416335ce2253926059c5ba453c5e2babc88c9faa1eae0364199a6d28", 132],
   "10:B Oldschool Boom Bap": ["6f11e5f5568cc561475b0d3b8d2151dff5e18499fd12fb7e702b69086b5779ed", 132],
   "16:A Groove Metal": ["a68b1438cd00da69ce56f31bf9dad2ae03a0c13522cc9b0faae9e4ac0d4a2736", 160],
   "16:B Groove Metal": ["9e5491e36908b1aa50db4523ea7d56751b21cd6ed395a6f0d5e2b9cf335352fe", 156],
   "18:A Modern Pop (Ballad)": ["11d00de0ce3b551dfab70bbaa4d6b7c6d0c66869f370e98b41363ae79232e508", 92],
   "18:B Modern Pop (Ballad)": ["7bcb300f325ae7f608884eff840c37e112b81aa6ed092327086304b7430b8ccc", 124],
-  "21:A Bossa Nova": ["a0ca27014f4887dc814579750986bea8d4865e27355bf41b16cd525d5a26f10a", 124],
-  "21:B Bossa Nova": ["7f3ad20320381221bec138f9ccd43557f6f99e656d4e47aae595914e67bff09a", 160],
+  "21:A Bossa Nova": ["4f2c33e230669dda3008451298c79a66e717288faf63c76ecaa0358493abc64a", 132],
+  "21:B Bossa Nova": ["3d7251c47d375743154d898b8332f0496b450cb20afc76518f734e23bcfd8a64", 164],
   "rhythm-absolute-0-6-10": ["1d10decb400c4ff57b27bdda4a157e80ff8f02909aa3e9a97170dcb939c6c8e8", 116],
   "octave-plus-1": ["8e7573f458a3c80cd6d8f271fc5f46e72f7df2178f9d173d625bb8f7bd65bfc7", 120],
   // VMU-169: the chord published to React carries its name, and the name is now
