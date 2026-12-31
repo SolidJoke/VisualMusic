@@ -4,6 +4,7 @@ import WordHelp from '../Common/WordHelp';
 import { translations } from '../../i18n/translations';
 import { NOTES, toRoman } from '../../core/theory';
 import { chordsInWindow, describeChord } from '../../core/timeline';
+import { pitchDisplayLabel } from '../../audio/degreePitch';
 
 /**
  * DAWHelper — Textual description of the current pattern for DAW reproduction.
@@ -177,7 +178,7 @@ function formatSteps(steps) {
 function formatPitchSteps(pitchSteps, activeSteps) {
     return activeSteps
         .filter(s => pitchSteps[s])
-        .map(s => `${s + 1}:${pitchSteps[s]}`)
+        .map(s => `${s + 1}:${pitchDisplayLabel(pitchSteps[s])}`)
         .join(', ');
 }
 

@@ -4,6 +4,7 @@ import { BRICKS } from "../bricks";
 import { CHORDS, SCALES, PITCH_MAP, parseChordSymbol, getScaleNotes } from "../theory";
 import { STEPS_PER_MEASURE, MAX_MEASURES } from "../timeline";
 import { drumExportKey } from "../../audio/MidiExporter";
+import { parseDegreePitch } from "../../audio/degreePitch";
 import { classifyMelodicTrack } from "../../audio/trackMapping";
 
 /**
@@ -31,7 +32,7 @@ import { classifyMelodicTrack } from "../../audio/trackMapping";
  *   - every pattern (drums and bass, A and B): steps inside the loop
  *     (STEPS_PER_MEASURE = 16, timeline.js), no step twice, ghost steps and
  *     pitch steps only on steps that play, pitches the bass engine knows
- *     (PITCH_MAP);
+ *     (PITCH_MAP, or a degree of the chord, "deg:N", degreePitch.js);
  *   - every drum row named for a GM key the export knows (`drumExportKey`,
  *     VMU-217): a name it does not know is exported on the fallback key,
  *     and playback plays it as a hi-hat (trackMapping.js);
@@ -146,7 +147,7 @@ export function styleProblems(brick) {
       });
       Object.entries(track.pitchSteps ?? {}).forEach(([step, pitch]) => {
         if (!steps.includes(Number(step))) problems.push(`${where}: pitch on step ${step}, which does not play`);
-        if (!(pitch in PITCH_MAP)) problems.push(`${where}: pitch "${pitch}" is not one the bass engine knows`);
+        if (!(pitch in PITCH_MAP) && parseDegreePitch(pitch) === null) problems.push(`${where}: pitch "${pitch}" is not one the bass engine knows`);
       });
     });
   });

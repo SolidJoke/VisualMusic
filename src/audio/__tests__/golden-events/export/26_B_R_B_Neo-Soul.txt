@@ -127,7 +127,7 @@ key 0:C minor
 endOfTrack 7680
 file  track  tick  note  vel  durTicks
 bass  Bass  0  A2(45)  114  120
-bass  Bass  240  C#3(49)  114  120
+bass  Bass  240  C3(48)  114  120
 bass  Bass  720  E3(52)  114  120
 bass  Bass  960  A2(45)  114  120
 bass  Bass  1440  G3(55)  114  120

@@ -117,7 +117,7 @@ file  track  tick  note  vel  durTicks
 bass  Bass  0  A2(45)  114  120
 bass  Bass  360  E3(52)  114  120
 bass  Bass  960  A2(45)  114  120
-bass  Bass  1320  C#3(49)  114  120
+bass  Bass  1320  C3(48)  114  120
 bass  Bass  1920  D2(38)  114  120
 bass  Bass  2280  A2(45)  114  120
 bass  Bass  2880  D2(38)  114  120

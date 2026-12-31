@@ -2,7 +2,9 @@
 import { describe, it, expect } from "vitest";
 import { BRICKS } from "../bricks";
 import { getScaleNotes, resolveChordSemitones } from "../theory";
-import { chordsFromProgression } from "../timeline";
+import { chordsFromProgression, chordAt, loopSteps } from "../timeline";
+import { buildHeldDocument } from "../heldLayers";
+import { stepEvents } from "../../audio/dispatch";
 
 /**
  * VMU-275 — styles that sounded wrong, as a net under their data
@@ -82,5 +84,31 @@ describe("VMU-275 — Turnaround Jazz (4) and Jazz Standard (22): the key announ
         expect(scale).toEqual(expect.arrayContaining(pcs));
       }
     }
+  });
+});
+
+describe("VMU-275 — bass thirds: never a major third under a minor chord", () => {
+  it("on the 27 styles, A and B", () => {
+    /** @type {string[]} */
+    const wrong = [];
+    let minorThirds = 0;
+    BRICKS.forEach((_, brickIndex) => {
+      for (const theme of THEMES) {
+        const doc = buildHeldDocument({ brickIndex, theme });
+        for (let step = 0; step < loopSteps(doc); step++) {
+          for (const event of stepEvents(doc, step, {})) {
+            if (event.role !== "bass") continue;
+            const chord = /** @type {any} */ (chordAt(doc, step)).chord;
+            if (resolveChordSemitones(chord.type)?.semitones[1] !== 3) continue;
+            const interval = (((event.midi[0] - chord.rootPc) % 12) + 12) % 12;
+            if (interval === 4) wrong.push(`${brickIndex}:${theme} step ${step}`);
+            if (interval === 3) minorThirds++;
+          }
+        }
+      }
+    });
+    expect(BRICKS).toHaveLength(27);
+    expect(wrong).toEqual([]);
+    expect(minorThirds).toBeGreaterThan(0);
   });
 });

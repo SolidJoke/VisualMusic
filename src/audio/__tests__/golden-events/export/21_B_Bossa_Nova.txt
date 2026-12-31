@@ -139,13 +139,13 @@ bass  Bass  1680  D3(50)  114  120
 bass  Bass  1920  E2(40)  114  120
 bass  Bass  2160  B2(47)  114  120
 bass  Bass  2640  E2(40)  114  120
-bass  Bass  2880  G#2(44)  114  120
+bass  Bass  2880  G2(43)  114  120
 bass  Bass  3360  E2(40)  114  120
 bass  Bass  3600  B2(47)  114  120
 bass  Bass  3840  A2(45)  114  120
 bass  Bass  4080  E3(52)  114  120
 bass  Bass  4560  A2(45)  114  120
-bass  Bass  4800  C#3(49)  114  120
+bass  Bass  4800  C3(48)  114  120
 bass  Bass  5280  A2(45)  114  120
 bass  Bass  5520  E3(52)  114  120
 bass  Bass  5760  D2(38)  114  120

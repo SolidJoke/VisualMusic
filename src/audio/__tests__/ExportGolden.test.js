@@ -97,6 +97,7 @@ function allCases() {
 //   21:A, 21:B Bossa Nova: drums (the kick follows the surdo).
 //   22:A, 22:B Jazz Standard: drums (a jazz kit: ride, pedal hat, light kick).
 //   4:A, 4:B, 22:A, 22:B: the key signature, D dorian -> D major, in the files with a header only.
+//   4:A, 4:B, 8:B, 12:B, 21:A, 21:B, 22:A, 26:B: bass (the third follows the chord, "deg:3").
 const GOLDEN_WITHOUT_HEADER = {
   "0:A Modern Pop (4 Chords)": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
@@ -141,12 +142,12 @@ const GOLDEN_WITHOUT_HEADER = {
   "4:A Jazz Turnaround (ii-V-I)": [
     "e8084aa31dd0872f45ff99645a5ddae1090b7f9bf6391b08880328a8d92b76f0",
     "16b83f737dba4e54e8c467e48fceca93e1e45089e6e22e98233411ca714a27df",
-    "7948947c1fbb58d452e39819d93e8378404cdd278efbadc4cc28773e5be2de5e",
+    "6b3308f6ba7121c88551e2cd6965ab60f44e2dc4701353ecbf77c93527cce271",
   ],
   "4:B Jazz Turnaround (ii-V-I)": [
     "e8084aa31dd0872f45ff99645a5ddae1090b7f9bf6391b08880328a8d92b76f0",
     "16b83f737dba4e54e8c467e48fceca93e1e45089e6e22e98233411ca714a27df",
-    "7948947c1fbb58d452e39819d93e8378404cdd278efbadc4cc28773e5be2de5e",
+    "6b3308f6ba7121c88551e2cd6965ab60f44e2dc4701353ecbf77c93527cce271",
   ],
   "5:A Hypnotic Techno": [
     "6f3cb8f0f478e47b690d3225deae9e9e5ab90348bf652f14e90dfbcbf3a812e2",
@@ -186,7 +187,7 @@ const GOLDEN_WITHOUT_HEADER = {
   "8:B Joyful Reggae": [
     "2f3b0bc7bd81c9caa9589d6c31c3d14597ce774868bd71eed0e99df12ca205be",
     "00ee3cccb47b74ff12992f8496e014cd4c24139014ec00c56c46d3a56024c005",
-    "d39c93670455c63fedfb336cedb1c26b068f475135d814a25a712574259f6546",
+    "5edb816d10d31b4ded2f0d9a2f7bfe61bf9207268fc1fe0dcbfffa850d14c9f2",
   ],
   "9:A Berlin School Ambient": [
     "9f280269c696ccefd2aa61882d1ac93f968bac76488efc122a84d409efedd261",
@@ -226,7 +227,7 @@ const GOLDEN_WITHOUT_HEADER = {
   "12:B Groovy Funk": [
     "3509c91fcfa3d58810b53e73d8375fb67f4b1aaaa1dfde06003b568daf2b8820",
     "9d367b85ab25fb8d272293b183c3aae7dd791d6649519bb8df51a2dfd9bcdacc",
-    "203f9ade655a58be24c201ba7e8c664b2cc468058665a33bc521509421315225",
+    "9d7802718a0686d985d7c94e0af1709445f7adc4a360e77532033b407d2c5f9a",
   ],
   "13:A 60s Rock": [
     "a034f94cef607eda095b9e9655aeb5f71f50fe802c1c0e4794290c14b70f9b46",
@@ -311,17 +312,17 @@ const GOLDEN_WITHOUT_HEADER = {
   "21:A Bossa Nova": [
     "e6210ff7baf6f4d255a6971580cd2070500ca78031fab58f1b723949f6c9eaef",
     "a7de41f8ac77b4b9401ffc72dd01873df64a3e00baf00190c11d3d9fafaf69c0",
-    "a90decbe16d653c2e38d8c11b15fe800497d750b4eb9632d3b0aa0e2b96312b6",
+    "7446b4e37d86f70c0b9ed0da80a31d93463744ca753b84c4ca0301c7a466d03b",
   ],
   "21:B Bossa Nova": [
     "1f4ab13e7dc94a35ce127505597c8bf3a145d025cf635a428c88474e0faad373",
     "92c3843e8d0065416b39010cc45dc6f358b48a17d3aea817041a9584baffa523",
-    "c4d6cb1485f1a2330c7129797c41d193a499e7717c416a1b150df3a9f5cc477f",
+    "726742edc1158e461ba0f90f96127e3e05c6b7889d47bf1fb1c2dbb5f4962fce",
   ],
   "22:A Jazz Standard (Swing)": [
     "22a8fc522b45c599f88a20a82729c9978a9a8b3ae6d18e2570dda5b01e93c204",
     "63ee944c2eab5272ce13edb5798663ca901a0b36c6ba63299da8eb2e48e44b19",
-    "b4bade77577f186c8a6a348b2c571bf90adaf9b4bbba9fbb66e923e642da1103",
+    "db917110002193e6ff00ad37d08d402661b12d27adbf59cbda37ed620acec435",
   ],
   "22:B Jazz Standard (Swing)": [
     "14ee661d03323533fb0aaa5eb53d21bf433dbe814b4403d6d8b7f4559c735933",
@@ -366,7 +367,7 @@ const GOLDEN_WITHOUT_HEADER = {
   "26:B R&B / Neo-Soul": [
     "09080f4f47630518e77862e8dac2eafd172e0f548c1390929dad160163dececc",
     "1e513531a399810d6a020829fa791e20d73e3781927b529ab8b4cfa5e9fcef51",
-    "88eb33b756072cea5fea611c1f3b5479140a7c2bd7602421a091c3ea7d0c26a0",
+    "8b8e86063428a67521eceb678a8f33cbec05e67b69917cf8540722f48a180427",
   ],
   "rhythm-absolute-0-6-10": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
@@ -456,12 +457,12 @@ const GOLDEN = {
   "4:A Jazz Turnaround (ii-V-I)": [
     "4d8f43a2dcfb90f3836b00c8be586c30a2a3299d8c0572c88e55b868f6fdd9ba",
     "35802a9110cccc95affe29c34ef4a4fde9c202bd883e297c1b8df59b5f6f09b7",
-    "e79433e0893f173e77003b50e79b68a27bc355dad0dd8f3f33649ac81397cded",
+    "4ba4942df54c6622e7ed5dbba94c8da8ef3d2b50bf332af7f55a0b25637d7107",
   ],
   "4:B Jazz Turnaround (ii-V-I)": [
     "4d8f43a2dcfb90f3836b00c8be586c30a2a3299d8c0572c88e55b868f6fdd9ba",
     "35802a9110cccc95affe29c34ef4a4fde9c202bd883e297c1b8df59b5f6f09b7",
-    "e79433e0893f173e77003b50e79b68a27bc355dad0dd8f3f33649ac81397cded",
+    "4ba4942df54c6622e7ed5dbba94c8da8ef3d2b50bf332af7f55a0b25637d7107",
   ],
   "5:A Hypnotic Techno": [
     "209f00fc0330067223904488ef66faa992d7b8a3975e69e6bbf281a95995da58",
@@ -501,7 +502,7 @@ const GOLDEN = {
   "8:B Joyful Reggae": [
     "64a30864c038bb5022dc02013606b2281323441286749c881e2346ed36803187",
     "f7cbef4fc274234ad4b461b0c0f26c177d645e6715c8e958c0d6a8b0255e170e",
-    "10868676d7ac848f8c4f2e3466e620840442fae5be51b7bd4498f5eb6171131c",
+    "8f09e57e776e450ab9c493ab9498087e8a18ba888ee5fa93c94bda5b7fac3dfd",
   ],
   "9:A Berlin School Ambient": [
     "f5e3e35aac29ceee08e8b2024ca624b3a9201865c4ea12e8002386ce595b99ed",
@@ -541,7 +542,7 @@ const GOLDEN = {
   "12:B Groovy Funk": [
     "e62d27d10f1547c492e030b5bbc5081aca075850faabb5fe01cc8f55977dd237",
     "18f41608728883da340dd0e0795d4b8c2205d34e7d72ddf16f0de0802787a543",
-    "e2a63b87f94035d11c3a1c07dc586434b751388a9a16ae23721ffebbb8b201a6",
+    "5998e2e1e02e5c40c515bd4be4d672dd36cf538646d03ed5e2b4ad5819cd718f",
   ],
   "13:A 60s Rock": [
     "1c85fa1493bc177e680e3b81f94ff021a1bffec3ade93e8561b8189f4c8f8023",
@@ -626,17 +627,17 @@ const GOLDEN = {
   "21:A Bossa Nova": [
     "f670712547fdb3c5034abf6c179d859c45a145be68c9b04e83705ad15062e64f",
     "03b7a6566c1583af6ffc8e3e04084c14a2b8f5eeaae8f4015b55d5a722f4c6e4",
-    "ab7ce268369baf7b61a0cb9d001cc713e3aae9e6127d519b5c0d549f20e01b44",
+    "3832f8f8a139a720891aaa28acf2225a8f2b7c51ad4a34f5c2a4aeae787edcaf",
   ],
   "21:B Bossa Nova": [
     "eabcc05808e611585d30d0fe81ad3d9b47b0debfbe6093c4689b7786e98d4543",
     "c19e21201c2abf9e7a14437ca14c0a8353266ce999e6e59277a7a6db20041ee1",
-    "123842651f47524126710589608c398568581c24ae8f8275204cfc2513600237",
+    "fdc42d7d42cf61e69d270f9902920e33537c5d74b26eabbae0e860d4275bad53",
   ],
   "22:A Jazz Standard (Swing)": [
     "711a0c6a012d8e5868674ebbdb6bad1f8aaf1f061bd1e52394c477a2cbaf10cf",
     "77845692da76c84caa88da9aea933409ce01191e3d2af7e07b4a39d140f8f5ea",
-    "6344d6d61276b4c0211e349adb18b48fe02e74bb721e404b74185ec7ca01afe9",
+    "ed22db747afaa54a94b9d71e4b952be7acc6a0ea3a28127d9a9ac667c6e57713",
   ],
   "22:B Jazz Standard (Swing)": [
     "acc8b57e8b4129fa62f0b2039041151330a7b044a85f56d1cf7b1309ac91af90",
@@ -681,7 +682,7 @@ const GOLDEN = {
   "26:B R&B / Neo-Soul": [
     "ab30ea44f838e18f09b01115e2dfc1a88bda6881f1a33080d593bb588a68e6a6",
     "be03d3fed76afb0faa6f13b93598847f5a4d830ff03b5f944783b9d58ca96b56",
-    "663356b2f4df58cc7f4a16a52f520b0bece6ab95d747b06108391fd121d27b96",
+    "3ff71910848bca6d086a1f13257852cbd52f866530921821d5d4ca198d3aac7a",
   ],
   "rhythm-absolute-0-6-10": [
     "b27068b0d6d9ddb019da52c2248b11d6b5a947b6931180fcc3fc391f71d4a2c0",
