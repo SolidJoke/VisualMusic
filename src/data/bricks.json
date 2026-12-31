@@ -3174,10 +3174,10 @@
       "G2"
     ],
     "effects": {
-      "fr": "Swing 4/4 avec ride sur les triolets et caisse claire légère sur 2 et 4.",
-      "en": "4/4 swing with ride on triplets and light snare on 2 and 4.",
-      "pt": "Swing 4/4 com ride em tercinas e caixa leve no 2 e 4.",
-      "zh": "4/4 摇摆，骑镲三连音，2和4拍轻军鼓。"
+      "fr": "Jazz à 4 temps : la cymbale ride mène, le charleston se ferme au pied sur les temps 2 et 4, la grosse caisse reste très légère.",
+      "en": "4/4 jazz: the ride cymbal leads, the hi-hat closes underfoot on beats 2 and 4, the kick stays very light.",
+      "pt": "Jazz 4/4: o prato ride conduz, o chimbal fecha no pé nos tempos 2 e 4, o bumbo fica muito leve.",
+      "zh": "4/4 爵士：叮叮镲带动节奏，踩镲在第 2、4 拍用脚踩合，底鼓很轻。"
     },
     "examples": {
       "fr": "ii-V-I : La progression fondamentale du jazz.",
@@ -3211,36 +3211,28 @@
         "activeSteps": [
           0,
           8
+        ],
+        "lowVelocitySteps": [
+          0,
+          8
         ]
       },
       {
-        "name": "Snare",
+        "name": "Pedal Hat",
         "activeSteps": [
           4,
           12
-        ],
-        "lowVelocitySteps": [
-          4,
-          12
         ]
       },
       {
-        "name": "Hat",
+        "name": "Ride",
         "activeSteps": [
           0,
-          2,
           4,
-          6,
+          7,
           8,
-          10,
           12,
-          14
-        ],
-        "lowVelocitySteps": [
-          2,
-          6,
-          10,
-          14
+          15
         ]
       }
     ],
@@ -3249,24 +3241,42 @@
         "name": "Kick",
         "activeSteps": [
           0,
-          6,
-          10
+          4,
+          8,
+          12
+        ],
+        "lowVelocitySteps": [
+          0,
+          4,
+          8,
+          12
         ]
       },
       {
         "name": "Snare",
+        "activeSteps": [
+          3,
+          10
+        ],
+        "lowVelocitySteps": [
+          3,
+          10
+        ]
+      },
+      {
+        "name": "Pedal Hat",
         "activeSteps": [
           4,
           12
         ]
       },
       {
-        "name": "Hat",
+        "name": "Ride",
         "activeSteps": [
           0,
-          3,
-          6,
-          9,
+          4,
+          7,
+          8,
           12,
           15
         ]

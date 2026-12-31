@@ -95,6 +95,7 @@ function allCases() {
 //   15:A, 15:B House: drums (Clap and Open Hat instead of Snare and Hat).
 //   19:A, 19:B Disco Funk: drums (an Open Hat off the beat; A keeps the closed hat on the beats).
 //   21:A, 21:B Bossa Nova: drums (the kick follows the surdo).
+//   22:A, 22:B Jazz Standard: drums (a jazz kit: ride, pedal hat, light kick).
 const GOLDEN_WITHOUT_HEADER = {
   "0:A Modern Pop (4 Chords)": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
@@ -317,12 +318,12 @@ const GOLDEN_WITHOUT_HEADER = {
     "c4d6cb1485f1a2330c7129797c41d193a499e7717c416a1b150df3a9f5cc477f",
   ],
   "22:A Jazz Standard (Swing)": [
-    "85eb5f688dda4eabdaf46562b7dd96be4e7ce3ef7d2dc3b9e549b7f54766a582",
+    "22a8fc522b45c599f88a20a82729c9978a9a8b3ae6d18e2570dda5b01e93c204",
     "63ee944c2eab5272ce13edb5798663ca901a0b36c6ba63299da8eb2e48e44b19",
     "b4bade77577f186c8a6a348b2c571bf90adaf9b4bbba9fbb66e923e642da1103",
   ],
   "22:B Jazz Standard (Swing)": [
-    "61ab79939a5acd86f6eca96c47397e98cb3c7b8ae50a455e4076dd7d626c4f40",
+    "14ee661d03323533fb0aaa5eb53d21bf433dbe814b4403d6d8b7f4559c735933",
     "9706ce0d7c4800fb177e6b98e6f58f4d2ae1d5b62ee20e1506f3967d9679aa8a",
     "5f9f3339600d888706f590609e26df2be1c1a46114ac0b89f88299bbb1c0aee9",
   ],
@@ -632,12 +633,12 @@ const GOLDEN = {
     "123842651f47524126710589608c398568581c24ae8f8275204cfc2513600237",
   ],
   "22:A Jazz Standard (Swing)": [
-    "cf2871175110f7df3a6089dfd97c60b582e271da6bcaaae313905728e975750d",
+    "711a0c6a012d8e5868674ebbdb6bad1f8aaf1f061bd1e52394c477a2cbaf10cf",
     "42f0eb9551de51e75f7f222d3894758e50f97f3b507685abdb71f4da7a2e6486",
     "ee0a6dc897a69f575b0c6ae353a8be115e0c61598b26b253d43411503092a0e3",
   ],
   "22:B Jazz Standard (Swing)": [
-    "6ee8bbd83665f9f1c915da72fcbb26efdd8e36e27837b50d3b5ba2bf92bddedf",
+    "acc8b57e8b4129fa62f0b2039041151330a7b044a85f56d1cf7b1309ac91af90",
     "66a90f45d91845bcc6ba0bd83a3a12ec949a40d821431e3bec063e16a03fd487",
     "96629080e398accbfce06357e2db2a9e2bcd7cfe899a3c8341b7acdf956fe932",
   ],

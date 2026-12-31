@@ -45,3 +45,26 @@ describe("VMU-275 — Bossa Nova (21): the surdo's kick", () => {
     expect(kick?.lowVelocitySteps).not.toContain(8);
   });
 });
+
+describe("VMU-275 — Jazz Standard (22): a jazz kit, not the pop one", () => {
+  it.each(THEMES)("theme %s: ride figure, pedal hat on 2 and 4, no backbeat snare", (theme) => {
+    expect(row(22, theme, "Ride")?.activeSteps).toEqual([0, 4, 7, 8, 12, 15]);
+    expect(row(22, theme, "Pedal Hat")?.activeSteps).toEqual([4, 12]);
+    const kick = row(22, theme, "Kick");
+    expect(kick?.lowVelocitySteps).toEqual(kick?.activeSteps);
+    const snare = row(22, theme, "Snare")?.activeSteps ?? [];
+    expect(snare.filter((/** @type {number} */ s) => s === 4 || s === 12)).toEqual([]);
+  });
+
+  it("no two styles have the same drums in A", () => {
+    const signature = (/** @type {any} */ brick) =>
+      JSON.stringify(
+        (brick.drumTracks || [])
+          .map((/** @type {any} */ t) => [t.name, t.activeSteps, t.lowVelocitySteps || []])
+          .sort(),
+      );
+    const signatures = BRICKS.filter((b) => (b.drumTracks || []).length > 0).map(signature);
+    expect(new Set(signatures).size).toBe(signatures.length);
+    expect(signature(BRICKS[22])).not.toBe(signature(BRICKS[0]));
+  });
+});

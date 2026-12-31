@@ -83,8 +83,8 @@ describe("drumExportKey — GM keys by row name", () => {
     const names = new Set();
     BRICKS.forEach((brick) => [...(brick.drumTracks || []), ...(brick.drumTracksVariation || [])].forEach((t) => names.add(t.name)));
     // VMU-226 lot 1: Disco Funk's backbeat is a Clap (its description says so), key 39.
-    expect([...names].sort()).toEqual(["Clap", "Crash", "Hat", "Kick", "Open Hat", "Ride", "Rim", "Snare"]);
-    const keys = { Kick: 36, Snare: 38, Hat: 42, Rim: 37, Clap: 39, Crash: 49, "Open Hat": 46, Ride: 51 };
+    expect([...names].sort()).toEqual(["Clap", "Crash", "Hat", "Kick", "Open Hat", "Pedal Hat", "Ride", "Rim", "Snare"]);
+    const keys = { Kick: 36, Snare: 38, Hat: 42, Rim: 37, Clap: 39, Crash: 49, "Open Hat": 46, "Pedal Hat": 44, Ride: 51 };
     names.forEach((name) => expect(drumExportKey(name, -1), name).toBe(keys[name]));
   });
 
@@ -155,6 +155,9 @@ describe("exported drum notes, every style and theme", () => {
       "20:B Classic Rock",
       "21:A Bossa Nova",
       "21:B Bossa Nova",
+      // VMU-275: the jazz kit (Pedal Hat 44, Ride 51) in both themes.
+      "22:A Jazz Standard (Swing)",
+      "22:B Jazz Standard (Swing)",
       "25:B Afrobeat",
     ]);
   });
