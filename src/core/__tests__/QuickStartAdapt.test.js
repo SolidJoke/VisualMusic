@@ -109,7 +109,7 @@ describe("VMU-161 — the detector (green before and after)", () => {
 
   it("positive control: the major Quick Starts on the major styles stay in the scale", () => {
     const major = BRICKS.filter((b) => b.scaleKey === "scale_major");
-    expect(major.length).toBe(5);
+    expect(major.length).toBe(7); // VMU-275: Turnaround Jazz and Jazz Standard announce D major
     major.forEach((brick) => {
       const key = { rootValue: brick.rootValue, scaleKey: brick.scaleKey };
       ["jazz_251_maj", "pop_1564", "jazz_turnaround", "rnb_436"].forEach((id) => {

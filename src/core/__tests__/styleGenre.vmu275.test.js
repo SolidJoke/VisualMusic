@@ -1,6 +1,8 @@
 // @ts-check
 import { describe, it, expect } from "vitest";
 import { BRICKS } from "../bricks";
+import { getScaleNotes, resolveChordSemitones } from "../theory";
+import { chordsFromProgression } from "../timeline";
 
 /**
  * VMU-275 — styles that sounded wrong, as a net under their data
@@ -66,5 +68,18 @@ describe("VMU-275 — Jazz Standard (22): a jazz kit, not the pop one", () => {
     const signatures = BRICKS.filter((b) => (b.drumTracks || []).length > 0).map(signature);
     expect(new Set(signatures).size).toBe(signatures.length);
     expect(signature(BRICKS[22])).not.toBe(signature(BRICKS[0]));
+  });
+});
+
+describe("VMU-275 — Turnaround Jazz (4) and Jazz Standard (22): the key announced holds the chords", () => {
+  it.each([4, 22])("style %i: every note of every chord is in the key's scale", (index) => {
+    const brick = BRICKS[index];
+    const scale = getScaleNotes(brick.rootValue, brick.scaleKey).map((/** @type {any} */ n) => n.value);
+    for (const progression of [brick.nnsProgression, brick.nnsProgressionVariation].filter(Boolean)) {
+      for (const chord of chordsFromProgression({ rootValue: brick.rootValue, scaleKey: brick.scaleKey }, progression)) {
+        const pcs = (resolveChordSemitones(chord.type)?.semitones ?? []).map((s) => (chord.rootPc + s) % 12);
+        expect(scale).toEqual(expect.arrayContaining(pcs));
+      }
+    }
   });
 });

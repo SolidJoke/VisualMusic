@@ -399,7 +399,7 @@
     },
     "_group": "expert_progressions",
     "bpm": 120,
-    "scaleKey": "scale_dorian",
+    "scaleKey": "scale_major",
     "rootValue": 2,
     "tuning": "Standard",
     "guitarStrings": [
@@ -3156,7 +3156,7 @@
     },
     "_group": "jazz",
     "bpm": 120,
-    "scaleKey": "scale_dorian",
+    "scaleKey": "scale_major",
     "rootValue": 2,
     "tuning": "Standard",
     "guitarStrings": [

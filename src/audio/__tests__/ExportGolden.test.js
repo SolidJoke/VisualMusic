@@ -96,6 +96,7 @@ function allCases() {
 //   19:A, 19:B Disco Funk: drums (an Open Hat off the beat; A keeps the closed hat on the beats).
 //   21:A, 21:B Bossa Nova: drums (the kick follows the surdo).
 //   22:A, 22:B Jazz Standard: drums (a jazz kit: ride, pedal hat, light kick).
+//   4:A, 4:B, 22:A, 22:B: the key signature, D dorian -> D major, in the files with a header only.
 const GOLDEN_WITHOUT_HEADER = {
   "0:A Modern Pop (4 Chords)": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
@@ -454,13 +455,13 @@ const GOLDEN = {
   ],
   "4:A Jazz Turnaround (ii-V-I)": [
     "4d8f43a2dcfb90f3836b00c8be586c30a2a3299d8c0572c88e55b868f6fdd9ba",
-    "0cd112793c10f8795de7fbce8493d78a215f251b813f8594b89c2ca6edb4e0d3",
-    "73be112bec256f9ba0ab8c6ac9233f4496809af43ff0bdcd38390a9321496060",
+    "35802a9110cccc95affe29c34ef4a4fde9c202bd883e297c1b8df59b5f6f09b7",
+    "e79433e0893f173e77003b50e79b68a27bc355dad0dd8f3f33649ac81397cded",
   ],
   "4:B Jazz Turnaround (ii-V-I)": [
     "4d8f43a2dcfb90f3836b00c8be586c30a2a3299d8c0572c88e55b868f6fdd9ba",
-    "0cd112793c10f8795de7fbce8493d78a215f251b813f8594b89c2ca6edb4e0d3",
-    "73be112bec256f9ba0ab8c6ac9233f4496809af43ff0bdcd38390a9321496060",
+    "35802a9110cccc95affe29c34ef4a4fde9c202bd883e297c1b8df59b5f6f09b7",
+    "e79433e0893f173e77003b50e79b68a27bc355dad0dd8f3f33649ac81397cded",
   ],
   "5:A Hypnotic Techno": [
     "209f00fc0330067223904488ef66faa992d7b8a3975e69e6bbf281a95995da58",
@@ -634,13 +635,13 @@ const GOLDEN = {
   ],
   "22:A Jazz Standard (Swing)": [
     "711a0c6a012d8e5868674ebbdb6bad1f8aaf1f061bd1e52394c477a2cbaf10cf",
-    "42f0eb9551de51e75f7f222d3894758e50f97f3b507685abdb71f4da7a2e6486",
-    "ee0a6dc897a69f575b0c6ae353a8be115e0c61598b26b253d43411503092a0e3",
+    "77845692da76c84caa88da9aea933409ce01191e3d2af7e07b4a39d140f8f5ea",
+    "6344d6d61276b4c0211e349adb18b48fe02e74bb721e404b74185ec7ca01afe9",
   ],
   "22:B Jazz Standard (Swing)": [
     "acc8b57e8b4129fa62f0b2039041151330a7b044a85f56d1cf7b1309ac91af90",
-    "66a90f45d91845bcc6ba0bd83a3a12ec949a40d821431e3bec063e16a03fd487",
-    "96629080e398accbfce06357e2db2a9e2bcd7cfe899a3c8341b7acdf956fe932",
+    "0bea99cb67c08921af27baa8ca0526e7c00d7ab852aef1e2254a80fe93dd4fb5",
+    "ec9b899e450ac40631fe10d8b36f66b6c261d1528a31178983fe340c8b4e56db",
   ],
   "23:A Liquid Drum & Bass": [
     "59cec32b07275c71a22b4ec3b98d6e2b223129f0ddfe51dbc164c4148719322b",
