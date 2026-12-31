@@ -386,7 +386,9 @@ describe("T3 — timeline document: the model", () => {
       ["A", "B"].forEach((theme) => {
         const doc = m.buildStudioTimeline({ brickIndex, theme });
         const selection = m.studioSelection(brick, theme);
-        const patterns = [...selection.drums, ...selection.melody];
+        // VMU-277: measurePattern does not carry accents and slides (Acid House A's bass has both).
+        const patterns = [...selection.drums, ...selection.melody].map((pattern) =>
+          Object.fromEntries(Object.entries(pattern).filter(([field]) => field !== "accentSteps" && field !== "slideSteps")));
         const rows = doc.tracks.filter((t) => t.role !== "chordHits");
         expect(rows.map((t) => m.measurePattern(t, 0)), `${brickIndex}:${theme}`).toEqual(patterns);
       });
@@ -452,7 +454,10 @@ describe("VMU-244 — accent, slide and key-relative cells, and the rows that ca
           ...((theme === "B" && brick.drumTracksVariation) || brick.drumTracks || []),
           ...((theme === "B" && brick.melodyTracksVariation) || brick.melodyTracks || []),
         ];
-        patterns.forEach((pattern) => {
+        // VMU-277: Acid House A's bass is the one pattern with the new fields.
+        const written = patterns.filter((p) => p.accentSteps || p.slideSteps);
+        expect(written.map((p) => `${brick.name.en} ${theme} ${p.name}`)).toEqual(brick.name.en === "Acid House" && theme === "A" ? ["Acid House A Bass"] : []);
+        patterns.filter((p) => !written.includes(p)).forEach((pattern) => {
           const cycle = pattern.cycleLength;
           // The cells as they were built before VMU-244.
           const expected = Array.from({ length: 128 }, (_, step) => {
@@ -472,7 +477,8 @@ describe("VMU-244 — accent, slide and key-relative cells, and the rows that ca
         doc.tracks.forEach((t) => {
           expect(t.leadingTone).toBeUndefined();
           expect(t.velocityProfile).toBeUndefined();
-          t.steps.forEach((c) => c && expect(c.vel === "accent" || c.slide || c.ref).toBeFalsy());
+          t.steps.forEach((c) => c && expect(c.ref).toBeFalsy());
+          if (written.length === 0 || t.role !== "bass") t.steps.forEach((c) => c && expect(c.vel === "accent" || c.slide).toBeFalsy());
         });
       });
     });

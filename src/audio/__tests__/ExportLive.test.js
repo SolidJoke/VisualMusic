@@ -159,6 +159,15 @@ describe("exported drum notes, every style and theme", () => {
       "22:A Jazz Standard (Swing)",
       "22:B Jazz Standard (Swing)",
       "25:B Afrobeat",
+      // VMU-277: Clap, Open Hat and Rim rows of the five new styles.
+      "27:A Deep House",
+      "27:B Deep House",
+      "28:A Acid House",
+      "28:B Acid House",
+      "29:B Electro",
+      "30:A UK Garage",
+      "30:B UK Garage",
+      "31:B Reggaeton",
     ]);
   });
 

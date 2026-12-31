@@ -26,7 +26,7 @@ const travel = (list) => (list.length < 2 ? 0 : list.reduce((total, v, i) => tot
 const sizes = (doc) => new Set(chordsInWindow(doc).map(({ chord }) => chordSemitones(chord.type).length));
 const C = { rootPc: 0, type: "chord_major" };
 
-describe("VMU-274: the path over the 27 styles", () => {
+describe("VMU-274: the path over the styles (totals: the first 27, the ones VMU-274 measured)", () => {
   it.each([
     ["A", 1283, 356],
     ["B", 1436, 354],
@@ -38,23 +38,25 @@ describe("VMU-274: the path over the 27 styles", () => {
       const off = travel(voicings(doc));
       const on = travel(voicings(chained(doc)));
       expect(on, name).toBeLessThanOrEqual(off);
+      if (index >= 27) continue;
       today += off;
       now += on;
     }
-    expect([STYLES.length, today, now]).toEqual([27, before, after]);
+    expect([today, now]).toEqual([before, after]);
   });
 
-  it("4 loops of 54 mix chords of 3 and 4 notes, and none of them travels more", () => {
+  it("4 loops of the first 54 mix chords of 3 and 4 notes (UK Garage B too), and none of them travels more", () => {
     const mixed = [];
     for (const theme of ["A", "B"]) {
       for (const { index, name } of STYLES) {
         const doc = loopOf(index, theme);
         if (sizes(doc).size < 2) continue;
-        mixed.push(name);
+        mixed.push(index < 27 ? name : `${name} ${theme}`);
         expect(travel(voicings(chained(doc))), name).toBeLessThanOrEqual(travel(voicings(doc)));
       }
     }
-    expect(mixed).toHaveLength(4);
+    expect(mixed.filter((name) => !name.startsWith("UK Garage"))).toHaveLength(4);
+    expect(mixed.filter((name) => name.startsWith("UK Garage"))).toEqual(["UK Garage B"]);
   });
 
   it("« Pop Moderne » in C: C-E-G, then B-D-G, C-E-A, C-F-A", () => {
@@ -90,7 +92,7 @@ describe("VMU-274: the path over the 27 styles", () => {
         }
       }
     }
-    expect(cases).toBe(27 * 2 * 12);
+    expect(cases).toBe(32 * 2 * 12);
   });
 
   it("« Octave des accords » shifts every note by 12", () => {
@@ -104,7 +106,7 @@ describe("VMU-274: the path over the 27 styles", () => {
 });
 
 describe("VMU-274: golden, button on", () => {
-  // The chord notes of the 27 styles, one line a loop: a change of the path or
+  // The chord notes of every style, one line a loop: a change of the path or
   // of its tie-break shows here as the notes that moved.
   it("the notes of every style, A and B", async () => {
     const lines = [];
@@ -198,7 +200,7 @@ describe("VMU-274: off", () => {
 });
 
 describe("VMU-274: piano, sound and export give the same notes", () => {
-  it("over the 27 styles, A and B, at two octaves", () => {
+  it("over the 32 styles, A and B, at two octaves", () => {
     let cases = 0;
     for (const theme of ["A", "B"]) {
       for (const { index, name } of STYLES) {

@@ -86,15 +86,15 @@ function measure(classicCadence) {
 }
 
 describe("VMU-161 — data shape (green before and after: the property below cannot pass on nothing)", () => {
-  it("27 styles, each with a key, 5 Quick Starts, so 135 couples", () => {
-    expect(BRICKS).toHaveLength(27);
+  it("32 styles, each with a key, 5 Quick Starts, so 160 couples", () => {
+    expect(BRICKS).toHaveLength(32);
     BRICKS.forEach((brick) => {
       expect(brick.scaleKey, `scaleKey of style ${brick.name?.en}`).toBeTruthy();
       expect(Number.isInteger(brick.rootValue), `rootValue of style ${brick.name?.en}`).toBe(true);
       expect(getScaleNotes(brick.rootValue, brick.scaleKey).length, `scale notes of ${brick.scaleKey}`).toBe(7);
     });
     expect(QUICK_STARTS).toHaveLength(5);
-    expect(BRICKS.length * QUICK_STARTS.length).toBe(135);
+    expect(BRICKS.length * QUICK_STARTS.length).toBe(160);
   });
 });
 
@@ -121,7 +121,7 @@ describe("VMU-161 — the detector (green before and after)", () => {
 });
 
 describe("VMU-161 — a Quick Start adapts to the style (predicted red: 111 couples / 385 of 1728 notes)", () => {
-  it("style chords: no chord note outside the scale, on the 135 couples", () => {
+  it("style chords: no chord note outside the scale, on the 160 couples", () => {
     const { couples, outsideCount, totalNotes } = measure(false);
     expect({ couples: couples.length, outsideNotes: outsideCount, ofNotes: totalNotes }).toEqual({
       couples: 0,
@@ -130,7 +130,7 @@ describe("VMU-161 — a Quick Start adapts to the style (predicted red: 111 coup
     });
   });
 
-  it("classic cadence: only the V chord may leave the scale, on the 135 couples", () => {
+  it("classic cadence: only the V chord may leave the scale, on the 160 couples", () => {
     const { couples, outsideCount } = measure(true);
     expect({ couples: couples.length, outsideNotes: outsideCount }).toEqual({ couples: 0, outsideNotes: 0 });
   });

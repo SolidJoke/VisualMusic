@@ -56,8 +56,8 @@ const EXPECTED_CUT = [
 const cut = [];
 
 describe("the notes of every golden case are those of the old export", () => {
-  it("covers all 59 cases", () => {
-    expect(cases).toHaveLength(59);
+  it("covers all 69 cases", () => {
+    expect(cases).toHaveLength(69);
   });
 
   describe.each(cases)("%s", (_name, build) => {

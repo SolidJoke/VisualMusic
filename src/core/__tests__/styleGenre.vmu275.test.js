@@ -68,7 +68,10 @@ describe("VMU-275 — Jazz Standard (22): a jazz kit, not the pop one", () => {
           .map((/** @type {any} */ t) => [t.name, t.activeSteps])
           .sort(),
       );
-    const signatures = BRICKS.filter((b) => (b.drumTracks || []).length > 0).map(signature);
+    // VMU-277: the acid house sheet writes the House drums; that one pair, no other.
+    const acid = BRICKS.find((b) => b.name.en === "Acid House");
+    expect(signature(acid)).toBe(signature(BRICKS[15]));
+    const signatures = BRICKS.filter((b) => b !== acid && (b.drumTracks || []).length > 0).map(signature);
     expect(new Set(signatures).size).toBe(signatures.length);
     expect(signature(BRICKS[22])).not.toBe(signature(BRICKS[0]));
   });
@@ -88,7 +91,7 @@ describe("VMU-275 — Turnaround Jazz (4) and Jazz Standard (22): the key announ
 });
 
 describe("VMU-275 — bass thirds: never a major third under a minor chord", () => {
-  it("on the 27 styles, A and B", () => {
+  it("on the 32 styles, A and B", () => {
     /** @type {string[]} */
     const wrong = [];
     let minorThirds = 0;
@@ -107,7 +110,7 @@ describe("VMU-275 — bass thirds: never a major third under a minor chord", () 
         }
       }
     });
-    expect(BRICKS).toHaveLength(27);
+    expect(BRICKS).toHaveLength(32);
     expect(wrong).toEqual([]);
     expect(minorThirds).toBeGreaterThan(0);
   });

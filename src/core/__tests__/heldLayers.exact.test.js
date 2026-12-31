@@ -68,7 +68,7 @@ describe("VMU-229 - a locked layer is the old style's, the rest the new one's", 
       });
       console.log(`locked ${layer}: ${cases} cases, ${wrong.length} wrong`);
       expect(wrong).toEqual([]);
-      expect(cases).toBe(1404);
+      expect(cases).toBe(32 * 31 * 2);
     });
   }
 
@@ -86,7 +86,7 @@ describe("VMU-229 - a locked layer is the old style's, the rest the new one's", 
     });
     console.log(`locked melody: ${cases} cases, ${wrong.length} wrong`);
     expect(wrong).toEqual([]);
-    expect(cases).toBe(1404);
+    expect(cases).toBe(32 * 31 * 2);
   });
 
   it("whether the bass leads into the next chord follows the bass", () => {
