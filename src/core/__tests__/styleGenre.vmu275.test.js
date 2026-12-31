@@ -62,7 +62,8 @@ describe("VMU-275 — Jazz Standard (22): a jazz kit, not the pop one", () => {
     const signature = (/** @type {any} */ brick) =>
       JSON.stringify(
         (brick.drumTracks || [])
-          .map((/** @type {any} */ t) => [t.name, t.activeSteps, t.lowVelocitySteps || []])
+          // names and steps only: a lighter stroke is still the same pattern
+          .map((/** @type {any} */ t) => [t.name, t.activeSteps])
           .sort(),
       );
     const signatures = BRICKS.filter((b) => (b.drumTracks || []).length > 0).map(signature);
