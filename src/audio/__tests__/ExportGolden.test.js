@@ -91,6 +91,8 @@ function allCases() {
 // bass pattern for 5; new key, progression and drum rows for 6, whose bass pattern is unchanged but
 // whose pitches follow the new key). 5:A and 5:B are renamed (was "Euphoric Techno"). Nothing else
 // moved. The old values are in the commit message.
+// VMU-275 (styles that sounded wrong, data only) moved, in both tables, one commit per style:
+//   15:A, 15:B House: drums (Clap and Open Hat instead of Snare and Hat).
 const GOLDEN_WITHOUT_HEADER = {
   "0:A Modern Pop (4 Chords)": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
@@ -243,12 +245,12 @@ const GOLDEN_WITHOUT_HEADER = {
     "7f677d95d6f6f7927b001fe4dc3eaba0abea61da1fc663de95158e58cffe7b0c",
   ],
   "15:A House": [
-    "0628bafec7f8e52576648fff0a2b602315fc7de5b341ae2f47e31c84efcaf8ed",
+    "c4e3f3cccb5478477251f0347a77db2c9b0d2aa7a300ab1b78197b9470315fa2",
     "916242b8fd2122e6db911ed0d7bdb7247f097b58d8edf8d59527bacffababb79",
     "20dbb60b6e96f1c77112657cf055b783c32381242e4c31fb6c208cfb42997826",
   ],
   "15:B House": [
-    "88fe66cbbe11ecbf84afd7f1978a6f057d072c40c447de991d636048ddcff30c",
+    "41ac5fe350bc97d136ac5635aa486b344bf56478b1a17ba00751898f7f5be1c7",
     "6a6fe0619131565ae300eb37fc003c2e86b3dca3af6660903a0e4bc46e2bd0b6",
     "412966bf955dfe1e79eaf46cd33510d4d2b63a6bc13242bb5696bd851907caf7",
   ],
@@ -558,12 +560,12 @@ const GOLDEN = {
     "ca3917f041c5ba26dea58c1bbc09e79627d8406ac398ded218093271e1f6f7f3",
   ],
   "15:A House": [
-    "e0d8ecf28aa92a02b4537c7d112bffc68727f78e4cc2b5e651b82d61d78cbc59",
+    "8991a10a8d7b9bdb54ddf93ebee91aa4495f26ce97c5370961994073652dbda3",
     "b8254f1d5a1e2930af43b19bcbb830c96f14df2b196fdd70184d8b1b113b072f",
     "60d8a0f3d6e207b6f6f06c573071f5b677780534605684c532292d3900d8e25c",
   ],
   "15:B House": [
-    "5d5d97a1547bf5a6eca8afefc238a196f9958a1799a7a0edcd82f72cdc2449e9",
+    "621d22a211ed2940d07cd0c6e5b12487f6f89d72024ca1dce4c04ed1638b78df",
     "ba30fdb930763cdeb106ae1a8289ca494a5d483b16154022a2a9a671a2254c25",
     "f561369291c9a7a0ed61f18e78dceb9f6490a5b721dbe88a929e9215cc57c75c",
   ],

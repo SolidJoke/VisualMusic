@@ -2167,14 +2167,14 @@
         ]
       },
       {
-        "name": "Snare",
+        "name": "Clap",
         "activeSteps": [
           4,
           12
         ]
       },
       {
-        "name": "Hat",
+        "name": "Open Hat",
         "activeSteps": [
           2,
           6,
@@ -2194,14 +2194,14 @@
         ]
       },
       {
-        "name": "Snare",
+        "name": "Clap",
         "activeSteps": [
           4,
           12
         ]
       },
       {
-        "name": "Hat",
+        "name": "Open Hat",
         "activeSteps": [
           2,
           6,

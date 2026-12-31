@@ -143,6 +143,8 @@ describe("exported drum notes, every style and theme", () => {
       "8:A Joyful Reggae",
       "8:B Joyful Reggae",
       "13:B 60s Rock",
+      // VMU-275: House has a Clap and an Open Hat in both themes.
+      "15:A House",
       "15:B House",
       "16:A Groove Metal",
       "17:A Middle Eastern",
