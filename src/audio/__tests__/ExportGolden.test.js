@@ -94,6 +94,7 @@ function allCases() {
 // VMU-275 (styles that sounded wrong, data only) moved, in both tables, one commit per style:
 //   15:A, 15:B House: drums (Clap and Open Hat instead of Snare and Hat).
 //   19:A, 19:B Disco Funk: drums (an Open Hat off the beat; A keeps the closed hat on the beats).
+//   21:A, 21:B Bossa Nova: drums (the kick follows the surdo).
 const GOLDEN_WITHOUT_HEADER = {
   "0:A Modern Pop (4 Chords)": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
@@ -306,12 +307,12 @@ const GOLDEN_WITHOUT_HEADER = {
     "afe279d8362a3357eda2fca26748d481ff8ad03096b5b78896a5659bd88a1732",
   ],
   "21:A Bossa Nova": [
-    "6fb0136ef01f5a2c1dd9cc456540011558859d53320aa7175c2121d8bee0ee81",
+    "e6210ff7baf6f4d255a6971580cd2070500ca78031fab58f1b723949f6c9eaef",
     "a7de41f8ac77b4b9401ffc72dd01873df64a3e00baf00190c11d3d9fafaf69c0",
     "a90decbe16d653c2e38d8c11b15fe800497d750b4eb9632d3b0aa0e2b96312b6",
   ],
   "21:B Bossa Nova": [
-    "84e429f0597fa2db2975b65cf48dd9b938a1f13ac23946ec72548b9396ea5197",
+    "1f4ab13e7dc94a35ce127505597c8bf3a145d025cf635a428c88474e0faad373",
     "92c3843e8d0065416b39010cc45dc6f358b48a17d3aea817041a9584baffa523",
     "c4d6cb1485f1a2330c7129797c41d193a499e7717c416a1b150df3a9f5cc477f",
   ],
@@ -621,12 +622,12 @@ const GOLDEN = {
     "5289486f0d82a2a61bdd3f67d82558d5acae8f422a8a5dc85d84e1c313d0c228",
   ],
   "21:A Bossa Nova": [
-    "7a962c995a91f96a8bea1585bbbb69b9ee8d3491a1a3b17645564006046ad9fe",
+    "f670712547fdb3c5034abf6c179d859c45a145be68c9b04e83705ad15062e64f",
     "03b7a6566c1583af6ffc8e3e04084c14a2b8f5eeaae8f4015b55d5a722f4c6e4",
     "ab7ce268369baf7b61a0cb9d001cc713e3aae9e6127d519b5c0d549f20e01b44",
   ],
   "21:B Bossa Nova": [
-    "d17a839b9048fbc1ac89a148a5e028f774a87542b496e987f225c4bfabe5eedf",
+    "eabcc05808e611585d30d0fe81ad3d9b47b0debfbe6093c4689b7786e98d4543",
     "c19e21201c2abf9e7a14437ca14c0a8353266ce999e6e59277a7a6db20041ee1",
     "123842651f47524126710589608c398568581c24ae8f8275204cfc2513600237",
   ],

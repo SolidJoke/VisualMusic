@@ -32,3 +32,16 @@ describe("VMU-275 — Funk / Disco (19): an open hat off the beat, never on the 
     expect(closed.filter((/** @type {number} */ s) => OFFBEAT.includes(s))).toEqual([]);
   });
 });
+
+describe("VMU-275 — Bossa Nova (21): the surdo's kick", () => {
+  it("theme A: 0, 6 (light), 8, 14 (light)", () => {
+    expect(row(21, "A", "Kick")?.activeSteps).toEqual([0, 6, 8, 14]);
+    expect(row(21, "A", "Kick")?.lowVelocitySteps).toEqual([6, 14]);
+  });
+  it("theme B keeps full strokes on 0 and 8", () => {
+    const kick = row(21, "B", "Kick");
+    expect(kick?.activeSteps).toEqual(expect.arrayContaining([0, 8]));
+    expect(kick?.lowVelocitySteps).not.toContain(0);
+    expect(kick?.lowVelocitySteps).not.toContain(8);
+  });
+});
