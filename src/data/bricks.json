@@ -2740,19 +2740,24 @@
         "name": "Hat",
         "activeSteps": [
           0,
-          2,
           4,
-          6,
           8,
-          10,
-          12,
-          14
+          12
         ],
         "lowVelocitySteps": [
           0,
           4,
           8,
           12
+        ]
+      },
+      {
+        "name": "Open Hat",
+        "activeSteps": [
+          2,
+          6,
+          10,
+          14
         ]
       }
     ],
@@ -2774,7 +2779,7 @@
         ]
       },
       {
-        "name": "Hat",
+        "name": "Open Hat",
         "activeSteps": [
           2,
           6,

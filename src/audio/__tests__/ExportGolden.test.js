@@ -93,6 +93,7 @@ function allCases() {
 // moved. The old values are in the commit message.
 // VMU-275 (styles that sounded wrong, data only) moved, in both tables, one commit per style:
 //   15:A, 15:B House: drums (Clap and Open Hat instead of Snare and Hat).
+//   19:A, 19:B Disco Funk: drums (an Open Hat off the beat; A keeps the closed hat on the beats).
 const GOLDEN_WITHOUT_HEADER = {
   "0:A Modern Pop (4 Chords)": [
     "94a82ddbdc46fbd849a83bce8808d83da9eed42f14d3dd79b4603cc6c5d963b2",
@@ -285,12 +286,12 @@ const GOLDEN_WITHOUT_HEADER = {
     "4e6ea3749ee4802f4ac2dbd0c89e560571a7ac60b27b299a4d527b0e76ef683d",
   ],
   "19:A Disco Funk": [
-    "9a18668df2ef9c51afa0042a6749b3ad42cd1b9647f321a1da48c5dc5ba9272f",
+    "eca685879ee12fbd433ea5e67aaa07dbe5f6bbce00aa452770c08f496d7ba8ad",
     "9afb979ed690bef9ded29e9120dd4da41eeba844a10eb26d67bf505a5a0648ab",
     "f38cf4529656b08bdac93743c4a937471b6b47b51364a7e81b87ff4383da5834",
   ],
   "19:B Disco Funk": [
-    "0cbe7335ba4e5d126f5e1136e49aa4ef54c8fe769682a63c5c1f07cee769b6b4",
+    "77f6bad7f4ee8c91f39a97de77a9118caae20a26415b714c8ff98644cf6ff7e1",
     "dd071f38d84d6f0822875f7db0b98075c6c2cb15c732d31c9cdaa3eab9abc7ae",
     "8e519d53932683ef90912134498b50a1c599ef29be91eae21de5942cd068ee0b",
   ],
@@ -600,12 +601,12 @@ const GOLDEN = {
     "aeff8b6e7d95a5e839f15e4a9e37f3afb8a5cfcf5bcb4feeb20b7a051b203393",
   ],
   "19:A Disco Funk": [
-    "80f40110b66101160916ad01736ad1b05162e6e9b2baa19b98fcb56a17c7f312",
+    "7f0e6d54e42c42f4efe720ff997eba7f7da6b662521691558ce58bcc7e2489e3",
     "44bf6faa6872d95724a0d69d55d4e67493f431c8af3c999f4905ad3a2ee5de2d",
     "65853326fc1bc4182fbe7c07d2f356f3eb29f3849de0b17a53a7b3952d8b1527",
   ],
   "19:B Disco Funk": [
-    "eb8079aa0c6b32a531c8b96b31f39f886e1b96aea01556df875d43b64fc63221",
+    "42ad811219dd9ad426935e1fe6cb22c6be124dfe95cf2a70ffdce93121ab2f2b",
     "02ce47bdf5352ec8acc7f5776f4c76d14d354fed67eee911abc61163d1a71377",
     "6121da1a27132b117620b244f2991cf8a79bbc9d45a5e9baa0e90acedcde6b12",
   ],

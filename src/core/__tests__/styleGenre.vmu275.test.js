@@ -24,3 +24,11 @@ describe("VMU-275 — House (15): a clap and an open hat", () => {
     expect(row(15, theme, "Hat")).toBeUndefined();
   });
 });
+
+describe("VMU-275 — Funk / Disco (19): an open hat off the beat, never on the closed one", () => {
+  it.each(THEMES)("theme %s", (theme) => {
+    expect(row(19, theme, "Open Hat")?.activeSteps).toEqual(OFFBEAT);
+    const closed = row(19, theme, "Hat")?.activeSteps ?? [];
+    expect(closed.filter((/** @type {number} */ s) => OFFBEAT.includes(s))).toEqual([]);
+  });
+});
