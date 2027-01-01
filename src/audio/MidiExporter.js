@@ -66,7 +66,8 @@ function isExportedBassNote(event) {
 function withExportedChordRow(doc) {
   // VMU-250: a muted chord row is silent, not empty: the style's row is not
   // brought back in its place.
-  if (doc.tracks.some((track) => track.role === "chordHits" && track.muted)) return doc;
+  // VMU-224: neither is an arpeggiated row the density emptied.
+  if (doc.tracks.some((track) => track.role === "chordHits" && (track.muted || /** @type {any} */ (track).arpeggiated))) return doc;
   const hasHit = doc.tracks.some((track) => track.role === "chordHits" && track.steps.some(Boolean));
   const styleRow = doc.base.tracks.find((track) => track.role === "chordHits");
   if (hasHit || !styleRow) return doc;

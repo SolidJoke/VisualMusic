@@ -53,6 +53,7 @@ import { cycleChance, isNeutral, setDensity, withSeed } from "../core/chance";
 import { newSeed } from "../core/random";
 import { clampAmount, doublePattern, isVaryActive, isVaryTrack, rotatePattern, tracksPatch, VARY_DEFAULT } from "../core/vary";
 import { clampHumanize, clampSwing } from "../core/groove";
+import { withArpeggioSettings } from "../core/generate/studio";
 import { variationOf } from "../core/generate/generators";
 import {
   createStageCache,
@@ -182,6 +183,25 @@ export function useStudioMode() {
     setClickedChord(null);
     setCurrentAbsoluteNotes([]);
   }, [updateGenerator]);
+
+  // VMU-224: the arpeggio. Off, the chord row is the loop's own again: what
+  // the grid set on the arpeggio's notes (chances, density, Varier on that row
+  // alone) goes with it, in the same step of the history.
+  /** @type {import("../core/arpeggio").ArpeggioSettings} */
+  const arpeggio = generators.arpeggio;
+  const setArpeggio = useCallback(
+    (/** @type {Partial<import("../core/arpeggio").ArpeggioSettings>} */ change) =>
+      setGenerators((settings) => withArpeggioSettings(settings, change)),
+    [],
+  );
+  /**
+   * A chord rhythm sent by the page (the rhythm selector, Math & Rythmes): the
+   * last action wins, as on the « Mélodie » row — the arpeggio goes off.
+   */
+  const sendRhythm = useCallback((/** @type {any} */ rhythm) => {
+    setCustomRhythm(rhythm);
+    if (rhythm) setArpeggio({ on: false });
+  }, [setArpeggio]);
 
   const activeBrick = useMemo(() => BRICKS.at(Number(currentBrickIndex)), [currentBrickIndex]);
 
@@ -675,9 +695,11 @@ export function useStudioMode() {
     [updateGenerator, dropMelodyLine],
   );
 
+  // VMU-224: the arpeggiated chord row varies too; it is marked on the played
+  // document, not on the source.
   const varyTracks = useMemo(
-    () => source.tracks.filter(isVaryTrack).map((track) => ({ id: track.id, name: track.name })),
-    [source],
+    () => (arpeggio.on ? timeline : source).tracks.filter(isVaryTrack).map((track) => ({ id: track.id, name: track.name })),
+    [arpeggio.on, timeline, source],
   );
 
   // VMU-220 — the chain, expanded into the windows it plays (core/sections.js
@@ -801,7 +823,8 @@ export function useStudioMode() {
     singlePlayContext, setSinglePlayContext,
     suggestedBassTrack, setSuggestedBassTrack,
     customProgression, setCustomProgression: setCustomProgressionAndDropEdits,
-    customRhythm, setCustomRhythm,
+    customRhythm, setCustomRhythm: sendRhythm,
+    arpeggio, setArpeggio,
     customDrums, setCustomDrums,
     customMelody, setCustomMelody: sendMelody,
     customChords, editedChords, editChords,

@@ -416,6 +416,7 @@ export default {
   },
   // VMU-223: the swing and the humanisation (SequencerPanel, GrooveBar).
   vary: {
+    arpeggioFixed: "移位和加倍对琶音不起作用。",
     group: "会变化的循环",
     open: "变化",
     openHint: "循环工具：变化、位移、加倍、固定",
@@ -456,6 +457,7 @@ export default {
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
   wordHelp: {
     chained: { word: "顺接", text: "每个和弦尽量少移动地接上前一个：音相同，只是换了排列。关闭时：每个和弦都从自己的根音重新开始。" },
+    arpeggio: { word: "琶音", text: "把每个和弦的音一个一个地弹出来，顺序由你选。开启时，和弦的节奏由琶音决定。" },
     label: "帮助：{word}",
     labels: { word: "音符上写的内容", text: "改变画出的音符上写的内容：音名（Do Ré Mi 或 C D E）、应使用的手指编号（吉他和贝斯），或它在和弦、音阶中的序号。选音名可知道弹哪个音，选指法可知道用哪根手指，选级数可看到它的位置（1 = 起始音）。" },
     midi: { word: "MIDI", text: "MIDI：一种记录弹哪些音、何时弹、用多大力度的文件，里面没有声音。你的音乐软件用它自己的乐器把它们弹出来。" },
@@ -570,6 +572,13 @@ export default {
     chordOctaveHelp: "和弦八度：你演奏的和弦的基准音高。它也会移动循环中的和弦和 MIDI 导出。",
     // VMU-274: the chords placed to move as little as possible.
     chainedButton: "顺接",
+    // VMU-224: the chords of the loop played one note at a time.
+    arpeggioButton: "琶音",
+    arpeggioOff: "关",
+    arpeggioPattern: "型",
+    arpeggioSpeed: "速度",
+    arpeggioPatterns: { up: "上行", down: "下行", upDown: "上下行", broken: "分解", random: "随机" },
+    arpeggioSpeeds: { 8: "八分音符", 16: "十六分音符" },
     keyGroupLabel: "调",
     keyHelp: "循环的调：风格会移调并保持其调式。它也会移动显示的和弦、DAW 助手、“复制和弦进行”以及导出的 MIDI 文件名。",
     keyDown: "降低调（半音）",

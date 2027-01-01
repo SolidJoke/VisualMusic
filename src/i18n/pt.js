@@ -416,6 +416,7 @@ export default {
   },
   // VMU-223: the swing and the humanisation (SequencerPanel, GrooveBar).
   vary: {
+    arpeggioFixed: "Deslocar e Dobrar não atuam no arpejo.",
     group: "Um loop que varia",
     open: "Variar",
     openHint: "As ferramentas do loop: Variar, Deslocar, Dobrar, Congelar",
@@ -456,6 +457,7 @@ export default {
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
   wordHelp: {
     chained: { word: "Encadeados", text: "Cada acorde se move o mínimo possível a partir do anterior: as mesmas notas, arrumadas de outro jeito. Desligado: cada acorde recomeça da sua nota de base." },
+    arpeggio: { word: "Arpejo", text: "Toca as notas de cada acorde uma de cada vez, na ordem escolhida. Ligado, é o arpejo que dá o ritmo dos acordes." },
     label: "Ajuda: {word}",
     labels: { word: "o que está escrito nas notas", text: "Muda o que está escrito nas notas desenhadas: o nome (Do Ré Mi ou C D E), o número do dedo a usar (guitarra e baixo) ou o número no acorde ou na escala. Escolhe o nome para saber que nota tocar, «Dedos» para saber com que dedo, «Graus» para ver o lugar (1 = a nota de partida)." },
     midi: { word: "MIDI", text: "MIDI: um ficheiro que diz que notas tocar, quando e com que força, sem o som. O teu programa de música toca-as com os seus próprios instrumentos." },
@@ -570,6 +572,13 @@ export default {
     chordOctaveHelp: "Oitava dos acordes: a altura de base dos acordes que você toca. Ela também desloca os acordes do loop e a exportação MIDI.",
     // VMU-274: the chords placed to move as little as possible.
     chainedButton: "Encadeados",
+    // VMU-224: the chords of the loop played one note at a time.
+    arpeggioButton: "Arpejo",
+    arpeggioOff: "Desligado",
+    arpeggioPattern: "Padrão",
+    arpeggioSpeed: "Velocidade",
+    arpeggioPatterns: { up: "Subindo", down: "Descendo", upDown: "Vai e volta", broken: "Quebrado", random: "Ao acaso" },
+    arpeggioSpeeds: { 8: "Colcheias", 16: "Semicolcheias" },
     keyGroupLabel: "Tonalidade",
     keyHelp: "Tonalidade do loop: o estilo é transposto e mantém o seu modo. Ela também desloca os acordes exibidos, a ajuda DAW, \"Copiar a progressão\" e o nome do arquivo MIDI exportado.",
     keyDown: "Tonalidade mais grave (um semitom)",

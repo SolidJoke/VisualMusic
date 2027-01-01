@@ -35,6 +35,7 @@
 import { getBassNote, getLeadingTone } from "../core/theory";
 import { realizeNote } from "../core/noteEngine";
 import { chordPitches } from "../core/chainedChords";
+import { arpeggioIndex } from "../core/arpeggio";
 import { chordAt, DRUM_ROLES, loopSteps, MELODIC_ROLES, STEPS_PER_MEASURE } from "../core/timeline";
 import { noteNameToMidi } from "./measure/signalMetrics";
 import { eventGroove } from "../core/groove";
@@ -62,6 +63,13 @@ const MELODIC_DURATION_STEPS = 1;
 const CHORD_DURATION_STEPS = 4;
 
 /**
+ * Which note of the chord an arpeggiated hit plays (core/arpeggio.js
+ * arpeggioIndex): the pattern, the hits since the chord's first step, the seed.
+ *
+ * @typedef {{ pattern: string, position: number, seed: number }} ArpeggioHit
+ */
+
+/**
  * One thing that sounds on a step.
  *
  * @typedef {Object} StepEvent
@@ -74,7 +82,7 @@ const CHORD_DURATION_STEPS = 4;
  * @property {import("../core/timeline").TrackRole} role the role of the row
  *   it comes from, as the document stores it.
  * @property {number[]} midi MIDI numbers, C4 = 60. Chords: every note, as
- *   resolveChordAt places them. Melody: one note. Drums: the GM key (DRUM_GM_KEY), not a pitch.
+ *   resolveChordAt places them — or, arpeggiated (VMU-224), the one note of the hit. Melody: one note. Drums: the GM key (DRUM_GM_KEY), not a pitch.
  * @property {number} durationSteps how long it sounds, in 16th-note steps, as
  *   playback plays it (0.5 = a 32nd note).
  * @property {number} velocity 0..1, as playback plays it. Chords are 1: the
@@ -82,6 +90,8 @@ const CHORD_DURATION_STEPS = 4;
  *   (node_modules/tone/build/esm/instrument/Sampler.js, Monophonic.js).
  * @property {boolean} [accent] VMU-245: a melodic note the cell marks as an accent
  *   (present only then; the velocity is 1 before any groove).
+ * @property {ArpeggioHit} [arpeggio] VMU-224, chords only: the hit is one note of
+ *   the arpeggio; for a consumer that has its own notes (the guitar's grip).
  * @property {string} track name of the row it comes from ("Chords" for the
  *   chord row).
  * @property {number} [offsetSteps] VMU-223, present only when the document has
@@ -354,6 +364,19 @@ function withGroove(groove, track, step, event) {
 }
 
 /**
+ * VMU-224: the arpeggio's hit on `step` of a chord, null when the document is
+ * not arpeggiated. The distance counts from the chord's first step, so a hit
+ * removed before it changes nothing.
+ *
+ * @returns {ArpeggioHit | null}
+ */
+function arpeggioHit(doc, step, span) {
+  const arpeggio = /** @type {{ arpeggio?: { pattern: string, stride: number, seed: number } }} */ (doc).arpeggio;
+  if (!arpeggio) return null;
+  return { pattern: arpeggio.pattern, position: Math.floor((step - span.startStep) / arpeggio.stride), seed: arpeggio.seed };
+}
+
+/**
  * Everything that sounds on `step`, in the order playback triggers it: drum
  * rows (document order), then the chord, then melodic rows (document order).
  *
@@ -394,11 +417,15 @@ export function stepEvents(doc, step, options = {}) {
     doc.tracks.forEach((track) => {
       const cell = cellOf(track);
       if (!cell || track.role !== "chordHits") return;
+      const hit = arpeggioHit(doc, step, span);
       events.push(withGroove(groove, track, step, {
         voice: "chords",
         instrument: "piano",
         role: track.role,
-        midi: [...span.absolutePitches],
+        midi: hit
+          ? [span.absolutePitches[arpeggioIndex(hit.pattern, hit.position, span.absolutePitches.length, hit.seed)]]
+          : [...span.absolutePitches],
+        ...(hit ? { arpeggio: hit } : {}),
         durationSteps: cell.len ?? CHORD_DURATION_STEPS,
         velocity: 1,
         track: track.name,

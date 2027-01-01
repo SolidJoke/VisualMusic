@@ -274,6 +274,9 @@ const SequencerPanel = ({
           totalSteps={totalSteps}
           currentStep={currentStep}
           viewRequest={viewRequest}
+          // VMU-224: an arpeggiated row has the chances and Varier's marks too.
+          chance={chordRows.some((track) => track.arpeggiated) ? rollChance : null}
+          vary={chordRows.some((track) => track.arpeggiated) ? rollVary : null}
           groove={rollGroove}
           mute={rollMute}
         />

@@ -17,6 +17,7 @@
  */
 import { createStageCache, runGenerators } from "./contract";
 import { GENERATORS } from "./registry";
+import { withArpeggio } from "../arpeggio";
 
 export { createStageCache };
 
@@ -40,6 +41,27 @@ export function initialGeneratorSettings(registry = GENERATORS) {
 export function updateGeneratorSettings(settings, id, update) {
   const next = update(settings[id]);
   return Object.is(next, settings[id]) ? settings : { ...settings, [id]: next };
+}
+
+/**
+ * VMU-224: the settings after a change of the arpeggio. Turned off, what was set
+ * on its notes goes: the chord row's chances and density, and Varier when it
+ * was on that row alone.
+ *
+ * @param {Object<string, any>} settings
+ * @param {Partial<import("../arpeggio").ArpeggioSettings>} change
+ * @returns {Object<string, any>}
+ */
+export function withArpeggioSettings(settings, change) {
+  const next = updateGeneratorSettings(settings, "arpeggio", (own) => withArpeggio(own, change));
+  if (next === settings || next.arpeggio.on) return next;
+  const { chance, vary } = next;
+  const without = (/** @type {Object<string, any>} */ byRow) => Object.fromEntries(Object.entries(byRow).filter(([id]) => id !== "chords"));
+  const cleared =
+    chance.chances.chords || chance.density.chords !== undefined
+      ? { ...chance, chances: without(chance.chances), density: without(chance.density) }
+      : chance;
+  return { ...next, chance: cleared, vary: vary.track === "chords" ? { ...vary, track: null, amount: 0 } : vary };
 }
 
 /**
@@ -109,9 +131,12 @@ export function freezeGenerator(source, settings, id, { theme, styleRoot, cycleS
   const context = { theme, styleRoot, cycleSteps, seed: studioSeed(settings), circle };
   const { doc: input } = runGenerators(source, settings, context, { registry: upstream });
   const frozen = generator.materialize(input, settings[id], { ...context, source });
+  // What was frozen, as it played: an upstream generator may keep part of it.
+  const { doc: output } = runGenerators(source, settings, context, { registry: registry.slice(0, index + 1) });
   let next = updateGeneratorSettings(settings, id, () => frozen.settings);
   for (const earlier of upstream) {
-    if (earlier.afterFreeze) next = updateGeneratorSettings(next, earlier.id, earlier.afterFreeze);
+    const { afterFreeze } = earlier;
+    if (afterFreeze) next = updateGeneratorSettings(next, earlier.id, (own) => afterFreeze(own, output));
   }
   return { overrides: frozen.overrides, settings: next };
 }
