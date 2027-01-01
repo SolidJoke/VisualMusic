@@ -113,6 +113,45 @@
       "melody": 0
     }
   },
+  "Jazz Turnaround (ii-V-I)": {
+    "timbres": {
+      "fr": "Piano acoustique ou électrique, contrebasse, balais ou batterie très douce.",
+      "en": "Acoustic or electric piano, double bass, brushes or very soft drums.",
+      "pt": "Piano acústico ou elétrico, contrabaixo, vassourinhas ou bateria muito suave.",
+      "zh": "原声或电钢琴、低音提琴、鼓刷或很轻的鼓。"
+    },
+    "effects": {
+      "fr": "Petite réverbération de pièce, presque aucun autre effet, volume non écrasé.",
+      "en": "A small room reverb, hardly any other effect, no heavy compression.",
+      "pt": "Um pequeno reverb de sala, quase nenhum outro efeito, sem compressão forte.",
+      "zh": "小房间混响，几乎不加其他效果，不做重压缩。"
+    },
+    "mixing": {
+      "fr": "Devant : piano, basse et mélodie. Batterie douce derrière.",
+      "en": "Front: piano, bass and melody. Soft drums behind.",
+      "pt": "Na frente: piano, baixo e melodia. Bateria suave atrás.",
+      "zh": "前面：钢琴、贝斯和旋律。轻柔的鼓在后。"
+    },
+    "front": [
+      "piano",
+      "bass",
+      "melody"
+    ],
+    "back": [
+      "kick",
+      "snare",
+      "hat"
+    ],
+    "offsets": {
+      "kick": -5,
+      "snare": -3,
+      "hat": -2,
+      "bass": -2,
+      "piano": 0,
+      "guitar": -1.5,
+      "melody": 0
+    }
+  },
   "Epic Metal": {
     "timbres": {
       "fr": "Guitares saturées doublées, basse saturée, grosse caisse claquante, cordes ou chœurs.",
@@ -335,6 +374,119 @@
       "piano": -4,
       "guitar": 0,
       "melody": -1
+    }
+  },
+  "Bossa Nova": {
+    "timbres": {
+      "fr": "Guitare à cordes nylon, voix douce ou flûte, basse légère, percussions fines.",
+      "en": "Nylon-string guitar, soft voice or flute, light bass, delicate percussion.",
+      "pt": "Violão de nylon, voz suave ou flauta, baixo leve, percussão delicada.",
+      "zh": "尼龙弦吉他、轻柔人声或长笛、轻盈的贝斯、细腻的打击乐。"
+    },
+    "effects": {
+      "fr": "Réverbération naturelle et courte sur la guitare et la voix, rien d'appuyé.",
+      "en": "Short, natural reverb on guitar and voice, nothing heavy.",
+      "pt": "Reverb curto e natural no violão e na voz, nada exagerado.",
+      "zh": "吉他和人声加短而自然的混响，不要过重。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare et mélodie, proches. Basse douce, batterie à peine présente.",
+      "en": "Front: guitar and melody, close up. Gentle bass, drums barely there.",
+      "pt": "Na frente: violão e melodia, bem próximos. Baixo suave, bateria quase ausente.",
+      "zh": "前面：吉他和旋律，贴近耳朵。贝斯轻柔，鼓若有若无。"
+    },
+    "front": [
+      "guitar",
+      "melody"
+    ],
+    "back": [
+      "bass",
+      "kick",
+      "snare",
+      "hat"
+    ],
+    "offsets": {
+      "kick": -5,
+      "snare": -4,
+      "hat": -3,
+      "bass": -3,
+      "piano": -2,
+      "guitar": 0,
+      "melody": 0
+    }
+  },
+  "Jazz Standard (Swing)": {
+    "timbres": {
+      "fr": "Piano, contrebasse qui marche, cymbale ride et balais, saxophone ou trompette.",
+      "en": "Piano, walking double bass, ride cymbal and brushes, saxophone or trumpet.",
+      "pt": "Piano, contrabaixo caminhante, prato de condução e vassourinhas, sax ou trompete.",
+      "zh": "钢琴、行走的低音提琴、叮叮镲和鼓刷、萨克斯或小号。"
+    },
+    "effects": {
+      "fr": "Son de salle : réverbération légère et partagée par tous, sans compression forte.",
+      "en": "A room sound: light reverb shared by all, no strong compression.",
+      "pt": "Som de sala: reverb leve e comum a todos, sem compressão forte.",
+      "zh": "房间感：所有乐器共用轻混响，不做强压缩。"
+    },
+    "mixing": {
+      "fr": "Devant : mélodie, piano et basse. La cymbale scintille, grosse caisse à peine.",
+      "en": "Front: melody, piano and bass. The cymbal shimmers, the kick barely there.",
+      "pt": "Na frente: melodia, piano e baixo. O prato cintila, o bumbo quase não aparece.",
+      "zh": "前面：旋律、钢琴和贝斯。镲片闪亮，底鼓几乎听不见。"
+    },
+    "front": [
+      "melody",
+      "piano",
+      "bass"
+    ],
+    "back": [
+      "kick",
+      "snare"
+    ],
+    "offsets": {
+      "kick": -6,
+      "snare": -4,
+      "hat": -1.5,
+      "bass": -1.5,
+      "piano": 0,
+      "guitar": -2,
+      "melody": 0
+    }
+  },
+  "R&B / Neo-Soul": {
+    "timbres": {
+      "fr": "Piano électrique chaud, basse électrique souple, batterie feutrée, voix proche.",
+      "en": "Warm electric piano, supple electric bass, muffled drums, close voice.",
+      "pt": "Piano elétrico quente, baixo elétrico macio, bateria abafada, voz próxima.",
+      "zh": "温暖的电钢琴、柔韧的电贝斯、闷一些的鼓、贴近的人声。"
+    },
+    "effects": {
+      "fr": "Saturation douce façon bande sur la batterie, presque pas de réverbération dessus.",
+      "en": "Gentle tape-style saturation on the drums, almost no reverb on them.",
+      "pt": "Saturação suave de fita na bateria, quase sem reverb nela.",
+      "zh": "鼓加轻微的磁带式饱和，几乎不加混响。"
+    },
+    "mixing": {
+      "fr": "Devant : basse et mélodie. Piano enveloppant au milieu, charley discret derrière.",
+      "en": "Front: bass and melody. Piano wraps the middle, discreet hi-hat behind.",
+      "pt": "Na frente: baixo e melodia. Piano envolvente no meio, chimbal discreto atrás.",
+      "zh": "前面：贝斯和旋律。钢琴在中间包围，踩镲低调靠后。"
+    },
+    "front": [
+      "bass",
+      "melody"
+    ],
+    "back": [
+      "hat"
+    ],
+    "offsets": {
+      "kick": -2,
+      "snare": -2.5,
+      "hat": -5,
+      "bass": 0,
+      "piano": -1.5,
+      "guitar": -3,
+      "melody": 0
     }
   }
 }
