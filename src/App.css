@@ -184,6 +184,37 @@ h1 {
   font-size: 14px;
 }
 
+/* VMU-173: « Sons du style » under the style's texts. */
+.style-sounds {
+  margin-top: 10px;
+  text-align: left;
+}
+
+.style-sounds > .btn-premium {
+  min-height: var(--hit-min);
+  font-size: 12px;
+  padding: 4px 12px;
+}
+
+.style-sounds__body {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.style-sounds__body dl {
+  margin: 0 0 4px;
+}
+
+.style-sounds__body dt {
+  font-weight: 700;
+  color: var(--text-bright);
+}
+
+.style-sounds__body dd {
+  margin: 0 0 6px;
+}
+
 /* --- MUSICAL ROLES (Functional Coloring) ---
    F1 (spec usage table): fond --role-*, texte --on-role (#000), pas de
    dégradé/halo. Le piano et les manches ont leurs propres règles plus

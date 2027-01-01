@@ -687,7 +687,11 @@ export default {
     close: "Close",
   },
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
+  // VMU-173 / VMU-172: a style's sounds (Studio) and its mixer balance.
+  styleSounds: { button: "Sounds of the style", timbres: "Timbres", effects: "Effects", mixing: "Mix" },
+  styleMix: { button: "Style balance", help: "Lowers some of the starting volume sliders to follow the style's « Mix » line. A second press gives your volumes back. Touching a slider keeps your value and turns the button off. Kept versions and ↶ do not remember volumes." },
   wordHelp: {
+    styleSounds: { word: "the sound words", text: "Ideas to redo in your music software: the app does not play these effects. Reverb: the sound of a room. Echo: the sound repeats. Saturation: a pushed, rougher sound. Compression: narrows the gap between loud and soft. Pumping: a sound dips on every kick. Filter: removes highs or lows. Phaser: a sweeping wave. Tremolo: the volume trembles. Wah: the sound says « wah ». Pad: held background notes." },
     chained: { word: "Linked", text: "Each chord moves as little as possible from the one before: the same notes, arranged another way. Off: each chord starts again from its base note." },
     arpeggio: { word: "Arpeggio", text: "Plays the notes of each chord one at a time, in the order you choose. While on, the arpeggio sets the rhythm of the chords." },
     label: "Help: {word}",
