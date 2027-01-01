@@ -100,7 +100,7 @@ describe("VMU-284 the worked example: Mi Ré Mi Sol Mi over C · G · Am · F", 
 
   it("changing one measure's way changes that measure only", () => {
     const base = run(["follow", "follow", "wider"]).result.pattern.pitchSteps;
-    for (const [index, way] of [[0, "reversed"], [1, "same"], [2, "reversed"]]) {
+    for (const [index, way] of /** @type {[number, string][]} */ ([[0, "reversed"], [1, "same"], [2, "reversed"]])) {
       const ways = /** @type {any[]} */ (["follow", "follow", "wider"]);
       ways[index] = way;
       const changed = run(ways).result.pattern.pitchSteps;
