@@ -3,6 +3,7 @@ import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { BRICKS } from "../core/bricks";
 import { MELODY_ROW_ID, melodyRowTrack } from "../core/melodyRow";
 import { isWrittenRow, writtenRow } from "../core/melodyWrite";
+import { continuePhrase } from "../core/phraseContinue";
 import { loadPersisted, brickIndexOf } from "../utils/persistedState";
 import { createHistory, record, undo as undoHistory, redo as redoHistory, canUndo as historyCanUndo, canRedo as historyCanRedo } from "../core/history";
 import { effectiveRoot, keyedBrick as keyedBrickOf } from "../core/keyChoice";
@@ -655,6 +656,25 @@ export function useStudioMode() {
   // and that one cell changed: ONE batch, one undo step, never a mix. A later
   // « Proposer », « Une autre version » or Math & Rythmes' send replaces the
   // written line (the last action wins), undoable the same way.
+  // The row as a hand edit reads it: the proposal's line frozen (as « Figer »
+  // does), else the row as it was fed. `commit` writes the next pattern, and
+  // switches the frozen proposal off, in ONE batch.
+  const melodyRowToEdit = useCallback(() => {
+    const frozen = isMelodyActive(generators.melody)
+      ? freezeGenerator(source, generators, "melody", { theme: currentTheme, styleRoot, cycleSteps, circle: mathCircle })
+      : null;
+    const frozenLine = /** @type {any} */ (frozen?.overrides)?.customMelody ?? null;
+    const track = frozenLine ? melodyRowTrack(frozenLine) : source.tracks.find((t) => t.id === MELODY_ROW_ID);
+    return {
+      track,
+      frozenLine,
+      commit: (/** @type {any} */ next) => {
+        // VMU-229: a held melody has a line per variation: the one that plays changes.
+        setCustomMelody(withMelodyLine(customMelody, currentTheme, activeSection, next));
+        if (frozen) setGenerators(frozen.settings);
+      },
+    };
+  }, [generators, source, currentTheme, activeSection, styleRoot, cycleSteps, mathCircle, customMelody]);
   /**
    * Writes `pitch` (`deg:N@o`) on `step` of the « Mélodie » row, or empties
    * the cell (null). Says what the edit froze: "proposal" (the proposal's
@@ -667,23 +687,34 @@ export function useStudioMode() {
    */
   const writeMelodyCell = useCallback(
     (step, pitch) => {
-      const proposing = isMelodyActive(generators.melody);
-      const frozen = proposing
-        ? freezeGenerator(source, generators, "melody", { theme: currentTheme, styleRoot, cycleSteps, circle: mathCircle })
-        : null;
-      const frozenLine = /** @type {any} */ (frozen?.overrides)?.customMelody ?? null;
-      const track = frozenLine ? melodyRowTrack(frozenLine) : source.tracks.find((t) => t.id === MELODY_ROW_ID);
+      const { track, frozenLine, commit } = melodyRowToEdit();
       if (!track) return null;
       const next = writtenRow(timeline, track, step, pitch);
       if (!next) return null;
       const line = melodyLine(customMelody, currentTheme, activeSection);
-      // VMU-229: a held melody has a line per variation: the one that plays changes.
-      setCustomMelody(withMelodyLine(customMelody, currentTheme, activeSection, next));
-      if (frozen) setGenerators(frozen.settings);
+      commit(next);
       if (frozenLine) return "proposal";
       return line && !isWrittenRow(line) ? "line" : "none";
     },
-    [generators, source, currentTheme, activeSection, styleRoot, cycleSteps, mathCircle, timeline, customMelody],
+    [melodyRowToEdit, currentTheme, activeSection, timeline, customMelody],
+  );
+  // VMU-284 — « Continuer ma phrase » (core/phraseContinue.js): the same row,
+  // the same freeze, one undo step. `preview` says what would be written.
+  const previewContinuation = useCallback(
+    (/** @type {{ phraseBars: number, ways?: any[] }} */ options) => {
+      const { track } = melodyRowToEdit();
+      return track ? continuePhrase(timeline, track, options) : null;
+    },
+    [melodyRowToEdit, timeline],
+  );
+  const continueMelody = useCallback(
+    (/** @type {{ phraseBars: number, ways?: any[] }} */ options) => {
+      const { track, commit } = melodyRowToEdit();
+      if (!track) return;
+      const result = continuePhrase(timeline, track, options);
+      if (result.pattern && !result.written) commit(result.pattern);
+    },
+    [melodyRowToEdit, timeline],
   );
   /** Math & Rythmes' writer of the row: a line sent there turns the proposal off. */
   const sendMelody = useCallback(
@@ -809,7 +840,7 @@ export function useStudioMode() {
     arrangement, sections: sectionApi, chain, chainFor,
     bassline, setBassline, chooseBasslineFamily, freezeBassline,
     melody, setMelody, toggleMelody, newMelodyVersion, freezeMelody, mathCircle, setMathCircle,
-    writeMelodyCell,
+    writeMelodyCell, previewContinuation, continueMelody,
     vary, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary,
     currentBrickIndex, setCurrentBrickIndex,
     displayMode, setDisplayMode,

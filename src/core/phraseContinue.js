@@ -56,6 +56,7 @@ const OPENING = Object.freeze(/** @type {const} */ (["follow", "same", "wider"])
  * @property {number[]} approximate steps whose note has no exact cell: the nearest one is written
  * @property {boolean} replaces the row already has other notes after the phrase
  * @property {boolean} written the row already reads as the continuation
+ * @property {{ step: number, midi: number }[]} notes what each step would play (the phrase alone with a `reason`)
  */
 
 /** How many blocks of `phraseBars` measures follow the phrase in the loop. */
@@ -173,6 +174,7 @@ export function continuePhrase(doc, track, { phraseBars, ways = [] }) {
   const blocks = continuationCount(window, phraseBars);
   const opening = defaultWays(blocks).map((way, i) => ways[i] ?? way);
   const refused = (/** @type {Continuation["reason"]} */ reason) => ({
+    notes: phraseNotes(doc, track, phraseBars).map(({ step, midi }) => ({ step, midi })),
     pattern: null,
     reason,
     blocks,
@@ -279,7 +281,13 @@ export function continuePhrase(doc, track, { phraseBars, ways = [] }) {
     }
   }
 
+  const notes = [
+    ...phrase.map(({ step, midi }) => ({ step, midi })),
+    ...added.map((note) => ({ step: note.step, midi: writtenMidi(doc, note.step, note.pitch) })),
+  ].filter((note) => note.midi !== null);
+
   return {
+    notes: /** @type {{ step: number, midi: number }[]} */ (notes),
     pattern,
     reason: null,
     blocks,

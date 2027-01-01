@@ -513,6 +513,8 @@ export default function PrototypeA({
       if (document.querySelector(".custom-select-container.is-open")) return;
       // VMU-151: an open tooltip (InfoTooltip) takes the key first.
       if (document.querySelector('.info-tooltip-trigger[aria-expanded="true"]')) return;
+      // VMU-284: the open melody panel takes the key from inside (MelodyLane.jsx).
+      if (target?.closest?.(".melody-lane") && document.getElementById("melody-lane-panel")) return;
       setDrawerOpen(false);
     };
     window.addEventListener("keydown", onKeyDown, true);

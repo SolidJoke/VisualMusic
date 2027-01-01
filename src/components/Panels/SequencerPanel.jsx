@@ -11,7 +11,8 @@ import { translations } from "../../i18n/translations";
 import { formatSeed } from "../../core/random";
 import ExportMidi from "./ExportMidi";
 import { DRUM_ROLES, MELODIC_ROLES, describeChord, loopSteps, measurePattern } from "../../core/timeline";
-import { cellChoices } from "../../core/melodyWrite";
+import { cellChoices, noteName } from "../../core/melodyWrite";
+import { measureChords } from "../../core/phraseContinue";
 import { MELODY_ROW_ID } from "../../core/melodyRow";
 import { getChordTargetNotes } from "../../core/targetNotes";
 import { useAppContext } from '../../context/AppContext';
@@ -306,6 +307,24 @@ const SequencerPanel = ({
             onToggle={melody.onToggle}
             onNewVersion={melody.onNewVersion}
             onFreeze={melody.onFreeze}
+            continuation={
+              melody.continuation && timeline
+                ? {
+                    T: txt?.continuePhrase ?? translations.fr.continuePhrase,
+                    preview: melody.continuation.preview,
+                    apply: melody.continuation.apply,
+                    bars: timeline.lengthMeasures,
+                    chordsAt: (/** @type {number} */ bar) =>
+                      measureChords(timeline, bar)
+                        .map((chord) => {
+                          const names = describeChord(timeline.key, chord);
+                          return notation === "us" ? names.chordNameUS : names.chordNameEU;
+                        })
+                        .join(" "),
+                    noteName: (/** @type {number} */ midi) => noteName(midi % 12, notation),
+                  }
+                : null
+            }
           />
         )}
       </div>

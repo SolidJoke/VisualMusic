@@ -147,6 +147,7 @@ export const A_PRIME_ACCESS = [
   { fn: "composer.melodie-rythme", where: "centre", needs: "melody:propose" },
   { fn: "composer.melodie-densite", where: "centre", needs: "melody:propose-free" },
   { fn: "composer.melodie-figer", where: "centre", needs: "melody:propose" },
+  { fn: "composer.melodie-continuer", where: "centre", needs: "melody:propose" },
   { fn: "composer.melodie-ecrire", where: "centre", needs: "melody:write" },
   { fn: "composer.melodie-notes-accord", where: "centre", needs: "melody:write" },
   { fn: "composer.melodie-notes-tonalite", where: "centre", needs: "melody:write" },
