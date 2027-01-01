@@ -32,6 +32,8 @@ import "./Vary.css";
 export default function VaryBar({ T, amount, track, tracks, onAmount, onToggle, onTrack, onShift, onDouble, onFreeze, onBegin, onEnd }) {
   const [open, setOpen] = useState(false);
   const on = amount > 0;
+  // VMU-224: the arpeggiated chord row has no pattern of its own to shift or double.
+  const arpeggioOnly = track === "chords";
   const gesture = {
     onPointerDown: onBegin,
     onPointerUp: onEnd,
@@ -112,7 +114,8 @@ export default function VaryBar({ T, amount, track, tracks, onAmount, onToggle, 
                 type="button"
                 className="proto-a__btn vary-bar__shift"
                 aria-label={shiftLabel(steps)}
-                title={shiftLabel(steps)}
+                title={arpeggioOnly ? T.arpeggioFixed : shiftLabel(steps)}
+                disabled={arpeggioOnly}
                 data-vary="shift"
                 data-steps={steps}
                 onClick={() => onShift(steps)}
@@ -120,7 +123,7 @@ export default function VaryBar({ T, amount, track, tracks, onAmount, onToggle, 
                 {steps < 0 ? `‹ ${-steps}` : `${steps} ›`}
               </button>
             ))}
-            <button type="button" className="proto-a__btn" title={T.doubleHint} data-vary="double" onClick={onDouble}>
+            <button type="button" className="proto-a__btn" title={arpeggioOnly ? T.arpeggioFixed : T.doubleHint} disabled={arpeggioOnly} data-vary="double" onClick={onDouble}>
               {T.double}
             </button>
             <button

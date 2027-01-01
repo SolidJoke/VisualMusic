@@ -106,6 +106,7 @@ function AppDesktop() {
     currentlyPlayingNotes, setCurrentlyPlayingNotes,
     chordOctaveOffset, setChordOctaveOffset,
     chained, toggleChained,
+    arpeggio, setArpeggio,
     contextualScaleAbsoluteValues, setContextualScaleAbsoluteValues,
     lastClickedContext, setLastClickedContext,
     singlePlayContext, setSinglePlayContext,
@@ -916,6 +917,8 @@ function AppDesktop() {
       chordOctaveOffset={chordOctaveOffset}
       chained={chained}
       toggleChained={toggleChained}
+      arpeggio={arpeggio}
+      setArpeggio={setArpeggio}
       musicEngineContextValue={musicEngineContextValue}
       playbackContextValue={playbackContextValue}
       drawerPanel={studioHarmonyPanel}

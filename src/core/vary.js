@@ -101,7 +101,12 @@ export function isVaryActive(settings) {
  * @param {import("./timeline").TimelineTrack} track
  */
 export function isVaryTrack(track) {
-  return DRUM_ROLES.includes(track.role) || (track.role === "bass" && track.name === "Bass");
+  return DRUM_ROLES.includes(track.role) || (track.role === "bass" && track.name === "Bass") || arpeggioStrideOf(track) > 0;
+}
+
+/** VMU-224: steps between two notes of an arpeggiated chord row, 0 for any other row. */
+function arpeggioStrideOf(track) {
+  return (track.role === "chordHits" && /** @type {any} */ (track).arpeggiated) || 0;
 }
 
 /** The tracks the tools act on for a scope (a track id, or null = every one that varies). */
@@ -112,7 +117,7 @@ export function scopeTracks(doc, scope) {
 /** Whether the track keeps its beat: kick/snare beats, the bass's measure start. */
 function isProtected(track, step) {
   if (track.role === "kick" || track.role === "snare") return step % 4 === 0;
-  if (track.role === "bass") return step % STEPS_PER_MEASURE === 0;
+  if (track.role === "bass" || track.role === "chordHits") return step % STEPS_PER_MEASURE === 0;
   return false;
 }
 
@@ -166,7 +171,8 @@ export function varyCycle(track, window, cycle, seed, amount) {
     const u = rng.next(); // drawn at every step: the stream does not depend on the amount
     if (!(u < share) || isProtected(track, step)) return cell ? { ...cell } : null;
     changed.push(step);
-    return cell ? null : /** @type {import("./timeline").TimelineCell} */ ({ vel: "ghost" });
+    const len = arpeggioStrideOf(track);
+    return cell ? null : /** @type {import("./timeline").TimelineCell} */ (len ? { vel: "ghost", len } : { vel: "ghost" });
   });
   return { cells, changed };
 }
@@ -448,6 +454,9 @@ export function materializeVary(doc, settings, context) {
   /** @type {OverridePatch} */
   let patch = {};
   output.tracks.forEach((track, index) => {
+    // VMU-224: an arpeggiated row's hits are kept by the arpeggio (its
+    // `afterFreeze`), not written as the chord rhythm.
+    if (arpeggioStrideOf(track)) return;
     const before = source.tracks[index];
     const same = before && track.steps.every((cell, step) => sameCell(cell, before.steps[step] ?? null));
     if (same) return;

@@ -101,9 +101,10 @@
  * @property {(doc: TimelineDoc, settings: any, context: GeneratorContext) => GeneratorResult} apply
  * @property {(doc: TimelineDoc, settings: any, context: GeneratorContext & { source?: TimelineDoc }) => { overrides: any, settings: any }} [materialize]
  *   Figer (VMU-222). `context.source` is the chain's source document.
- * @property {(settings: any) => any} [afterFreeze] the settings this generator
- *   keeps once a LATER generator froze the loop (its effect is in the frozen
- *   cells now); the SAME object when nothing changes
+ * @property {(settings: any, output: TimelineDoc) => any} [afterFreeze] the settings
+ *   this generator keeps once a LATER generator froze the loop (its effect is in
+ *   the frozen cells now, or kept from `output`, the frozen generator's output:
+ *   VMU-224); the SAME object when nothing changes
  */
 
 /** No mark (a constant: a stable identity for the readers). */

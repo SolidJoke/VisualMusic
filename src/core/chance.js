@@ -30,7 +30,7 @@
  * removed, plus the list of the removed steps so that the grid can mark them:
  * what is seen, what is heard and what is exported are one and the same list.
  * The chord row is never touched (the chords are the progression's, not a
- * rhythm to thin out). Nothing here plays or draws: no React, no Tone, no
+ * rhythm to thin out), unless it is arpeggiated (VMU-224: one note per hit). Nothing here plays or draws: no React, no Tone, no
  * clock, no Math.random. timeline.js is read, never changed.
  *
  * @module core/chance
@@ -155,7 +155,8 @@ export function applyChance(doc, settings) {
 
   let changed = false;
   const tracks = doc.tracks.map((track) => {
-    if (!PLAYED_ROLES.includes(track.role)) return track;
+    // VMU-224: an arpeggiated chord row is a row of notes: it is thinned too.
+    if (!PLAYED_ROLES.includes(track.role) && !(/** @type {any} */ (track).arpeggiated)) return track;
     const density = densityOf(settings, track.id) / 100;
     const chances = settings.chances[track.id];
     if (density >= 1 && !chances) return track;

@@ -17,6 +17,7 @@ import { applyBassline, basslineAfterFreeze, emptyBassline, isBasslineActive, ma
 import { applyVary, emptyVary, isVaryActive, materializeVary } from "../vary";
 import { layerOfRow } from "../layers";
 import { applyMelody, emptyMelody, isMelodyActive, materializeMelody } from "../melody";
+import { applyArpeggio, arpeggioAfterFreeze, emptyArpeggio } from "../arpeggio";
 
 /** The variation a theme plays: "B", or "A" for anything else. */
 export function variationOf(theme) {
@@ -88,6 +89,24 @@ export const basslineGenerator = defineGenerator({
   materialize: (doc, bassline, context) => materializeBassline(doc, bassline, context),
   // A later Figer (Varier's) holds the line in its cells: the line is spent.
   afterFreeze: (bassline) => basslineAfterFreeze(bassline),
+});
+
+/**
+ * VMU-224 — the arpeggio (core/arpeggio.js): the chord row played one note at
+ * a time. An "edit" ("hear the original" leaves it out). It follows the chord
+ * layer (VMU-229). BEFORE the chance and Varier, which then treat the
+ * arpeggiated chord row like a row of hits; Figer keeps those hits in its
+ * settings (`afterFreeze`).
+ */
+export const arpeggioGenerator = defineGenerator({
+  id: "arpeggio",
+  kind: "edit",
+  reads: ["seed"],
+  initial: () => emptyArpeggio(),
+  isActive: (arpeggio) => arpeggio.on === true,
+  forNewStyle: (arpeggio, kept) => (kept?.includes("chords") || !arpeggio.on ? arpeggio : { ...arpeggio, on: false, frozen: null }),
+  apply: (doc, arpeggio, { seed }) => ({ doc: applyArpeggio(doc, arpeggio, seed) }),
+  afterFreeze: (arpeggio, output) => arpeggioAfterFreeze(arpeggio, output),
 });
 
 /**

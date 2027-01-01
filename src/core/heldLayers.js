@@ -262,7 +262,7 @@ export function isLayerModified(state, layer) {
     case "drums":
       return Object.keys(state.customDrums ?? {}).length > 0;
     case "chords":
-      return Boolean(state.customProgression || state.customRhythm || generators.progression?.A || generators.progression?.B || isArrangementActive(arrangement));
+      return Boolean(state.customProgression || state.customRhythm || generators.progression?.A || generators.progression?.B || generators.arpeggio?.on || isArrangementActive(arrangement));
     case "bass":
       return Boolean(state.suggestedBassTrack) || isBasslineActive(generators.bassline);
     default:

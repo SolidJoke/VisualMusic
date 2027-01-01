@@ -246,6 +246,8 @@ export default function PrototypeA({
   chordOctaveOffset,
   chained = false,
   toggleChained,
+  arpeggio,
+  setArpeggio,
   viewRequest = 0,
   onSendView,
   musicEngineContextValue,
@@ -1423,6 +1425,7 @@ export default function PrototypeA({
                   setDictType={setDictType}
                   chordOctave={chordOctaveSetting}
                   chaining={!isDictionary && toggleChained ? { on: chained, toggle: toggleChained } : null}
+                  arpeggio={!isDictionary && setArpeggio ? { settings: arpeggio, onChange: setArpeggio } : null}
                   keySetting={keySetting}
                   keyChords={keyChords}
                 />

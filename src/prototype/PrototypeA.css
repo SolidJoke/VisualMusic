@@ -599,6 +599,55 @@
   font-size: var(--fs-label);
 }
 
+/* VMU-224 - the arpeggio, next to « Enchaînés » (ArpeggioControl.jsx): one
+   button; its panel floats over what follows on a wide page and takes its place
+   in the sheet on the phone and the tablet. Every choice is a hit target. */
+.proto-a__field--arpeggio {
+  position: relative;
+  gap: 4px;
+}
+
+.proto-a .proto-a__arpeggio,
+.proto-a .proto-a__arpeggio-choice {
+  min-height: var(--hit-min);
+  white-space: nowrap;
+}
+
+.proto-a__arpeggio-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: max-content;
+  max-width: min(720px, calc(100vw - 16px));
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+.proto-a__arpeggio-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.proto-a__arpeggio-row > .proto-a__muted {
+  min-width: 10ch;
+}
+
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__arpeggio-panel {
+  position: static;
+  width: 100%;
+  max-width: none;
+  box-shadow: none;
+}
+
 /* The family: three joined segments, pressed like the mode tabs. */
 .proto-a__family {
   display: flex;
