@@ -5,6 +5,7 @@ import { useAppContext } from '../../context/AppContext';
 const MixerPanel = ({
   instrumentVolumes,
   handleInstrumentVolumeChange,
+  styleBalance,
   masterVolume,
   setMasterVolume,
   txt,
@@ -20,6 +21,8 @@ const MixerPanel = ({
         handleInstrumentVolumeChange={handleInstrumentVolumeChange}
         isPlaying={isPlaying}
         melodyLabel={activeTxt?.melodyRow}
+        styleBalance={styleBalance}
+        styleMixTxt={activeTxt?.styleMix}
       />
     </div>
   );

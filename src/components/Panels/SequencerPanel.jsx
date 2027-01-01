@@ -267,7 +267,7 @@ const SequencerPanel = ({
       </div>
 
       <div className="module-header" style={{ marginTop: sectionGap }}>
-        <span>🎹 {txt.harmonicSeq || "Harmonic Sequencer"}</span>
+        <span>{txt.harmonicSeq || translations.fr.harmonicSeq}</span>
       </div>
       <div className="scrollable-instrument">
         <PianoRoll

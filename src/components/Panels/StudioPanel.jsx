@@ -17,6 +17,7 @@ import CustomSelect from '../Common/CustomSelect';
 import { log } from '../../utils/debug';
 import extendedTheoryData from '../../core/extendedTheoryData.json';
 import InfoTooltip from '../Common/InfoTooltip';
+import StyleSounds from './StyleSounds';
 import TargetNotesSelector from '../Common/TargetNotesSelector';
 import { isQuickStartLoaded, quickStartPatterns, quickStartProgression } from '../../core/quickStart';
 import { insertChordAfter, totalSteps } from '../../core/progressionEdit';
@@ -239,6 +240,8 @@ const StudioPanel = ({
             🎧 {activeBrick.examples[lang]}
           </div>
         )}
+        {/* VMU-173: what to look for in the DAW, closed by default. */}
+        <StyleSounds styleName={activeBrick.name?.en} lang={lang} txt={txt} />
 
         <div
           style={{
