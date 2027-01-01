@@ -247,7 +247,7 @@ describe("VMU-261: the « Mélodie » row, « Proposer » and writing by hand ar
 
   it("the registry carries the four states and the row's entries", () => {
     expect(entriesOf("melody").map((f) => f.fn)).toEqual(["composer.melodie", "composer.melodie-muet", "composer.melodie-solo", "composer.melodie-proposer"]);
-    expect(entriesOf("melody:propose").length).toBe(7);
+    expect(entriesOf("melody:propose").length).toBe(8);
     expect(entriesOf("melody:propose-free").map((f) => f.fn)).toEqual(["composer.melodie-densite"]);
     expect(entriesOf("melody:write").length).toBe(6);
   });

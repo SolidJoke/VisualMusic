@@ -130,6 +130,8 @@ function AppDesktop() {
     melody: melodySettings, setMelody, toggleMelody, newMelodyVersion, freezeMelody, mathCircle, setMathCircle,
     // VMU-130: the « Mélodie » row written by hand, one note per cell.
     writeMelodyCell,
+    previewContinuation,
+    continueMelody,
     vary: varySettings, variedSteps, varyTracks, setVaryAmount, toggleVary, setVaryTrack, shiftTrack, doubleTrack, freezeVary, beginGesture, endGesture,
     // VMU-219: `styleBrick` is the style itself (its identity is what the
     // "style changed" effect below watches); `activeBrick` is that style in
@@ -225,8 +227,10 @@ function AppDesktop() {
       onToggle: toggleMelody,
       onNewVersion: newMelodyVersion,
       onFreeze: freezeMelody,
+      // VMU-284: « Continuer ma phrase ».
+      continuation: { preview: previewContinuation, apply: continueMelody },
     }),
-    [melodySettings, mathCircle, setMelody, toggleMelody, newMelodyVersion, freezeMelody],
+    [melodySettings, mathCircle, setMelody, toggleMelody, newMelodyVersion, freezeMelody, previewContinuation, continueMelody],
   );
 
   // VMU-228: what the one "Exporter MIDI" panel reads (ExportMidi.jsx): the

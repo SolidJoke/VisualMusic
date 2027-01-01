@@ -9,3 +9,77 @@
   color: var(--text-secondary);
   font-family: var(--font-mono);
 }
+
+/* VMU-284 — « Continuer ma phrase »: one column per block, four in a row, two on
+   an upright phone. 12 px at the least; the selects are hit targets. */
+.continue-phrase {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.continue-phrase__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.proto-a--phone .continue-phrase__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.continue-phrase__block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.continue-phrase__title {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.continue-phrase__mine,
+.continue-phrase__way {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--hit-min);
+}
+
+.continue-phrase__way {
+  padding: 0 8px;
+  background: var(--bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font: inherit;
+}
+
+.continue-phrase__notes {
+  overflow-wrap: anywhere;
+}
+
+.continue-phrase__say {
+  margin: 0;
+}
+
+.continue-phrase__say:empty {
+  display: none;
+}
+
+/* Two columns on a 390 px screen: the longest way's name must fit its select. */
+.proto-a--phone .continue-phrase__block {
+  padding: 4px;
+}
+
+.proto-a--phone .continue-phrase__way {
+  padding: 0;
+  font-size: 12px;
+}
