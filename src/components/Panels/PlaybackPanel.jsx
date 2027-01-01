@@ -11,6 +11,8 @@ const PlaybackPanel = ({
   currentBpm,
   instrumentVolumes,
   handleInstrumentVolumeChange,
+  // VMU-172: { on, toggle } in the Studio, null in the Dictionary.
+  styleBalance,
   displayMode,
   setDisplayMode,
   fretboardZone,
@@ -53,6 +55,7 @@ const PlaybackPanel = ({
       <MixerPanel
         instrumentVolumes={instrumentVolumes}
         handleInstrumentVolumeChange={handleInstrumentVolumeChange}
+        styleBalance={styleBalance}
         masterVolume={masterVolume}
         setMasterVolume={setMasterVolume}
         txt={txt}
