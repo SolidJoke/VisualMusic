@@ -113,6 +113,42 @@
       "melody": 0
     }
   },
+  "Funk/Disco Loop": {
+    "timbres": {
+      "fr": "Basse électrique nette, guitare courte, clavier percussif, claps.",
+      "en": "Crisp electric bass, short guitar, percussive keys, claps.",
+      "pt": "Baixo elétrico nítido, guitarra curta, teclado percussivo, palmas.",
+      "zh": "清晰的电贝斯、短促的吉他、打击感键盘、拍手声。"
+    },
+    "effects": {
+      "fr": "Compression sur la basse, effet de phase sur le clavier, pompage calé sur la grosse caisse.",
+      "en": "Compression on the bass, phaser on the keys, pumping timed to the kick.",
+      "pt": "Compressão no baixo, phaser no teclado, bombeamento no tempo do bumbo.",
+      "zh": "贝斯加压缩，键盘加移相，随底鼓做抽吸效果。"
+    },
+    "mixing": {
+      "fr": "Devant : basse et grosse caisse. Guitare et piano courts au milieu, mélodie derrière.",
+      "en": "Front: bass and kick. Short guitar and piano in the middle, melody behind.",
+      "pt": "Na frente: baixo e bumbo. Guitarra e piano curtos no meio, melodia atrás.",
+      "zh": "前面：贝斯和底鼓。短促的吉他和钢琴居中，旋律在后。"
+    },
+    "front": [
+      "bass",
+      "kick"
+    ],
+    "back": [
+      "melody"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -1,
+      "hat": -2,
+      "bass": 0,
+      "piano": -2.5,
+      "guitar": -1.5,
+      "melody": -3
+    }
+  },
   "Jazz Turnaround (ii-V-I)": {
     "timbres": {
       "fr": "Piano acoustique ou électrique, contrebasse, balais ou batterie très douce.",
@@ -186,6 +222,44 @@
       "bass": -3,
       "piano": -4,
       "guitar": 0,
+      "melody": -1
+    }
+  },
+  "Groovy Funk": {
+    "timbres": {
+      "fr": "Clavier percussif, section de cuivres courts, batterie sèche et serrée.",
+      "en": "Percussive keys, short horn section stabs, dry tight drums.",
+      "pt": "Teclado percussivo, naipe de metais curtos, bateria seca e justa.",
+      "zh": "打击感键盘、短促的铜管组、干而紧的鼓。"
+    },
+    "effects": {
+      "fr": "Pédale wah au clavier ou à la guitare, compression sur la basse, peu de réverbération.",
+      "en": "Wah on keys or guitar, compression on the bass, little reverb.",
+      "pt": "Wah no teclado ou na guitarra, compressão no baixo, pouco reverb.",
+      "zh": "键盘或吉他加哇音，贝斯加压缩，混响很少。"
+    },
+    "mixing": {
+      "fr": "Devant : basse et caisse claire. Guitare juste derrière, piano et mélodie en touches.",
+      "en": "Front: bass and snare. Guitar just behind, piano and melody as touches.",
+      "pt": "Na frente: baixo e caixa. Guitarra logo atrás, piano e melodia em toques.",
+      "zh": "前面：贝斯和军鼓。吉他紧随其后，钢琴和旋律点缀即可。"
+    },
+    "front": [
+      "bass",
+      "snare"
+    ],
+    "back": [
+      "guitar",
+      "piano",
+      "melody"
+    ],
+    "offsets": {
+      "kick": -1,
+      "snare": 0,
+      "hat": -2,
+      "bass": 0,
+      "piano": -3,
+      "guitar": -2,
       "melody": -1
     }
   },
@@ -336,6 +410,43 @@
       "piano": 0,
       "guitar": -2,
       "melody": 0
+    }
+  },
+  "Disco Funk": {
+    "timbres": {
+      "fr": "Cordes, cuivres et chœurs, guitare en coups courts, piano, claps nets.",
+      "en": "Strings, horns and choirs, chopped guitar, piano, crisp claps.",
+      "pt": "Cordas, metais e coros, guitarra em toques curtos, piano, palmas nítidas.",
+      "zh": "弦乐、铜管和合唱、短切吉他、钢琴、清脆的拍手。"
+    },
+    "effects": {
+      "fr": "Réverbération sur les cordes et les claps, pompage léger calé sur la grosse caisse.",
+      "en": "Reverb on strings and claps, light pumping timed to the kick.",
+      "pt": "Reverb nas cordas e nas palmas, bombeamento leve no tempo do bumbo.",
+      "zh": "弦乐和拍手加混响，随底鼓做轻微抽吸。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse et basse. Accords en fond, guitare fine sur le côté.",
+      "en": "Front: kick and bass. Chords in the background, thin guitar to one side.",
+      "pt": "Na frente: bumbo e baixo. Acordes ao fundo, guitarra fina num lado.",
+      "zh": "前面：底鼓和贝斯。和弦作背景，纤细的吉他放在一侧。"
+    },
+    "front": [
+      "kick",
+      "bass"
+    ],
+    "back": [
+      "piano",
+      "guitar"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -1,
+      "hat": -2,
+      "bass": 0,
+      "piano": -3,
+      "guitar": -3,
+      "melody": -1
     }
   },
   "Classic Rock": {
