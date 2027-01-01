@@ -50,7 +50,8 @@ import MelodyCellPicker from './MelodyCellPicker';
 export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = -1, viewRequest = 0, chance = null, groove = null, vary = null, mute = null, write = null }) {
     const swingShift = groove?.swingShift || 0;
     const variedCount = vary ? tracks.reduce((n, t) => n + (t ? (vary.steps?.[t.id]?.length ?? 0) : 0), 0) : 0;
-    const chanceTracks = chance ? tracks.filter((t) => t && t.role !== 'chordHits') : [];
+    // VMU-224: the chord row has chances only when arpeggiated (one note per hit).
+    const chanceTracks = chance ? tracks.filter((t) => t && (t.role !== 'chordHits' || t.arpeggiated)) : [];
     const [isZoomed, setIsZoomed] = React.useState(false);
     const [pageSize, setPageSize] = React.useState(16); // 16, 32, or 64 steps visible
     const [currentPage, setCurrentPage] = React.useState(0); // 0-indexed page
@@ -203,8 +204,8 @@ export default function PianoRoll({ tracks = [], totalSteps = 16, currentStep = 
                 const colorClass = `bg-${track.name.toLowerCase()}`;
                 // VMU-237: the row carries its instrument's lane colour (a clap is a snare family row, like its lit cells).
                 const lane = track.name.toLowerCase() === 'clap' ? 'snare' : track.name.toLowerCase();
-                // VMU-221: this row's chances and removed hits (none for the chord row).
-                const withChance = Boolean(chance) && track.role !== 'chordHits';
+                // VMU-221: this row's chances and removed hits (none for the chord row, unless arpeggiated).
+                const withChance = Boolean(chance) && (track.role !== 'chordHits' || Boolean(track.arpeggiated));
                 // VMU-130: the « Mélodie » row's cells open the note picker.
                 const writable = writing && track === writeTrack;
                 // VMU-261: the parity registry names the « Mélodie » row, whatever its state.

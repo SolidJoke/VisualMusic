@@ -17,6 +17,7 @@
  */
 import { midiToNoteName } from "../core/theory";
 import { extraDrumVoice } from "./trackMapping";
+import { arpeggioIndex } from "../core/arpeggio";
 
 /**
  * The AudioEngine exports a step is played on.
@@ -74,6 +75,19 @@ export function toneDuration(steps) {
  */
 
 /**
+ * VMU-224: the one note of the guitar's grip an arpeggiated hit plays, the same
+ * pattern over the grip's notes from the lowest; the whole grip otherwise.
+ *
+ * @param {Array<{ absoluteValue: number }>} grip
+ * @param {import("./dispatch").ArpeggioHit} [hit]
+ */
+function arpeggiated(grip, hit) {
+  if (!hit || grip.length === 0) return grip;
+  const notes = [...grip].sort((a, b) => a.absoluteValue - b.absoluteValue);
+  return [notes[arpeggioIndex(hit.pattern, hit.position, notes.length, hit.seed)]];
+}
+
+/**
  * Plays one step's events at `time`. Drums: the kick synth is pitched and
  * always plays C1; snare and hat are noise, unpitched. The chord goes through
  * `playDictionaryNote`, which takes no velocity — the piano sounds at Tone's
@@ -124,7 +138,7 @@ export function playStepEvents(synths, events, time, options = {}) {
         // chord (core/guitarGrip.js), not the theoretical chord fold: the
         // notes are the neck's own cells, so what the neck lights is what the
         // guitar sounds.
-        const grip = options.guitarNotes || [];
+        const grip = arpeggiated(options.guitarNotes || [], event.arpeggio);
         const notesToPlay = grip.map((c) => midiToNoteName(c.absoluteValue));
         synths.playDictionaryNote("guitar", notesToPlay, duration, at, ...chordForce);
         notes.push(...grip.map((c) => /** @type {PlayedNote} */ ({ absoluteValue: c.absoluteValue, instrument: "guitar", nearShape: true })));
