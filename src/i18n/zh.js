@@ -113,6 +113,7 @@ export default {
   posMid: "中把位 (5-9)",
   posHigh: "高把位 (10-14)",
   drumMachine: "🥁 鼓机",
+  harmonicSeq: "🎹 和声音序器",
   melodicSeq: "🎹 旋律音序器",
   // VMU-258: the « Mélodie » row of the melodic sequencer, and its mixer fader.
   melodyRow: "旋律",

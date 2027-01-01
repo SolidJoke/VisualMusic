@@ -116,7 +116,7 @@ export default function DAWHelper({ drumTracks = [], melodyTracks = [], bpm, gen
                                 {' '}— {labels.ghost}: {formatSteps(track.lowVelocitySteps)}
                             </span>
                         )}
-                        {' '}({describePattern(track.name, track.activeSteps)})
+                        {' '}({describePattern(track.name, track.activeSteps, labels.rhythm)})
                     </span>
                 </div>
             ))}
@@ -182,33 +182,28 @@ function formatPitchSteps(pitchSteps, activeSteps) {
         .join(', ');
 }
 
-/** Describe a common drum pattern in musical terms */
-function describePattern(name, steps) {
+/**
+ * Name a drum row's rhythm from the steps it plays (VMU-279), never from their
+ * number alone: a name is given only to the exact figure, anything else is
+ * counted.
+ */
+function describePattern(name, steps, rhythm) {
     const n = name.toLowerCase();
-    const len = steps.length;
+    const is = (...figure) => arraysEqual(steps, figure);
 
     if (n.includes('kick')) {
-        if (arraysEqual(steps, [0, 4, 8, 12])) return 'four-on-the-floor';
-        if (arraysEqual(steps, [0, 8])) return 'beats 1 & 3';
-        if (len <= 2) return 'sparse';
-        if (len >= 8) return 'double kick';
-        return `${len} hits`;
+        if (is(0, 4, 8, 12)) return rhythm.fourOnFloor;
+        if (is(0, 8)) return rhythm.beats13;
+    } else if (n.includes('snare') || n.includes('clap')) {
+        if (is(4, 12)) return rhythm.backbeat;
+        if (is(8)) return rhythm.halftime;
+    } else if (n.includes('hat')) {
+        if (steps.length === 16) return rhythm.sixteenths;
+        if (is(0, 2, 4, 6, 8, 10, 12, 14)) return rhythm.eighths;
+        if (is(0, 4, 8, 12)) return rhythm.quarters;
+        if (is(2, 6, 10, 14)) return rhythm.offbeats;
     }
-    if (n.includes('snare') || n.includes('clap')) {
-        if (arraysEqual(steps, [4, 12])) return 'backbeat (2 & 4)';
-        if (arraysEqual(steps, [8])) return 'halftime (beat 3)';
-        return `${len} hits`;
-    }
-    if (n.includes('hat')) {
-        if (len >= 16) return '16th notes (all)';
-        if (len === 8) return '8th notes';
-        if (len === 4) return 'quarter notes';
-        return `${len} hits`;
-    }
-    if (n.includes('bass')) {
-        return `Bass pattern (${len} hits)`;
-    }
-    return `${len} hits`;
+    return (steps.length === 1 ? rhythm.oneHit : rhythm.hits).replace('{n}', String(steps.length));
 }
 
 function arraysEqual(a, b) {
@@ -220,9 +215,21 @@ function arraysEqual(a, b) {
 const LABELS = {
     fr: {
         title: '📋 Aide DAW — Reproduire ce pattern',
-        steps: 'Steps',
-        ghost: 'Ghost notes',
+        steps: 'Cases',
+        ghost: 'Coups doux',
         pitches: 'Hauteurs (R=Fondamentale, 3=Tierce, 5=Quinte)',
+        rhythm: {
+            fourOnFloor: 'un coup sur chaque temps',
+            beats13: 'temps 1 et 3',
+            backbeat: 'temps 2 et 4',
+            halftime: 'temps 3 seulement',
+            sixteenths: 'toutes les cases',
+            eighths: 'une case sur deux',
+            quarters: 'un coup sur chaque temps',
+            offbeats: 'à contretemps',
+            oneHit: '1 coup',
+            hits: '{n} coups',
+        },
         steps16th: 'doubles-croches par mesure',
         pitchInfo: '💡 Les étiquettes (R, 3, 5, etc.) indiquent le degré par rapport à l\'accord en cours.',
         copy: 'Copier la progression',
@@ -234,6 +241,18 @@ const LABELS = {
         steps: 'Steps',
         ghost: 'Ghost notes',
         pitches: 'Pitches (R=Root, 3=Third, 5=Fifth)',
+        rhythm: {
+            fourOnFloor: 'four-on-the-floor',
+            beats13: 'beats 1 & 3',
+            backbeat: 'backbeat (2 & 4)',
+            halftime: 'halftime (beat 3)',
+            sixteenths: '16th notes (all)',
+            eighths: '8th notes',
+            quarters: 'quarter notes',
+            offbeats: 'off-beats',
+            oneHit: '1 hit',
+            hits: '{n} hits',
+        },
         steps16th: '16th notes per bar',
         pitchInfo: '💡 Labels (R, 3, 5, etc.) indicate the scale degree relative to the active chord.',
         copy: 'Copy the progression',
@@ -242,9 +261,21 @@ const LABELS = {
     },
     pt: {
         title: '📋 Ajuda DAW — Reproduzir este padrão',
-        steps: 'Steps',
-        ghost: 'Ghost notes',
+        steps: 'Passos',
+        ghost: 'Toques suaves',
         pitches: 'Alturas (R=Fundamental, 3=Terça, 5=Quinta)',
+        rhythm: {
+            fourOnFloor: 'um toque em cada tempo',
+            beats13: 'tempos 1 e 3',
+            backbeat: 'tempos 2 e 4',
+            halftime: 'só no tempo 3',
+            sixteenths: 'todos os passos',
+            eighths: 'um passo em cada dois',
+            quarters: 'um toque em cada tempo',
+            offbeats: 'no contratempo',
+            oneHit: '1 toque',
+            hits: '{n} toques',
+        },
         steps16th: 'semicolcheias por compasso',
         pitchInfo: '💡 As etiquetas (R, 3, 5, etc.) indicam o grau em relação ao acorde em curso.',
         copy: 'Copiar a progressão',
@@ -253,9 +284,21 @@ const LABELS = {
     },
     zh: {
         title: '📋 DAW 帮助 — 复制此节奏',
-        steps: 'Steps',
-        ghost: 'Ghost notes',
+        steps: '格',
+        ghost: '轻击',
         pitches: '音高 (R=根音, 3=三度, 5=五度)',
+        rhythm: {
+            fourOnFloor: '每拍一击',
+            beats13: '第 1、3 拍',
+            backbeat: '第 2、4 拍',
+            halftime: '只在第 3 拍',
+            sixteenths: '每格一击',
+            eighths: '隔一格一击',
+            quarters: '每拍一击',
+            offbeats: '反拍',
+            oneHit: '1 击',
+            hits: '{n} 击',
+        },
         steps16th: '十六分音符/小节',
         pitchInfo: '💡 标签 (R、3、5 等) 表示相对于当前和弦的级数。',
         copy: '复制和弦进行',
