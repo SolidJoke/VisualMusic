@@ -113,6 +113,43 @@
       "melody": 0
     }
   },
+  "Epic Metal": {
+    "timbres": {
+      "fr": "Guitares saturées doublées, basse saturée, grosse caisse claquante, cordes ou chœurs.",
+      "en": "Doubled distorted guitars, distorted bass, clicky kick, strings or choirs.",
+      "pt": "Guitarras saturadas dobradas, baixo saturado, bumbo estalado, cordas ou coros.",
+      "zh": "双轨失真吉他、失真贝斯、清脆的底鼓、弦乐或合唱。"
+    },
+    "effects": {
+      "fr": "Moins de saturation qu'on croit sur les guitares doublées, grande réverbération aux cordes.",
+      "en": "Less distortion than you think on doubled guitars, big reverb on the strings.",
+      "pt": "Menos distorção do que parece nas guitarras dobradas, reverb grande nas cordas.",
+      "zh": "双轨吉他的失真要比想象的少，弦乐加大混响。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare et grosse caisse. Basse collée à la grosse caisse, accords derrière.",
+      "en": "Front: guitar and kick. Bass locked to the kick, chords behind.",
+      "pt": "Na frente: guitarra e bumbo. Baixo colado ao bumbo, acordes atrás.",
+      "zh": "前面：吉他和底鼓。贝斯紧跟底鼓，和弦在后。"
+    },
+    "front": [
+      "guitar",
+      "kick"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -0.5,
+      "hat": -3,
+      "bass": -3,
+      "piano": -4,
+      "guitar": 0,
+      "melody": -1
+    }
+  },
   "60s Rock": {
     "timbres": {
       "fr": "Guitares claires qui sonnent, basse mélodique, tambourin, orgue ou piano.",
@@ -184,6 +221,44 @@
       "piano": -2,
       "guitar": -2,
       "melody": 0
+    }
+  },
+  "Groove Metal": {
+    "timbres": {
+      "fr": "Guitares très saturées et serrées, basse avec du grain, batterie sèche.",
+      "en": "Very distorted, tight guitars, gritty bass, dry drums.",
+      "pt": "Guitarras muito saturadas e justas, baixo com sujeira, bateria seca.",
+      "zh": "高失真且整齐的吉他、带颗粒感的贝斯、干的鼓。"
+    },
+    "effects": {
+      "fr": "Coupe-bruit sur les guitares et les fûts entre les coups, presque pas de réverbération.",
+      "en": "Noise gate on guitars and drums between hits, almost no reverb.",
+      "pt": "Gate nas guitarras e tambores entre os golpes, quase nenhum reverb.",
+      "zh": "吉他和鼓在击打之间加噪声门，几乎不加混响。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare, grosse caisse et caisse claire. Basse dessous, piano presque absent.",
+      "en": "Front: guitar, kick and snare. Bass underneath, piano almost gone.",
+      "pt": "Na frente: guitarra, bumbo e caixa. Baixo por baixo, piano quase ausente.",
+      "zh": "前面：吉他、底鼓和军鼓。贝斯在下，钢琴几乎听不到。"
+    },
+    "front": [
+      "guitar",
+      "kick",
+      "snare"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -3,
+      "bass": -3,
+      "piano": -6,
+      "guitar": 0,
+      "melody": -2
     }
   },
   "Modern Pop (Ballad)": {
