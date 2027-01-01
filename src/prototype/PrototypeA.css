@@ -602,8 +602,11 @@
 /* VMU-224 - the arpeggio, next to « Enchaînés » (ArpeggioControl.jsx): one
    button; its panel floats over what follows on a wide page and takes its place
    in the sheet on the phone and the tablet. Every choice is a hit target. */
-.proto-a__field--arpeggio {
+/* The « ? » stays on the button's line (the button leaves it its room); the
+   panel, in the sheet, wraps under both. */
+.proto-a .proto-a__field.proto-a__field--arpeggio {
   position: relative;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
@@ -611,6 +614,12 @@
 .proto-a .proto-a__arpeggio-choice {
   min-height: var(--hit-min);
   white-space: nowrap;
+}
+
+/* In a narrow column the words wrap inside the button. 56px: the « ? » and the gap. */
+:is(.proto-a--phone, .proto-a--tablet) .proto-a__field.proto-a__field--arpeggio > .proto-a__arpeggio {
+  max-width: calc(100% - 56px);
+  white-space: normal;
 }
 
 .proto-a__arpeggio-panel {
