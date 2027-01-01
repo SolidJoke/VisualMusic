@@ -298,6 +298,44 @@
       "melody": -1
     }
   },
+  "Joyful Reggae": {
+    "timbres": {
+      "fr": "Orgue à contretemps (la « bulle »), guitare coupée net, basse grave et ronde, cuivres.",
+      "en": "Offbeat organ (the \"bubble\"), choked guitar, deep round bass, horns.",
+      "pt": "Órgão no contratempo (a \"bolha\"), guitarra abafada, baixo grave e redondo, metais.",
+      "zh": "反拍风琴（“冒泡”）、即停即收的吉他、低沉圆润的贝斯、铜管。"
+    },
+    "effects": {
+      "fr": "Réverbération à ressort sur guitare et caisse claire, écho qui répète sur quelques coups.",
+      "en": "Spring reverb on guitar and snare, a repeating echo thrown on a few hits.",
+      "pt": "Reverb de mola na guitarra e na caixa, eco repetido em alguns golpes.",
+      "zh": "吉他和军鼓加弹簧混响，个别击打甩出重复回声。"
+    },
+    "mixing": {
+      "fr": "Devant : la basse, très nette. Batterie ensuite ; guitare et piano légers.",
+      "en": "Front: the bass, very clear. Drums next; light guitar and piano.",
+      "pt": "Na frente: o baixo, bem claro. Depois a bateria; guitarra e piano leves.",
+      "zh": "前面：非常突出的贝斯。其次是鼓；吉他和钢琴轻一些。"
+    },
+    "front": [
+      "bass"
+    ],
+    "back": [
+      "kick",
+      "snare",
+      "guitar",
+      "piano"
+    ],
+    "offsets": {
+      "kick": -2,
+      "snare": -2.5,
+      "hat": -4,
+      "bass": 0,
+      "piano": -3,
+      "guitar": -2,
+      "melody": -1
+    }
+  },
   "Berlin School Ambient": {
     "timbres": {
       "fr": "Synthés analogiques en boucle, nappes de cordes et de chœurs, pas de batterie.",
@@ -595,6 +633,44 @@
       "melody": -2
     }
   },
+  "Middle Eastern": {
+    "timbres": {
+      "fr": "Darbuka, tambourin (riq), luth oud, cithare qanun, flûte ney, violons.",
+      "en": "Darbuka, tambourine (riq), oud lute, qanun zither, ney flute, violins.",
+      "pt": "Darbuka, pandeiro (riq), alaúde oud, cítara qanun, flauta ney, violinos.",
+      "zh": "达布卡鼓、铃鼓（riq）、乌德琴、卡龙琴、奈笛、小提琴。"
+    },
+    "effects": {
+      "fr": "Peu d'effets : une réverbération de salle discrète, la même pour tous.",
+      "en": "Few effects: one discreet room reverb, shared by everything.",
+      "pt": "Poucos efeitos: um reverb de sala discreto, o mesmo para todos.",
+      "zh": "效果要少：所有乐器共用一个低调的房间混响。"
+    },
+    "mixing": {
+      "fr": "Devant : mélodie et percussions (grosse caisse, rim). Basse en soutien, accords rares.",
+      "en": "Front: melody and percussion (kick, rim). Bass in support, sparse chords.",
+      "pt": "Na frente: melodia e percussão (bumbo, aro). Baixo de apoio, poucos acordes.",
+      "zh": "前面：旋律和打击乐（底鼓、鼓边）。贝斯作衬托，和弦很少。"
+    },
+    "front": [
+      "melody",
+      "kick",
+      "snare"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -2,
+      "bass": -4,
+      "piano": -5,
+      "guitar": -4,
+      "melody": 0
+    }
+  },
   "Modern Pop (Ballad)": {
     "timbres": {
       "fr": "Piano doux, basse tenue et simple, batterie très légère, voix en avant.",
@@ -859,6 +935,43 @@
       "piano": -4,
       "guitar": -4,
       "melody": -2.5
+    }
+  },
+  "Afrobeat": {
+    "timbres": {
+      "fr": "Cuivres à l'unisson, guitares qui s'entrelacent, congas, orgue et basse répétitive.",
+      "en": "Horns in unison, interlocking guitars, congas, organ and a repeating bass.",
+      "pt": "Metais em uníssono, guitarras entrelaçadas, congas, órgão e baixo repetitivo.",
+      "zh": "齐奏的铜管、交织的吉他、康加鼓、风琴和反复的贝斯。"
+    },
+    "effects": {
+      "fr": "Son direct, peu d'effets : petite réverbération de pièce, sans compression lourde.",
+      "en": "A live, direct sound with few effects: small room reverb, no heavy compression.",
+      "pt": "Som ao vivo, poucos efeitos: reverb de sala pequeno, sem compressão pesada.",
+      "zh": "现场直接的声音，效果很少：小房间混响，不做重压缩。"
+    },
+    "mixing": {
+      "fr": "Devant : la batterie et la basse. Guitare et mélodie autour, piano en fond.",
+      "en": "Front: drums and bass. Guitar and melody around them, piano in the back.",
+      "pt": "Na frente: bateria e baixo. Guitarra e melodia em volta, piano ao fundo.",
+      "zh": "前面：鼓和贝斯。吉他和旋律环绕，钢琴在后。"
+    },
+    "front": [
+      "kick",
+      "snare",
+      "bass"
+    ],
+    "back": [
+      "piano"
+    ],
+    "offsets": {
+      "kick": -1,
+      "snare": -1,
+      "hat": -1.5,
+      "bass": 0,
+      "piano": -3,
+      "guitar": -1,
+      "melody": -1
     }
   },
   "R&B / Neo-Soul": {
