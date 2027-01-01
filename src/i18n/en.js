@@ -251,7 +251,7 @@ export default {
     wayFor: "How to continue, {bars}",
     waySame: "Same",
     waySameHint: "The same notes you hear, whatever the chord.",
-    wayFollow: "Follows the chord",
+    wayFollow: "Follow chord",
     wayFollowHint: "The same cells under the new chord, an octave up or down if that makes the jump smaller.",
     wayWider: "Wider",
     wayWiderHint: "The scale steps from the first note, doubled. A note too far comes back to within an octave.",
