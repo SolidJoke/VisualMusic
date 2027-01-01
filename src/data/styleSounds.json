@@ -36,6 +36,46 @@
       "melody": 0
     }
   },
+  "Rock / Blues (Basic)": {
+    "timbres": {
+      "fr": "Guitare électrique un peu saturée, basse qui marche, batterie simple, piano possible.",
+      "en": "Slightly overdriven electric guitar, walking bass, plain drums, maybe a piano.",
+      "pt": "Guitarra elétrica um pouco saturada, baixo caminhante, bateria simples, piano opcional.",
+      "zh": "略带过载的电吉他、行走贝斯、简单的鼓，也可加钢琴。"
+    },
+    "effects": {
+      "fr": "Saturation modérée et un écho très court sur la guitare, peu de réverbération.",
+      "en": "Moderate overdrive and a very short echo on the guitar, little reverb.",
+      "pt": "Saturação moderada e um eco muito curto na guitarra, pouco reverb.",
+      "zh": "吉他加适度过载和很短的回声，混响很少。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare et mélodie. Basse et batterie serrées derrière, piano au fond.",
+      "en": "Front: guitar and melody. Tight bass and drums behind, piano at the back.",
+      "pt": "Na frente: guitarra e melodia. Baixo e bateria justos atrás, piano ao fundo.",
+      "zh": "前面：吉他和旋律。紧实的贝斯和鼓在后面，钢琴在最里面。"
+    },
+    "front": [
+      "guitar",
+      "melody"
+    ],
+    "back": [
+      "bass",
+      "kick",
+      "snare",
+      "hat",
+      "piano"
+    ],
+    "offsets": {
+      "kick": -1,
+      "snare": -1,
+      "hat": -3,
+      "bass": -3.5,
+      "piano": -4,
+      "guitar": 0,
+      "melody": 0
+    }
+  },
   "Doo-Wop Ballad (50s)": {
     "timbres": {
       "fr": "Voix en chœur, piano en accords répétés, contrebasse ronde et batterie discrète.",
@@ -70,6 +110,79 @@
       "bass": -1,
       "piano": -1.5,
       "guitar": -3,
+      "melody": 0
+    }
+  },
+  "60s Rock": {
+    "timbres": {
+      "fr": "Guitares claires qui sonnent, basse mélodique, tambourin, orgue ou piano.",
+      "en": "Bright ringing guitars, melodic bass, tambourine, organ or piano.",
+      "pt": "Guitarras limpas e cintilantes, baixo melódico, pandeiro, órgão ou piano.",
+      "zh": "清亮叮当的吉他、旋律化的贝斯、铃鼓、风琴或钢琴。"
+    },
+    "effects": {
+      "fr": "Réverbération à plaque sur la voix et la caisse claire, trémolo possible à la guitare.",
+      "en": "Plate reverb on voice and snare, tremolo on the guitar if you like.",
+      "pt": "Reverb de placa na voz e na caixa, trêmolo opcional na guitarra.",
+      "zh": "人声和军鼓加板式混响，吉他可加颤音。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare et mélodie. Basse bien audible, piano et charley plus loin.",
+      "en": "Front: guitar and melody. Bass clearly heard, piano and hi-hat further back.",
+      "pt": "Na frente: guitarra e melodia. Baixo bem audível, piano e chimbal mais atrás.",
+      "zh": "前面：吉他和旋律。贝斯清晰可闻，钢琴和踩镲靠后。"
+    },
+    "front": [
+      "guitar",
+      "melody"
+    ],
+    "back": [
+      "piano",
+      "hat"
+    ],
+    "offsets": {
+      "kick": -2,
+      "snare": -1,
+      "hat": -3,
+      "bass": -1,
+      "piano": -3,
+      "guitar": 0,
+      "melody": 0
+    }
+  },
+  "Progressive Rock": {
+    "timbres": {
+      "fr": "Orgue, nappes de cordes et synthé solo, basse jouée au médiator, bien présente.",
+      "en": "Organ, string pads and solo synth, a present bass played with a pick.",
+      "pt": "Órgão, camas de cordas e sintetizador solo, baixo de palheta bem presente.",
+      "zh": "风琴、弦乐铺底和独奏合成器，用拨片弹奏、存在感强的贝斯。"
+    },
+    "effects": {
+      "fr": "Haut-parleur tournant sur l'orgue, écho sur les solos, réverbération ample sur les nappes.",
+      "en": "Rotary speaker on the organ, echo on solos, wide reverb on the pads.",
+      "pt": "Caixa rotativa no órgão, eco nos solos, reverb amplo nas camas.",
+      "zh": "风琴加旋转音箱效果，独奏加回声，铺底加宽广混响。"
+    },
+    "mixing": {
+      "fr": "Devant : basse et mélodie. Les accords au piano en dessous, batterie nette.",
+      "en": "Front: bass and melody. Piano chords underneath, crisp drums.",
+      "pt": "Na frente: baixo e melodia. Acordes de piano por baixo, bateria nítida.",
+      "zh": "前面：贝斯和旋律。钢琴和弦垫在下面，鼓要清晰。"
+    },
+    "front": [
+      "bass",
+      "melody"
+    ],
+    "back": [
+      "piano"
+    ],
+    "offsets": {
+      "kick": -2,
+      "snare": -1.5,
+      "hat": -3,
+      "bass": 0,
+      "piano": -2,
+      "guitar": -2,
       "melody": 0
     }
   },
@@ -109,6 +222,44 @@
       "piano": 0,
       "guitar": -2,
       "melody": 0
+    }
+  },
+  "Classic Rock": {
+    "timbres": {
+      "fr": "Deux guitares saturées, basse ronde, grosse batterie, un orgue en soutien.",
+      "en": "Two overdriven guitars, round bass, big drums, an organ in support.",
+      "pt": "Duas guitarras saturadas, baixo redondo, bateria grande, órgão de apoio.",
+      "zh": "两把过载吉他、圆润的贝斯、大气的鼓，风琴作衬底。"
+    },
+    "effects": {
+      "fr": "Saturation d'ampli sur les guitares, un peu de réverbération de pièce sur la batterie.",
+      "en": "Amp overdrive on the guitars, a little room reverb on the drums.",
+      "pt": "Saturação de amplificador nas guitarras, um pouco de reverb de sala na bateria.",
+      "zh": "吉他用音箱过载，鼓加少量房间混响。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare, caisse claire et grosse caisse. Basse juste dessous, piano loin.",
+      "en": "Front: guitar, snare and kick. Bass just underneath, piano far back.",
+      "pt": "Na frente: guitarra, caixa e bumbo. Baixo logo abaixo, piano distante.",
+      "zh": "前面：吉他、军鼓和底鼓。贝斯紧贴在下，钢琴放远。"
+    },
+    "front": [
+      "guitar",
+      "snare",
+      "kick"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -3,
+      "bass": -3,
+      "piano": -4,
+      "guitar": 0,
+      "melody": -1
     }
   }
 }
