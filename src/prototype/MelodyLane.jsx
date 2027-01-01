@@ -140,48 +140,48 @@ export default function MelodyLane({ T, settings, circle, onChange, onToggle, on
             </>
           ) : (
             <>
-          <div className="bass-lane__row">
-            <button
-              type="button"
-              className={`proto-a__btn ${on ? "is-active" : ""}`}
-              aria-pressed={on}
-              title={on ? T.removeHint : T.proposeHint}
-              data-melody="propose"
-              data-fn="composer.melodie-proposer-lancer"
-              onClick={onToggle}
-            >
-              {on ? T.remove : T.propose}
-            </button>
-            <button type="button" className="proto-a__btn" title={T.newVersionHint} data-melody="new-version" data-fn="composer.melodie-autre-version" onClick={onNewVersion}>
-              {T.newVersion}
-            </button>
-            <span className="melody-lane__seed" data-melody="seed">{T.version.replace("{seed}", formatSeed(settings.seed))}</span>
-          </div>
-          {choice("leaps", MELODY_LEAPS, T.leapsHint)}
-          {choice("chordTones", MELODY_CHORD_TONES, T.chordTonesHint)}
-          {choice("range", MELODY_RANGES, T.rangeHint)}
-          {choice("rhythm", MELODY_RHYTHMS, "")}
-          {settings.rhythm === "free" && choice("density", MELODY_DENSITIES, T.densityHint)}
-          <div className="bass-lane__row">
-            <button
-              type="button"
-              className="proto-a__btn"
-              disabled={!on}
-              title={on ? T.freezeHint : T.freezeNeeds}
-              aria-label={`${T.freeze}${on ? "" : ` — ${T.freezeNeeds}`}`}
-              data-melody="freeze"
-              data-fn="composer.melodie-figer"
-              onClick={onFreeze}
-            >
-              {T.freeze}
-            </button>
-            <button type="button" className="proto-a__btn" data-melody="close" onClick={() => setOpen(false)}>
-              {T.close}
-            </button>
-          </div>
-          <p className="bass-lane__help">{T.help}</p>
-          {T.ownIdea && <p className="compose-tip">{T.ownIdea}</p>}
-          {T.sing && <p className="compose-tip">{T.sing}</p>}
+              <div className="bass-lane__row">
+                <button
+                  type="button"
+                  className={`proto-a__btn ${on ? "is-active" : ""}`}
+                  aria-pressed={on}
+                  title={on ? T.removeHint : T.proposeHint}
+                  data-melody="propose"
+                  data-fn="composer.melodie-proposer-lancer"
+                  onClick={onToggle}
+                >
+                  {on ? T.remove : T.propose}
+                </button>
+                <button type="button" className="proto-a__btn" title={T.newVersionHint} data-melody="new-version" data-fn="composer.melodie-autre-version" onClick={onNewVersion}>
+                  {T.newVersion}
+                </button>
+                <span className="melody-lane__seed" data-melody="seed">{T.version.replace("{seed}", formatSeed(settings.seed))}</span>
+              </div>
+              {choice("leaps", MELODY_LEAPS, T.leapsHint)}
+              {choice("chordTones", MELODY_CHORD_TONES, T.chordTonesHint)}
+              {choice("range", MELODY_RANGES, T.rangeHint)}
+              {choice("rhythm", MELODY_RHYTHMS, "")}
+              {settings.rhythm === "free" && choice("density", MELODY_DENSITIES, T.densityHint)}
+              <div className="bass-lane__row">
+                <button
+                  type="button"
+                  className="proto-a__btn"
+                  disabled={!on}
+                  title={on ? T.freezeHint : T.freezeNeeds}
+                  aria-label={`${T.freeze}${on ? "" : ` — ${T.freezeNeeds}`}`}
+                  data-melody="freeze"
+                  data-fn="composer.melodie-figer"
+                  onClick={onFreeze}
+                >
+                  {T.freeze}
+                </button>
+                <button type="button" className="proto-a__btn" data-melody="close" onClick={() => setOpen(false)}>
+                  {T.close}
+                </button>
+              </div>
+              <p className="bass-lane__help">{T.help}</p>
+              {T.ownIdea && <p className="compose-tip">{T.ownIdea}</p>}
+              {T.sing && <p className="compose-tip">{T.sing}</p>}
             </>
           )}
         </div>
