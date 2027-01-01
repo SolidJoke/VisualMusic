@@ -121,11 +121,9 @@ describe("VMU-224: over the styles", () => {
             const synths = { playDictionaryNote: () => {}, bassSynth: { triggerAttackRelease: () => {} } };
             const lit = hits.map(([, event]) => playStepEvents(synths, [event], 0).map((n) => n.absoluteValue));
             expect(lit, label).toEqual(hits.map(([, event]) => event.midi));
-            if (index % 8 === 0) {
-              const midi = new Midi(await exportTimelineChords(doc, 120, { header: false }).arrayBuffer?.() ?? exportTimelineChords(doc, 120, { header: false }));
-              const written = midi.tracks[0].notes.map((n) => n.midi);
-              expect(written, label).toEqual(hits.map(([, e]) => e.midi[0]));
-            }
+            const file = exportTimelineChords(doc, 120, { header: false });
+            const midi = new Midi((await file.arrayBuffer?.()) ?? file);
+            expect(midi.tracks[0].notes.map((n) => n.midi), label).toEqual(hits.map(([, e]) => e.midi[0]));
             cases++;
             notes += hits.length;
           }
