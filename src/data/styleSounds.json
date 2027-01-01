@@ -1,0 +1,114 @@
+{
+  "Modern Pop (4 Chords)": {
+    "timbres": {
+      "fr": "Piano ou synthé doux, basse ronde, batterie nette et une mélodie chantée claire.",
+      "en": "Soft piano or synth, round bass, clean drums and a clear sung melody.",
+      "pt": "Piano ou sintetizador suave, baixo redondo, bateria limpa e melodia cantada clara.",
+      "zh": "柔和的钢琴或合成器、圆润的贝斯、干净的鼓和清晰的演唱旋律。"
+    },
+    "effects": {
+      "fr": "Réverbération courte sur la caisse claire, un peu d'écho sur la mélodie, basse au sec.",
+      "en": "Short reverb on the snare, a little echo on the melody, bass left dry.",
+      "pt": "Reverb curto na caixa, um pouco de eco na melodia, baixo sem efeito.",
+      "zh": "军鼓加短混响，旋律加少量回声，贝斯保持干声。"
+    },
+    "mixing": {
+      "fr": "Devant : mélodie et grosse caisse, basse juste derrière. Piano et guitare en retrait.",
+      "en": "Front: melody and kick, bass just behind. Piano and guitar held back.",
+      "pt": "Na frente: melodia e bumbo, baixo logo atrás. Piano e violão recuados.",
+      "zh": "前面：旋律和底鼓，贝斯紧随其后。钢琴和吉他靠后。"
+    },
+    "front": [
+      "melody",
+      "kick"
+    ],
+    "back": [
+      "piano",
+      "guitar"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -0.5,
+      "hat": -3,
+      "bass": -1,
+      "piano": -2.5,
+      "guitar": -3,
+      "melody": 0
+    }
+  },
+  "Doo-Wop Ballad (50s)": {
+    "timbres": {
+      "fr": "Voix en chœur, piano en accords répétés, contrebasse ronde et batterie discrète.",
+      "en": "Vocal harmonies, piano in repeated chords, round double bass and discreet drums.",
+      "pt": "Vozes em coro, piano em acordes repetidos, contrabaixo redondo e bateria discreta.",
+      "zh": "和声人声、反复弹奏的钢琴和弦、圆润的低音提琴和轻柔的鼓。"
+    },
+    "effects": {
+      "fr": "Beaucoup d'écho de chambre sur la voix et la mélodie, peu sur la basse.",
+      "en": "Plenty of chamber-style reverb on voice and melody, little on the bass.",
+      "pt": "Bastante reverb de câmara de eco na voz e na melodia, pouco no baixo.",
+      "zh": "人声和旋律加较多的回声室混响，贝斯很少加。"
+    },
+    "mixing": {
+      "fr": "Devant : la mélodie, comme une voix. Piano au milieu, batterie loin derrière.",
+      "en": "Front: the melody, like a lead voice. Piano in the middle, drums far back.",
+      "pt": "Na frente: a melodia, como uma voz. Piano no meio, bateria bem atrás.",
+      "zh": "前面：像主唱一样的旋律。钢琴居中，鼓放在很后面。"
+    },
+    "front": [
+      "melody"
+    ],
+    "back": [
+      "kick",
+      "snare",
+      "hat"
+    ],
+    "offsets": {
+      "kick": -4,
+      "snare": -3,
+      "hat": -5,
+      "bass": -1,
+      "piano": -1.5,
+      "guitar": -3,
+      "melody": 0
+    }
+  },
+  "Modern Pop (Ballad)": {
+    "timbres": {
+      "fr": "Piano doux, basse tenue et simple, batterie très légère, voix en avant.",
+      "en": "Soft piano, simple held bass, very light drums, voice up front.",
+      "pt": "Piano suave, baixo simples e sustentado, bateria muito leve, voz na frente.",
+      "zh": "柔和的钢琴、简单的长音贝斯、很轻的鼓，人声靠前。"
+    },
+    "effects": {
+      "fr": "Réverbération longue sur le piano et la mélodie, son grave coupé dans l'effet.",
+      "en": "Long reverb on piano and melody, with the low end cut out of the effect.",
+      "pt": "Reverb longo no piano e na melodia, com os graves cortados no efeito.",
+      "zh": "钢琴和旋律加长混响，并切掉效果里的低频。"
+    },
+    "mixing": {
+      "fr": "Devant : mélodie et piano. Basse simple dessous, batterie en retrait.",
+      "en": "Front: melody and piano. Simple bass underneath, drums held back.",
+      "pt": "Na frente: melodia e piano. Baixo simples por baixo, bateria recuada.",
+      "zh": "前面：旋律和钢琴。简单的贝斯垫在下面，鼓靠后。"
+    },
+    "front": [
+      "melody",
+      "piano"
+    ],
+    "back": [
+      "kick",
+      "snare",
+      "hat"
+    ],
+    "offsets": {
+      "kick": -3,
+      "snare": -4,
+      "hat": -5,
+      "bass": -2,
+      "piano": 0,
+      "guitar": -2,
+      "melody": 0
+    }
+  }
+}
