@@ -123,6 +123,7 @@ export default {
   posMid: "Milieu (5-9)",
   posHigh: "Aiguë (10-14)",
   drumMachine: "🥁 Boîte à Rythmes",
+  harmonicSeq: "🎹 Séquenceur Harmonique",
   melodicSeq: "🎹 Séquenceur Mélodique",
   // VMU-258: the « Mélodie » row of the melodic sequencer, and its mixer fader.
   melodyRow: "Mélodie",

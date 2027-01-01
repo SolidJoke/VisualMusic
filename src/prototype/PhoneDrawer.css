@@ -340,6 +340,26 @@
   min-height: var(--hit-min);
 }
 
+/* VMU-278 — the column wraps « Basse électro » and « Proposer une mélodie »
+   under the melodic sequencer's title (768..1647px), and each density's slider
+   under its name: the negative margins made for one-line bars would lay the
+   buttons over the title and the 44px sliders over the text around them. */
+.proto-a--tablet .module-header--chance {
+  row-gap: 8px;
+}
+
+.proto-a--tablet .module-header--chance .bass-lane {
+  margin: 0;
+}
+
+.proto-a--tablet .melody-lane {
+  flex-wrap: wrap;
+}
+
+:is(.proto-a--phone, .proto-a--tablet, .proto-a--landscape) .chance-density {
+  margin-block: 0;
+}
+
 /* ─── VMU-261 (phone) — the « Mélodie » row, « Proposer une mélodie » ─────────
    The panel is a section of the drawer, in the flow under the header's buttons
    (the way Chance, Groove and Varier open on a phone), not a window laid over the

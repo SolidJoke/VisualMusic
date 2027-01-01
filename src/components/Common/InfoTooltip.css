@@ -6,7 +6,9 @@
   align-items: center;
   justify-content: center;
   margin-left: 8px;
-  z-index: 50;
+  /* VMU-281: under every panel that opens over the page (z-index 20 and up);
+     the bubble itself is a portal at 10000. */
+  z-index: 10;
 }
 
 /* VMU-151: the trigger is a real button. The visible circle stays 16px; the
