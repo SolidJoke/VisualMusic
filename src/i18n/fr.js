@@ -696,7 +696,11 @@ export default {
     close: "Fermer",
   },
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
+  // VMU-173 / VMU-172: a style's sounds (Studio) and its mixer balance.
+  styleSounds: { button: "Sons du style", timbres: "Timbres", effects: "Effets", mixing: "Mixage" },
+  styleMix: { button: "Équilibre du style", help: "Baisse certains curseurs des volumes de départ pour suivre la ligne « Mixage » du style. Un second appui rend tes volumes. Toucher un curseur garde ta valeur et éteint le bouton. Les versions gardées et ↶ ne retiennent pas les volumes." },
   wordHelp: {
+    styleSounds: { word: "les mots des sons", text: "Des pistes à refaire dans ton logiciel : l'appli ne joue pas ces effets. Réverbération : l'effet d'une pièce. Écho : le son se répète. Saturation : un son forcé, plus râpeux. Compression : les écarts de volume se resserrent. Pompage : un son baisse à chaque coup de grosse caisse. Filtre : retire des aigus ou des graves. Phase : un balayage ondulant. Trémolo : le volume tremble. Wah : le son fait « oua ». Nappe : des notes tenues en fond." },
     chained: { word: "Enchaînés", text: "Chaque accord bouge le moins possible depuis le précédent : les mêmes notes, rangées autrement. Éteint : chaque accord repart de sa note de base." },
     arpeggio: { word: "Arpège", text: "Joue les notes de chaque accord une par une, dans l'ordre choisi. Allumé, c'est l'arpège qui donne le rythme des accords." },
     label: "Aide : {word}",

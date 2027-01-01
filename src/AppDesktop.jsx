@@ -331,6 +331,7 @@ function AppDesktop() {
     setCurrentBpm,
     instrumentVolumes,
     handleInstrumentVolumeChange,
+    styleBalance,
     currentStep,
     togglePlayback,
     handleBpmChange,
@@ -797,6 +798,7 @@ function AppDesktop() {
         currentBpm={currentBpm}
         instrumentVolumes={instrumentVolumes}
         handleInstrumentVolumeChange={handleInstrumentVolumeChange}
+        styleBalance={styleBalance}
         displayMode={displayMode}
         setDisplayMode={setDisplayMode}
         fretboardZone={fretboardZone}

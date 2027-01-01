@@ -456,7 +456,11 @@ export default {
     close: "关闭",
   },
   // VMU-136: the "?" help on technical words, and the legend's folded explanation.
+  // VMU-173 / VMU-172: a style's sounds (Studio) and its mixer balance.
+  styleSounds: { button: "风格音色", timbres: "音色", effects: "效果", mixing: "混音" },
+  styleMix: { button: "风格音量平衡", help: "按照该风格的「混音」说明，把部分推子从初始音量调低。再按一次恢复你原来的音量。移动任一推子会保留你的数值并关闭此按钮。保存的版本和 ↶ 不记录音量。" },
   wordHelp: {
+    styleSounds: { word: "音色术语", text: "这些是供你在音乐软件里尝试的思路，本应用不会播放这些效果。混响：房间的回荡感。回声：声音重复。饱和：推过头、更粗糙的声音。压缩：缩小强弱差距。抽吸：每次底鼓时声音压下去。滤波：削掉高频或低频。移相：起伏扫过的效果。颤音：音量抖动。哇音：声音发出「哇」声。铺底：背景里持续的长音。" },
     chained: { word: "顺接", text: "每个和弦尽量少移动地接上前一个：音相同，只是换了排列。关闭时：每个和弦都从自己的根音重新开始。" },
     arpeggio: { word: "琶音", text: "把每个和弦的音一个一个地弹出来，顺序由你选。开启时，和弦的节奏由琶音决定。" },
     label: "帮助：{word}",

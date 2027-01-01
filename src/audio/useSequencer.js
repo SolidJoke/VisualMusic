@@ -15,6 +15,7 @@ import {
   getGuitarSynth
 } from "./AudioEngine";
 import { DEFAULT_MIXER_LEVELS } from "./InstrumentPresets";
+import { styleBalanceLevels } from "./styleMix";
 import { grooveOfDoc, resolveChordAt, stepEvents } from "./dispatch";
 import { offsetSeconds, stepOffsetSeconds } from "../core/groove";
 import { playStepEvents } from "./playStep";
@@ -124,7 +125,19 @@ export function useSequencer({
     studio: { ...DEFAULT_MIXER_LEVELS.studio },
     dictionary: { ...DEFAULT_MIXER_LEVELS.dictionary },
   }));
-  const instrumentVolumes = mixerLevels[mixerMode];
+  // VMU-172: « Équilibre du style » (Studio only). While on, the Studio shows
+  // and plays the style's balance; `mixerLevels.studio` is left untouched, so
+  // turning it off gives back exactly the values the user had, and a style
+  // change brings the new style's balance.
+  const [styleBalanceOn, setStyleBalanceOn] = useState(false);
+  const balance = useMemo(
+    () => (mixerMode === "studio" && styleBalanceOn ? styleBalanceLevels(activeBrick?.name?.en) : null),
+    [mixerMode, styleBalanceOn, activeBrick?.name?.en],
+  );
+  const instrumentVolumes = balance ?? mixerLevels[mixerMode];
+  const styleBalance = mixerMode === "studio"
+    ? { on: styleBalanceOn, toggle: () => setStyleBalanceOn((on) => !on) }
+    : null;
 
   // Pre-T3 callers: the document their selection fills (see above). A
   // missing rhythm plays as [0], as it always has.
@@ -185,8 +198,10 @@ export function useSequencer({
 
   const handleInstrumentVolumeChange = (instrument, value) => {
     const val = Number(value);
-    // The active mode's setting only (VMU-171).
-    setMixerLevels((prev) => ({ ...prev, [mixerMode]: { ...prev[mixerMode], [instrument]: val } }));
+    // The active mode's setting only (VMU-171). A slider moved while the
+    // style balance is on keeps what is shown, and turns the balance off.
+    setMixerLevels((prev) => ({ ...prev, [mixerMode]: { ...(balance ?? prev[mixerMode]), [instrument]: val } }));
+    if (mixerMode === "studio") setStyleBalanceOn(false);
   };
 
   // T2 / VMU-153, decision 3: the mixer nodes play at the levels the mixer
@@ -550,6 +565,7 @@ export function useSequencer({
     setCurrentBpm: setTempo,
     instrumentVolumes,
     handleInstrumentVolumeChange,
+    styleBalance,
     currentStep,
     togglePlayback,
     handleBpmChange,

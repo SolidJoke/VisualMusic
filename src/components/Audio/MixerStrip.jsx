@@ -1,8 +1,13 @@
 import React from "react";
+import InfoTooltip from "../Common/InfoTooltip";
+import { translations } from "../../i18n/translations";
 
 // VMU-258: `melodyLabel` names the « Mélodie » row's fader in the page's
 // language (the other labels are the instruments' own names).
-export default function MixerStrip({ instrumentVolumes, handleInstrumentVolumeChange, isPlaying, melodyLabel = "Melody" }) {
+// VMU-172: `styleBalance` ({ on, toggle }, Studio only) adds the « Équilibre du
+// style » button; `styleMixTxt` is its texts in the page's language.
+export default function MixerStrip({ instrumentVolumes, handleInstrumentVolumeChange, isPlaying, melodyLabel = "Melody", styleBalance = null, styleMixTxt }) {
+  const mix = styleMixTxt ?? translations.fr.styleMix;
   const instruments = [
     { id: "kick", label: "Kick" },
     { id: "snare", label: "Snare/Clap" },
@@ -31,6 +36,21 @@ export default function MixerStrip({ instrumentVolumes, handleInstrumentVolumeCh
       }}
     >
       <h3 style={{ margin: "0 0 10px 0", color: "var(--text-secondary)", fontSize: "16px" }}>🎚️ Mixer Volumes</h3>
+      {styleBalance && (
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap" }}>
+          <button
+            type="button"
+            data-testid="style-balance"
+            className={`btn-premium${styleBalance.on ? " active" : ""}`}
+            aria-pressed={styleBalance.on}
+            onClick={styleBalance.toggle}
+            style={{ minHeight: "var(--hit-min)", fontSize: "12px", padding: "4px 12px" }}
+          >
+            {mix.button}
+          </button>
+          <InfoTooltip text={mix.help} />
+        </div>
+      )}
       <div
         style={{
           display: "flex",

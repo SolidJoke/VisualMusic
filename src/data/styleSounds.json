@@ -1,0 +1,1197 @@
+{
+  "Modern Pop (4 Chords)": {
+    "timbres": {
+      "fr": "Piano ou synthé doux, basse ronde, batterie nette et une mélodie chantée claire.",
+      "en": "Soft piano or synth, round bass, clean drums and a clear sung melody.",
+      "pt": "Piano ou sintetizador suave, baixo redondo, bateria limpa e melodia cantada clara.",
+      "zh": "柔和的钢琴或合成器、圆润的贝斯、干净的鼓和清晰的演唱旋律。"
+    },
+    "effects": {
+      "fr": "Réverbération courte sur la caisse claire, un peu d'écho sur la mélodie, basse au sec.",
+      "en": "Short reverb on the snare, a little echo on the melody, bass left dry.",
+      "pt": "Reverb curto na caixa, um pouco de eco na melodia, baixo sem efeito.",
+      "zh": "军鼓加短混响，旋律加少量回声，贝斯保持干声。"
+    },
+    "mixing": {
+      "fr": "Devant : mélodie et grosse caisse, basse juste derrière. Piano et guitare en retrait.",
+      "en": "Front: melody and kick, bass just behind. Piano and guitar held back.",
+      "pt": "Na frente: melodia e bumbo, baixo logo atrás. Piano e violão recuados.",
+      "zh": "前面：旋律和底鼓，贝斯紧随其后。钢琴和吉他靠后。"
+    },
+    "front": [
+      "melody",
+      "kick"
+    ],
+    "back": [
+      "piano",
+      "guitar"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -0.5,
+      "hat": -3,
+      "bass": -1,
+      "piano": -2.5,
+      "guitar": -3,
+      "melody": 0
+    }
+  },
+  "Rock / Blues (Basic)": {
+    "timbres": {
+      "fr": "Guitare électrique un peu saturée, basse qui marche, batterie simple, piano possible.",
+      "en": "Slightly overdriven electric guitar, walking bass, plain drums, maybe a piano.",
+      "pt": "Guitarra elétrica um pouco saturada, baixo caminhante, bateria simples, piano opcional.",
+      "zh": "略带过载的电吉他、行走贝斯、简单的鼓，也可加钢琴。"
+    },
+    "effects": {
+      "fr": "Saturation modérée et un écho très court sur la guitare, peu de réverbération.",
+      "en": "Moderate overdrive and a very short echo on the guitar, little reverb.",
+      "pt": "Saturação moderada e um eco muito curto na guitarra, pouco reverb.",
+      "zh": "吉他加适度过载和很短的回声，混响很少。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare et mélodie. Basse et batterie serrées derrière, piano au fond.",
+      "en": "Front: guitar and melody. Tight bass and drums behind, piano at the back.",
+      "pt": "Na frente: guitarra e melodia. Baixo e bateria justos atrás, piano ao fundo.",
+      "zh": "前面：吉他和旋律。紧实的贝斯和鼓在后面，钢琴在最里面。"
+    },
+    "front": [
+      "guitar",
+      "melody"
+    ],
+    "back": [
+      "bass",
+      "kick",
+      "snare",
+      "hat",
+      "piano"
+    ],
+    "offsets": {
+      "kick": -1,
+      "snare": -1,
+      "hat": -3,
+      "bass": -3.5,
+      "piano": -4,
+      "guitar": 0,
+      "melody": 0
+    }
+  },
+  "Doo-Wop Ballad (50s)": {
+    "timbres": {
+      "fr": "Voix en chœur, piano en accords répétés, contrebasse ronde et batterie discrète.",
+      "en": "Vocal harmonies, piano in repeated chords, round double bass and discreet drums.",
+      "pt": "Vozes em coro, piano em acordes repetidos, contrabaixo redondo e bateria discreta.",
+      "zh": "和声人声、反复弹奏的钢琴和弦、圆润的低音提琴和轻柔的鼓。"
+    },
+    "effects": {
+      "fr": "Beaucoup d'écho de chambre sur la voix et la mélodie, peu sur la basse.",
+      "en": "Plenty of chamber-style reverb on voice and melody, little on the bass.",
+      "pt": "Bastante reverb de câmara de eco na voz e na melodia, pouco no baixo.",
+      "zh": "人声和旋律加较多的回声室混响，贝斯很少加。"
+    },
+    "mixing": {
+      "fr": "Devant : la mélodie, comme une voix. Piano au milieu, batterie loin derrière.",
+      "en": "Front: the melody, like a lead voice. Piano in the middle, drums far back.",
+      "pt": "Na frente: a melodia, como uma voz. Piano no meio, bateria bem atrás.",
+      "zh": "前面：像主唱一样的旋律。钢琴居中，鼓放在很后面。"
+    },
+    "front": [
+      "melody"
+    ],
+    "back": [
+      "kick",
+      "snare",
+      "hat"
+    ],
+    "offsets": {
+      "kick": -4,
+      "snare": -3,
+      "hat": -5,
+      "bass": -1,
+      "piano": -1.5,
+      "guitar": -3,
+      "melody": 0
+    }
+  },
+  "Funk/Disco Loop": {
+    "timbres": {
+      "fr": "Basse électrique nette, guitare courte, clavier percussif, claps.",
+      "en": "Crisp electric bass, short guitar, percussive keys, claps.",
+      "pt": "Baixo elétrico nítido, guitarra curta, teclado percussivo, palmas.",
+      "zh": "清晰的电贝斯、短促的吉他、打击感键盘、拍手声。"
+    },
+    "effects": {
+      "fr": "Compression sur la basse, effet de phase sur le clavier, pompage calé sur la grosse caisse.",
+      "en": "Compression on the bass, phaser on the keys, pumping timed to the kick.",
+      "pt": "Compressão no baixo, phaser no teclado, bombeamento no tempo do bumbo.",
+      "zh": "贝斯加压缩，键盘加移相，随底鼓做抽吸效果。"
+    },
+    "mixing": {
+      "fr": "Devant : basse et grosse caisse. Guitare et piano courts au milieu, mélodie derrière.",
+      "en": "Front: bass and kick. Short guitar and piano in the middle, melody behind.",
+      "pt": "Na frente: baixo e bumbo. Guitarra e piano curtos no meio, melodia atrás.",
+      "zh": "前面：贝斯和底鼓。短促的吉他和钢琴居中，旋律在后。"
+    },
+    "front": [
+      "bass",
+      "kick"
+    ],
+    "back": [
+      "melody"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -1,
+      "hat": -2,
+      "bass": 0,
+      "piano": -2.5,
+      "guitar": -1.5,
+      "melody": -3
+    }
+  },
+  "Jazz Turnaround (ii-V-I)": {
+    "timbres": {
+      "fr": "Piano acoustique ou électrique, contrebasse, balais ou batterie très douce.",
+      "en": "Acoustic or electric piano, double bass, brushes or very soft drums.",
+      "pt": "Piano acústico ou elétrico, contrabaixo, vassourinhas ou bateria muito suave.",
+      "zh": "原声或电钢琴、低音提琴、鼓刷或很轻的鼓。"
+    },
+    "effects": {
+      "fr": "Petite réverbération de pièce, presque aucun autre effet, volume non écrasé.",
+      "en": "A small room reverb, hardly any other effect, no heavy compression.",
+      "pt": "Um pequeno reverb de sala, quase nenhum outro efeito, sem compressão forte.",
+      "zh": "小房间混响，几乎不加其他效果，不做重压缩。"
+    },
+    "mixing": {
+      "fr": "Devant : piano, basse et mélodie. Batterie douce derrière.",
+      "en": "Front: piano, bass and melody. Soft drums behind.",
+      "pt": "Na frente: piano, baixo e melodia. Bateria suave atrás.",
+      "zh": "前面：钢琴、贝斯和旋律。轻柔的鼓在后。"
+    },
+    "front": [
+      "piano",
+      "bass",
+      "melody"
+    ],
+    "back": [
+      "kick",
+      "snare",
+      "hat"
+    ],
+    "offsets": {
+      "kick": -5,
+      "snare": -3,
+      "hat": -2,
+      "bass": -2,
+      "piano": 0,
+      "guitar": -1.5,
+      "melody": 0
+    }
+  },
+  "Hypnotic Techno": {
+    "timbres": {
+      "fr": "Grosse caisse profonde, coups de synthé courts et répétés, nappe sombre.",
+      "en": "Deep kick, short repeated synth stabs, a dark pad.",
+      "pt": "Bumbo profundo, toques curtos e repetidos de sintetizador, cama sombria.",
+      "zh": "深沉的底鼓、反复的短合成音、暗色铺底。"
+    },
+    "effects": {
+      "fr": "Un grondement tiré de la réverbération de la grosse caisse, écho sur les coups de synthé.",
+      "en": "A rumble made from the kick's reverb, echo on the synth stabs.",
+      "pt": "Um ronco feito do reverb do bumbo, eco nos toques de sintetizador.",
+      "zh": "用底鼓的混响做出低沉轰鸣，合成短音加回声。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse, basse fondue dessous. Accords en retrait, mélodie très loin.",
+      "en": "Front: kick, bass blended underneath. Chords held back, melody far off.",
+      "pt": "Na frente: bumbo, baixo fundido por baixo. Acordes recuados, melodia bem longe.",
+      "zh": "前面：底鼓，贝斯融在下面。和弦靠后，旋律很远。"
+    },
+    "front": [
+      "kick",
+      "bass"
+    ],
+    "back": [
+      "piano",
+      "melody"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -2.5,
+      "hat": -3,
+      "bass": -3,
+      "piano": -3,
+      "guitar": -6,
+      "melody": -4
+    }
+  },
+  "Nostalgic Psytrance": {
+    "timbres": {
+      "fr": "Basse courte et roulante, sons de synthé qui couinent, nappe mélancolique.",
+      "en": "Short rolling bass, squelchy synth sounds, a wistful pad.",
+      "pt": "Baixo curto e rolante, sons de sintetizador que guincham, cama melancólica.",
+      "zh": "短促滚动的贝斯、吱吱作响的合成音、忧郁的铺底。"
+    },
+    "effects": {
+      "fr": "La basse s'efface à chaque grosse caisse (pompage), écho calé au tempo sur les aigus.",
+      "en": "The bass ducks on every kick (pumping), tempo-synced echo on high sounds.",
+      "pt": "O baixo recua a cada bumbo (bombeamento), eco no tempo nos agudos.",
+      "zh": "贝斯在每次底鼓时让开（抽吸），高音加同步节拍的回声。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse et basse, à égalité. Accords derrière, mélodie au-dessus.",
+      "en": "Front: kick and bass, level with each other. Chords behind, melody on top.",
+      "pt": "Na frente: bumbo e baixo, em igualdade. Acordes atrás, melodia por cima.",
+      "zh": "前面：底鼓和贝斯，两者平衡。和弦在后，旋律浮在上面。"
+    },
+    "front": [
+      "kick",
+      "bass"
+    ],
+    "back": [
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -3,
+      "hat": -2.5,
+      "bass": -3,
+      "piano": -4,
+      "guitar": -6,
+      "melody": -1
+    }
+  },
+  "Epic Metal": {
+    "timbres": {
+      "fr": "Guitares saturées doublées, basse saturée, grosse caisse claquante, cordes ou chœurs.",
+      "en": "Doubled distorted guitars, distorted bass, clicky kick, strings or choirs.",
+      "pt": "Guitarras saturadas dobradas, baixo saturado, bumbo estalado, cordas ou coros.",
+      "zh": "双轨失真吉他、失真贝斯、清脆的底鼓、弦乐或合唱。"
+    },
+    "effects": {
+      "fr": "Moins de saturation qu'on croit sur les guitares doublées, grande réverbération aux cordes.",
+      "en": "Less distortion than you think on doubled guitars, big reverb on the strings.",
+      "pt": "Menos distorção do que parece nas guitarras dobradas, reverb grande nas cordas.",
+      "zh": "双轨吉他的失真要比想象的少，弦乐加大混响。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare et grosse caisse. Basse collée à la grosse caisse, accords derrière.",
+      "en": "Front: guitar and kick. Bass locked to the kick, chords behind.",
+      "pt": "Na frente: guitarra e bumbo. Baixo colado ao bumbo, acordes atrás.",
+      "zh": "前面：吉他和底鼓。贝斯紧跟底鼓，和弦在后。"
+    },
+    "front": [
+      "guitar",
+      "kick"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -0.5,
+      "hat": -3,
+      "bass": -3,
+      "piano": -4,
+      "guitar": 0,
+      "melody": -1
+    }
+  },
+  "Joyful Reggae": {
+    "timbres": {
+      "fr": "Orgue à contretemps (la « bulle »), guitare coupée net, basse grave et ronde, cuivres.",
+      "en": "Offbeat organ (the \"bubble\"), choked guitar, deep round bass, horns.",
+      "pt": "Órgão no contratempo (a \"bolha\"), guitarra abafada, baixo grave e redondo, metais.",
+      "zh": "反拍风琴（“冒泡”）、即停即收的吉他、低沉圆润的贝斯、铜管。"
+    },
+    "effects": {
+      "fr": "Réverbération à ressort sur guitare et caisse claire, écho qui répète sur quelques coups.",
+      "en": "Spring reverb on guitar and snare, a repeating echo thrown on a few hits.",
+      "pt": "Reverb de mola na guitarra e na caixa, eco repetido em alguns golpes.",
+      "zh": "吉他和军鼓加弹簧混响，个别击打甩出重复回声。"
+    },
+    "mixing": {
+      "fr": "Devant : la basse, très nette. Batterie ensuite ; guitare et piano légers.",
+      "en": "Front: the bass, very clear. Drums next; light guitar and piano.",
+      "pt": "Na frente: o baixo, bem claro. Depois a bateria; guitarra e piano leves.",
+      "zh": "前面：非常突出的贝斯。其次是鼓；吉他和钢琴轻一些。"
+    },
+    "front": [
+      "bass"
+    ],
+    "back": [
+      "kick",
+      "snare",
+      "guitar",
+      "piano"
+    ],
+    "offsets": {
+      "kick": -2,
+      "snare": -2.5,
+      "hat": -4,
+      "bass": 0,
+      "piano": -3,
+      "guitar": -2,
+      "melody": -1
+    }
+  },
+  "Berlin School Ambient": {
+    "timbres": {
+      "fr": "Synthés analogiques en boucle, nappes de cordes et de chœurs, pas de batterie.",
+      "en": "Looping analogue synths, string and choir pads, no drums.",
+      "pt": "Sintetizadores analógicos em laço, camas de cordas e coros, sem bateria.",
+      "zh": "循环的模拟合成器、弦乐与合唱铺底，不用鼓。"
+    },
+    "effects": {
+      "fr": "Écho long calé au tempo sur la séquence, grande réverbération sur les nappes.",
+      "en": "Long tempo-synced echo on the sequence, big reverb on the pads.",
+      "pt": "Eco longo no tempo sobre a sequência, reverb grande nas camas.",
+      "zh": "序列加同步节拍的长回声，铺底加大混响。"
+    },
+    "mixing": {
+      "fr": "Devant : la basse en séquence et la mélodie. Accords en nappe tout autour, derrière.",
+      "en": "Front: the sequenced bass and the melody. Chord pads all around, behind.",
+      "pt": "Na frente: o baixo em sequência e a melodia. Acordes em cama em volta, atrás.",
+      "zh": "前面：序列贝斯和旋律。和弦铺底环绕在后。"
+    },
+    "front": [
+      "bass",
+      "melody"
+    ],
+    "back": [
+      "piano"
+    ],
+    "offsets": {
+      "kick": -3,
+      "snare": -3,
+      "hat": -3,
+      "bass": 0,
+      "piano": -3,
+      "guitar": -3,
+      "melody": 0
+    }
+  },
+  "Oldschool Boom Bap": {
+    "timbres": {
+      "fr": "Extraits de disques de jazz ou de soul, basse lourde, craquements de vinyle.",
+      "en": "Snippets from jazz or soul records, heavy bass, vinyl crackle.",
+      "pt": "Trechos de discos de jazz ou soul, baixo pesado, estalos de vinil.",
+      "zh": "爵士或灵魂乐唱片片段、厚重的贝斯、黑胶噪声。"
+    },
+    "effects": {
+      "fr": "Saturation et compression sur la batterie, filtre qui assourdit les extraits.",
+      "en": "Saturation and compression on the drums, a filter dulling the snippets.",
+      "pt": "Saturação e compressão na bateria, filtro abafando os trechos.",
+      "zh": "鼓加饱和与压缩，用滤波器让采样片段发闷。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse et caisse claire, puis la basse. Accords derrière.",
+      "en": "Front: kick and snare, then the bass. Chords behind.",
+      "pt": "Na frente: bumbo e caixa, depois o baixo. Acordes atrás.",
+      "zh": "前面：底鼓和军鼓，其次是贝斯。和弦在后。"
+    },
+    "front": [
+      "kick",
+      "snare"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -3,
+      "bass": -3,
+      "piano": -3,
+      "guitar": -3,
+      "melody": -1
+    }
+  },
+  "Modern Trap": {
+    "timbres": {
+      "fr": "Basse 808 accordée, petite mélodie sombre (cloches, synthé), charleys fins.",
+      "en": "Tuned 808 bass, a small dark melody (bells, synth), thin hi-hats.",
+      "pt": "Baixo 808 afinado, uma melodia pequena e sombria (sinos, synth), chimbais finos.",
+      "zh": "调好音高的 808 贝斯、阴郁的小旋律（钟声、合成器）、纤细的踩镲。"
+    },
+    "effects": {
+      "fr": "Saturation légère sur la 808 pour l'entendre partout, réverbération sur la mélodie.",
+      "en": "Light saturation on the 808 so it is heard anywhere, reverb on the melody.",
+      "pt": "Saturação leve no 808 para ser ouvido em qualquer lugar, reverb na melodia.",
+      "zh": "808 加轻微饱和以便小喇叭也能听到，旋律加混响。"
+    },
+    "mixing": {
+      "fr": "Devant : la basse, puis grosse caisse et caisse claire. Piano et mélodie derrière.",
+      "en": "Front: the bass, then kick and snare. Piano and melody behind.",
+      "pt": "Na frente: o baixo, depois bumbo e caixa. Piano e melodia atrás.",
+      "zh": "前面：贝斯，其次是底鼓和军鼓。钢琴和旋律在后。"
+    },
+    "front": [
+      "bass",
+      "kick",
+      "snare"
+    ],
+    "back": [
+      "piano",
+      "melody"
+    ],
+    "offsets": {
+      "kick": -1,
+      "snare": -0.5,
+      "hat": -2,
+      "bass": -0.5,
+      "piano": -4,
+      "guitar": -4,
+      "melody": -1
+    }
+  },
+  "Groovy Funk": {
+    "timbres": {
+      "fr": "Clavier percussif, section de cuivres courts, batterie sèche et serrée.",
+      "en": "Percussive keys, short horn section stabs, dry tight drums.",
+      "pt": "Teclado percussivo, naipe de metais curtos, bateria seca e justa.",
+      "zh": "打击感键盘、短促的铜管组、干而紧的鼓。"
+    },
+    "effects": {
+      "fr": "Pédale wah au clavier ou à la guitare, compression sur la basse, peu de réverbération.",
+      "en": "Wah on keys or guitar, compression on the bass, little reverb.",
+      "pt": "Wah no teclado ou na guitarra, compressão no baixo, pouco reverb.",
+      "zh": "键盘或吉他加哇音，贝斯加压缩，混响很少。"
+    },
+    "mixing": {
+      "fr": "Devant : basse et caisse claire. Guitare juste derrière, piano et mélodie en touches.",
+      "en": "Front: bass and snare. Guitar just behind, piano and melody as touches.",
+      "pt": "Na frente: baixo e caixa. Guitarra logo atrás, piano e melodia em toques.",
+      "zh": "前面：贝斯和军鼓。吉他紧随其后，钢琴和旋律点缀即可。"
+    },
+    "front": [
+      "bass",
+      "snare"
+    ],
+    "back": [
+      "guitar",
+      "piano",
+      "melody"
+    ],
+    "offsets": {
+      "kick": -1,
+      "snare": 0,
+      "hat": -2,
+      "bass": 0,
+      "piano": -3,
+      "guitar": -2,
+      "melody": -1
+    }
+  },
+  "60s Rock": {
+    "timbres": {
+      "fr": "Guitares claires qui sonnent, basse mélodique, tambourin, orgue ou piano.",
+      "en": "Bright ringing guitars, melodic bass, tambourine, organ or piano.",
+      "pt": "Guitarras limpas e cintilantes, baixo melódico, pandeiro, órgão ou piano.",
+      "zh": "清亮叮当的吉他、旋律化的贝斯、铃鼓、风琴或钢琴。"
+    },
+    "effects": {
+      "fr": "Réverbération à plaque sur la voix et la caisse claire, trémolo possible à la guitare.",
+      "en": "Plate reverb on voice and snare, tremolo on the guitar if you like.",
+      "pt": "Reverb de placa na voz e na caixa, trêmolo opcional na guitarra.",
+      "zh": "人声和军鼓加板式混响，吉他可加颤音。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare et mélodie. Basse bien audible, piano et charley plus loin.",
+      "en": "Front: guitar and melody. Bass clearly heard, piano and hi-hat further back.",
+      "pt": "Na frente: guitarra e melodia. Baixo bem audível, piano e chimbal mais atrás.",
+      "zh": "前面：吉他和旋律。贝斯清晰可闻，钢琴和踩镲靠后。"
+    },
+    "front": [
+      "guitar",
+      "melody"
+    ],
+    "back": [
+      "piano",
+      "hat"
+    ],
+    "offsets": {
+      "kick": -2,
+      "snare": -1,
+      "hat": -3,
+      "bass": -1,
+      "piano": -3,
+      "guitar": 0,
+      "melody": 0
+    }
+  },
+  "Progressive Rock": {
+    "timbres": {
+      "fr": "Orgue, nappes de cordes et synthé solo, basse jouée au médiator, bien présente.",
+      "en": "Organ, string pads and solo synth, a present bass played with a pick.",
+      "pt": "Órgão, camas de cordas e sintetizador solo, baixo de palheta bem presente.",
+      "zh": "风琴、弦乐铺底和独奏合成器，用拨片弹奏、存在感强的贝斯。"
+    },
+    "effects": {
+      "fr": "Haut-parleur tournant sur l'orgue, écho sur les solos, réverbération ample sur les nappes.",
+      "en": "Rotary speaker on the organ, echo on solos, wide reverb on the pads.",
+      "pt": "Caixa rotativa no órgão, eco nos solos, reverb amplo nas camas.",
+      "zh": "风琴加旋转音箱效果，独奏加回声，铺底加宽广混响。"
+    },
+    "mixing": {
+      "fr": "Devant : basse et mélodie. Les accords au piano en dessous, batterie nette.",
+      "en": "Front: bass and melody. Piano chords underneath, crisp drums.",
+      "pt": "Na frente: baixo e melodia. Acordes de piano por baixo, bateria nítida.",
+      "zh": "前面：贝斯和旋律。钢琴和弦垫在下面，鼓要清晰。"
+    },
+    "front": [
+      "bass",
+      "melody"
+    ],
+    "back": [
+      "piano"
+    ],
+    "offsets": {
+      "kick": -2,
+      "snare": -1.5,
+      "hat": -3,
+      "bass": 0,
+      "piano": -2,
+      "guitar": -2,
+      "melody": 0
+    }
+  },
+  "House": {
+    "timbres": {
+      "fr": "Accords de piano ou d'orgue en coups courts, voix découpée, basse ronde.",
+      "en": "Short piano or organ chord stabs, chopped voice, round bass.",
+      "pt": "Acordes curtos de piano ou órgão, voz recortada, baixo redondo.",
+      "zh": "钢琴或风琴的短和弦、切碎的人声、圆润的贝斯。"
+    },
+    "effects": {
+      "fr": "Basse et accords s'effacent à chaque grosse caisse, écho léger sur les coups d'accords.",
+      "en": "Bass and chords duck on every kick, light echo on the chord stabs.",
+      "pt": "Baixo e acordes recuam a cada bumbo, eco leve nos acordes curtos.",
+      "zh": "贝斯和和弦在每次底鼓时让开，短和弦加轻回声。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse, puis clap et charley. Basse serrée, accords en retrait.",
+      "en": "Front: kick, then clap and hi-hat. Tight bass, chords held back.",
+      "pt": "Na frente: bumbo, depois palma e chimbal. Baixo justo, acordes recuados.",
+      "zh": "前面：底鼓，其次是拍手和踩镲。贝斯紧实，和弦靠后。"
+    },
+    "front": [
+      "kick",
+      "snare",
+      "hat"
+    ],
+    "back": [
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -0.5,
+      "hat": -0.5,
+      "bass": -2,
+      "piano": -3,
+      "guitar": -5,
+      "melody": -2
+    }
+  },
+  "Groove Metal": {
+    "timbres": {
+      "fr": "Guitares très saturées et serrées, basse avec du grain, batterie sèche.",
+      "en": "Very distorted, tight guitars, gritty bass, dry drums.",
+      "pt": "Guitarras muito saturadas e justas, baixo com sujeira, bateria seca.",
+      "zh": "高失真且整齐的吉他、带颗粒感的贝斯、干的鼓。"
+    },
+    "effects": {
+      "fr": "Coupe-bruit sur les guitares et les fûts entre les coups, presque pas de réverbération.",
+      "en": "Noise gate on guitars and drums between hits, almost no reverb.",
+      "pt": "Gate nas guitarras e tambores entre os golpes, quase nenhum reverb.",
+      "zh": "吉他和鼓在击打之间加噪声门，几乎不加混响。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare, grosse caisse et caisse claire. Basse dessous, piano presque absent.",
+      "en": "Front: guitar, kick and snare. Bass underneath, piano almost gone.",
+      "pt": "Na frente: guitarra, bumbo e caixa. Baixo por baixo, piano quase ausente.",
+      "zh": "前面：吉他、底鼓和军鼓。贝斯在下，钢琴几乎听不到。"
+    },
+    "front": [
+      "guitar",
+      "kick",
+      "snare"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -3,
+      "bass": -3,
+      "piano": -6,
+      "guitar": 0,
+      "melody": -2
+    }
+  },
+  "Middle Eastern": {
+    "timbres": {
+      "fr": "Darbuka, tambourin (riq), luth oud, cithare qanun, flûte ney, violons.",
+      "en": "Darbuka, tambourine (riq), oud lute, qanun zither, ney flute, violins.",
+      "pt": "Darbuka, pandeiro (riq), alaúde oud, cítara qanun, flauta ney, violinos.",
+      "zh": "达布卡鼓、铃鼓（riq）、乌德琴、卡龙琴、奈笛、小提琴。"
+    },
+    "effects": {
+      "fr": "Peu d'effets : une réverbération de salle discrète, la même pour tous.",
+      "en": "Few effects: one discreet room reverb, shared by everything.",
+      "pt": "Poucos efeitos: um reverb de sala discreto, o mesmo para todos.",
+      "zh": "效果要少：所有乐器共用一个低调的房间混响。"
+    },
+    "mixing": {
+      "fr": "Devant : mélodie et percussions (grosse caisse, rim). Basse en soutien, accords rares.",
+      "en": "Front: melody and percussion (kick, rim). Bass in support, sparse chords.",
+      "pt": "Na frente: melodia e percussão (bumbo, aro). Baixo de apoio, poucos acordes.",
+      "zh": "前面：旋律和打击乐（底鼓、鼓边）。贝斯作衬托，和弦很少。"
+    },
+    "front": [
+      "melody",
+      "kick",
+      "snare"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -2,
+      "bass": -4,
+      "piano": -5,
+      "guitar": -4,
+      "melody": 0
+    }
+  },
+  "Modern Pop (Ballad)": {
+    "timbres": {
+      "fr": "Piano doux, basse tenue et simple, batterie très légère, voix en avant.",
+      "en": "Soft piano, simple held bass, very light drums, voice up front.",
+      "pt": "Piano suave, baixo simples e sustentado, bateria muito leve, voz na frente.",
+      "zh": "柔和的钢琴、简单的长音贝斯、很轻的鼓，人声靠前。"
+    },
+    "effects": {
+      "fr": "Réverbération longue sur le piano et la mélodie, son grave coupé dans l'effet.",
+      "en": "Long reverb on piano and melody, with the low end cut out of the effect.",
+      "pt": "Reverb longo no piano e na melodia, com os graves cortados no efeito.",
+      "zh": "钢琴和旋律加长混响，并切掉效果里的低频。"
+    },
+    "mixing": {
+      "fr": "Devant : mélodie et piano. Basse simple dessous, batterie en retrait.",
+      "en": "Front: melody and piano. Simple bass underneath, drums held back.",
+      "pt": "Na frente: melodia e piano. Baixo simples por baixo, bateria recuada.",
+      "zh": "前面：旋律和钢琴。简单的贝斯垫在下面，鼓靠后。"
+    },
+    "front": [
+      "melody",
+      "piano"
+    ],
+    "back": [
+      "kick",
+      "snare",
+      "hat"
+    ],
+    "offsets": {
+      "kick": -3,
+      "snare": -4,
+      "hat": -5,
+      "bass": -2,
+      "piano": 0,
+      "guitar": -2,
+      "melody": 0
+    }
+  },
+  "Disco Funk": {
+    "timbres": {
+      "fr": "Cordes, cuivres et chœurs, guitare en coups courts, piano, claps nets.",
+      "en": "Strings, horns and choirs, chopped guitar, piano, crisp claps.",
+      "pt": "Cordas, metais e coros, guitarra em toques curtos, piano, palmas nítidas.",
+      "zh": "弦乐、铜管和合唱、短切吉他、钢琴、清脆的拍手。"
+    },
+    "effects": {
+      "fr": "Réverbération sur les cordes et les claps, pompage léger calé sur la grosse caisse.",
+      "en": "Reverb on strings and claps, light pumping timed to the kick.",
+      "pt": "Reverb nas cordas e nas palmas, bombeamento leve no tempo do bumbo.",
+      "zh": "弦乐和拍手加混响，随底鼓做轻微抽吸。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse et basse. Accords en fond, guitare fine sur le côté.",
+      "en": "Front: kick and bass. Chords in the background, thin guitar to one side.",
+      "pt": "Na frente: bumbo e baixo. Acordes ao fundo, guitarra fina num lado.",
+      "zh": "前面：底鼓和贝斯。和弦作背景，纤细的吉他放在一侧。"
+    },
+    "front": [
+      "kick",
+      "bass"
+    ],
+    "back": [
+      "piano",
+      "guitar"
+    ],
+    "offsets": {
+      "kick": -0.5,
+      "snare": -1,
+      "hat": -2,
+      "bass": -0.5,
+      "piano": -3,
+      "guitar": -3,
+      "melody": -1
+    }
+  },
+  "Classic Rock": {
+    "timbres": {
+      "fr": "Deux guitares saturées, basse ronde, grosse batterie, un orgue en soutien.",
+      "en": "Two overdriven guitars, round bass, big drums, an organ in support.",
+      "pt": "Duas guitarras saturadas, baixo redondo, bateria grande, órgão de apoio.",
+      "zh": "两把过载吉他、圆润的贝斯、大气的鼓，风琴作衬底。"
+    },
+    "effects": {
+      "fr": "Saturation d'ampli sur les guitares, un peu de réverbération de pièce sur la batterie.",
+      "en": "Amp overdrive on the guitars, a little room reverb on the drums.",
+      "pt": "Saturação de amplificador nas guitarras, um pouco de reverb de sala na bateria.",
+      "zh": "吉他用音箱过载，鼓加少量房间混响。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare, caisse claire et grosse caisse. Basse juste dessous, piano loin.",
+      "en": "Front: guitar, snare and kick. Bass just underneath, piano far back.",
+      "pt": "Na frente: guitarra, caixa e bumbo. Baixo logo abaixo, piano distante.",
+      "zh": "前面：吉他、军鼓和底鼓。贝斯紧贴在下，钢琴放远。"
+    },
+    "front": [
+      "guitar",
+      "snare",
+      "kick"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -3,
+      "bass": -3,
+      "piano": -4,
+      "guitar": 0,
+      "melody": -1
+    }
+  },
+  "Bossa Nova": {
+    "timbres": {
+      "fr": "Guitare à cordes nylon, voix douce ou flûte, basse légère, percussions fines.",
+      "en": "Nylon-string guitar, soft voice or flute, light bass, delicate percussion.",
+      "pt": "Violão de nylon, voz suave ou flauta, baixo leve, percussão delicada.",
+      "zh": "尼龙弦吉他、轻柔人声或长笛、轻盈的贝斯、细腻的打击乐。"
+    },
+    "effects": {
+      "fr": "Réverbération naturelle et courte sur la guitare et la voix, rien d'appuyé.",
+      "en": "Short, natural reverb on guitar and voice, nothing heavy.",
+      "pt": "Reverb curto e natural no violão e na voz, nada exagerado.",
+      "zh": "吉他和人声加短而自然的混响，不要过重。"
+    },
+    "mixing": {
+      "fr": "Devant : guitare et mélodie, proches. Basse douce, batterie à peine présente.",
+      "en": "Front: guitar and melody, close up. Gentle bass, drums barely there.",
+      "pt": "Na frente: violão e melodia, bem próximos. Baixo suave, bateria quase ausente.",
+      "zh": "前面：吉他和旋律，贴近耳朵。贝斯轻柔，鼓若有若无。"
+    },
+    "front": [
+      "guitar",
+      "melody"
+    ],
+    "back": [
+      "bass",
+      "kick",
+      "snare",
+      "hat"
+    ],
+    "offsets": {
+      "kick": -5,
+      "snare": -4,
+      "hat": -3,
+      "bass": -3,
+      "piano": -2,
+      "guitar": 0,
+      "melody": 0
+    }
+  },
+  "Jazz Standard (Swing)": {
+    "timbres": {
+      "fr": "Piano, contrebasse qui marche, cymbale ride et balais, saxophone ou trompette.",
+      "en": "Piano, walking double bass, ride cymbal and brushes, saxophone or trumpet.",
+      "pt": "Piano, contrabaixo caminhante, prato de condução e vassourinhas, sax ou trompete.",
+      "zh": "钢琴、行走的低音提琴、叮叮镲和鼓刷、萨克斯或小号。"
+    },
+    "effects": {
+      "fr": "Son de salle : réverbération légère et partagée par tous, sans compression forte.",
+      "en": "A room sound: light reverb shared by all, no strong compression.",
+      "pt": "Som de sala: reverb leve e comum a todos, sem compressão forte.",
+      "zh": "房间感：所有乐器共用轻混响，不做强压缩。"
+    },
+    "mixing": {
+      "fr": "Devant : mélodie, piano et basse. La cymbale scintille, grosse caisse à peine.",
+      "en": "Front: melody, piano and bass. The cymbal shimmers, the kick barely there.",
+      "pt": "Na frente: melodia, piano e baixo. O prato cintila, o bumbo quase não aparece.",
+      "zh": "前面：旋律、钢琴和贝斯。镲片闪亮，底鼓几乎听不见。"
+    },
+    "front": [
+      "melody",
+      "piano",
+      "bass"
+    ],
+    "back": [
+      "kick",
+      "snare"
+    ],
+    "offsets": {
+      "kick": -6,
+      "snare": -4,
+      "hat": -1.5,
+      "bass": -1.5,
+      "piano": 0,
+      "guitar": -2,
+      "melody": 0
+    }
+  },
+  "Liquid Drum & Bass": {
+    "timbres": {
+      "fr": "Piano électrique, nappes, voix aérienne, sous-basse ronde, batterie vive.",
+      "en": "Electric piano, pads, airy voice, round sub bass, lively drums.",
+      "pt": "Piano elétrico, camas, voz etérea, sub-baixo redondo, bateria viva.",
+      "zh": "电钢琴、铺底、空灵人声、圆润的超低音贝斯、灵动的鼓。"
+    },
+    "effects": {
+      "fr": "Grande réverbération sur les nappes, graves coupés ; écho sur le piano.",
+      "en": "Big reverb on the pads with the lows cut; echo on the piano.",
+      "pt": "Reverb grande nas camas, sem graves; eco no piano.",
+      "zh": "铺底加大混响并切低频；钢琴加回声。"
+    },
+    "mixing": {
+      "fr": "Devant : basse et caisse claire. Accords larges derrière, mélodie douce.",
+      "en": "Front: bass and snare. Wide chords behind, a gentle melody.",
+      "pt": "Na frente: baixo e caixa. Acordes largos atrás, melodia suave.",
+      "zh": "前面：贝斯和军鼓。宽广的和弦在后，旋律轻柔。"
+    },
+    "front": [
+      "bass",
+      "snare"
+    ],
+    "back": [
+      "piano",
+      "melody"
+    ],
+    "offsets": {
+      "kick": -1,
+      "snare": 0,
+      "hat": -2,
+      "bass": 0,
+      "piano": -2.5,
+      "guitar": -4,
+      "melody": -1.5
+    }
+  },
+  "Jungle / Breakbeat": {
+    "timbres": {
+      "fr": "Batterie découpée dans un vieux disque, sous-basse, sirènes, extraits de voix, nappes.",
+      "en": "Drums chopped from an old record, sub bass, sirens, voice snippets, pads.",
+      "pt": "Bateria recortada de um disco antigo, sub-baixo, sirenes, trechos de voz, camas.",
+      "zh": "从老唱片里切出的鼓、超低音贝斯、警笛声、人声片段、铺底。"
+    },
+    "effects": {
+      "fr": "Écho façon dub sur les voix et les sirènes, batterie un peu sale, basse propre.",
+      "en": "Dub-style echo on voices and sirens, slightly dirty drums, clean bass.",
+      "pt": "Eco estilo dub nas vozes e sirenes, bateria um pouco suja, baixo limpo.",
+      "zh": "人声和警笛加 dub 式回声，鼓略脏，贝斯保持干净。"
+    },
+    "mixing": {
+      "fr": "Devant : la batterie et la basse. Accords et mélodie loin derrière.",
+      "en": "Front: drums and bass. Chords and melody far behind.",
+      "pt": "Na frente: bateria e baixo. Acordes e melodia bem atrás.",
+      "zh": "前面：鼓和贝斯。和弦与旋律放得很远。"
+    },
+    "front": [
+      "kick",
+      "snare",
+      "hat",
+      "bass"
+    ],
+    "back": [
+      "piano",
+      "melody"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -1.5,
+      "bass": 0,
+      "piano": -4,
+      "guitar": -4,
+      "melody": -2.5
+    }
+  },
+  "Afrobeat": {
+    "timbres": {
+      "fr": "Cuivres à l'unisson, guitares qui s'entrelacent, congas, orgue et basse répétitive.",
+      "en": "Horns in unison, interlocking guitars, congas, organ and a repeating bass.",
+      "pt": "Metais em uníssono, guitarras entrelaçadas, congas, órgão e baixo repetitivo.",
+      "zh": "齐奏的铜管、交织的吉他、康加鼓、风琴和反复的贝斯。"
+    },
+    "effects": {
+      "fr": "Son direct, peu d'effets : petite réverbération de pièce, sans compression lourde.",
+      "en": "A live, direct sound with few effects: small room reverb, no heavy compression.",
+      "pt": "Som ao vivo, poucos efeitos: reverb de sala pequeno, sem compressão pesada.",
+      "zh": "现场直接的声音，效果很少：小房间混响，不做重压缩。"
+    },
+    "mixing": {
+      "fr": "Devant : la batterie et la basse. Guitare et mélodie autour, piano en fond.",
+      "en": "Front: drums and bass. Guitar and melody around them, piano in the back.",
+      "pt": "Na frente: bateria e baixo. Guitarra e melodia em volta, piano ao fundo.",
+      "zh": "前面：鼓和贝斯。吉他和旋律环绕，钢琴在后。"
+    },
+    "front": [
+      "kick",
+      "snare",
+      "bass"
+    ],
+    "back": [
+      "piano"
+    ],
+    "offsets": {
+      "kick": -1,
+      "snare": -1,
+      "hat": -1.5,
+      "bass": 0,
+      "piano": -3,
+      "guitar": -1,
+      "melody": -1
+    }
+  },
+  "R&B / Neo-Soul": {
+    "timbres": {
+      "fr": "Piano électrique chaud, basse électrique souple, batterie feutrée, voix proche.",
+      "en": "Warm electric piano, supple electric bass, muffled drums, close voice.",
+      "pt": "Piano elétrico quente, baixo elétrico macio, bateria abafada, voz próxima.",
+      "zh": "温暖的电钢琴、柔韧的电贝斯、闷一些的鼓、贴近的人声。"
+    },
+    "effects": {
+      "fr": "Saturation douce façon bande sur la batterie, presque pas de réverbération dessus.",
+      "en": "Gentle tape-style saturation on the drums, almost no reverb on them.",
+      "pt": "Saturação suave de fita na bateria, quase sem reverb nela.",
+      "zh": "鼓加轻微的磁带式饱和，几乎不加混响。"
+    },
+    "mixing": {
+      "fr": "Devant : basse et mélodie. Piano enveloppant au milieu, charley discret derrière.",
+      "en": "Front: bass and melody. Piano wraps the middle, discreet hi-hat behind.",
+      "pt": "Na frente: baixo e melodia. Piano envolvente no meio, chimbal discreto atrás.",
+      "zh": "前面：贝斯和旋律。钢琴在中间包围，踩镲低调靠后。"
+    },
+    "front": [
+      "bass",
+      "melody"
+    ],
+    "back": [
+      "hat"
+    ],
+    "offsets": {
+      "kick": -2,
+      "snare": -2.5,
+      "hat": -5,
+      "bass": 0,
+      "piano": -1.5,
+      "guitar": -3,
+      "melody": 0
+    }
+  },
+  "Deep House": {
+    "timbres": {
+      "fr": "Piano électrique, nappes douces, basse ronde et filtrée, grosse caisse feutrée.",
+      "en": "Electric piano, soft pads, round filtered bass, a muffled kick.",
+      "pt": "Piano elétrico, camas suaves, baixo redondo e filtrado, bumbo abafado.",
+      "zh": "电钢琴、柔和铺底、圆润且经过滤波的贝斯、闷一些的底鼓。"
+    },
+    "effects": {
+      "fr": "Aigus des nappes filtrés, réverbération discrète dont on coupe les graves.",
+      "en": "Highs filtered off the pads, a discreet reverb with its low end cut.",
+      "pt": "Agudos das camas filtrados, reverb discreto com os graves cortados.",
+      "zh": "滤掉铺底的高频，混响要克制并切掉低频。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse et basse. Accords au milieu, charley léger derrière.",
+      "en": "Front: kick and bass. Chords in the middle, light hi-hat behind.",
+      "pt": "Na frente: bumbo e baixo. Acordes no meio, chimbal leve atrás.",
+      "zh": "前面：底鼓和贝斯。和弦居中，踩镲轻轻在后。"
+    },
+    "front": [
+      "kick",
+      "bass"
+    ],
+    "back": [
+      "hat"
+    ],
+    "offsets": {
+      "kick": -0.5,
+      "snare": -2,
+      "hat": -3,
+      "bass": -1,
+      "piano": -1.5,
+      "guitar": -5,
+      "melody": -3
+    }
+  },
+  "Acid House": {
+    "timbres": {
+      "fr": "Une basse synthé à filtre qui crie, boîte à rythmes, presque rien d'autre.",
+      "en": "A synth bass with a screaming filter, a drum machine, almost nothing else.",
+      "pt": "Um baixo de sintetizador com filtro que grita, caixa de ritmos e quase nada mais.",
+      "zh": "滤波器尖叫的合成贝斯、鼓机，几乎没有别的。"
+    },
+    "effects": {
+      "fr": "Saturation et écho sur la basse, filtre ouvert peu à peu au fil des mesures.",
+      "en": "Overdrive and echo on the bass, filter opened little by little over the bars.",
+      "pt": "Saturação e eco no baixo, filtro abrindo aos poucos ao longo dos compassos.",
+      "zh": "贝斯加过载和回声，滤波器随小节逐渐打开。"
+    },
+    "mixing": {
+      "fr": "Devant : basse et grosse caisse. Le reste en retrait, accords presque absents.",
+      "en": "Front: bass and kick. The rest held back, chords almost gone.",
+      "pt": "Na frente: baixo e bumbo. O resto recuado, acordes quase ausentes.",
+      "zh": "前面：贝斯和底鼓。其余靠后，和弦几乎听不到。"
+    },
+    "front": [
+      "bass",
+      "kick"
+    ],
+    "back": [
+      "piano",
+      "melody"
+    ],
+    "offsets": {
+      "kick": -1,
+      "snare": -2,
+      "hat": -3,
+      "bass": 0,
+      "piano": -6,
+      "guitar": -6,
+      "melody": -3
+    }
+  },
+  "Electro": {
+    "timbres": {
+      "fr": "Boîte à rythmes 808, voix de robot (vocodeur), arpèges de synthé, basse programmée.",
+      "en": "808 drum machine, robot voice (vocoder), synth arpeggios, programmed bass.",
+      "pt": "Caixa de ritmos 808, voz de robô (vocoder), arpejos de sintetizador, baixo programado.",
+      "zh": "808 鼓机、机器人声（声码器）、合成器琶音、编程贝斯。"
+    },
+    "effects": {
+      "fr": "Écho et effet de phase sur les arpèges, batterie laissée sèche et sans nuances.",
+      "en": "Echo and phaser on the arpeggios, drums left dry and mechanical.",
+      "pt": "Eco e phaser nos arpejos, bateria seca e mecânica.",
+      "zh": "琶音加回声和移相，鼓保持干而机械。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse et caisse claire. Basse nette, piano en retrait.",
+      "en": "Front: kick and snare. Clean bass, piano held back.",
+      "pt": "Na frente: bumbo e caixa. Baixo limpo, piano recuado.",
+      "zh": "前面：底鼓和军鼓。贝斯干净，钢琴靠后。"
+    },
+    "front": [
+      "kick",
+      "snare"
+    ],
+    "back": [
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -2,
+      "bass": -1,
+      "piano": -4,
+      "guitar": -5,
+      "melody": -1
+    }
+  },
+  "UK Garage": {
+    "timbres": {
+      "fr": "Voix découpées et transposées, orgue court, basse grave qui glisse, sons secs.",
+      "en": "Chopped, pitched voices, short organ, sliding low bass, dry hits.",
+      "pt": "Vozes recortadas e transpostas, órgão curto, baixo grave que desliza, golpes secos.",
+      "zh": "切碎并变调的人声、短风琴、滑动的低音贝斯、干脆的打击声。"
+    },
+    "effects": {
+      "fr": "Écho court sur les voix, réverbération légère sur le clap, basse gardée au sec.",
+      "en": "Short echo on the voices, light reverb on the clap, bass kept dry.",
+      "pt": "Eco curto nas vozes, reverb leve na palma, baixo sem efeito.",
+      "zh": "人声加短回声，拍手加轻混响，贝斯保持干声。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse, basse et clap. Accords au milieu, charley fin derrière.",
+      "en": "Front: kick, bass and clap. Chords in the middle, fine hi-hat behind.",
+      "pt": "Na frente: bumbo, baixo e palma. Acordes no meio, chimbal fino atrás.",
+      "zh": "前面：底鼓、贝斯和拍手。和弦居中，纤细的踩镲在后。"
+    },
+    "front": [
+      "kick",
+      "bass",
+      "snare"
+    ],
+    "back": [
+      "hat"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": -0.5,
+      "hat": -2,
+      "bass": 0,
+      "piano": -2.5,
+      "guitar": -4,
+      "melody": -1
+    }
+  },
+  "Reggaeton": {
+    "timbres": {
+      "fr": "Caisse claire doublée d'un clap, petit motif de synthé, cordes, basse simple.",
+      "en": "Snare doubled with a clap, a short synth motif, strings, simple bass.",
+      "pt": "Caixa dobrada com palma, um motivo curto de synth, cordas, baixo simples.",
+      "zh": "军鼓叠加拍手、简短的合成动机、弦乐、简单的贝斯。"
+    },
+    "effects": {
+      "fr": "Compression modérée sur la batterie, sons aux queues courtes, peu d'écho.",
+      "en": "Moderate compression on the drums, short tails on the sounds, little echo.",
+      "pt": "Compressão moderada na bateria, sons de cauda curta, pouco eco.",
+      "zh": "鼓加适度压缩，声音尾巴要短，回声很少。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse, caisse claire et mélodie (voix). Basse dessous, accords loin.",
+      "en": "Front: kick, snare and melody (voice). Bass underneath, chords far off.",
+      "pt": "Na frente: bumbo, caixa e melodia (voz). Baixo por baixo, acordes distantes.",
+      "zh": "前面：底鼓、军鼓和旋律（人声）。贝斯在下，和弦放远。"
+    },
+    "front": [
+      "kick",
+      "snare",
+      "melody"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -3,
+      "bass": -3,
+      "piano": -4,
+      "guitar": -4,
+      "melody": 0
+    }
+  }
+}
