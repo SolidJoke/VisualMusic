@@ -334,6 +334,81 @@
       "melody": 0
     }
   },
+  "Oldschool Boom Bap": {
+    "timbres": {
+      "fr": "Extraits de disques de jazz ou de soul, basse lourde, craquements de vinyle.",
+      "en": "Snippets from jazz or soul records, heavy bass, vinyl crackle.",
+      "pt": "Trechos de discos de jazz ou soul, baixo pesado, estalos de vinil.",
+      "zh": "爵士或灵魂乐唱片片段、厚重的贝斯、黑胶噪声。"
+    },
+    "effects": {
+      "fr": "Saturation et compression sur la batterie, filtre qui assourdit les extraits.",
+      "en": "Saturation and compression on the drums, a filter dulling the snippets.",
+      "pt": "Saturação e compressão na bateria, filtro abafando os trechos.",
+      "zh": "鼓加饱和与压缩，用滤波器让采样片段发闷。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse et caisse claire, puis la basse. Accords derrière.",
+      "en": "Front: kick and snare, then the bass. Chords behind.",
+      "pt": "Na frente: bumbo e caixa, depois o baixo. Acordes atrás.",
+      "zh": "前面：底鼓和军鼓，其次是贝斯。和弦在后。"
+    },
+    "front": [
+      "kick",
+      "snare"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -3,
+      "bass": -3,
+      "piano": -3,
+      "guitar": -3,
+      "melody": -1
+    }
+  },
+  "Modern Trap": {
+    "timbres": {
+      "fr": "Basse 808 accordée, petite mélodie sombre (cloches, synthé), charleys fins.",
+      "en": "Tuned 808 bass, a small dark melody (bells, synth), thin hi-hats.",
+      "pt": "Baixo 808 afinado, uma melodia pequena e sombria (sinos, synth), chimbais finos.",
+      "zh": "调好音高的 808 贝斯、阴郁的小旋律（钟声、合成器）、纤细的踩镲。"
+    },
+    "effects": {
+      "fr": "Saturation légère sur la 808 pour l'entendre partout, réverbération sur la mélodie.",
+      "en": "Light saturation on the 808 so it is heard anywhere, reverb on the melody.",
+      "pt": "Saturação leve no 808 para ser ouvido em qualquer lugar, reverb na melodia.",
+      "zh": "808 加轻微饱和以便小喇叭也能听到，旋律加混响。"
+    },
+    "mixing": {
+      "fr": "Devant : la basse, puis grosse caisse et caisse claire. Piano et mélodie derrière.",
+      "en": "Front: the bass, then kick and snare. Piano and melody behind.",
+      "pt": "Na frente: o baixo, depois bumbo e caixa. Piano e melodia atrás.",
+      "zh": "前面：贝斯，其次是底鼓和军鼓。钢琴和旋律在后。"
+    },
+    "front": [
+      "bass",
+      "kick",
+      "snare"
+    ],
+    "back": [
+      "piano",
+      "melody"
+    ],
+    "offsets": {
+      "kick": -0.5,
+      "snare": 0,
+      "hat": -2,
+      "bass": 0,
+      "piano": -4,
+      "guitar": -4,
+      "melody": -1
+    }
+  },
   "Groovy Funk": {
     "timbres": {
       "fr": "Clavier percussif, section de cuivres courts, batterie sèche et serrée.",
@@ -966,6 +1041,44 @@
       "piano": -2.5,
       "guitar": -4,
       "melody": -1
+    }
+  },
+  "Reggaeton": {
+    "timbres": {
+      "fr": "Caisse claire doublée d'un clap, petit motif de synthé, cordes, basse simple.",
+      "en": "Snare doubled with a clap, a short synth motif, strings, simple bass.",
+      "pt": "Caixa dobrada com palma, um motivo curto de synth, cordas, baixo simples.",
+      "zh": "军鼓叠加拍手、简短的合成动机、弦乐、简单的贝斯。"
+    },
+    "effects": {
+      "fr": "Compression modérée sur la batterie, sons aux queues courtes, peu d'écho.",
+      "en": "Moderate compression on the drums, short tails on the sounds, little echo.",
+      "pt": "Compressão moderada na bateria, sons de cauda curta, pouco eco.",
+      "zh": "鼓加适度压缩，声音尾巴要短，回声很少。"
+    },
+    "mixing": {
+      "fr": "Devant : grosse caisse, caisse claire et mélodie (voix). Basse dessous, accords loin.",
+      "en": "Front: kick, snare and melody (voice). Bass underneath, chords far off.",
+      "pt": "Na frente: bumbo, caixa e melodia (voz). Baixo por baixo, acordes distantes.",
+      "zh": "前面：底鼓、军鼓和旋律（人声）。贝斯在下，和弦放远。"
+    },
+    "front": [
+      "kick",
+      "snare",
+      "melody"
+    ],
+    "back": [
+      "bass",
+      "piano"
+    ],
+    "offsets": {
+      "kick": 0,
+      "snare": 0,
+      "hat": -3,
+      "bass": -3,
+      "piano": -4,
+      "guitar": -4,
+      "melody": 0
     }
   }
 }
